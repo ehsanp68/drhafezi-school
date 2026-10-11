@@ -1,0 +1,144 @@
+// توابع افزودن و حذف خبر از طریق GitHub API
+
+const REPO = 'ehsanp68/drhafezi-school';
+const BRANCH = 'main';
+
+function checkAuth(request, env) {
+  const auth = request.headers.get('Authorization');
+  if (!auth || auth !== 'Bearer ' + env.PANEL_PASSWORD) {
+    return false;
+  }
+  return true;
+}
+
+// افزودن خبر جدید
+export async function onRequestPost(context) {
+  const { request, env } = context;
+  
+  if (!checkAuth(request, env)) {
+    return new Response(JSON.stringify({ error: 'عدم دسترسی' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+  
+  try {
+    const data = await request.json();
+    const slug = Date.now().toString();
+    const path = `content/news/${slug}.md`;
+    
+    // ساخت محتوای فایل Markdown
+    const content = `---
+title: "${data.title}"
+date: ${data.date}
+category: "${data.category}"
+image: "${data.image || ''}"
+summary: "${data.summary || ''}"
+---
+
+${data.content}
+`;
+    
+    const base64 = btoa(unescape(encodeURIComponent(content)));
+    
+    const response = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
+      method: 'PUT',
+      headers: {
+        'Authorization': `Bearer ${env.GH_TOKEN}`,
+        'Content-Type': 'application/json',
+        'Accept': 'application/vnd.github+json',
+        'User-Agent': 'drhafezi-panel',
+        'X-GitHub-Api-Version': '2022-11-28'
+      },
+      body: JSON.stringify({
+        message: `افزودن خبر جدید: ${data.title}`,
+        content: base64,
+        branch: BRANCH
+      })
+    });
+    
+    const result = await response.json();
+    return new Response(JSON.stringify(result), {
+      status: response.status,
+      headers: { 
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*'
+      }
+    });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: e.message }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+}
+
+// حذف خبر (با نام فایل)
+export async function onRequestDelete(context) {
+  const { request, env } = context;
+  
+  if (!checkAuth(request, env)) {
+    return new Response(JSON.stringify({ error: 'عدم دسترسی' }), { status: 401 });
+  }
+  
+  try {
+    const url = new URL(request.url);
+    const filename = url.searchParams.get('file');
+    if (!filename) {
+      return new Response(JSON.stringify({ error: 'نام فایل مشخص نشده' }), { status: 400 });
+    }
+    
+    const path = `content/news/${filename}`;
+    
+    // اول SHA فایل را می‌گیریم
+    const getResp = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}`, {
+      headers: {
+        'Authorization': `Bearer ${env.GH_TOKEN}`,
+        'Accept': 'application/vnd.github+json',
+        'User-Agent': 'drhafezi-panel',
+        'X-GitHub-Api-Version': '2022-11-28'
+      }
+    });
+    
+    if (!getResp.ok) {
+      return new Response(JSON.stringify({ error: 'فایل پیدا نشد' }), { status: 404 });
+    }
+    
+    const fileInfo = await getResp.json();
+    
+    // حالا حذف
+    const delResp = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${env.GH_TOKEN}`,
+        'Content-Type': 'application/json',
+        'Accept': 'application/vnd.github+json',
+        'User-Agent': 'drhafezi-panel',
+        'X-GitHub-Api-Version': '2022-11-28'
+      },
+      body: JSON.stringify({
+        message: `حذف خبر: ${filename}`,
+        sha: fileInfo.sha,
+        branch: BRANCH
+      })
+    });
+    
+    const result = await delResp.json();
+    return new Response(JSON.stringify(result), {
+      status: delResp.status,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: e.message }), { status: 500 });
+  }
+}
+
+export function onRequestOptions() {
+  return new Response(null, {
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'POST, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    },
+  });
+}
