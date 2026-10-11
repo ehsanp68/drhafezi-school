@@ -879,11 +879,13 @@
       document.getElementById('loginPage').style.display = 'none';
       document.getElementById('dashboard').style.display = 'block';
       document.body.classList.add('dashboard-active');
+      document.body.classList.add('dashboard-active');
     }
 
     function logout() {
       localStorage.removeItem('panelAuth');
       authToken = null;
+      document.body.classList.remove('dashboard-active');
       document.body.classList.remove('dashboard-active');
       location.reload();
     }
