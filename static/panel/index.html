@@ -114,7 +114,8 @@
       font-weight: 500;
     }
 
-    .login-box input {
+    .login-box input[type="text"],
+    .login-box input[type="password"] {
       width: 100%;
       padding: 14px 20px;
       margin: 10px 0;
@@ -126,6 +127,7 @@
       text-align: center;
       transition: all 0.3s;
       backdrop-filter: blur(5px);
+      box-sizing: border-box;
     }
     
     .login-box input::placeholder {
@@ -172,6 +174,39 @@
       font-size: 13px;
       font-weight: 600;
       text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    /* آیکون چشم برای فیلد رمز */
+    .password-field {
+      position: relative;
+      margin: 10px 0;
+    }
+    
+    .password-field input {
+      width: 100%;
+      padding: 14px 45px 14px 20px !important;
+      margin: 0 !important;
+    }
+    
+    .password-field .eye-btn {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      color: rgba(255, 255, 255, 0.7);
+      padding: 5px;
+      z-index: 10;
+      transition: color 0.2s;
+      width: auto;
+      margin: 0;
+    }
+    
+    .password-field .eye-btn:hover {
+      color: white;
     }
 
     /* ===== Header ===== */
@@ -548,10 +583,7 @@
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
 
     
-    .password-wrapper {
-      position: relative;
-      width: 100%;
-    }
+    
     .password-wrapper input {
       width: 100%;
       padding: 14px 45px 14px 20px !important;
@@ -671,9 +703,9 @@
         <h2>ورود به پنل مدیریت</h2>
         <p class="subtitle">دبستان پسرانه دکتر حافظی</p>
         <input type="text" id="username" placeholder="نام کاربری (پیش‌فرض: admin)" onkeydown="if(event.key==='Enter')document.getElementById('password').focus()">
-        <div class="password-wrapper">
+        <div class="password-field">
           <input type="password" id="password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter')login()">
-          <button type="button" class="toggle-password" onclick="togglePassword('password')" title="نمایش/مخفی کردن رمز">️</button>
+          <button type="button" class="eye-btn" onclick="togglePassword('password')" title="نمایش/مخفی کردن رمز">👁️</button>
         </div>
         <button id="loginBtn" onclick="login()">ورود</button>
         <p id="loginError" class="error-message" style="display: none;"></p>
