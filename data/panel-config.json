@@ -7,10 +7,10 @@
       "name": "مدیر سیستم"
     },
     {
-      "username": "test2",
-      "password": "test123",
-      "name": "کاربر تست 2",
-      "role": "editor"
+      "username": "mahids",
+      "password": "mahids123",
+      "role": "editor",
+      "name": "مهدی"
     }
   ],
   "settings": {
