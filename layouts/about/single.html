@@ -1,21 +1,31 @@
 {{ define "main" }}
 {{ $data := site.Data.about }}
 
-<!-- Hero Section -->
-{{ with $data.intro }}
-<section class="about-hero" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 100px 20px; text-align: center; margin-bottom: 80px;">
-  <div style="max-width: 900px; margin: 0 auto;">
-    <h1 style="font-size: 3rem; margin-bottom: 25px; font-weight: 700;">{{ .title }}</h1>
-    <p style="font-size: 1.3rem; line-height: 1.8; opacity: 0.95; margin-bottom: 20px;">{{ .lead }}</p>
-    <p style="font-size: 1.1rem; line-height: 1.8; opacity: 0.9;">{{ .description }}</p>
+<!-- Hero Image Section -->
+<section class="about-hero-image" style="position: relative; height: 400px; overflow: hidden; margin-bottom: 60px;">
+  <img src="/images/about-hero.jpg" alt="دبستان دکتر حافظی" style="width: 100%; height: 100%; object-fit: cover;">
+  <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, rgba(102,126,234,0.85) 0%, rgba(118,75,162,0.85) 100%);"></div>
+  <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: white; width: 90%; max-width: 900px;">
+    {{ with $data.intro }}
+    <h1 style="font-size: 3rem; margin-bottom: 20px; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,0.3);">{{ .title }}</h1>
+    <p style="font-size: 1.2rem; line-height: 1.8; opacity: 0.95;">{{ .lead }}</p>
     {{ if .experienceBadge }}
-    <div style="margin-top: 40px; display: inline-flex; align-items: center; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); padding: 20px 40px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.3);">
-      <span style="font-size: 3rem; font-weight: 700; margin-left: 15px;">{{ .experienceBadge }}</span>
-      <span style="font-size: 1.1rem;">{{ .experienceText }}</span>
+    <div style="margin-top: 30px; display: inline-flex; align-items: center; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); padding: 15px 35px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.3);">
+      <span style="font-size: 2.5rem; font-weight: 700; margin-left: 12px;">{{ .experienceBadge }}</span>
+      <span style="font-size: 1.05rem;">{{ .experienceText }}</span>
     </div>
+    {{ end }}
     {{ end }}
   </div>
 </section>
+
+<!-- Description Section -->
+{{ with $data.intro }}
+{{ if .description }}
+<section class="about-description" style="max-width: 900px; margin: 0 auto 60px; padding: 0 20px; text-align: center;">
+  <p style="font-size: 1.1rem; line-height: 2; color: #475569;">{{ .description }}</p>
+</section>
+{{ end }}
 {{ end }}
 
 <!-- Stats Section -->
