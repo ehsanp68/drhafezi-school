@@ -56,6 +56,20 @@
       .header { flex-direction: column; gap: 10px; }
       .header h1 { font-size: 18px; }
     }
+
+    .about-tabs { display:flex; gap:.5rem; flex-wrap:wrap; margin:1.5rem 0; border-bottom:2px solid #e5e7eb; }
+    .tab-btn { padding:.7rem 1.2rem; background:none; border:none; color:#6b7280; font-family:Tahoma; font-size:.95rem; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px; transition:all .2s; }
+    .tab-btn:hover { color:#667eea; }
+    .tab-btn.active { color:#667eea; border-bottom-color:#667eea; font-weight:bold; }
+    .about-tab-content { display:none; padding:1.5rem 0; }
+    .about-tab-content.active { display:block; }
+    .list-editor { background:#f8f9fa; border-radius:10px; padding:1rem; margin-bottom:1rem; }
+    .list-item { background:white; padding:1rem; border-radius:8px; margin-bottom:.8rem; border-right:3px solid #667eea; position:relative; }
+    .list-item h5 { margin-bottom:.5rem; color:#1e3a8a; }
+    .list-item .remove-btn { position:absolute; top:.5rem; left:.5rem; background:#f5576c; color:white; border:none; width:28px; height:28px; border-radius:50%; cursor:pointer; font-size:1rem; }
+    .add-item-btn { width:100%; padding:.8rem; background:#f3f4f6; border:2px dashed #9ca3af; border-radius:8px; cursor:pointer; color:#6b7280; font-family:Tahoma; }
+    .add-item-btn:hover { background:#e5e7eb; }
+    .small-input { padding:8px; border:1px solid #e0e0e0; border-radius:6px; margin:4px 0; width:100%; font-family:Tahoma; }
   </style>
 </head>
 <body>
@@ -129,6 +143,80 @@
       </div>
 
       <!-- بخش گالری -->
+      
+      <div id="aboutSection" class="content-area">
+        <button class="btn btn-gray" onclick="backToMenu()">← بازگشت</button>
+        <h2>🏫 ویرایش صفحه درباره ما</h2>
+        
+        <div class="notice">
+          <strong>راهنما:</strong> هر تغییری که می‌دهید، بعد از کلیک روی "ذخیره" در گیت‌هاب ثبت می‌شود و ۱-۲ دقیقه بعد سایت به‌روزرسانی می‌شود.
+        </div>
+        
+        <div id="aboutAlert" class="alert"></div>
+        
+        <div class="about-tabs">
+          <button class="tab-btn active" onclick="showAboutTab('intro', this)">معرفی</button>
+          <button class="tab-btn" onclick="showAboutTab('stats', this)">آمار</button>
+          <button class="tab-btn" onclick="showAboutTab('grades', this)">پایه‌ها</button>
+          <button class="tab-btn" onclick="showAboutTab('values', this)">ارزش‌ها</button>
+          <button class="tab-btn" onclick="showAboutTab('team', this)">تیم</button>
+          <button class="tab-btn" onclick="showAboutTab('timeline', this)">تاریخچه</button>
+          <button class="tab-btn" onclick="showAboutTab('message', this)">پیام مدیر</button>
+        </div>
+        
+        <div id="about-intro" class="about-tab-content active">
+          <h3>معرفی مدرسه</h3>
+          <div class="form-group"><label>عنوان:</label><input type="text" id="intro_title"></div>
+          <div class="form-group"><label>متن لید (برجسته):</label><textarea id="intro_lead" style="min-height:80px;"></textarea></div>
+          <div class="form-group"><label>توضیحات کامل:</label><textarea id="intro_desc"></textarea></div>
+          <div class="form-group"><label>عدد بج تجربه (مثلاً ۲۰+):</label><input type="text" id="intro_badge"></div>
+          <div class="form-group"><label>متن بج:</label><input type="text" id="intro_badgeText"></div>
+        </div>
+        
+        <div id="about-stats" class="about-tab-content">
+          <h3>آمار مدرسه (۴ عدد)</h3>
+          <div id="statsEditor"></div>
+        </div>
+        
+        <div id="about-grades" class="about-tab-content">
+          <h3>پایه‌های تحصیلی</h3>
+          <div id="gradesEditor" class="list-editor"></div>
+          <button class="add-item-btn" onclick="addGrade()">➕ افزودن پایه جدید</button>
+        </div>
+        
+        <div id="about-values" class="about-tab-content">
+          <h3>ارزش‌ها و اهداف</h3>
+          <div id="valuesEditor" class="list-editor"></div>
+          <button class="add-item-btn" onclick="addValue()">➕ افزودن ارزش جدید</button>
+        </div>
+        
+        <div id="about-team" class="about-tab-content">
+          <h3>تیم آموزشی</h3>
+          <div id="teamEditor" class="list-editor"></div>
+          <button class="add-item-btn" onclick="addTeamMember()">➕ افزودن عضو جدید</button>
+        </div>
+        
+        <div id="about-timeline" class="about-tab-content">
+          <h3>تاریخچه مدرسه</h3>
+          <div id="timelineEditor" class="list-editor"></div>
+          <button class="add-item-btn" onclick="addTimelineEvent()">➕ افزودن رویداد جدید</button>
+        </div>
+        
+        <div id="about-message" class="about-tab-content">
+          <h3>پیام مدیر</h3>
+          <div class="form-group"><label>عنوان:</label><input type="text" id="msg_title"></div>
+          <div class="form-group"><label>متن پیام:</label><textarea id="msg_text"></textarea></div>
+          <div class="form-group"><label>نام مدیر:</label><input type="text" id="msg_author"></div>
+          <div class="form-group"><label>توضیح مدیر (مثلاً: ۲۵ سال تجربه):</label><input type="text" id="msg_note"></div>
+        </div>
+        
+        <div style="margin-top:2rem; text-align:center;">
+          <button class="btn btn-success" id="saveAboutBtn" onclick="saveAbout()" style="padding:15px 40px; font-size:1.1rem;">
+            💾 ذخیره همه تغییرات
+          </button>
+        </div>
+      </div>
+
       <div id="gallerySection" class="content-area">
         <button class="btn btn-gray" onclick="backToMenu()">← بازگشت به منو</button>
         <h2>🖼️ مدیریت گالری تصاویر</h2>

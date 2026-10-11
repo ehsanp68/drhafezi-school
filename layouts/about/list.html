@@ -1,326 +1,162 @@
 {{ define "main" }}
-
+{{ $d := site.Data.about }}
 <section class="about-page">
   <div class="container">
-    <!-- بنر صفحه -->
     <div class="page-header about-header">
       <div class="header-icon">🏫</div>
       <h1>درباره ما</h1>
       <p>داستان مدرسه‌ای که با عشق به آموزش ساخته شده است</p>
     </div>
 
-    <!-- بخش معرفی -->
+    {{ with $d.intro }}
     <div class="about-intro">
       <div class="intro-image">
-        <img src="/images/human-resources/classroom.png" alt="کلاس درس" loading="lazy">
+        <img src="/images/human-resources/classroom.png" alt="کلاس" loading="lazy">
         <div class="intro-badge">
-          <span class="badge-number">۲۰+</span>
-          <span class="badge-text">سال تجربه آموزشی</span>
+          <span class="badge-number">{{ .experienceBadge }}</span>
+          <span class="badge-text">{{ .experienceText }}</span>
         </div>
       </div>
       <div class="intro-content">
-        <h2>دبستان پسرانه دکتر حافظی</h2>
-        <p class="intro-lead">
-          مدرسه‌ای با بیش از دو دهه تجربه درخشان در عرصه آموزش و پرورش، که با هدف پرورش نسلی خلاق، متفکر و اخلاق‌مدار تأسیس شده است.
-        </p>
-        <p>
-          دبستان پسرانه دکتر حافظی از پایه اول تا ششم ابتدایی، با بهره‌گیری از کادری مجرب و دلسوز، محیطی شاد و پویا را برای یادگیری فرزندان شما فراهم کرده است. ما معتقدیم هر دانش‌آموز استعدادی منحصر به فرد دارد و وظیفه ماست این استعدادها را شکوفا کنیم.
-        </p>
+        <h2>{{ .title }}</h2>
+        <p class="intro-lead">{{ .lead }}</p>
+        <p>{{ .description }}</p>
         <div class="intro-features">
-          <div class="feature-item">
-            <span class="feature-icon"></span>
-            <span>آموزش استاندارد</span>
-          </div>
-          <div class="feature-item">
-            <span class="feature-icon">👨‍</span>
-            <span>معلمان مجرب</span>
-          </div>
-          <div class="feature-item">
-            <span class="feature-icon">🎯</span>
-            <span>روش‌های نوین</span>
-          </div>
+          <div class="feature-item"><span>🎯</span><span>آموزش استاندارد</span></div>
+          <div class="feature-item"><span>👨‍🏫</span><span>معلمان مجرب</span></div>
+          <div class="feature-item"><span>🎯</span><span>روش‌های نوین</span></div>
         </div>
       </div>
     </div>
+    {{ end }}
 
-    <!-- آمار مدرسه -->
+    {{ with $d.stats }}
     <div class="about-stats">
+      {{ range $key, $val := . }}
       <div class="stat-card">
-        <div class="stat-icon">👨‍🎓</div>
-        <div class="stat-number" data-target="450">۰</div>
-        <div class="stat-label">دانش‌آموز فعال</div>
+        <div class="stat-icon">{{ $val.icon }}</div>
+        <div class="stat-number" data-target="{{ $val.number }}">۰</div>
+        <div class="stat-label">{{ $val.label }}</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-icon">👨‍</div>
-        <div class="stat-number" data-target="35">۰</div>
-        <div class="stat-label">معلم با تجربه</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon">🏫</div>
-        <div class="stat-number" data-target="18">۰</div>
-        <div class="stat-label">کلاس درس</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon"></div>
-        <div class="stat-number" data-target="120">۰</div>
-        <div class="stat-label">افتخار کسب شده</div>
-      </div>
+      {{ end }}
     </div>
+    {{ end }}
 
-    <!-- پایه‌های تحصیلی -->
+    {{ with $d.grades }}
     <div class="about-grades">
       <h2>پایه‌های تحصیلی</h2>
       <p>از پایه اول تا ششم، همراه فرزندان شما هستیم</p>
-      
       <div class="grades-grid">
+        {{ range . }}
         <div class="grade-card">
-          <div class="grade-number">۱</div>
-          <h3>پایه اول</h3>
-          <p>آغاز سفر یادگیری با بازی و شادی</p>
-          <div class="grade-icon"></div>
+          <div class="grade-number">{{ .number }}</div>
+          <h3>{{ .title }}</h3>
+          <p>{{ .description }}</p>
+          <div class="grade-icon">{{ .icon }}</div>
         </div>
-        <div class="grade-card">
-          <div class="grade-number">۲</div>
-          <h3>پایه دوم</h3>
-          <p>تقویت مهارت‌های خواندن و نوشتن</p>
-          <div class="grade-icon">📖</div>
-        </div>
-        <div class="grade-card">
-          <div class="grade-number"></div>
-          <h3>پایه سوم</h3>
-          <p>گسترش دانش و تفکر انتقادی</p>
-          <div class="grade-icon"></div>
-        </div>
-        <div class="grade-card">
-          <div class="grade-number">۴</div>
-          <h3>پایه چهارم</h3>
-          <p>عمیق‌تر شدن در مفاهیم علمی</p>
-          <div class="grade-icon">🔬</div>
-        </div>
-        <div class="grade-card">
-          <div class="grade-number">۵</div>
-          <h3>پایه پنجم</h3>
-          <p>آماده‌سازی برای چالش‌های بزرگ‌تر</p>
-          <div class="grade-icon">🚀</div>
-        </div>
-        <div class="grade-card">
-          <div class="grade-number">۶</div>
-          <h3>پایه ششم</h3>
-          <p>پل موفقیت به سوی دبیرستان</p>
-          <div class="grade-icon"></div>
-        </div>
+        {{ end }}
       </div>
     </div>
+    {{ end }}
 
-    <!-- ارزش‌ها و اهداف -->
+    {{ with $d.values }}
     <div class="about-values">
       <h2>ارزش‌ها و اهداف ما</h2>
       <p>آنچه ما را متمایز می‌کند</p>
-      
       <div class="values-grid">
+        {{ range . }}
         <div class="value-card">
-          <div class="value-icon">🎯</div>
-          <h3>آموزش با کیفیت</h3>
-          <p>استفاده از جدیدترین روش‌های آموزشی و تکنولوژی‌های نوین برای ارائه بهترین کیفیت آموزش</p>
+          <div class="value-icon">{{ .icon }}</div>
+          <h3>{{ .title }}</h3>
+          <p>{{ .description }}</p>
         </div>
-        <div class="value-card">
-          <div class="value-icon">❤️</div>
-          <h3>محبت و احترام</h3>
-          <p>ایجاد محیطی سرشار از محبت، احترام متقابل و اعتماد بین دانش‌آموزان، معلمان و اولیا</p>
-        </div>
-        <div class="value-card">
-          <div class="value-icon">🌟</div>
-          <h3>پرورش استعدادها</h3>
-          <p>شناسایی و شکوفایی استعدادهای منحصر به فرد هر دانش‌آموز در زمینه‌های مختلف</p>
-        </div>
-        <div class="value-card">
-          <div class="value-icon">🤝</div>
-          <h3>مسئولیت‌پذیری</h3>
-          <p>تربیت نسلی مسئول، متعهد و آماده برای رویارویی با چالش‌های آینده</p>
-        </div>
-        <div class="value-card">
-          <div class="value-icon">💪</div>
-          <h3>سلامت جسم و روان</h3>
-          <p>توجه ویژه به سلامت جسمی و روانی دانش‌آموزان از طریق ورزش و فعالیت‌های شاد</p>
-        </div>
-        <div class="value-card">
-          <div class="value-icon">🌍</div>
-          <h3>شهروند جهانی</h3>
-          <p>پرورش دانش‌آموزانی با دیدگاه جهانی، آشنا با فرهنگ‌ها و ارزش‌های انسانی</p>
-        </div>
+        {{ end }}
       </div>
     </div>
+    {{ end }}
 
-    <!-- تیم آموزشی -->
+    {{ with $d.team }}
     <div class="about-team">
       <h2>تیم آموزشی ما</h2>
       <p>معلمان دلسوز و با تجربه در خدمت آموزش فرزندان شما</p>
-      
       <div class="team-grid">
+        {{ range . }}
         <div class="team-card">
           <div class="team-icon-wrapper management">
-            <span class="team-emoji">‍💼</span>
+            <span class="team-emoji">{{ .avatar }}</span>
           </div>
-          <h3>مدیریت مدرسه</h3>
-          <p class="team-role">مدیریت و رهبری</p>
-          <p class="team-desc">با بیش از ۲۵ سال تجربه در مدیریت آموزشی</p>
+          <h3>{{ .name }}</h3>
+          <p class="team-role">{{ .role }}</p>
+          <p class="team-desc">{{ .description }}</p>
         </div>
-        <div class="team-card">
-          <div class="team-icon-wrapper education">
-            <span class="team-emoji">📚</span>
-          </div>
-          <h3>معاونت آموزشی</h3>
-          <p class="team-role">برنامه‌ریزی درسی</p>
-          <p class="team-desc">متخصص در طراحی برنامه‌های آموزشی نوین</p>
-        </div>
-        <div class="team-card">
-          <div class="team-icon-wrapper guidance">
-            <span class="team-emoji"></span>
-          </div>
-          <h3>مشاوره و راهنمایی</h3>
-          <p class="team-role">پشتیبانی روانی</p>
-          <p class="team-desc">همراه دانش‌آموزان در مسیر رشد و تعالی</p>
-        </div>
-        <div class="team-card">
-          <div class="team-icon-wrapper teachers">
-            <span class="team-emoji">‍🏫</span>
-          </div>
-          <h3>کادر آموزشی</h3>
-          <p class="team-role">معلمان پایه اول تا ششم</p>
-          <p class="team-desc">۳۵ معلم مجرب و دلسوز در کنار فرزندان شما</p>
-        </div>
+        {{ end }}
       </div>
     </div>
-    </div>
+    {{ end }}
 
-    <!-- تاریخچه -->
+    {{ with $d.timeline }}
     <div class="about-timeline">
       <h2>تاریخچه مدرسه</h2>
       <p>سفر ما از آغاز تا امروز</p>
-      
       <div class="timeline">
-        <div class="timeline-item">
+        {{ range . }}
+        <div class="timeline-item{{ if .current }} current{{ end }}">
           <div class="timeline-dot"></div>
           <div class="timeline-content">
-            <div class="timeline-year">۱۸۰</div>
-            <h3>تأسیس مدرسه</h3>
-            <p>آغاز فعالیت با ۳ کلاس و ۶۰ دانش‌آموز</p>
+            <div class="timeline-year">{{ .year }}</div>
+            <h3>{{ .title }}</h3>
+            <p>{{ .description }}</p>
           </div>
         </div>
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-content">
-            <div class="timeline-year">۱۳۸۵</div>
-            <h3>توسعه فضای آموزشی</h3>
-            <p>افزایش تعداد کلاس‌ها به ۱۰ و تجهیز آزمایشگاه</p>
-          </div>
-        </div>
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-content">
-            <div class="timeline-year">۱۳۹۰</div>
-            <h3>کسب رتبه برتر منطقه</h3>
-            <p>انتخاب به عنوان مدرسه نمونه در سطح منطقه</p>
-          </div>
-        </div>
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-content">
-            <div class="timeline-year">۱۳۹۵</div>
-            <h3>راه‌اندازی کلاس‌های هوشمند</h3>
-            <p>تجهیز تمام کلاس‌ها به برد هوشمند و اینترنت</p>
-          </div>
-        </div>
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <div class="timeline-content">
-            <div class="timeline-year">۴۰۰</div>
-            <h3>جشن بیستمین سالگرد</h3>
-            <p>برگزاری مراسم باشکوه با حضور ۴۰ دانش‌آموز</p>
-          </div>
-        </div>
-        <div class="timeline-item current">
-          <div class="timeline-dot"></div>
-          <div class="timeline-content">
-            <div class="timeline-year">۴۰۵</div>
-            <h3>امروز</h3>
-            <p>ادامه مسیر تعالی با انرژی و انگیزه بیشتر</p>
-          </div>
-        </div>
+        {{ end }}
       </div>
     </div>
+    {{ end }}
 
-    <!-- پیام مدیر -->
+    {{ with $d.message }}
     <div class="about-message">
       <div class="message-content">
         <div class="quote-icon">"</div>
-        <h2>پیام مدیر مدرسه</h2>
-        <p class="message-text">
-          فرزندان عزیزم، شما آینده‌سازان این سرزمین هستید. ما در دبستان دکتر حافظی متعهدیم که بهترین محیط آموزشی را برای رشد و شکوفایی استعدادهای شما فراهم کنیم. باور داریم هر کودک ستاره‌ای درخشان است که فقط نیاز به راهنمایی درست دارد.
-        </p>
+        <h2>{{ .title }}</h2>
+        <p class="message-text">{{ .text }}</p>
         <div class="message-author">
-          <div class="author-avatar">‍💼</div>
+          <div class="author-avatar">👨‍💼</div>
           <div>
-            <strong>مدیر دبستان دکتر حافظی</strong>
-            <span>بیش از ۲۵ سال تجربه آموزشی</span>
+            <strong>{{ .author }}</strong>
+            <span>{{ .authorNote }}</span>
           </div>
         </div>
       </div>
     </div>
+    {{ end }}
   </div>
 </section>
 
 <script>
-(function() {
-  'use strict';
-  
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAbout);
-  } else {
-    initAbout();
-  }
-  
-  function initAbout() {
-    // انیمیشن شمارنده آمار
-    var statNumbers = document.querySelectorAll('.stat-number');
-    
-    function animateCounter(element) {
-      var target = parseInt(element.getAttribute('data-target'));
-      var duration = 2000;
-      var step = target / (duration / 16);
-      var current = 0;
-      
-      var timer = setInterval(function() {
-        current += step;
-        if (current >= target) {
-          current = target;
-          clearInterval(timer);
+(function(){
+  function init(){
+    var nums = document.querySelectorAll('.stat-number');
+    if (!('IntersectionObserver' in window)) {
+      nums.forEach(function(el){ el.textContent = el.getAttribute('data-target'); });
+      return;
+    }
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          var el = e.target, target = parseInt(el.getAttribute('data-target')||'0');
+          var current = 0, step = target / 100;
+          var t = setInterval(function(){
+            current += step;
+            if (current >= target) { current = target; clearInterval(t); }
+            el.textContent = Math.floor(current);
+          }, 20);
+          obs.unobserve(el);
         }
-        element.textContent = Math.floor(current);
-      }, 16);
-    }
-    
-    // Intersection Observer برای آمار
-    if ('IntersectionObserver' in window) {
-      var observer = new IntersectionObserver(function(entries) {
-        entries.forEach(function(entry) {
-          if (entry.isIntersecting) {
-            animateCounter(entry.target);
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.5 });
-      
-      statNumbers.forEach(function(num) {
-        observer.observe(num);
       });
-    } else {
-      statNumbers.forEach(function(num) {
-        animateCounter(num);
-      });
-    }
+    }, { threshold: 0.5 });
+    nums.forEach(function(n){ obs.observe(n); });
   }
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
 })();
 </script>
-
 {{ end }}
