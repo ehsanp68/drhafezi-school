@@ -7,75 +7,152 @@
       <p>آخرین رویدادها و دستاوردهای مدرسه ما را دنبال کنید</p>
     </div>
 
-    <div class="news-filter">
-      <button class="filter-btn active" data-filter="all">همه اخبار</button>
-      <button class="filter-btn" data-filter="آموزشی">آموزشی</button>
-      <button class="filter-btn" data-filter="ورزشی">ورزشی</button>
-      <button class="filter-btn" data-filter="فرهنگی">فرهنگی</button>
-      <button class="filter-btn" data-filter="اردوها">اردوها</button>
+    <div class="news-stats">
+      <div class="stat-box"><span id="statTotal">۰</span> کل اخبار</div>
+      <div class="stat-box"><span id="statWeek">۰</span> این هفته</div>
+      <div class="stat-box"><span id="statMonth">۰</span> این ماه</div>
+      <div class="stat-box"><span id="statVisible">۰</span> نمایش داده شده</div>
+    </div>
+
+    <div class="news-search">
+      <input type="text" id="searchInput" placeholder="🔍 جستجو در عنوان یا متن اخبار...">
+    </div>
+
+    <div class="news-filters">
+      <div class="filter-row">
+        <span class="filter-label">📅 تاریخ:</span>
+        <button class="filter-btn active" data-date="all">همه</button>
+        <button class="filter-btn" data-date="week">این هفته</button>
+        <button class="filter-btn" data-date="month">این ماه</button>
+        <button class="filter-btn" data-date="year">امسال</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">🎓 پایه:</span>
+        <button class="filter-btn active" data-grade="all">همه</button>
+        <button class="filter-btn" data-grade="۱">۱</button>
+        <button class="filter-btn" data-grade="۲">۲</button>
+        <button class="filter-btn" data-grade="۳">۳</button>
+        <button class="filter-btn" data-grade="۴">۴</button>
+        <button class="filter-btn" data-grade="۵">۵</button>
+        <button class="filter-btn" data-grade="۶">۶</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">📂 دسته:</span>
+        <button class="filter-btn active" data-cat="all">همه</button>
+        <button class="filter-btn" data-cat="آموزشی">آموزشی</button>
+        <button class="filter-btn" data-cat="ورزشی">ورزشی</button>
+        <button class="filter-btn" data-cat="فرهنگی">فرهنگی</button>
+        <button class="filter-btn" data-cat="اردوها">اردوها</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">🔀 مرتب‌سازی:</span>
+        <button class="filter-btn active" data-sort="new">جدیدترین اول</button>
+        <button class="filter-btn" data-sort="old">قدیمی‌ترین اول</button>
+      </div>
     </div>
 
     {{ $pages := .RegularPages.ByDate.Reverse }}
-
     {{ if eq (len $pages) 0 }}
       <div style="text-align:center;background:#fff;padding:3rem;border-radius:1rem;box-shadow:0 10px 40px rgba(0,0,0,.1);">
-        <p style="font-size:1.3rem;color:#6b7280;font-family:'Lalezar',sans-serif;">هنوز خبری ثبت نشده است. از پنل مدیریت اولین خبر را اضافه کنید.</p>
+        <p style="font-size:1.3rem;color:#6b7280;font-family:'Lalezar',sans-serif;">هنوز خبری ثبت نشده است.</p>
       </div>
     {{ else }}
-      {{ $first := index $pages 0 }}
-      <div class="featured-news" data-category="{{ $first.Params.category }}">
-        <div class="featured-image">
-          {{ if $first.Params.image }}<img src="{{ $first.Params.image }}" alt="{{ $first.Title }}" loading="lazy">{{ else }}<img src="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=800&q=70" alt="{{ $first.Title }}" loading="lazy">{{ end }}
-          <div class="featured-badge">⭐ خبر ویژه</div>
+    <div class="news-grid" id="newsGrid">
+      {{ range $pages }}
+      <article class="news-card" data-category="{{ .Params.category }}" data-date="{{ .Params.date }}" data-grades="{{ .Params.grades }}" data-title="{{ .Title }}" data-summary="{{ .Params.summary }}">
+        <div class="news-image">
+          {{ if .Params.image }}<img src="{{ .Params.image }}" alt="{{ .Title }}" loading="lazy">{{ else }}<img src="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=600&q=70" alt="{{ .Title }}" loading="lazy">{{ end }}
+          <span class="news-category-badge">{{ .Params.category }}</span>
         </div>
-        <div class="featured-content">
-          <div class="news-meta">
-            <span class="news-category">{{ $first.Params.category }}</span>
-            <span class="news-date">{{ $first.Params.date }}</span>
-          </div>
-          <h2>{{ $first.Title }}</h2>
-          <p>{{ $first.Params.summary }}</p>
-          <a class="read-more" href="{{ $first.Permalink }}">ادامه مطلب</a>
+        <div class="news-content">
+          <div class="news-meta"><span class="news-date">{{ .Params.date }}</span></div>
+          <h3>{{ .Title }}</h3>
+          <p>{{ .Params.summary }}</p>
+          <a class="read-more-small" href="{{ .Permalink }}">ادامه مطلب</a>
         </div>
-      </div>
-
-      <div class="news-grid">
-        {{ range $i, $p := $pages }}
-          {{ if gt $i 0 }}
-          <article class="news-card" data-category="{{ $p.Params.category }}">
-            <div class="news-image">
-              {{ if $p.Params.image }}<img src="{{ $p.Params.image }}" alt="{{ $p.Title }}" loading="lazy">{{ else }}<img src="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=600&q=70" alt="{{ $p.Title }}" loading="lazy">{{ end }}
-              <span class="news-category-badge">{{ $p.Params.category }}</span>
-            </div>
-            <div class="news-content">
-              <div class="news-meta"><span class="news-date">{{ $p.Params.date }}</span></div>
-              <h3>{{ $p.Title }}</h3>
-              <p>{{ $p.Params.summary }}</p>
-              <a class="read-more-small" href="{{ $p.Permalink }}">ادامه مطلب</a>
-            </div>
-          </article>
-          {{ end }}
-        {{ end }}
-      </div>
+      </article>
+      {{ end }}
+    </div>
+    <p id="noResult" style="display:none;text-align:center;background:#fff;padding:2rem;border-radius:1rem;color:#6b7280;font-family:'Lalezar',sans-serif;">خبری با این مشخصات پیدا نشد.</p>
     {{ end }}
   </div>
 </section>
 
 <script>
 (function(){
+  function toPersian(n){ return String(n).replace(/\d/g, function(d){ return '۰۱۲۳۴۵۶۷۸۹'[d]; }); }
   function init(){
-    var btns=document.querySelectorAll('.news-filter .filter-btn');
-    var items=document.querySelectorAll('.news-card, .featured-news');
-    btns.forEach(function(btn){
-      btn.addEventListener('click',function(){
-        btns.forEach(function(b){b.classList.remove('active');});
-        btn.classList.add('active');
-        var f=btn.getAttribute('data-filter');
-        items.forEach(function(it){
-          it.style.display = (f==='all'||it.getAttribute('data-category')===f) ? '' : 'none';
+    var state = { search:'', date:'all', grade:'all', cat:'all', sort:'new' };
+    var cards = Array.from(document.querySelectorAll('.news-card'));
+    var grid = document.getElementById('newsGrid');
+    if (!grid) return;
+
+    var now = new Date();
+    var weekAgo = new Date(now.getTime() - 7*864e5);
+    var monthAgo = new Date(now.getTime() - 30*864e5);
+    var weekCount = 0, monthCount = 0;
+    cards.forEach(function(c){
+      var d = new Date(c.getAttribute('data-date'));
+      if (!isNaN(d)) {
+        if (d >= weekAgo) weekCount++;
+        if (d >= monthAgo) monthCount++;
+      }
+    });
+    document.getElementById('statTotal').textContent = toPersian(cards.length);
+    document.getElementById('statWeek').textContent = toPersian(weekCount);
+    document.getElementById('statMonth').textContent = toPersian(monthCount);
+    document.getElementById('statVisible').textContent = toPersian(cards.length);
+
+    function apply(){
+      var visible = cards.filter(function(card){
+        var title = card.getAttribute('data-title') || '';
+        var summary = card.getAttribute('data-summary') || '';
+        var date = card.getAttribute('data-date') || '';
+        var grades = card.getAttribute('data-grades') || '';
+        var cat = card.getAttribute('data-category') || '';
+        if (state.search && (title + ' ' + summary).indexOf(state.search) === -1) return false;
+        if (state.date !== 'all' && date) {
+          var d = new Date(date);
+          if (state.date === 'week' && d < weekAgo) return false;
+          if (state.date === 'month' && d < monthAgo) return false;
+          if (state.date === 'year' && d.getFullYear() !== now.getFullYear()) return false;
+        }
+        if (state.grade !== 'all' && grades && grades.indexOf(state.grade) === -1) return false;
+        if (state.cat !== 'all' && cat !== state.cat) return false;
+        return true;
+      });
+      visible.sort(function(a,b){
+        var da = new Date(a.getAttribute('data-date') || 0).getTime() || 0;
+        var db = new Date(b.getAttribute('data-date') || 0).getTime() || 0;
+        return state.sort === 'new' ? db - da : da - db;
+      });
+      cards.forEach(function(c){ c.style.display = 'none'; });
+      visible.forEach(function(c){ grid.appendChild(c); c.style.display = ''; });
+      document.getElementById('statVisible').textContent = toPersian(visible.length);
+      var noRes = document.getElementById('noResult');
+      if (noRes) noRes.style.display = visible.length === 0 ? 'block' : 'none';
+    }
+
+    document.getElementById('searchInput').addEventListener('input', function(e){
+      state.search = e.target.value.trim();
+      apply();
+    });
+
+    function bindGroup(attr, key){
+      var btns = document.querySelectorAll('.filter-btn[data-' + attr + ']');
+      btns.forEach(function(btn){
+        btn.addEventListener('click', function(){
+          btns.forEach(function(b){ b.classList.remove('active'); });
+          btn.classList.add('active');
+          state[key] = btn.getAttribute('data-' + attr);
+          apply();
         });
       });
-    });
+    }
+    bindGroup('date', 'date');
+    bindGroup('grade', 'grade');
+    bindGroup('cat', 'cat');
+    bindGroup('sort', 'sort');
   }
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
 })();

@@ -2594,3 +2594,20 @@ main {
 .team-avatar {
   display: none;
 }
+
+/* ===== فیلترهای پیشرفته اخبار ===== */
+.news-stats { display:flex; gap:1rem; justify-content:center; margin:1.5rem 0; flex-wrap:wrap; }
+.stat-box { background:white; padding:.8rem 1.5rem; border-radius:2rem; box-shadow:0 4px 15px rgba(0,0,0,.08); font-family:'Lalezar',sans-serif; color:#6b7280; font-size:.95rem; }
+.stat-box span { color:#3b82f6; font-weight:700; font-size:1.2rem; margin-left:.4rem; }
+.news-search { max-width:600px; margin:0 auto 1.5rem; }
+.news-search input { width:100%; padding:1rem 1.5rem; border:2px solid #e5e7eb; border-radius:2rem; font-family:'Lalezar',sans-serif; font-size:1rem; background:white; }
+.news-search input:focus { outline:none; border-color:#93c5fd; box-shadow:0 0 0 4px rgba(59,130,246,.1); }
+.news-filters { background:white; border-radius:1rem; padding:1.2rem; margin-bottom:2rem; box-shadow:0 4px 15px rgba(0,0,0,.08); }
+.filter-row { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin-bottom:.7rem; }
+.filter-row:last-child { margin-bottom:0; }
+.filter-label { font-family:'Lalezar',sans-serif; color:#6b7280; min-width:90px; }
+@media (max-width:768px){
+  .news-stats { gap:.5rem; }
+  .stat-box { padding:.6rem 1rem; font-size:.85rem; }
+  .filter-label { min-width:100%; }
+}

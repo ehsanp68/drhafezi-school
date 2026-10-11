@@ -110,7 +110,16 @@
             <option value="اردوها">اردوها</option>
           </select>
         </div>
-        <div class="form-group"><label>لینک تصویر (URL):</label><input type="text" id="newsImage" placeholder="https://example.com/image.jpg"></div>
+        <div class="form-group"><label>پایه‌های مرتبط (اختیاری):</label>
+<div style="display:flex;flex-wrap:wrap;gap:12px;">
+<label style="display:flex;align-items:center;gap:6px;font-weight:normal;"><input type="checkbox" class="gradeCheck" value="۱"> پایه اول</label>
+<label style="display:flex;align-items:center;gap:6px;font-weight:normal;"><input type="checkbox" class="gradeCheck" value="۲"> پایه دوم</label>
+<label style="display:flex;align-items:center;gap:6px;font-weight:normal;"><input type="checkbox" class="gradeCheck" value="۳"> پایه سوم</label>
+<label style="display:flex;align-items:center;gap:6px;font-weight:normal;"><input type="checkbox" class="gradeCheck" value="۴"> پایه چهارم</label>
+<label style="display:flex;align-items:center;gap:6px;font-weight:normal;"><input type="checkbox" class="gradeCheck" value="۵"> پایه پنجم</label>
+<label style="display:flex;align-items:center;gap:6px;font-weight:normal;"><input type="checkbox" class="gradeCheck" value="۶"> پایه ششم</label>
+</div></div>
+<div class="form-group"><label>لینک تصویر (URL):</label><input type="text" id="newsImage" placeholder="https://example.com/image.jpg"></div>
         <div class="form-group"><label>خلاصه خبر (۲-۳ خط):</label><textarea id="newsSummary" style="min-height: 80px;"></textarea></div>
         <div class="form-group"><label>متن کامل خبر: *</label><textarea id="newsContent"></textarea></div>
         <button class="btn btn-success" id="newsAddBtn" onclick="addNews()">✅ انتشار خبر</button>
@@ -247,7 +256,8 @@
         category: document.getElementById('newsCategory').value,
         image: document.getElementById('newsImage').value.trim(),
         summary: document.getElementById('newsSummary').value.trim(),
-        content: document.getElementById('newsContent').value.trim()
+        content: document.getElementById('newsContent').value.trim(),
+        grades: Array.from(document.querySelectorAll('.gradeCheck:checked')).map(c => c.value).join(',')
       };
       
       if (!data.title || !data.date || !data.content) {
@@ -268,6 +278,7 @@
           document.getElementById('newsImage').value = '';
           document.getElementById('newsSummary').value = '';
           document.getElementById('newsContent').value = '';
+          document.querySelectorAll('.gradeCheck').forEach(c => c.checked = false);
           setTimeout(loadNewsList, 1000);
         } else {
           showAlert('newsAlert', '❌ خطا: ' + (result.error || result.message || 'نامشخص'), 'error');

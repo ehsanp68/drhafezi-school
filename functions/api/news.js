@@ -34,6 +34,7 @@ date: ${data.date}
 category: "${data.category}"
 image: "${data.image || ''}"
 summary: "${data.summary || ''}"
+grades: "${data.grades || ''}"
 ---
 
 ${data.content}
