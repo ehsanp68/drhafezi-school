@@ -547,6 +547,38 @@
     .add-item-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(59, 130, 246, 0.05); }
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
 
+    
+    .password-wrapper {
+      position: relative;
+    }
+    .password-wrapper input {
+      padding-left: 40px !important;
+    }
+    .toggle-password {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 18px;
+      color: var(--text-secondary);
+      padding: 5px;
+    }
+    .toggle-password:hover {
+      color: var(--accent);
+    }
+    .admin-only {
+      display: none;
+    }
+    body.is-admin .admin-only {
+      display: block;
+    }
+    body.is-admin .admin-only-flex {
+      display: flex;
+    }
+
     /* ===== Responsive ===== */
     @media (max-width: 768px) {
       .login-container {
@@ -595,7 +627,10 @@
         <h2>ورود به پنل مدیریت</h2>
         <p class="subtitle">دبستان پسرانه دکتر حافظی</p>
         <input type="text" id="username" placeholder="نام کاربری (پیش‌فرض: admin)" onkeydown="if(event.key==='Enter')document.getElementById('password').focus()">
-        <input type="password" id="password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter')login()">
+        <div class="password-wrapper">
+          <input type="password" id="password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter')login()">
+          <button type="button" class="toggle-password" onclick="togglePassword('password')">👁️</button>
+        </div>
         <button id="loginBtn" onclick="login()">ورود</button>
         <p id="loginError" class="error-message" style="display: none;"></p>
       </div>
@@ -781,21 +816,30 @@
             <h3 style="margin-bottom: 20px; color: var(--text-primary); font-size: 18px;">🔑 تغییر رمز عبور من</h3>
             <div class="form-group">
               <label>رمز عبور فعلی:</label>
-              <input type="password" id="currentPassword">
+              <div class="password-wrapper">
+          <input type="password" id="currentPassword">
+          <button type="button" class="toggle-password" onclick="togglePassword('currentPassword')">👁️</button>
+        </div>
             </div>
             <div class="form-group">
               <label>رمز عبور جدید:</label>
-              <input type="password" id="newPassword">
+              <div class="password-wrapper">
+          <input type="password" id="newPassword">
+          <button type="button" class="toggle-password" onclick="togglePassword('newPassword')">👁️</button>
+        </div>
             </div>
             <div class="form-group">
               <label>تکرار رمز جدید:</label>
-              <input type="password" id="confirmPassword">
+              <div class="password-wrapper">
+          <input type="password" id="confirmPassword">
+          <button type="button" class="toggle-password" onclick="togglePassword('confirmPassword')">👁️</button>
+        </div>
             </div>
             <button class="btn btn-primary" onclick="changeMyPassword()" style="width: 100%;">تغییر رمز عبور</button>
           </div>
 
           <!-- افزودن کاربر جدید -->
-          <div style="background: var(--bg-primary); padding: 25px; border-radius: 12px; border: 1px solid var(--border);">
+          <div class="admin-only" style="background: var(--bg-primary); padding: 25px; border-radius: 12px; border: 1px solid var(--border);">
             <h3 style="margin-bottom: 20px; color: var(--text-primary); font-size: 18px;">➕ افزودن کاربر جدید</h3>
             <div class="form-group">
               <label>نام کاربری:</label>
@@ -807,7 +851,10 @@
             </div>
             <div class="form-group">
               <label>رمز عبور:</label>
-              <input type="password" id="newUserPassword">
+              <div class="password-wrapper">
+          <input type="password" id="newUserPassword">
+          <button type="button" class="toggle-password" onclick="togglePassword('newUserPassword')">️</button>
+        </div>
             </div>
             <div class="form-group">
               <label>نقش:</label>
@@ -1028,7 +1075,13 @@
       if (s === 'news') loadNewsList();
       else if (s === 'gallery') loadGalleryList();
       else if (s === 'about') loadAbout();
-      else if (s === 'users') { loadUsers(); }
+      else if (s === 'users') { 
+      if (currentUser?.role !== 'admin') {
+        showAlert('usersAlert', '❌ فقط مدیران می‌توانند کاربران را مدیریت کنند', 'error');
+        return;
+      }
+      loadUsers(); 
+    }
     }
 
     function showAlert(id, msg, type) {
@@ -1201,7 +1254,7 @@
                 <h4 style="margin-bottom: 5px;">${escapeHtml(u.name)} (${escapeHtml(u.username)})</h4>
                 <p style="font-size: 13px; color: var(--text-secondary);">نقش: ${u.role === 'admin' ? 'مدیر' : 'ویرایشگر'}</p>
               </div>
-              ${u.username !== currentUser?.username ? `<button class="btn btn-danger" onclick="deleteUser('${escapeHtml(u.username)}')">حذف</button>` : '<span style="color: var(--text-secondary); font-size: 13px;">(شما)</span>'}
+              ${currentUser?.role === 'admin' && u.username !== currentUser?.username ? `<button class="btn btn-danger" onclick="deleteUser('${escapeHtml(u.username)}')">حذف</button>` : (u.username === currentUser?.username ? '<span style="color: var(--text-secondary); font-size: 13px;">(شما)</span>' : '')}
             </div>
           `).join('');
         }
@@ -1283,6 +1336,16 @@
         }
       } catch (e) {
         showAlert('usersAlert', '❌ ' + e.message, 'error');
+      }
+    }
+
+    
+    function togglePassword(fieldId) {
+      const field = document.getElementById(fieldId);
+      if (field.type === 'password') {
+        field.type = 'text';
+      } else {
+        field.type = 'password';
       }
     }
 
@@ -1465,7 +1528,7 @@
                 <h4 style="margin-bottom: 5px;">${escapeHtml(u.name)} (${escapeHtml(u.username)})</h4>
                 <p style="font-size: 13px; color: var(--text-secondary);">نقش: ${u.role === 'admin' ? 'مدیر' : 'ویرایشگر'}</p>
               </div>
-              ${u.username !== currentUser?.username ? `<button class="btn btn-danger" onclick="deleteUser('${escapeHtml(u.username)}')">حذف</button>` : '<span style="color: var(--text-secondary); font-size: 13px;">(شما)</span>'}
+              ${currentUser?.role === 'admin' && u.username !== currentUser?.username ? `<button class="btn btn-danger" onclick="deleteUser('${escapeHtml(u.username)}')">حذف</button>` : (u.username === currentUser?.username ? '<span style="color: var(--text-secondary); font-size: 13px;">(شما)</span>' : '')}
             </div>
           `).join('');
         }
@@ -1547,6 +1610,16 @@
         }
       } catch (e) {
         showAlert('usersAlert', '❌ ' + e.message, 'error');
+      }
+    }
+
+    
+    function togglePassword(fieldId) {
+      const field = document.getElementById(fieldId);
+      if (field.type === 'password') {
+        field.type = 'text';
+      } else {
+        field.type = 'password';
       }
     }
 
