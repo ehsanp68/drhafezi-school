@@ -82,6 +82,11 @@
           <div class="icon">📰</div>
           <h3>مدیریت اخبار</h3>
         </div>
+
+        <div class="menu-item" onclick="showSection('about')">
+          <div class="icon">📝</div>
+          <h3>ویرایش درباره ما</h3>
+        </div>
         <div class="menu-item" onclick="showSection('gallery')">
           <div class="icon">🖼️</div>
           <h3>مدیریت گالری</h3>
@@ -147,6 +152,80 @@
 
         <h3 style="margin: 30px 0 10px; color: #667eea;">🖼️ لیست تصاویر موجود</h3>
         <div id="galleryList" class="news-list"><div class="loading">در حال بارگذاری...</div></div>
+      </div>
+
+      <!-- بخش ویرایش درباره ما -->
+      <div id="aboutSection" class="content-area">
+        <button class="btn btn-gray" onclick="backToMenu()">← بازگشت به منو</button>
+        <h2>📝 ویرایش صفحه درباره ما</h2>
+        
+        <div class="notice">
+          <strong>توجه:</strong> بعد از ذخیره تغییرات، سایت حدود ۱ تا ۲ دقیقه بعد به‌روزرسانی می‌شود.
+        </div>
+
+        <div id="aboutAlert" class="alert"></div>
+
+        <!-- تب‌ها -->
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:20px 0;border-bottom:2px solid #e0e0e0;padding-bottom:10px;">
+          <button class="btn" onclick="showAboutTab('intro',this)" style="background:#667eea;">معرفی</button>
+          <button class="btn btn-gray" onclick="showAboutTab('stats',this)">آمار</button>
+          <button class="btn btn-gray" onclick="showAboutTab('grades',this)">پایه‌ها</button>
+          <button class="btn btn-gray" onclick="showAboutTab('values',this)">ارزش‌ها</button>
+          <button class="btn btn-gray" onclick="showAboutTab('team',this)">تیم</button>
+          <button class="btn btn-gray" onclick="showAboutTab('timeline',this)">تاریخچه</button>
+          <button class="btn btn-gray" onclick="showAboutTab('message',this)">پیام مدیر</button>
+        </div>
+
+        <!-- تب معرفی -->
+        <div id="tab-intro" class="about-tab">
+          <div class="form-group"><label>عنوان مدرسه:</label><input type="text" id="about_intro_title"></div>
+          <div class="form-group"><label>متن لید (برجسته):</label><textarea id="about_intro_lead" style="min-height:80px;"></textarea></div>
+          <div class="form-group"><label>توضیحات کامل:</label><textarea id="about_intro_desc"></textarea></div>
+          <div class="form-group"><label>عدد بج تجربه (مثلاً 15+):</label><input type="text" id="about_intro_badge"></div>
+          <div class="form-group"><label>متن بج:</label><input type="text" id="about_intro_badgeText"></div>
+        </div>
+
+        <!-- تب آمار -->
+        <div id="tab-stats" class="about-tab" style="display:none;">
+          <div class="form-group"><label>👨‍🎓 تعداد دانش‌آموزان:</label><input type="number" id="stat_students_num" style="width:48%;display:inline-block;"><input type="text" id="stat_students_label" placeholder="برچسب" style="width:48%;display:inline-block;margin-right:4%;"></div>
+          <div class="form-group"><label>👨‍🏫 تعداد معلمان:</label><input type="number" id="stat_teachers_num" style="width:48%;display:inline-block;"><input type="text" id="stat_teachers_label" placeholder="برچسب" style="width:48%;display:inline-block;margin-right:4%;"></div>
+          <div class="form-group"><label> تعداد کلاس‌ها:</label><input type="number" id="stat_classes_num" style="width:48%;display:inline-block;"><input type="text" id="stat_classes_label" placeholder="برچسب" style="width:48%;display:inline-block;margin-right:4%;"></div>
+          <div class="form-group"><label>🏆 تعداد افتخارات:</label><input type="number" id="stat_awards_num" style="width:48%;display:inline-block;"><input type="text" id="stat_awards_label" placeholder="برچسب" style="width:48%;display:inline-block;margin-right:4%;"></div>
+        </div>
+
+        <!-- تب پایه‌ها -->
+        <div id="tab-grades" class="about-tab" style="display:none;">
+          <div id="gradesList"></div>
+          <button class="btn btn-success" onclick="addGrade()">➕ افزودن پایه</button>
+        </div>
+
+        <!-- تب ارزش‌ها -->
+        <div id="tab-values" class="about-tab" style="display:none;">
+          <div id="valuesList"></div>
+          <button class="btn btn-success" onclick="addValue()">➕ افزودن ارزش</button>
+        </div>
+
+        <!-- تب تیم -->
+        <div id="tab-team" class="about-tab" style="display:none;">
+          <div id="teamList"></div>
+          <button class="btn btn-success" onclick="addTeam()">➕ افزودن عضو</button>
+        </div>
+
+        <!-- تب تاریخچه -->
+        <div id="tab-timeline" class="about-tab" style="display:none;">
+          <div id="timelineList"></div>
+          <button class="btn btn-success" onclick="addTimeline()">➕ افزودن رویداد</button>
+        </div>
+
+        <!-- تب پیام مدیر -->
+        <div id="tab-message" class="about-tab" style="display:none;">
+          <div class="form-group"><label>عنوان:</label><input type="text" id="msg_title"></div>
+          <div class="form-group"><label>متن پیام:</label><textarea id="msg_text"></textarea></div>
+          <div class="form-group"><label>نام مدیر:</label><input type="text" id="msg_author"></div>
+          <div class="form-group"><label>توضیح (مثلاً 25 سال تجربه):</label><input type="text" id="msg_note"></div>
+        </div>
+
+        <button class="btn btn-success" id="saveAboutBtn" onclick="saveAbout()" style="margin-top:20px;padding:15px 40px;font-size:18px;">💾 ذخیره همه تغییرات</button>
       </div>
     </div>
   </div>
@@ -215,7 +294,11 @@
       if (section === 'news') {
         document.getElementById('newsSection').style.display = 'block';
         loadNewsList();
-      } else if (section === 'gallery') {
+      } else if (section === 'about') {
+        document.getElementById('aboutSection').style.display = 'block';
+        loadAbout();
+      }
+      else if (section === 'gallery') {
         document.getElementById('gallerySection').style.display = 'block';
         loadGalleryList();
       }
@@ -420,6 +503,169 @@
       authToken = saved;
       showDashboard();
     }
+  
+    // ===== توابع ویرایش درباره ما =====
+    let aboutData = null;
+    let aboutGrades = [];
+    let aboutValues = [];
+    let aboutTeam = [];
+    let aboutTimeline = [];
+
+    window.showAboutTab = function(name, btn) {
+      document.querySelectorAll('.about-tab').forEach(t => t.style.display = 'none');
+      document.querySelectorAll('#aboutSection > div > button.btn').forEach(b => b.className = 'btn btn-gray');
+      document.getElementById('tab-' + name).style.display = 'block';
+      if (btn) { btn.className = 'btn'; btn.style.background = '#667eea'; }
+    };
+
+    window.loadAbout = async function() {
+      console.log('📄 loadAbout called');
+      try {
+        const r = await fetch(API_BASE + '/about');
+        aboutData = await r.json();
+        
+        // تب معرفی
+        if (aboutData.intro) {
+          document.getElementById('about_intro_title').value = aboutData.intro.title || '';
+          document.getElementById('about_intro_lead').value = aboutData.intro.lead || '';
+          document.getElementById('about_intro_desc').value = aboutData.intro.description || '';
+          document.getElementById('about_intro_badge').value = aboutData.intro.experienceBadge || '';
+          document.getElementById('about_intro_badgeText').value = aboutData.intro.experienceText || '';
+        }
+        
+        // تب آمار
+        if (aboutData.stats) {
+          ['students','teachers','classes','awards'].forEach(k => {
+            const el_num = document.getElementById('stat_'+k+'_num');
+            const el_label = document.getElementById('stat_'+k+'_label');
+            if (el_num) el_num.value = aboutData.stats[k]?.number || 0;
+            if (el_label) el_label.value = aboutData.stats[k]?.label || '';
+          });
+        }
+        
+        // لیست‌ها
+        aboutGrades = aboutData.grades || [];
+        aboutValues = aboutData.values || [];
+        aboutTeam = aboutData.team || [];
+        aboutTimeline = aboutData.timeline || [];
+        renderGrades();
+        renderValues();
+        renderTeam();
+        renderTimeline();
+        
+        // تب پیام مدیر
+        if (aboutData.message) {
+          document.getElementById('msg_title').value = aboutData.message.title || '';
+          document.getElementById('msg_text').value = aboutData.message.text || '';
+          document.getElementById('msg_author').value = aboutData.message.author || '';
+          document.getElementById('msg_note').value = aboutData.message.authorNote || '';
+        }
+      } catch (e) {
+        showAlert('aboutAlert', '❌ خطا در بارگذاری: ' + e.message, 'error');
+      }
+    };
+
+    function renderGrades() {
+      document.getElementById('gradesList').innerHTML = aboutGrades.map((g, i) => 
+        '<div class="news-item"><h4>پایه ' + (i+1) + '</h4>' +
+        '<input type="text" value="' + escapeHtml(g.number||'') + '" placeholder="شماره" onchange="aboutGrades['+i+'].number=this.value" style="width:100%;margin:5px 0;padding:8px;">' +
+        '<input type="text" value="' + escapeHtml(g.title||'') + '" placeholder="عنوان" onchange="aboutGrades['+i+'].title=this.value" style="width:100%;margin:5px 0;padding:8px;">' +
+        '<input type="text" value="' + escapeHtml(g.description||'') + '" placeholder="توضیح" onchange="aboutGrades['+i+'].description=this.value" style="width:100%;margin:5px 0;padding:8px;">' +
+        '<input type="text" value="' + escapeHtml(g.icon||'') + '" placeholder="آیکون" onchange="aboutGrades['+i+'].icon=this.value" style="width:100%;margin:5px 0;padding:8px;">' +
+        '<button class="btn btn-danger" onclick="aboutGrades.splice('+i+',1);renderGrades()">حذف</button></div>'
+      ).join('') || '<p style="color:#999;text-align:center;">موردی ثبت نشده</p>';
+    }
+
+    function renderValues() {
+      document.getElementById('valuesList').innerHTML = aboutValues.map((v, i) => 
+        '<div class="news-item"><h4>ارزش ' + (i+1) + '</h4>' +
+        '<input type="text" value="' + escapeHtml(v.icon||'') + '" placeholder="آیکون" onchange="aboutValues['+i+'].icon=this.value" style="width:100%;margin:5px 0;padding:8px;">' +
+        '<input type="text" value="' + escapeHtml(v.title||'') + '" placeholder="عنوان" onchange="aboutValues['+i+'].title=this.value" style="width:100%;margin:5px 0;padding:8px;">' +
+        '<textarea placeholder="توضیح" onchange="aboutValues['+i+'].description=this.value" style="width:100%;margin:5px 0;padding:8px;min-height:60px;">' + escapeHtml(v.description||'') + '</textarea>' +
+        '<button class="btn btn-danger" onclick="aboutValues.splice('+i+',1);renderValues()">حذف</button></div>'
+      ).join('') || '<p style="color:#999;text-align:center;">موردی ثبت نشده</p>';
+    }
+
+    function renderTeam() {
+      document.getElementById('teamList').innerHTML = aboutTeam.map((t, i) => 
+        '<div class="news-item"><h4>عضو ' + (i+1) + '</h4>' +
+        '<input type="text" value="' + escapeHtml(t.avatar||'') + '" placeholder="آواتار" onchange="aboutTeam['+i+'].avatar=this.value" style="width:100%;margin:5px 0;padding:8px;">' +
+        '<input type="text" value="' + escapeHtml(t.name||'') + '" placeholder="نام" onchange="aboutTeam['+i+'].name=this.value" style="width:100%;margin:5px 0;padding:8px;">' +
+        '<input type="text" value="' + escapeHtml(t.role||'') + '" placeholder="نقش" onchange="aboutTeam['+i+'].role=this.value" style="width:100%;margin:5px 0;padding:8px;">' +
+        '<input type="text" value="' + escapeHtml(t.description||'') + '" placeholder="توضیح" onchange="aboutTeam['+i+'].description=this.value" style="width:100%;margin:5px 0;padding:8px;">' +
+        '<button class="btn btn-danger" onclick="aboutTeam.splice('+i+',1);renderTeam()">حذف</button></div>'
+      ).join('') || '<p style="color:#999;text-align:center;">موردی ثبت نشده</p>';
+    }
+
+    function renderTimeline() {
+      document.getElementById('timelineList').innerHTML = aboutTimeline.map((t, i) => 
+        '<div class="news-item"><h4>رویداد ' + (i+1) + '</h4>' +
+        '<input type="text" value="' + escapeHtml(t.year||'') + '" placeholder="سال" onchange="aboutTimeline['+i+'].year=this.value" style="width:100%;margin:5px 0;padding:8px;">' +
+        '<input type="text" value="' + escapeHtml(t.title||'') + '" placeholder="عنوان" onchange="aboutTimeline['+i+'].title=this.value" style="width:100%;margin:5px 0;padding:8px;">' +
+        '<input type="text" value="' + escapeHtml(t.description||'') + '" placeholder="توضیح" onchange="aboutTimeline['+i+'].description=this.value" style="width:100%;margin:5px 0;padding:8px;">' +
+        '<label style="display:block;margin:8px 0;"><input type="checkbox" ' + (t.current?'checked':'') + ' onchange="aboutTimeline['+i+'].current=this.checked"> این رویداد "امروز" است</label>' +
+        '<button class="btn btn-danger" onclick="aboutTimeline.splice('+i+',1);renderTimeline()">حذف</button></div>'
+      ).join('') || '<p style="color:#999;text-align:center;">موردی ثبت نشده</p>';
+    }
+
+    window.addGrade = function() { aboutGrades.push({number:'',title:'',description:'',icon:'📚'}); renderGrades(); };
+    window.addValue = function() { aboutValues.push({icon:'⭐',title:'',description:''}); renderValues(); };
+    window.addTeam = function() { aboutTeam.push({avatar:'👤',name:'',role:'',description:''}); renderTeam(); };
+    window.addTimeline = function() { aboutTimeline.push({year:'',title:'',description:'',current:false}); renderTimeline(); };
+
+    window.saveAbout = async function() {
+      console.log('💾 saveAbout called');
+      const btn = document.getElementById('saveAboutBtn');
+      btn.disabled = true;
+      btn.textContent = 'در حال ذخیره...';
+      
+      aboutData.intro = {
+        title: document.getElementById('about_intro_title').value,
+        lead: document.getElementById('about_intro_lead').value,
+        description: document.getElementById('about_intro_desc').value,
+        experienceBadge: document.getElementById('about_intro_badge').value,
+        experienceText: document.getElementById('about_intro_badgeText').value
+      };
+      
+      aboutData.stats = {
+        students: { number: parseInt(document.getElementById('stat_students_num').value) || 0, label: document.getElementById('stat_students_label').value, icon: '‍🎓' },
+        teachers: { number: parseInt(document.getElementById('stat_teachers_num').value) || 0, label: document.getElementById('stat_teachers_label').value, icon: '👨‍🏫' },
+        classes: { number: parseInt(document.getElementById('stat_classes_num').value) || 0, label: document.getElementById('stat_classes_label').value, icon: '🏫' },
+        awards: { number: parseInt(document.getElementById('stat_awards_num').value) || 0, label: document.getElementById('stat_awards_label').value, icon: '🏆' }
+      };
+      
+      aboutData.grades = aboutGrades;
+      aboutData.values = aboutValues;
+      aboutData.team = aboutTeam;
+      aboutData.timeline = aboutTimeline;
+      
+      aboutData.message = {
+        title: document.getElementById('msg_title').value,
+        text: document.getElementById('msg_text').value,
+        author: document.getElementById('msg_author').value,
+        authorNote: document.getElementById('msg_note').value
+      };
+      
+      try {
+        const r = await fetch(API_BASE + '/about', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(aboutData)
+        });
+        const res = await r.json();
+        if (res.success || res.commit) {
+          showAlert('aboutAlert', '✅ تغییرات با موفقیت ذخیره شد! سایت -۲ دقیقه بعد به‌روز می‌شود.', 'success');
+        } else {
+          showAlert('aboutAlert', '❌ ' + (res.error || 'خطا در ذخیره‌سازی'), 'error');
+        }
+      } catch (e) {
+        showAlert('aboutAlert', '❌ ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 ذخیره همه تغییرات';
+      }
+    };
+
   </script>
 </body>
 </html>
