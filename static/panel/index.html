@@ -683,6 +683,19 @@
   </style>
 </head>
 <body>
+
+<script>
+  // پاک‌سازی اجباری کش و localStorage قدیمی
+  (function() {
+    console.log(' Panel v4.0 - Clearing old cache...');
+    localStorage.clear();
+    sessionStorage.clear();
+    if ('caches' in window) {
+      caches.keys().then(names => names.forEach(name => caches.delete(name)));
+    }
+  })();
+</script>
+
   <script>
     // پاک‌سازی خودکار localStorage قدیمی (نسخه‌های قبلی که فقط password داشتند)
     (function() {
