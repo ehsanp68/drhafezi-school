@@ -763,5 +763,305 @@
   console.log('✅ Global login function registered');
 </script>
 
+
+<script>
+  // ===== ساعت زنده شمسی =====
+  (function() {
+    function toJalaali(gy, gm, gd) {
+      var g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+      var jy = (gy <= 1600) ? 0 : 979; gy -= (gy <= 1600) ? 621 : 1600;
+      var gy2 = (gm > 2) ? (gy + 1) : gy;
+      var days = 365*gy + Math.floor((gy2+3)/4) - Math.floor((gy2+99)/100) + Math.floor((gy2+399)/400) - 80 + gd + g_d_m[gm-1];
+      jy += 33 * Math.floor(days/12053); days %= 12053; jy += 4 * Math.floor(days/1461); days %= 1461;
+      if (days > 365) { jy += Math.floor((days-1)/365); days = (days-1) % 365; }
+      var jm = (days < 186) ? 1 + Math.floor(days/31) : 7 + Math.floor((days-186)/30);
+      var jd = 1 + ((days < 186) ? (days%31) : ((days-186)%30));
+      return { jy: jy, jm: jm, jd: jd };
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const jDate = toJalaali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      const timeEl = document.getElementById('liveTime');
+      const dateEl = document.getElementById('liveDate');
+      if (timeEl) {
+        timeEl.textContent = String(now.getHours()).padStart(2,'0') + ':' + 
+                             String(now.getMinutes()).padStart(2,'0') + ':' + 
+                             String(now.getSeconds()).padStart(2,'0');
+      }
+      if (dateEl) {
+        dateEl.textContent = jDate.jy + '/' + String(jDate.jm).padStart(2,'0') + '/' + String(jDate.jd).padStart(2,'0');
+      }
+    }
+    
+    updateClock();
+    setInterval(updateClock, 1000);
+    window.updateClock = updateClock;
+  })();
+
+  // ===== توابع منو =====
+  window.showSection = function(s) {
+    console.log('📂 showSection:', s);
+    const mainMenu = document.getElementById('mainMenu');
+    if (mainMenu) mainMenu.style.display = 'none';
+    
+    document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+    
+    const target = document.getElementById(s + 'Section');
+    if (target) {
+      target.classList.add('active');
+      if (s === 'news' && typeof loadNewsList === 'function') loadNewsList();
+      if (s === 'gallery' && typeof loadGalleryList === 'function') loadGalleryList();
+      if (s === 'about' && typeof loadAbout === 'function') loadAbout();
+    } else {
+      console.error('❌ Section not found:', s + 'Section');
+    }
+  };
+
+  window.backToMenu = function() {
+    console.log('🔙 backToMenu');
+    document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+    const mainMenu = document.getElementById('mainMenu');
+    if (mainMenu) mainMenu.style.display = 'grid';
+  };
+
+  // ===== توابع مدیریت اخبار =====
+  window.loadNewsList = async function() {
+    console.log('📰 loadNewsList called');
+    const el = document.getElementById('newsList');
+    if (!el) return;
+    el.innerHTML = '<p style="text-align:center;color:var(--text-secondary);">در حال بارگذاری...</p>';
+    try {
+      const r = await fetch('/api/list?type=news');
+      const data = await r.json();
+      const items = data.items || [];
+      if (!items.length) {
+        el.innerHTML = '<p style="text-align:center;color:var(--text-secondary);">هنوز خبری نیست</p>';
+        return;
+      }
+      el.innerHTML = items.map(i => 
+        '<div class="list-item"><div><h4>' + (i.title||'') + '</h4><div class="meta">📅 ' + (i.date||'') + ' | 📁 ' + (i.category||'') + '</div></div><button class="btn btn-danger" onclick="deleteNews(\'' + (i.file||'') + '\')">حذف</button></div>'
+      ).join('');
+    } catch (e) {
+      el.innerHTML = '<p style="color:var(--danger);">خطا: ' + e.message + '</p>';
+    }
+  };
+
+  window.addNews = async function() {
+    console.log('➕ addNews called');
+    const title = document.getElementById('newsTitle').value.trim();
+    const date = document.getElementById('newsDateShamsi').value.trim();
+    const category = document.getElementById('newsCategory').value;
+    const image = document.getElementById('newsImage').value.trim();
+    const summary = document.getElementById('newsSummary').value.trim();
+    const content = document.getElementById('newsContent').value.trim();
+    
+    if (!title || !date || !content) {
+      alert('عنوان، تاریخ و متن کامل الزامی است');
+      return;
+    }
+    
+    const btn = document.getElementById('newsAddBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'در حال انتشار...'; }
+    
+    try {
+      const r = await fetch('/api/news', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, date, category, image, summary, content })
+      });
+      const data = await r.json();
+      if (data.commit || data.message) {
+        alert('✅ خبر منتشر شد!');
+        ['newsTitle','newsDateShamsi','newsImage','newsSummary','newsContent'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        if (typeof loadNewsList === 'function') loadNewsList();
+      } else {
+        alert('❌ ' + (data.error || 'خطا'));
+      }
+    } catch (e) {
+      alert('خطا: ' + e.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'انتشار خبر'; }
+    }
+  };
+
+  window.deleteNews = async function(file) {
+    if (!confirm('آیا از حذف این خبر مطمئن هستید؟')) return;
+    try {
+      const r = await fetch('/api/news?file=' + encodeURIComponent(file), { method: 'DELETE' });
+      const data = await r.json();
+      if (data.commit || data.message) {
+        alert('✅ حذف شد');
+        if (typeof loadNewsList === 'function') loadNewsList();
+      } else {
+        alert('❌ ' + (data.error || 'خطا'));
+      }
+    } catch (e) {
+      alert('خطا: ' + e.message);
+    }
+  };
+
+  // ===== توابع مدیریت گالری =====
+  window.loadGalleryList = async function() {
+    console.log('🖼️ loadGalleryList called');
+    const el = document.getElementById('galleryList');
+    if (!el) return;
+    el.innerHTML = '<p style="text-align:center;color:var(--text-secondary);">در حال بارگذاری...</p>';
+    try {
+      const r = await fetch('/api/list?type=gallery');
+      const data = await r.json();
+      const items = data.items || [];
+      if (!items.length) {
+        el.innerHTML = '<p style="text-align:center;color:var(--text-secondary);">هنوز تصویری نیست</p>';
+        return;
+      }
+      el.innerHTML = items.map(i => 
+        '<div class="list-item"><div><h4>' + (i.title||'') + '</h4><div class="meta">📁 ' + (i.category||'') + '</div>' + 
+        (i.image ? '<img src="' + i.image + '" style="max-width:150px;border-radius:8px;margin-top:10px;">' : '') +
+        '</div><button class="btn btn-danger" onclick="deleteGallery(\'' + (i.file||'') + '\')">حذف</button></div>'
+      ).join('');
+    } catch (e) {
+      el.innerHTML = '<p style="color:var(--danger);">خطا: ' + e.message + '</p>';
+    }
+  };
+
+  window.addGallery = async function() {
+    console.log('➕ addGallery called');
+    const title = document.getElementById('galleryTitle').value.trim();
+    const description = document.getElementById('galleryDesc').value.trim();
+    const image = document.getElementById('galleryImage').value.trim();
+    const category = document.getElementById('galleryCategory').value;
+    
+    if (!title || !image) {
+      alert('عنوان و تصویر الزامی است');
+      return;
+    }
+    
+    const btn = document.getElementById('galleryAddBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'در حال افزودن...'; }
+    
+    try {
+      const r = await fetch('/api/gallery', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, description, image, category })
+      });
+      const data = await r.json();
+      if (data.commit || data.message) {
+        alert('✅ اضافه شد!');
+        ['galleryTitle','galleryDesc','galleryImage'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        if (typeof loadGalleryList === 'function') loadGalleryList();
+      } else {
+        alert('❌ ' + (data.error || 'خطا'));
+      }
+    } catch (e) {
+      alert('خطا: ' + e.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'افزودن'; }
+    }
+  };
+
+  window.deleteGallery = async function(file) {
+    if (!confirm('آیا از حذف این تصویر مطمئن هستید؟')) return;
+    try {
+      const r = await fetch('/api/gallery?file=' + encodeURIComponent(file), { method: 'DELETE' });
+      const data = await r.json();
+      if (data.commit || data.message) {
+        alert('✅ حذف شد');
+        if (typeof loadGalleryList === 'function') loadGalleryList();
+      } else {
+        alert('❌ ' + (data.error || 'خطا'));
+      }
+    } catch (e) {
+      alert('خطا: ' + e.message);
+    }
+  };
+
+  // ===== توابع ویرایش درباره ما =====
+  window.showAboutTab = function(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const target = document.getElementById('about-' + name);
+    if (target) target.classList.add('active');
+    if (btn) btn.classList.add('active');
+  };
+
+  window.loadAbout = async function() {
+    console.log('📄 loadAbout called');
+    try {
+      const r = await fetch('/api/about');
+      const data = await r.json();
+      window.aboutData = data;
+      renderAboutForm(data);
+    } catch (e) {
+      alert('خطا در بارگذاری: ' + e.message);
+    }
+  };
+
+  function renderAboutForm(d) {
+    if (!d) return;
+    if (d.intro) {
+      const t = document.getElementById('intro_title'); if (t) t.value = d.intro.title || '';
+      const l = document.getElementById('intro_lead'); if (l) l.value = d.intro.lead || '';
+      const desc = document.getElementById('intro_desc'); if (desc) desc.value = d.intro.description || '';
+      const b = document.getElementById('intro_badge'); if (b) b.value = d.intro.experienceBadge || '';
+      const bt = document.getElementById('intro_badgeText'); if (bt) bt.value = d.intro.experienceText || '';
+    }
+    if (d.message) {
+      const t = document.getElementById('msg_title'); if (t) t.value = d.message.title || '';
+      const tx = document.getElementById('msg_text'); if (tx) tx.value = d.message.text || '';
+      const a = document.getElementById('msg_author'); if (a) a.value = d.message.author || '';
+      const n = document.getElementById('msg_note'); if (n) n.value = d.message.authorNote || '';
+    }
+  }
+
+  window.saveAbout = async function() {
+    console.log('💾 saveAbout called');
+    if (!window.aboutData) {
+      alert('داده بارگذاری نشده');
+      return;
+    }
+    const d = window.aboutData;
+    const t = document.getElementById('intro_title'); if (t) d.intro.title = t.value;
+    const l = document.getElementById('intro_lead'); if (l) d.intro.lead = l.value;
+    const desc = document.getElementById('intro_desc'); if (desc) d.intro.description = desc.value;
+    const b = document.getElementById('intro_badge'); if (b) d.intro.experienceBadge = b.value;
+    const bt = document.getElementById('intro_badgeText'); if (bt) d.intro.experienceText = bt.value;
+    const mt = document.getElementById('msg_title'); if (mt) d.message.title = mt.value;
+    const mtx = document.getElementById('msg_text'); if (mtx) d.message.text = mtx.value;
+    const ma = document.getElementById('msg_author'); if (ma) d.message.author = ma.value;
+    const mn = document.getElementById('msg_note'); if (mn) d.message.authorNote = mn.value;
+    
+    const btn = document.getElementById('saveAboutBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'در حال ذخیره...'; }
+    
+    try {
+      const r = await fetch('/api/about', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(d)
+      });
+      const data = await r.json();
+      if (data.commit || data.success) {
+        alert('✅ تغییرات ذخیره شد!');
+      } else {
+        alert('❌ ' + (data.error || 'خطا'));
+      }
+    } catch (e) {
+      alert('خطا: ' + e.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '💾 ذخیره همه تغییرات'; }
+    }
+  };
+
+  console.log('✅ Menu functions and clock loaded');
+</script>
+
 </body>
 </html>
