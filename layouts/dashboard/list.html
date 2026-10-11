@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پنل مدیریت - دبستان دکتر حافظی</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .login-box { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-width: 500px; margin: 50px auto; text-align: center; }
+    .login-box h2 { color: #667eea; margin-bottom: 20px; }
+    .login-box input { width: 100%; padding: 15px; margin: 10px 0; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 16px; text-align: center; }
+    .login-box button { width: 100%; padding: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-size: 18px; cursor: pointer; margin-top: 10px; }
+    .login-box button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); }
+    .dashboard { display: none; }
+    .header { background: white; padding: 20px; border-radius: 15px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center; }
+    .header h1 { color: #667eea; font-size: 28px; margin-bottom: 10px; }
+    .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 20px; }
+    .menu-item { background: white; padding: 30px; border-radius: 15px; text-align: center; cursor: pointer; transition: all 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    .menu-item:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+    .menu-item .icon { font-size: 48px; margin-bottom: 15px; }
+    .menu-item h3 { color: #333; font-size: 20px; }
+    .content-area { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); display: none; }
+    .content-area h2 { color: #667eea; margin-bottom: 20px; border-bottom: 3px solid #667eea; padding-bottom: 10px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; color: #333; font-weight: bold; }
+    .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 16px; font-family: Tahoma; }
+    .form-group textarea { min-height: 200px; resize: vertical; }
+    .btn { padding: 12px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-size: 16px; cursor: pointer; margin: 5px; }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); }
+    .btn-danger { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    .btn-success { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+    .news-list { margin-top: 20px; }
+    .news-item { background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 15px; border-right: 4px solid #667eea; }
+    .news-item h4 { color: #333; margin-bottom: 10px; }
+    .news-item p { color: #666; font-size: 14px; }
+    .back-btn { background: #6c757d; margin-bottom: 20px; }
+    .alert { padding: 15px; border-radius: 10px; margin-bottom: 20px; display: none; }
+    .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="loginPage" class="login-box">
+      <h2>🔐 ورود به پنل مدیریت</h2>
+      <p style="color: #666; margin-bottom: 20px;">دبستان پسرانه دکتر حافظی</p>
+      <input type="text" id="username" placeholder="نام کاربری">
+      <input type="password" id="password" placeholder="رمز عبور">
+      <button onclick="login()">ورود</button>
+      <p id="loginError" style="color: red; margin-top: 10px; display: none;"></p>
+    </div>
+    
+    <div id="dashboard" class="dashboard">
+      <div class="header">
+        <h1>👨‍💼 پنل مدیریت دبستان دکتر حافظی</h1>
+        <p>خوش آمدید!</p>
+      </div>
+      <div class="menu">
+        <div class="menu-item" onclick="showSection('news')"><div class="icon">📰</div><h3>مدیریت اخبار</h3></div>
+        <div class="menu-item" onclick="showSection('gallery')"><div class="icon">🖼️</div><h3>مدیریت گالری</h3></div>
+        <div class="menu-item" onclick="logout()"><div class="icon">🚪</div><h3>خروج</h3></div>
+      </div>
+      
+      <div id="newsSection" class="content-area">
+        <button class="btn back-btn" onclick="showDashboard()">← بازگشت</button>
+        <h2>📰 مدیریت اخبار</h2>
+        <div id="alertBox" class="alert"></div>
+        <div class="form-group"><label>عنوان:</label><input type="text" id="newsTitle"></div>
+        <div class="form-group"><label>تاریخ:</label><input type="date" id="newsDate"></div>
+        <div class="form-group"><label>دسته‌بندی:</label><select id="newsCategory"><option>آموزشی</option><option>ورزشی</option><option>فرهنگی</option><option>اردوها</option></select></div>
+        <div class="form-group"><label>تصویر (URL):</label><input type="text" id="newsImage"></div>
+        <div class="form-group"><label>خلاصه:</label><textarea id="newsSummary"></textarea></div>
+        <div class="form-group"><label>متن کامل:</label><textarea id="newsContent"></textarea></div>
+        <button class="btn btn-success" onclick="addNews()">✅ انتشار</button>
+        <h3 style="margin: 30px 0 10px;">📋 لیست اخبار</h3>
+        <div id="newsList" class="news-list"></div>
+      </div>
+      
+      <div id="gallerySection" class="content-area">
+        <button class="btn back-btn" onclick="showDashboard()">← بازگشت</button>
+        <h2>🖼️ مدیریت گالری</h2>
+        <div class="form-group"><label>عنوان:</label><input type="text" id="galleryTitle"></div>
+        <div class="form-group"><label>توضیح:</label><input type="text" id="galleryDesc"></div>
+        <div class="form-group"><label>تصویر (URL):</label><input type="text" id="galleryImage"></div>
+        <div class="form-group"><label>دسته‌بندی:</label><select id="galleryCategory"><option>کلاس‌ها</option><option>رویدادها</option><option>فعالیت‌ها</option></select></div>
+        <button class="btn btn-success" onclick="addGallery()">✅ افزودن</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_USERNAME = 'admin';
+    const ADMIN_PASSWORD = 'drhafezi1405';
+    
+    function login() {
+      const u = document.getElementById('username').value;
+      const p = document.getElementById('password').value;
+      if (u === ADMIN_USERNAME && p === ADMIN_PASSWORD) {
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'block';
+        localStorage.setItem('loggedIn', 'true');
+      } else {
+        document.getElementById('loginError').textContent = '❌ نام کاربری یا رمز عبور اشتباه است!';
+        document.getElementById('loginError').style.display = 'block';
+      }
+    }
+    
+    function logout() { 
+      localStorage.removeItem('loggedIn'); 
+      location.reload(); 
+    }
+    
+    function showDashboard() {
+      document.getElementById('newsSection').style.display = 'none';
+      document.getElementById('gallerySection').style.display = 'none';
+      document.querySelector('.menu').style.display = 'grid';
+      document.querySelector('.header').style.display = 'block';
+    }
+    
+    function showSection(section) {
+      document.querySelector('.menu').style.display = 'none';
+      document.querySelector('.header').style.display = 'none';
+      if (section === 'news') { document.getElementById('newsSection').style.display = 'block'; loadNews(); }
+      else if (section === 'gallery') { document.getElementById('gallerySection').style.display = 'block'; }
+    }
+    
+    function showAlert(msg, type) {
+      const box = document.getElementById('alertBox');
+      box.textContent = msg; box.className = 'alert alert-' + type; box.style.display = 'block';
+      setTimeout(() => box.style.display = 'none', 3000);
+    }
+    
+    function addNews() {
+      const title = document.getElementById('newsTitle').value;
+      const date = document.getElementById('newsDate').value;
+      const category = document.getElementById('newsCategory').value;
+      const image = document.getElementById('newsImage').value;
+      const summary = document.getElementById('newsSummary').value;
+      const content = document.getElementById('newsContent').value;
+      
+      if (!title || !date || !content) { showAlert('❌ فیلدهای ضروری را پر کنید!', 'error'); return; }
+      
+      let news = JSON.parse(localStorage.getItem('news') || '[]');
+      news.push({ title, date, category, image, summary, content });
+      localStorage.setItem('news', JSON.stringify(news));
+      
+      showAlert('✅ خبر اضافه شد!', 'success');
+      ['newsTitle','newsDate','newsImage','newsSummary','newsContent'].forEach(id => document.getElementById(id).value = '');
+      loadNews();
+    }
+    
+    function loadNews() {
+      const list = document.getElementById('newsList');
+      const news = JSON.parse(localStorage.getItem('news') || '[]');
+      if (news.length === 0) { list.innerHTML = '<p style="text-align:center;color:#999;">هنوز خبری نیست</p>'; return; }
+      list.innerHTML = news.map((item, i) => `<div class="news-item"><h4>${item.title}</h4><p>${item.date} | ${item.category}</p><p>${item.summary}</p><button class="btn btn-danger" onclick="deleteNews(${i})">🗑️ حذف</button></div>`).join('');
+    }
+    
+    function deleteNews(i) {
+      if (confirm('حذف شود؟')) {
+        let news = JSON.parse(localStorage.getItem('news') || '[]');
+        news.splice(i, 1); localStorage.setItem('news', JSON.stringify(news)); loadNews();
+      }
+    }
+    
+    function addGallery() {
+      const title = document.getElementById('galleryTitle').value;
+      const image = document.getElementById('galleryImage').value;
+      if (!title || !image) { alert('❌ عنوان و تصویر را وارد کنید!'); return; }
+      let gallery = JSON.parse(localStorage.getItem('gallery') || '[]');
+      gallery.push({ title, desc: document.getElementById('galleryDesc').value, image, category: document.getElementById('galleryCategory').value });
+      localStorage.setItem('gallery', JSON.stringify(gallery));
+      alert('✅ اضافه شد!');
+      ['galleryTitle','galleryDesc','galleryImage'].forEach(id => document.getElementById(id).value = '');
+    }
+    
+    if (localStorage.getItem('loggedIn') === 'true') {
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
