@@ -963,30 +963,33 @@
 
     // ===== Login =====
     async function login() {
-      const username = document.getElementById('username').value.trim() || 'admin';
       const password = document.getElementById('password').value;
       const btn = document.getElementById('loginBtn');
       if (!password) return showLoginError('رمز عبور را وارد کنید');
+      
       btn.disabled = true;
       btn.textContent = 'در حال ورود...';
+      
       try {
-        const r = await fetch(API_BASE + '/auth', {
+        const response = await fetch('/api/auth', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password })
+          body: JSON.stringify({ password: password })
         });
-        const d = await r.json();
-        if (d.success) {
+        
+        const data = await response.json();
+        
+        if (data.success) {
           authToken = password;
-          currentUser = d.user;
+          currentUser = data.user || { username: 'admin', name: 'مدیر', role: 'admin' };
           localStorage.setItem('panelAuth', password);
-          localStorage.setItem('currentUser', JSON.stringify(d.user));
+          localStorage.setItem('currentUser', JSON.stringify(currentUser));
           showDashboard();
         } else {
-          showLoginError(d.error || 'رمز اشتباه است');
+          showLoginError(data.error || 'رمز اشتباه است');
         }
-      } catch (e) {
-        showLoginError('خطا در ارتباط');
+      } catch (error) {
+        showLoginError('خطا: ' + error.message);
       } finally {
         btn.disabled = false;
         btn.textContent = 'ورود';
