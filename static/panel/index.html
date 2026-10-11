@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پنل مدیریت - دبستان دکتر حافظی</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .login-box { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-width: 500px; margin: 50px auto; text-align: center; }
+    .login-box h2 { color: #667eea; margin-bottom: 20px; }
+    .login-box input { width: 100%; padding: 15px; margin: 10px 0; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 16px; text-align: center; font-family: Tahoma; }
+    .login-box button { width: 100%; padding: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-size: 18px; cursor: pointer; margin-top: 10px; font-family: Tahoma; }
+    .login-box button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .login-box button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); }
+    .dashboard { display: none; }
+    .header { background: white; padding: 20px; border-radius: 15px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center; display: flex; justify-content: space-between; align-items: center; }
+    .header h1 { color: #667eea; font-size: 24px; }
+    .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 20px; }
+    .menu-item { background: white; padding: 30px; border-radius: 15px; text-align: center; cursor: pointer; transition: all 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    .menu-item:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+    .menu-item .icon { font-size: 48px; margin-bottom: 15px; }
+    .menu-item h3 { color: #333; font-size: 20px; }
+    .content-area { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); display: none; }
+    .content-area h2 { color: #667eea; margin-bottom: 20px; border-bottom: 3px solid #667eea; padding-bottom: 10px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; color: #333; font-weight: bold; }
+    .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 16px; font-family: Tahoma; }
+    .form-group textarea { min-height: 200px; resize: vertical; }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #667eea; }
+    .btn { padding: 12px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-size: 16px; cursor: pointer; margin: 5px; font-family: Tahoma; }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-danger { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    .btn-success { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+    .btn-gray { background: #6c757d; }
+    .news-list { margin-top: 20px; }
+    .news-item { background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 15px; border-right: 4px solid #667eea; }
+    .news-item h4 { color: #333; margin-bottom: 10px; font-size: 18px; }
+    .news-item p { color: #666; font-size: 14px; margin-bottom: 5px; }
+    .news-item .meta { color: #999; font-size: 12px; margin-bottom: 10px; }
+    .back-btn { background: #6c757d; margin-bottom: 20px; }
+    .alert { padding: 15px; border-radius: 10px; margin-bottom: 20px; display: none; font-family: Tahoma; }
+    .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .alert-info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    .loading { text-align: center; padding: 20px; color: #666; }
+    .status-badge { display: inline-block; padding: 4px 10px; border-radius: 10px; font-size: 12px; margin-right: 10px; }
+    .status-success { background: #d4edda; color: #155724; }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .notice { background: #fff3cd; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-right: 4px solid #ffc107; }
+    @media (max-width: 768px) { 
+      .menu { grid-template-columns: 1fr; } 
+      .login-box { margin: 20px auto; padding: 30px 20px; }
+      .header { flex-direction: column; gap: 10px; }
+      .header h1 { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- صفحه ورود -->
+    <div id="loginPage" class="login-box">
+      <h2>🔐 ورود به پنل مدیریت</h2>
+      <p style="color: #666; margin-bottom: 20px;">دبستان پسرانه دکتر حافظی</p>
+      <input type="password" id="password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter')login()">
+      <button id="loginBtn" onclick="login()">ورود</button>
+      <p id="loginError" style="color: red; margin-top: 10px; display: none;"></p>
+    </div>
+
+    <!-- داشبورد اصلی -->
+    <div id="dashboard" class="dashboard">
+      <div class="header">
+        <h1>👨‍💼 پنل مدیریت دبستان دکتر حافظی</h1>
+        <button class="btn btn-gray" onclick="logout()">🚪 خروج</button>
+      </div>
+
+      <div id="mainMenu" class="menu">
+        <div class="menu-item" onclick="showSection('news')">
+          <div class="icon">📰</div>
+          <h3>مدیریت اخبار</h3>
+        </div>
+        <div class="menu-item" onclick="showSection('gallery')">
+          <div class="icon">🖼️</div>
+          <h3>مدیریت گالری</h3>
+        </div>
+      </div>
+
+      <!-- بخش اخبار -->
+      <div id="newsSection" class="content-area">
+        <button class="btn btn-gray" onclick="backToMenu()">← بازگشت به منو</button>
+        <h2>📰 مدیریت اخبار و رویدادها</h2>
+        
+        <div class="notice">
+          <strong>توجه:</strong> بعد از افزودن یا حذف خبر، سایت حدود ۱ تا ۲ دقیقه بعد به‌روزرسانی می‌شود (زمانی که Cloudflare تغییرات را اعمال کند).
+        </div>
+
+        <div id="newsAlert" class="alert"></div>
+
+        <h3 style="margin: 20px 0 10px; color: #667eea;">➕ افزودن خبر جدید</h3>
+        <div class="form-group"><label>عنوان خبر: *</label><input type="text" id="newsTitle" placeholder="مثلاً: برگزاری جشن یلدا"></div>
+        <div class="form-group"><label>تاریخ: *</label><input type="date" id="newsDate"></div>
+        <div class="form-group">
+          <label>دسته‌بندی: *</label>
+          <select id="newsCategory">
+            <option value="آموزشی">آموزشی</option>
+            <option value="ورزشی">ورزشی</option>
+            <option value="فرهنگی">فرهنگی</option>
+            <option value="اردوها">اردوها</option>
+          </select>
+        </div>
+        <div class="form-group"><label>لینک تصویر (URL):</label><input type="text" id="newsImage" placeholder="https://example.com/image.jpg"></div>
+        <div class="form-group"><label>خلاصه خبر (۲-۳ خط):</label><textarea id="newsSummary" style="min-height: 80px;"></textarea></div>
+        <div class="form-group"><label>متن کامل خبر: *</label><textarea id="newsContent"></textarea></div>
+        <button class="btn btn-success" id="newsAddBtn" onclick="addNews()">✅ انتشار خبر</button>
+
+        <h3 style="margin: 30px 0 10px; color: #667eea;">📋 لیست اخبار موجود</h3>
+        <div id="newsList" class="news-list"><div class="loading">در حال بارگذاری...</div></div>
+      </div>
+
+      <!-- بخش گالری -->
+      <div id="gallerySection" class="content-area">
+        <button class="btn btn-gray" onclick="backToMenu()">← بازگشت به منو</button>
+        <h2>🖼️ مدیریت گالری تصاویر</h2>
+        
+        <div class="notice">
+          <strong>توجه:</strong> بعد از افزودن یا حذف تصویر، سایت حدود ۱ تا ۲ دقیقه بعد به‌روزرسانی می‌شود.
+        </div>
+
+        <div id="galleryAlert" class="alert"></div>
+
+        <h3 style="margin: 20px 0 10px; color: #667eea;">➕ افزودن تصویر جدید</h3>
+        <div class="form-group"><label>عنوان تصویر: *</label><input type="text" id="galleryTitle"></div>
+        <div class="form-group"><label>توضیح کوتاه:</label><input type="text" id="galleryDesc"></div>
+        <div class="form-group"><label>لینک تصویر (URL): *</label><input type="text" id="galleryImage" placeholder="https://example.com/image.jpg"></div>
+        <div class="form-group">
+          <label>دسته‌بندی: *</label>
+          <select id="galleryCategory">
+            <option value="کلاس‌ها">کلاس‌ها</option>
+            <option value="رویدادها">رویدادها</option>
+            <option value="فعالیت‌ها">فعالیت‌ها</option>
+          </select>
+        </div>
+        <button class="btn btn-success" id="galleryAddBtn" onclick="addGallery()">✅ افزودن به گالری</button>
+
+        <h3 style="margin: 30px 0 10px; color: #667eea;">🖼️ لیست تصاویر موجود</h3>
+        <div id="galleryList" class="news-list"><div class="loading">در حال بارگذاری...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '/api';
+    let authToken = null;
+
+    function showLoginError(msg) {
+      const el = document.getElementById('loginError');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    async function login() {
+      const password = document.getElementById('password').value;
+      const btn = document.getElementById('loginBtn');
+      if (!password) { showLoginError('❌ لطفاً رمز عبور را وارد کنید'); return; }
+      
+      btn.disabled = true;
+      btn.textContent = 'در حال ورود...';
+      
+      try {
+        const resp = await fetch(API_BASE + '/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        const data = await resp.json();
+        
+        if (data.success) {
+          authToken = password;
+          localStorage.setItem('panelAuth', password);
+          showDashboard();
+        } else {
+          showLoginError('❌ ' + (data.error || 'رمز عبور اشتباه است'));
+        }
+      } catch (e) {
+        showLoginError('❌ خطا در ارتباط با سرور');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ورود';
+      }
+    }
+
+    function showDashboard() {
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+    }
+
+    function logout() {
+      localStorage.removeItem('panelAuth');
+      authToken = null;
+      location.reload();
+    }
+
+    function backToMenu() {
+      document.getElementById('newsSection').style.display = 'none';
+      document.getElementById('gallerySection').style.display = 'none';
+      document.getElementById('mainMenu').style.display = 'grid';
+    }
+
+    function showSection(section) {
+      document.getElementById('mainMenu').style.display = 'none';
+      if (section === 'news') {
+        document.getElementById('newsSection').style.display = 'block';
+        loadNewsList();
+      } else if (section === 'gallery') {
+        document.getElementById('gallerySection').style.display = 'block';
+        loadGalleryList();
+      }
+    }
+
+    function showAlert(id, msg, type) {
+      const box = document.getElementById(id);
+      box.textContent = msg;
+      box.className = 'alert alert-' + type;
+      box.style.display = 'block';
+      setTimeout(() => box.style.display = 'none', 5000);
+    }
+
+    async function apiCall(endpoint, method = 'GET', body = null) {
+      const opts = {
+        method: method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + authToken
+        }
+      };
+      if (body) opts.body = JSON.stringify(body);
+      const resp = await fetch(API_BASE + endpoint, opts);
+      return await resp.json();
+    }
+
+    async function addNews() {
+      const data = {
+        title: document.getElementById('newsTitle').value.trim(),
+        date: document.getElementById('newsDate').value,
+        category: document.getElementById('newsCategory').value,
+        image: document.getElementById('newsImage').value.trim(),
+        summary: document.getElementById('newsSummary').value.trim(),
+        content: document.getElementById('newsContent').value.trim()
+      };
+      
+      if (!data.title || !data.date || !data.content) {
+        showAlert('newsAlert', '❌ لطفاً عنوان، تاریخ و متن خبر را وارد کنید', 'error');
+        return;
+      }
+      
+      const btn = document.getElementById('newsAddBtn');
+      btn.disabled = true;
+      btn.textContent = 'در حال انتشار...';
+      
+      try {
+        const result = await apiCall('/news', 'POST', data);
+        if (result.content || result.message) {
+          showAlert('newsAlert', '✅ خبر با موفقیت منتشر شد! سایت در عرض ۱-۲ دقیقه به‌روزرسانی می‌شود.', 'success');
+          document.getElementById('newsTitle').value = '';
+          document.getElementById('newsDate').value = '';
+          document.getElementById('newsImage').value = '';
+          document.getElementById('newsSummary').value = '';
+          document.getElementById('newsContent').value = '';
+          setTimeout(loadNewsList, 1000);
+        } else {
+          showAlert('newsAlert', '❌ خطا: ' + (result.error || result.message || 'نامشخص'), 'error');
+        }
+      } catch (e) {
+        showAlert('newsAlert', '❌ خطا در ارتباط: ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ انتشار خبر';
+      }
+    }
+
+    async function loadNewsList() {
+      const listEl = document.getElementById('newsList');
+      listEl.innerHTML = '<div class="loading">در حال بارگذاری...</div>';
+      
+      try {
+        const result = await apiCall('/list?type=news');
+        const items = result.items || [];
+        
+        if (items.length === 0) {
+          listEl.innerHTML = '<p style="text-align:center;color:#999;padding:20px;">هنوز خبری ثبت نشده است</p>';
+          return;
+        }
+        
+        listEl.innerHTML = items.map(item => `
+          <div class="news-item">
+            <h4>${escapeHtml(item.title)}</h4>
+            <div class="meta">📅 ${escapeHtml(item.date)} | 📂 ${escapeHtml(item.category)}</div>
+            ${item.summary ? '<p>' + escapeHtml(item.summary) + '</p>' : ''}
+            <p style="color:#888;font-size:12px;margin-top:10px;">📁 فایل: ${escapeHtml(item.file)}</p>
+            <div style="margin-top:10px;">
+              <button class="btn btn-danger" onclick="deleteNews('${escapeHtml(item.file)}')">🗑️ حذف این خبر</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        listEl.innerHTML = '<p style="color:red;">خطا در بارگذاری لیست: ' + e.message + '</p>';
+      }
+    }
+
+    async function deleteNews(filename) {
+      if (!confirm('آیا از حذف این خبر مطمئن هستید؟\n\nاین عمل قابل بازگشت نیست.')) return;
+      
+      try {
+        const result = await apiCall('/news?file=' + encodeURIComponent(filename), 'DELETE');
+        if (result.commit || result.message) {
+          showAlert('newsAlert', '✅ خبر حذف شد! سایت در عرض ۱-۲ دقیقه به‌روزرسانی می‌شود.', 'success');
+          setTimeout(loadNewsList, 1000);
+        } else {
+          showAlert('newsAlert', '❌ خطا: ' + (result.error || 'نامشخص'), 'error');
+        }
+      } catch (e) {
+        showAlert('newsAlert', '❌ خطا: ' + e.message, 'error');
+      }
+    }
+
+    async function addGallery() {
+      const data = {
+        title: document.getElementById('galleryTitle').value.trim(),
+        description: document.getElementById('galleryDesc').value.trim(),
+        image: document.getElementById('galleryImage').value.trim(),
+        category: document.getElementById('galleryCategory').value
+      };
+      
+      if (!data.title || !data.image) {
+        showAlert('galleryAlert', '❌ لطفاً عنوان و لینک تصویر را وارد کنید', 'error');
+        return;
+      }
+      
+      const btn = document.getElementById('galleryAddBtn');
+      btn.disabled = true;
+      btn.textContent = 'در حال افزودن...';
+      
+      try {
+        const result = await apiCall('/gallery', 'POST', data);
+        if (result.content || result.message) {
+          showAlert('galleryAlert', '✅ تصویر با موفقیت اضافه شد! سایت در عرض ۱-۲ دقیقه به‌روزرسانی می‌شود.', 'success');
+          document.getElementById('galleryTitle').value = '';
+          document.getElementById('galleryDesc').value = '';
+          document.getElementById('galleryImage').value = '';
+          setTimeout(loadGalleryList, 1000);
+        } else {
+          showAlert('galleryAlert', '❌ خطا: ' + (result.error || 'نامشخص'), 'error');
+        }
+      } catch (e) {
+        showAlert('galleryAlert', '❌ خطا: ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ افزودن به گالری';
+      }
+    }
+
+    async function loadGalleryList() {
+      const listEl = document.getElementById('galleryList');
+      listEl.innerHTML = '<div class="loading">در حال بارگذاری...</div>';
+      
+      try {
+        const result = await apiCall('/list?type=gallery');
+        const items = result.items || [];
+        
+        if (items.length === 0) {
+          listEl.innerHTML = '<p style="text-align:center;color:#999;padding:20px;">هنوز تصویری ثبت نشده است</p>';
+          return;
+        }
+        
+        listEl.innerHTML = items.map(item => `
+          <div class="news-item">
+            <h4>${escapeHtml(item.title)}</h4>
+            <div class="meta">📂 ${escapeHtml(item.category)}</div>
+            ${item.summary ? '<p>' + escapeHtml(item.summary) + '</p>' : ''}
+            ${item.image ? '<img src="' + escapeHtml(item.image) + '" style="max-width:200px;border-radius:8px;margin-top:10px;">' : ''}
+            <p style="color:#888;font-size:12px;margin-top:10px;">📁 فایل: ${escapeHtml(item.file)}</p>
+            <div style="margin-top:10px;">
+              <button class="btn btn-danger" onclick="deleteGallery('${escapeHtml(item.file)}')">🗑️ حذف</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        listEl.innerHTML = '<p style="color:red;">خطا: ' + e.message + '</p>';
+      }
+    }
+
+    async function deleteGallery(filename) {
+      if (!confirm('آیا از حذف این تصویر مطمئن هستید؟')) return;
+      
+      try {
+        const result = await apiCall('/gallery?file=' + encodeURIComponent(filename), 'DELETE');
+        if (result.commit || result.message) {
+          showAlert('galleryAlert', '✅ تصویر حذف شد!', 'success');
+          setTimeout(loadGalleryList, 1000);
+        } else {
+          showAlert('galleryAlert', '❌ خطا: ' + (result.error || 'نامشخص'), 'error');
+        }
+      } catch (e) {
+        showAlert('galleryAlert', '❌ خطا: ' + e.message, 'error');
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+    }
+
+    // بررسی ورود قبلی
+    const saved = localStorage.getItem('panelAuth');
+    if (saved) {
+      authToken = saved;
+      showDashboard();
+    }
+  </script>
+</body>
+</html>
