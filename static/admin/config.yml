@@ -1,0 +1,41 @@
+backend:
+  name: github
+  repo: ehsanp68/drhafezi-school
+  branch: main
+  squash_merges: true
+  auth_scope: repo
+  auth_endpoint: oauth
+  base_url: https://drhafezi-school.ir
+  auth_token_endpoint: /api/auth
+  auth_login_url: https://github.com/login/oauth/authorize
+  app_id: $HUGO_PARAMS_GITHUB_CLIENT_ID
+
+media_folder: "static/images/uploads"
+public_folder: "/images/uploads"
+
+locale: 'fa'
+
+collections:
+  - name: "news"
+    label: "اخبار و رویدادها"
+    folder: "content/news"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - {label: "عنوان", name: "title", widget: "string"}
+      - {label: "تاریخ", name: "date", widget: "datetime"}
+      - {label: "دسته‌بندی", name: "category", widget: "select", options: ["آموزشی", "ورزشی", "فرهنگی", "اردوها"]}
+      - {label: "تصویر شاخص", name: "image", widget: "image"}
+      - {label: "خلاصه", name: "summary", widget: "text"}
+      - {label: "متن کامل", name: "body", widget: "markdown"}
+
+  - name: "gallery"
+    label: "گالری تصاویر"
+    folder: "content/gallery"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - {label: "عنوان", name: "title", widget: "string"}
+      - {label: "توضیح", name: "description", widget: "string"}
+      - {label: "تصویر", name: "image", widget: "image"}
+      - {label: "دسته‌بندی", name: "category", widget: "select", options: ["کلاس‌ها", "رویدادها", "فعالیت‌ها"]}
