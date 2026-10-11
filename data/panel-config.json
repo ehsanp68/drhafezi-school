@@ -1,0 +1,14 @@
+{
+  "users": [
+    {
+      "username": "admin",
+      "password": "hafezi1405",
+      "role": "admin",
+      "name": "مدیر سیستم"
+    }
+  ],
+  "settings": {
+    "maxUsers": 10,
+    "allowSelfPasswordChange": true
+  }
+}

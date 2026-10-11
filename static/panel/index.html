@@ -643,6 +643,19 @@
           <p>مدیریت تصاویر و آلبوم‌ها</p>
         </div>
 
+        
+        <div class="menu-card" onclick="showSection('users')">
+          <div class="menu-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+            </svg>
+          </div>
+          <h3>مدیریت کاربران</h3>
+          <p>افزودن، حذف و تغییر رمز</p>
+        </div>
+
         <div class="menu-card" onclick="showSection('about')">
           <div class="menu-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -743,6 +756,71 @@
         <button class="btn btn-success" id="galleryAddBtn" onclick="addGallery()">افزودن</button>
         <h3 style="margin: 30px 0 15px; color: var(--text-primary);">لیست تصاویر</h3>
         <div id="galleryList" class="item-list"></div>
+      </div>
+
+      
+      <!-- Users Section -->
+      <div id="usersSection" class="content-section">
+        <div class="section-header">
+          <h2>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+            </svg>
+            مدیریت کاربران
+          </h2>
+          <button class="btn-back" onclick="backToMenu()">بازگشت</button>
+        </div>
+        <div id="usersAlert" class="alert"></div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+          <!-- تغییر رمز من -->
+          <div style="background: var(--bg-primary); padding: 25px; border-radius: 12px; border: 1px solid var(--border);">
+            <h3 style="margin-bottom: 20px; color: var(--text-primary); font-size: 18px;">🔑 تغییر رمز عبور من</h3>
+            <div class="form-group">
+              <label>رمز عبور فعلی:</label>
+              <input type="password" id="currentPassword">
+            </div>
+            <div class="form-group">
+              <label>رمز عبور جدید:</label>
+              <input type="password" id="newPassword">
+            </div>
+            <div class="form-group">
+              <label>تکرار رمز جدید:</label>
+              <input type="password" id="confirmPassword">
+            </div>
+            <button class="btn btn-primary" onclick="changeMyPassword()" style="width: 100%;">تغییر رمز عبور</button>
+          </div>
+
+          <!-- افزودن کاربر جدید -->
+          <div style="background: var(--bg-primary); padding: 25px; border-radius: 12px; border: 1px solid var(--border);">
+            <h3 style="margin-bottom: 20px; color: var(--text-primary); font-size: 18px;">➕ افزودن کاربر جدید</h3>
+            <div class="form-group">
+              <label>نام کاربری:</label>
+              <input type="text" id="newUsername">
+            </div>
+            <div class="form-group">
+              <label>نام نمایشی:</label>
+              <input type="text" id="newUserDisplayName">
+            </div>
+            <div class="form-group">
+              <label>رمز عبور:</label>
+              <input type="password" id="newUserPassword">
+            </div>
+            <div class="form-group">
+              <label>نقش:</label>
+              <select id="newUserRole">
+                <option value="admin">مدیر (دسترسی کامل)</option>
+                <option value="editor">ویرایشگر (بدون مدیریت کاربران)</option>
+              </select>
+            </div>
+            <button class="btn btn-success" onclick="addUser()" style="width: 100%;">افزودن کاربر</button>
+          </div>
+        </div>
+
+        <h3 style="margin: 30px 0 20px; color: var(--text-primary); font-size: 20px;"> لیست کاربران</h3>
+        <div id="usersList" style="display: grid; gap: 15px;"></div>
       </div>
 
       <!-- About Section -->
@@ -898,7 +976,9 @@
         const d = await r.json();
         if (d.success) {
           authToken = password;
+          currentUser = d.user;
           localStorage.setItem('panelAuth', password);
+          localStorage.setItem('currentUser', JSON.stringify(d.user));
           showDashboard();
         } else {
           showLoginError(d.error || 'رمز اشتباه است');
@@ -943,6 +1023,7 @@
       if (s === 'news') loadNewsList();
       else if (s === 'gallery') loadGalleryList();
       else if (s === 'about') loadAbout();
+      else if (s === 'users') { loadUsers(); }
     }
 
     function showAlert(id, msg, type) {
@@ -1097,6 +1178,106 @@
         }
       } catch (e) {
         showAlert('galleryAlert', e.message, 'error');
+      }
+    }
+
+    
+    // ===== مدیریت کاربران =====
+    let currentUser = null;
+
+    async function loadUsers() {
+      try {
+        const r = await api('/users');
+        if (r.users) {
+          const usersList = document.getElementById('usersList');
+          usersList.innerHTML = r.users.map(u => `
+            <div class="list-item" style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h4 style="margin-bottom: 5px;">${escapeHtml(u.name)} (${escapeHtml(u.username)})</h4>
+                <p style="font-size: 13px; color: var(--text-secondary);">نقش: ${u.role === 'admin' ? 'مدیر' : 'ویرایشگر'}</p>
+              </div>
+              ${u.username !== currentUser?.username ? `<button class="btn btn-danger" onclick="deleteUser('${escapeHtml(u.username)}')">حذف</button>` : '<span style="color: var(--text-secondary); font-size: 13px;">(شما)</span>'}
+            </div>
+          `).join('');
+        }
+      } catch (e) {
+        showAlert('usersAlert', '❌ خطا در بارگذاری: ' + e.message, 'error');
+      }
+    }
+
+    async function changeMyPassword() {
+      const current = document.getElementById('currentPassword').value;
+      const newPass = document.getElementById('newPassword').value;
+      const confirm = document.getElementById('confirmPassword').value;
+      
+      if (!current || !newPass || !confirm) {
+        return showAlert('usersAlert', '❌ همه فیلدها را پر کنید', 'error');
+      }
+      if (newPass !== confirm) {
+        return showAlert('usersAlert', '❌ رمز جدید و تکرار آن مطابقت ندارند', 'error');
+      }
+      if (newPass.length < 6) {
+        return showAlert('usersAlert', '❌ رمز باید حداقل ۶ کاراکتر باشد', 'error');
+      }
+      
+      try {
+        const r = await api('/users', 'PUT', {
+          username: currentUser.username,
+          oldPassword: current,
+          newPassword: newPass
+        });
+        if (r.content || r.commit) {
+          showAlert('usersAlert', '✅ رمز عبور با موفقیت تغییر کرد! لطفاً دوباره وارد شوید.', 'success');
+          setTimeout(() => logout(), 2000);
+        } else {
+          showAlert('usersAlert', '❌ ' + (r.error || 'خطا'), 'error');
+        }
+      } catch (e) {
+        showAlert('usersAlert', ' ' + e.message, 'error');
+      }
+    }
+
+    async function addUser() {
+      const username = document.getElementById('newUsername').value.trim();
+      const name = document.getElementById('newUserDisplayName').value.trim();
+      const password = document.getElementById('newUserPassword').value;
+      const role = document.getElementById('newUserRole').value;
+      
+      if (!username || !name || !password) {
+        return showAlert('usersAlert', '❌ همه فیلدها را پر کنید', 'error');
+      }
+      if (password.length < 6) {
+        return showAlert('usersAlert', '❌ رمز باید حداقل ۶ کاراکتر باشد', 'error');
+      }
+      
+      try {
+        const r = await api('/users', 'POST', { username, name, password, role });
+        if (r.content || r.commit) {
+          showAlert('usersAlert', '✅ کاربر با موفقیت اضافه شد!', 'success');
+          document.getElementById('newUsername').value = '';
+          document.getElementById('newUserDisplayName').value = '';
+          document.getElementById('newUserPassword').value = '';
+          setTimeout(loadUsers, 1000);
+        } else {
+          showAlert('usersAlert', '❌ ' + (r.error || 'خطا'), 'error');
+        }
+      } catch (e) {
+        showAlert('usersAlert', '❌ ' + e.message, 'error');
+      }
+    }
+
+    async function deleteUser(username) {
+      if (!confirm(`آیا از حذف کاربر "${username}" مطمئن هستید؟`)) return;
+      try {
+        const r = await api('/users?username=' + encodeURIComponent(username), 'DELETE');
+        if (r.content || r.commit) {
+          showAlert('usersAlert', '✅ کاربر حذف شد', 'success');
+          setTimeout(loadUsers, 1000);
+        } else {
+          showAlert('usersAlert', '❌ ' + (r.error || 'خطا'), 'error');
+        }
+      } catch (e) {
+        showAlert('usersAlert', '❌ ' + e.message, 'error');
       }
     }
 
@@ -1265,10 +1446,112 @@
       }
     }
 
+    
+    // ===== مدیریت کاربران =====
+    let currentUser = null;
+
+    async function loadUsers() {
+      try {
+        const r = await api('/users');
+        if (r.users) {
+          const usersList = document.getElementById('usersList');
+          usersList.innerHTML = r.users.map(u => `
+            <div class="list-item" style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h4 style="margin-bottom: 5px;">${escapeHtml(u.name)} (${escapeHtml(u.username)})</h4>
+                <p style="font-size: 13px; color: var(--text-secondary);">نقش: ${u.role === 'admin' ? 'مدیر' : 'ویرایشگر'}</p>
+              </div>
+              ${u.username !== currentUser?.username ? `<button class="btn btn-danger" onclick="deleteUser('${escapeHtml(u.username)}')">حذف</button>` : '<span style="color: var(--text-secondary); font-size: 13px;">(شما)</span>'}
+            </div>
+          `).join('');
+        }
+      } catch (e) {
+        showAlert('usersAlert', '❌ خطا در بارگذاری: ' + e.message, 'error');
+      }
+    }
+
+    async function changeMyPassword() {
+      const current = document.getElementById('currentPassword').value;
+      const newPass = document.getElementById('newPassword').value;
+      const confirm = document.getElementById('confirmPassword').value;
+      
+      if (!current || !newPass || !confirm) {
+        return showAlert('usersAlert', '❌ همه فیلدها را پر کنید', 'error');
+      }
+      if (newPass !== confirm) {
+        return showAlert('usersAlert', '❌ رمز جدید و تکرار آن مطابقت ندارند', 'error');
+      }
+      if (newPass.length < 6) {
+        return showAlert('usersAlert', '❌ رمز باید حداقل ۶ کاراکتر باشد', 'error');
+      }
+      
+      try {
+        const r = await api('/users', 'PUT', {
+          username: currentUser.username,
+          oldPassword: current,
+          newPassword: newPass
+        });
+        if (r.content || r.commit) {
+          showAlert('usersAlert', '✅ رمز عبور با موفقیت تغییر کرد! لطفاً دوباره وارد شوید.', 'success');
+          setTimeout(() => logout(), 2000);
+        } else {
+          showAlert('usersAlert', '❌ ' + (r.error || 'خطا'), 'error');
+        }
+      } catch (e) {
+        showAlert('usersAlert', ' ' + e.message, 'error');
+      }
+    }
+
+    async function addUser() {
+      const username = document.getElementById('newUsername').value.trim();
+      const name = document.getElementById('newUserDisplayName').value.trim();
+      const password = document.getElementById('newUserPassword').value;
+      const role = document.getElementById('newUserRole').value;
+      
+      if (!username || !name || !password) {
+        return showAlert('usersAlert', '❌ همه فیلدها را پر کنید', 'error');
+      }
+      if (password.length < 6) {
+        return showAlert('usersAlert', '❌ رمز باید حداقل ۶ کاراکتر باشد', 'error');
+      }
+      
+      try {
+        const r = await api('/users', 'POST', { username, name, password, role });
+        if (r.content || r.commit) {
+          showAlert('usersAlert', '✅ کاربر با موفقیت اضافه شد!', 'success');
+          document.getElementById('newUsername').value = '';
+          document.getElementById('newUserDisplayName').value = '';
+          document.getElementById('newUserPassword').value = '';
+          setTimeout(loadUsers, 1000);
+        } else {
+          showAlert('usersAlert', '❌ ' + (r.error || 'خطا'), 'error');
+        }
+      } catch (e) {
+        showAlert('usersAlert', '❌ ' + e.message, 'error');
+      }
+    }
+
+    async function deleteUser(username) {
+      if (!confirm(`آیا از حذف کاربر "${username}" مطمئن هستید؟`)) return;
+      try {
+        const r = await api('/users?username=' + encodeURIComponent(username), 'DELETE');
+        if (r.content || r.commit) {
+          showAlert('usersAlert', '✅ کاربر حذف شد', 'success');
+          setTimeout(loadUsers, 1000);
+        } else {
+          showAlert('usersAlert', '❌ ' + (r.error || 'خطا'), 'error');
+        }
+      } catch (e) {
+        showAlert('usersAlert', '❌ ' + e.message, 'error');
+      }
+    }
+
     // Check saved login
     const saved = localStorage.getItem('panelAuth');
+    const savedUser = localStorage.getItem('currentUser');
     if (saved) {
       authToken = saved;
+      if (savedUser) currentUser = JSON.parse(savedUser);
       showDashboard();
     }
   </script>
