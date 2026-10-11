@@ -627,55 +627,17 @@
 
     
     /* ===== آیکون چشم در بخش‌های داخلی پنل ===== */
-    .content-section .password-wrapper {
-      position: relative;
-      width: 100%;
-    }
     
-    .content-section .password-wrapper input {
-      width: 100% !important;
-      padding: 12px 45px 12px 15px !important;
-      background: var(--bg-primary) !important;
-      border: 2px solid var(--border) !important;
-      border-radius: 10px !important;
-      color: var(--text-primary) !important;
-      font-family: 'IRANSans', sans-serif !important;
-      font-size: 14px !important;
-      box-sizing: border-box !important;
-      margin: 0 !important;
-    }
     
-    .content-section .password-wrapper input::placeholder {
-      color: var(--text-secondary) !important;
-    }
     
-    .content-section .password-wrapper input:focus {
-      outline: none !important;
-      border-color: var(--accent) !important;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
-    }
     
-    .content-section .password-wrapper .toggle-password {
-      position: absolute !important;
-      left: 12px !important;
-      top: 50% !important;
-      transform: translateY(-50%) !important;
-      background: none !important;
-      border: none !important;
-      cursor: pointer !important;
-      font-size: 16px !important;
-      color: var(--text-secondary) !important;
-      padding: 4px !important;
-      z-index: 10 !important;
-      width: auto !important;
-      margin: 0 !important;
-      box-shadow: none !important;
-      transition: none !important;
-    }
     
-    .content-section .password-wrapper .toggle-password:hover {
-      color: var(--accent) !important;
-    }
+    
+    
+    
+    
+    
+    
 
     /* ===== Responsive ===== */
     @media (max-width: 768px) {
@@ -918,37 +880,28 @@
             <div class="form-group">
               <label>رمز عبور فعلی:</label>
               <div class="password-wrapper">
-          <div class="password-wrapper">
-              <input type="password" id="currentPassword" placeholder="رمز عبور فعلی">
-              <button type="button" class="toggle-password" onclick="togglePassword('currentPassword')" title="نمایش/مخفی کردن">️</button>
-            </div>
-          <button type="button" class="toggle-password" onclick="togglePassword('currentPassword')">👁️</button>
-        </div>
+                <input type="password" id="currentPassword" placeholder="رمز فعلی را وارد کنید">
+                <button type="button" class="toggle-password" onclick="togglePassword('currentPassword')">️</button>
+              </div>
             </div>
             <div class="form-group">
               <label>رمز عبور جدید:</label>
               <div class="password-wrapper">
-          <div class="password-wrapper">
-              <input type="password" id="newPassword" placeholder="رمز عبور جدید">
-              <button type="button" class="toggle-password" onclick="togglePassword('newPassword')" title="نمایش/مخفی کردن">👁️</button>
-            </div>
-          <button type="button" class="toggle-password" onclick="togglePassword('newPassword')">👁️</button>
-        </div>
+                <input type="password" id="newPassword" placeholder="رمز جدید">
+                <button type="button" class="toggle-password" onclick="togglePassword('newPassword')">👁️</button>
+              </div>
             </div>
             <div class="form-group">
               <label>تکرار رمز جدید:</label>
               <div class="password-wrapper">
-          <div class="password-wrapper">
-              <input type="password" id="confirmPassword" placeholder="تکرار رمز جدید">
-              <button type="button" class="toggle-password" onclick="togglePassword('confirmPassword')" title="نمایش/مخفی کردن">👁️</button>
-            </div>
-          <button type="button" class="toggle-password" onclick="togglePassword('confirmPassword')">👁️</button>
-        </div>
+                <input type="password" id="confirmPassword" placeholder="تکرار رمز جدید">
+                <button type="button" class="toggle-password" onclick="togglePassword('confirmPassword')">️</button>
+              </div>
             </div>
             <button class="btn btn-primary" onclick="changeMyPassword()" style="width: 100%;">تغییر رمز عبور</button>
           </div>
 
-          <!-- افزودن کاربر جدید -->
+          <!-- افزودن کاربر جدید (فقط ادمین) -->
           <div class="admin-only" style="background: var(--bg-primary); padding: 25px; border-radius: 12px; border: 1px solid var(--border);">
             <h3 style="margin-bottom: 20px; color: var(--text-primary); font-size: 18px;">➕ افزودن کاربر جدید</h3>
             <div class="form-group">
@@ -962,12 +915,9 @@
             <div class="form-group">
               <label>رمز عبور:</label>
               <div class="password-wrapper">
-          <div class="password-wrapper">
-              <input type="password" id="newUserPassword" placeholder="رمز عبور">
-              <button type="button" class="toggle-password" onclick="togglePassword('newUserPassword')" title="نمایش/مخفی کردن">👁️</button>
-            </div>
-          <button type="button" class="toggle-password" onclick="togglePassword('newUserPassword')">️</button>
-        </div>
+                <input type="password" id="newUserPassword" placeholder="رمز عبور">
+                <button type="button" class="toggle-password" onclick="togglePassword('newUserPassword')">👁️</button>
+              </div>
             </div>
             <div class="form-group">
               <label>نقش:</label>
