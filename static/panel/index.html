@@ -70,6 +70,9 @@
       .menu { grid-template-columns: 1fr; }
     }
   </style>
+
+  <!-- کتابخانه تبدیل تاریخ شمسی -->
+  <script src="https://cdn.jsdelivr.net/npm/jalaali-js@1.2.6/dist/jalaali.min.js"></script>
 </head>
 <body>
   <div class="container">
@@ -110,7 +113,14 @@
         <div id="newsAlert" class="alert"></div>
         <h3 style="margin: 15px 0 10px; color: #667eea;">➕ افزودن خبر جدید</h3>
         <div class="form-group"><label>عنوان:</label><input type="text" id="newsTitle"></div>
-        <div class="form-group"><label>تاریخ:</label><input type="date" id="newsDate"></div>
+        <div class="form-group">
+      <label>تاریخ شمسی:</label>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <input type="text" id="newsDateShamsi" placeholder="مثلاً: 1405/07/20" style="flex: 1;">
+        <button type="button" class="btn btn-gray" onclick="setTodayShamsi()" style="padding: 10px 15px; font-size: 13px;">📅 امروز</button>
+      </div>
+      <small style="color: #666; font-size: 12px; margin-top: 5px; display: block;">فرمت: سال/ماه/روز (مثال: 1405/07/20)</small>
+    </div>
         <div class="form-group"><label>دسته‌بندی:</label><select id="newsCategory"><option>آموزشی</option><option>ورزشی</option><option>فرهنگی</option><option>اردوها</option></select></div>
         <div class="form-group"><label>پایه‌های مرتبط (اختیاری):</label>
           <div style="display:flex;flex-wrap:wrap;gap:12px;">
@@ -270,21 +280,21 @@
     async function addNews() {
       const d = {
         title: document.getElementById('newsTitle').value.trim(),
-        date: document.getElementById('newsDate').value,
+        date: document.getElementById('newsDateShamsi').value,
         category: document.getElementById('newsCategory').value,
         grades: Array.from(document.querySelectorAll('.gradeCheck:checked')).map(c => c.value).join(','),
         image: document.getElementById('newsImage').value.trim(),
         summary: document.getElementById('newsSummary').value.trim(),
         content: document.getElementById('newsContent').value.trim()
       };
-      if (!d.title || !d.date || !d.content) return showAlert('newsAlert', '❌ فیلدهای ضروری را پر کنید', 'error');
+      if (!d.title || !d.date || !d.content) return showAlert('newsAlert', '❌ عنوان، تاریخ شمسی و متن خبر الزامی است', 'error');
       const btn = document.getElementById('newsAddBtn');
       btn.disabled = true; btn.textContent = 'در حال انتشار...';
       try {
         const r = await api('/news', 'POST', d);
         if (r.content || r.message) {
           showAlert('newsAlert', '✅ خبر منتشر شد!', 'success');
-          ['newsTitle','newsDate','newsImage','newsSummary','newsContent'].forEach(i => document.getElementById(i).value = '');
+          ['newsTitle','newsDateShamsi','newsImage','newsSummary','newsContent'].forEach(i => document.getElementById(i).value = '');
           document.querySelectorAll('.gradeCheck').forEach(c => c.checked = false);
           setTimeout(loadNewsList, 1000);
         } else showAlert('newsAlert', '❌ ' + (r.error || 'خطا'), 'error');
@@ -514,6 +524,36 @@
     }
 
     // بررسی ورود قبلی
+    
+    // ===== توابع تاریخ و ساعت شمسی =====
+    function updateLiveDateTime() {
+      const now = new Date();
+      const jDate = jalaali.toJalaali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      
+      const timeEl = document.getElementById('liveTime');
+      const dateEl = document.getElementById('liveDate');
+      
+      if (timeEl) timeEl.textContent = `${hours}:${minutes}:${seconds}`;
+      if (dateEl) dateEl.textContent = `${jDate.jy}/${String(jDate.jm).padStart(2, '0')}/${String(jDate.jd).padStart(2, '0')}`;
+    }
+    
+    function setTodayShamsi() {
+      const now = new Date();
+      const jDate = jalaali.toJalaali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      const dateStr = `${jDate.jy}/${String(jDate.jm).padStart(2, '0')}/${String(jDate.jd).padStart(2, '0')}`;
+      document.getElementById('newsDateShamsi').value = dateStr;
+    }
+    
+    // شروع به‌روزرسانی ساعت
+    if (typeof jalaali !== 'undefined') {
+      updateLiveDateTime();
+      setInterval(updateLiveDateTime, 1000);
+    }
+
     const saved = localStorage.getItem('panelAuth');
     if (saved) { authToken = saved; showDashboard(); }
   </script>

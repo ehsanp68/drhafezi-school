@@ -2598,3 +2598,17 @@ main {
 
 
 
+
+/* ===== نمایشگر ساعت و تاریخ پنل ===== */
+@media (max-width: 768px) {
+  #liveDateTime {
+    min-width: 150px !important;
+    padding: 8px 12px !important;
+  }
+  #liveTime {
+    font-size: 16px !important;
+  }
+  #liveDate {
+    font-size: 11px !important;
+  }
+}

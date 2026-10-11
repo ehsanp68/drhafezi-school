@@ -17,21 +17,129 @@
       {{ range $pages }}
       <article class="news-card">
         <div class="news-image">
-          {{ if .Params.image }}<img src="{{ .Params.image }}" alt="{{ .Title }}" loading="lazy">{{ else }}<img src="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=600&q=70" alt="{{ .Title }}" loading="lazy">{{ end }}
-          {{ if .Params.category }}<span class="news-category-badge">{{ .Params.category }}</span>{{ end }}
+          {{ if .Params.image }}<img src="{{ .Params.image }}" alt="{{ .Title }}" loading="lazy">{{ else }}<img src="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=600&q=70" alt="{{ .Title }}" loading="lazy">
+<script src="https://cdn.jsdelivr.net/npm/jalaali-js@1.2.6/dist/jalaali.min.js"></script>
+<script>
+// تبدیل تاریخ میلادی به شمسی در کارت‌های خبر
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.news-date').forEach(function(el) {
+    var dateStr = el.textContent.trim();
+    if (dateStr && typeof jalaali !== 'undefined') {
+      // اگر تاریخ به فرمت میلادی باشد، تبدیل کن
+      var match = dateStr.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (match) {
+        var j = jalaali.toJalaali(parseInt(match[1]), parseInt(match[2]), parseInt(match[3]));
+        el.textContent = j.jy + '/' + String(j.jm).padStart(2, '0') + '/' + String(j.jd).padStart(2, '0');
+      }
+    }
+  });
+});
+</script>
+{{ end }}
+          {{ if .Params.category }}<span class="news-category-badge">{{ .Params.category }}</span>
+<script src="https://cdn.jsdelivr.net/npm/jalaali-js@1.2.6/dist/jalaali.min.js"></script>
+<script>
+// تبدیل تاریخ میلادی به شمسی در کارت‌های خبر
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.news-date').forEach(function(el) {
+    var dateStr = el.textContent.trim();
+    if (dateStr && typeof jalaali !== 'undefined') {
+      // اگر تاریخ به فرمت میلادی باشد، تبدیل کن
+      var match = dateStr.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (match) {
+        var j = jalaali.toJalaali(parseInt(match[1]), parseInt(match[2]), parseInt(match[3]));
+        el.textContent = j.jy + '/' + String(j.jm).padStart(2, '0') + '/' + String(j.jd).padStart(2, '0');
+      }
+    }
+  });
+});
+</script>
+{{ end }}
         </div>
         <div class="news-content">
           <div class="news-meta">
-            {{ if .Params.date }}<span class="news-date">{{ .Params.date }}</span>{{ end }}
+            {{ if .Params.date }}<span class="news-date">{{ .Params.date }}</span>
+<script src="https://cdn.jsdelivr.net/npm/jalaali-js@1.2.6/dist/jalaali.min.js"></script>
+<script>
+// تبدیل تاریخ میلادی به شمسی در کارت‌های خبر
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.news-date').forEach(function(el) {
+    var dateStr = el.textContent.trim();
+    if (dateStr && typeof jalaali !== 'undefined') {
+      // اگر تاریخ به فرمت میلادی باشد، تبدیل کن
+      var match = dateStr.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (match) {
+        var j = jalaali.toJalaali(parseInt(match[1]), parseInt(match[2]), parseInt(match[3]));
+        el.textContent = j.jy + '/' + String(j.jm).padStart(2, '0') + '/' + String(j.jd).padStart(2, '0');
+      }
+    }
+  });
+});
+</script>
+{{ end }}
           </div>
           <h3>{{ .Title }}</h3>
           <p>{{ .Params.summary }}</p>
           <a class="read-more-small" href="{{ .Permalink }}">ادامه مطلب</a>
         </div>
       </article>
-      {{ end }}
+      
+<script src="https://cdn.jsdelivr.net/npm/jalaali-js@1.2.6/dist/jalaali.min.js"></script>
+<script>
+// تبدیل تاریخ میلادی به شمسی در کارت‌های خبر
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.news-date').forEach(function(el) {
+    var dateStr = el.textContent.trim();
+    if (dateStr && typeof jalaali !== 'undefined') {
+      // اگر تاریخ به فرمت میلادی باشد، تبدیل کن
+      var match = dateStr.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (match) {
+        var j = jalaali.toJalaali(parseInt(match[1]), parseInt(match[2]), parseInt(match[3]));
+        el.textContent = j.jy + '/' + String(j.jm).padStart(2, '0') + '/' + String(j.jd).padStart(2, '0');
+      }
+    }
+  });
+});
+</script>
+{{ end }}
     </div>
-    {{ end }}
+    
+<script src="https://cdn.jsdelivr.net/npm/jalaali-js@1.2.6/dist/jalaali.min.js"></script>
+<script>
+// تبدیل تاریخ میلادی به شمسی در کارت‌های خبر
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.news-date').forEach(function(el) {
+    var dateStr = el.textContent.trim();
+    if (dateStr && typeof jalaali !== 'undefined') {
+      // اگر تاریخ به فرمت میلادی باشد، تبدیل کن
+      var match = dateStr.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (match) {
+        var j = jalaali.toJalaali(parseInt(match[1]), parseInt(match[2]), parseInt(match[3]));
+        el.textContent = j.jy + '/' + String(j.jm).padStart(2, '0') + '/' + String(j.jd).padStart(2, '0');
+      }
+    }
+  });
+});
+</script>
+{{ end }}
   </div>
 </section>
+
+<script src="https://cdn.jsdelivr.net/npm/jalaali-js@1.2.6/dist/jalaali.min.js"></script>
+<script>
+// تبدیل تاریخ میلادی به شمسی در کارت‌های خبر
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.news-date').forEach(function(el) {
+    var dateStr = el.textContent.trim();
+    if (dateStr && typeof jalaali !== 'undefined') {
+      // اگر تاریخ به فرمت میلادی باشد، تبدیل کن
+      var match = dateStr.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (match) {
+        var j = jalaali.toJalaali(parseInt(match[1]), parseInt(match[2]), parseInt(match[3]));
+        el.textContent = j.jy + '/' + String(j.jm).padStart(2, '0') + '/' + String(j.jd).padStart(2, '0');
+      }
+    }
+  });
+});
+</script>
 {{ end }}
