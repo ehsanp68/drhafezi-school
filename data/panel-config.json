@@ -11,6 +11,12 @@
       "password": "test123",
       "name": "test22",
       "role": "admin"
+    },
+    {
+      "username": "mahdis",
+      "password": "Mahdisg@65",
+      "name": "mahdis goodini",
+      "role": "editor"
     }
   ],
   "settings": {
