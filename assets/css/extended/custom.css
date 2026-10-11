@@ -2595,19 +2595,151 @@ main {
   display: none;
 }
 
-/* ===== فیلترهای پیشرفته اخبار ===== */
-.news-stats { display:flex; gap:1rem; justify-content:center; margin:1.5rem 0; flex-wrap:wrap; }
-.stat-box { background:white; padding:.8rem 1.5rem; border-radius:2rem; box-shadow:0 4px 15px rgba(0,0,0,.08); font-family:'Lalezar',sans-serif; color:#6b7280; font-size:.95rem; }
-.stat-box span { color:#3b82f6; font-weight:700; font-size:1.2rem; margin-left:.4rem; }
-.news-search { max-width:600px; margin:0 auto 1.5rem; }
-.news-search input { width:100%; padding:1rem 1.5rem; border:2px solid #e5e7eb; border-radius:2rem; font-family:'Lalezar',sans-serif; font-size:1rem; background:white; }
-.news-search input:focus { outline:none; border-color:#93c5fd; box-shadow:0 0 0 4px rgba(59,130,246,.1); }
-.news-filters { background:white; border-radius:1rem; padding:1.2rem; margin-bottom:2rem; box-shadow:0 4px 15px rgba(0,0,0,.08); }
-.filter-row { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin-bottom:.7rem; }
-.filter-row:last-child { margin-bottom:0; }
-.filter-label { font-family:'Lalezar',sans-serif; color:#6b7280; min-width:90px; }
-@media (max-width:768px){
-  .news-stats { gap:.5rem; }
-  .stat-box { padding:.6rem 1rem; font-size:.85rem; }
-  .filter-label { min-width:100%; }
+
+
+
+/* ===== فیلترهای پیشرفته اخبار - نسخه جدید ===== */
+
+.news-page .container { max-width: 1200px; margin: 0 auto; }
+
+/* آمار بالای صفحه */
+.news-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin: 2rem 0;
+}
+.stat-box {
+  background: white;
+  padding: 1rem 1.5rem;
+  border-radius: 1rem;
+  box-shadow: 0 4px 15px rgba(0,0,0,.06);
+  font-family: 'Lalezar', sans-serif;
+  color: #6b7280;
+  font-size: 1rem;
+  text-align: center;
+  border-top: 3px solid #3b82f6;
+  transition: transform .2s;
+}
+.stat-box:hover { transform: translateY(-3px); }
+.stat-box span {
+  display: block;
+  color: #1e3a8a;
+  font-weight: 700;
+  font-size: 1.8rem;
+  margin-bottom: .3rem;
+}
+
+/* کادر جستجو */
+.news-search {
+  max-width: 700px;
+  margin: 0 auto 1.5rem;
+}
+.news-search input {
+  width: 100%;
+  padding: 1.1rem 1.8rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 3rem;
+  font-family: 'Lalezar', sans-serif;
+  font-size: 1.05rem;
+  background: white;
+  box-shadow: 0 4px 15px rgba(0,0,0,.05);
+  transition: all .3s;
+}
+.news-search input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 4px 20px rgba(59,130,246,.15);
+}
+
+/* کارت فیلترها */
+.news-filters {
+  background: white;
+  border-radius: 1.2rem;
+  padding: 1.5rem;
+  margin-bottom: 2.5rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,.06);
+}
+
+/* هر ردیف فیلتر */
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .9rem 0;
+  border-bottom: 1px solid #f3f4f6;
+  flex-wrap: wrap;
+}
+.filter-row:last-child { border-bottom: none; padding-bottom: 0; }
+.filter-row:first-child { padding-top: 0; }
+
+/* برچسب سمت راست */
+.filter-label {
+  font-family: 'Lalezar', sans-serif;
+  color: #1e3a8a;
+  font-weight: 600;
+  font-size: 1rem;
+  min-width: 120px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+/* دکمه‌ها کنار هم */
+.filter-btn {
+  padding: .5rem 1.1rem;
+  background: #f3f4f6;
+  color: #4b5563;
+  border: none;
+  border-radius: 2rem;
+  font-family: 'Lalezar', sans-serif;
+  font-size: .9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .2s ease;
+  white-space: nowrap;
+}
+.filter-btn:hover {
+  background: #dbeafe;
+  color: #1e40af;
+  transform: translateY(-1px);
+}
+.filter-btn.active {
+  background: linear-gradient(135deg, #3b82f6, #1e40af);
+  color: white;
+  box-shadow: 0 4px 12px rgba(59,130,246,.35);
+}
+.filter-btn.active:hover {
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* ===== ریسپانسیو فیلترها ===== */
+@media (max-width: 992px) {
+  .news-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .news-stats { grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+  .stat-box { padding: .8rem; font-size: .9rem; }
+  .stat-box span { font-size: 1.4rem; }
+  
+  .filter-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .6rem;
+    padding: .8rem 0;
+  }
+  .filter-label { min-width: 100%; }
+  .filter-btn { padding: .45rem .9rem; font-size: .85rem; }
+  
+  .news-filters { padding: 1rem; }
+  .news-search input { padding: .9rem 1.3rem; font-size: .95rem; }
+}
+
+@media (max-width: 480px) {
+  .news-stats { grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .stat-box span { font-size: 1.2rem; }
+  .filter-label { font-size: .95rem; }
 }
