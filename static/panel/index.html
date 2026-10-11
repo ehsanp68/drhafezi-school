@@ -297,6 +297,8 @@
     if (localStorage.getItem('theme') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); document.getElementById('themeBtn').textContent = '☀️'; }
 
     async function login() {
+      console.log('🔵 LOGIN CALLED');
+
       const username = document.getElementById('username').value.trim() || 'admin';
       const password = document.getElementById('password').value;
       const btn = document.getElementById('loginBtn');
@@ -326,6 +328,8 @@
         btn.disabled = false; btn.textContent = 'ورود';
       }
     }
+    window.login = login;
+
 
     function logout() {
       localStorage.removeItem('panelAuth');
