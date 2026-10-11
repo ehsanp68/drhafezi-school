@@ -156,7 +156,7 @@
       backdrop-filter: blur(5px);
     }
 
-    .login-box button:hover {
+    .login-box button:not(.eye-btn):hover {
       transform: translateY(-2px);
       background: linear-gradient(135deg, rgba(59, 130, 246, 1), rgba(37, 99, 235, 1));
       box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
@@ -176,38 +176,49 @@
       text-shadow: 0 1px 3px rgba(0,0,0,0.3);
     }
 
-    /* آیکون چشم برای فیلد رمز */
-    .password-field {
+    
+
+    
+    /* ===== آیکون چشم - بدون هیچ افکت hover ===== */
+    .login-box .password-field {
       position: relative;
       margin: 10px 0;
     }
     
-    .password-field input {
+    .login-box .password-field input {
       width: 100%;
       padding: 14px 45px 14px 20px !important;
       margin: 0 !important;
+      box-sizing: border-box;
     }
     
-    .password-field .eye-btn {
-      position: absolute;
-      left: 15px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 18px;
-      color: rgba(255, 255, 255, 0.7);
-      padding: 5px;
-      z-index: 10;
-      width: auto;
-      margin: 0;
+    .login-box .password-field .eye-btn,
+    .login-box .password-field .eye-btn:hover,
+    .login-box .password-field .eye-btn:active,
+    .login-box .password-field .eye-btn:focus {
+      position: absolute !important;
+      left: 15px !important;
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+      background: none !important;
+      border: none !important;
+      cursor: pointer !important;
+      font-size: 18px !important;
+      color: rgba(255, 255, 255, 0.7) !important;
+      padding: 5px !important;
+      z-index: 10 !important;
+      width: auto !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      transition: none !important;
     }
     
-    .password-field .eye-btn:hover {
-      color: rgba(255, 255, 255, 0.7);
-      transform: none;
-      cursor: pointer;
+    /* جلوگیری از اعمال استایل عمومی button:hover روی eye-btn */
+    .login-box button:not(.eye-btn):hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 1), rgba(37, 99, 235, 1));
+      box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
     }
 
     /* ===== Header ===== */
@@ -585,20 +596,7 @@
 
     
     
-    .password-wrapper input {
-      width: 100%;
-      padding: 14px 45px 14px 20px !important;
-      margin: 10px 0;
-      background: rgba(255, 255, 255, 0.15);
-      border: 2px solid rgba(255, 255, 255, 0.2);
-      border-radius: 12px;
-      font-size: 15px;
-      color: white;
-      text-align: center;
-      transition: all 0.3s;
-      backdrop-filter: blur(5px);
-      box-sizing: border-box;
-    }
+    
     .password-wrapper input::placeholder {
       color: rgba(255, 255, 255, 0.6);
     }
@@ -608,23 +606,8 @@
       border-color: rgba(255, 255, 255, 0.4);
       box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
     }
-    .toggle-password {
-      position: absolute;
-      left: 15px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 20px;
-      color: rgba(255, 255, 255, 0.7);
-      padding: 5px;
-      z-index: 10;
-      transition: color 0.2s;
-    }
-    .toggle-password:hover {
-      color: white;
-    }
+    
+    
     .admin-only {
       display: none;
     }
@@ -636,12 +619,7 @@
     }
 
     
-    .content-section .password-wrapper input {
-      background: var(--bg-primary) !important;
-      border: 2px solid var(--border) !important;
-      color: var(--text-primary) !important;
-      padding: 12px 45px 12px 15px !important;
-    }
+    .content-section 
     .content-section .password-wrapper input::placeholder {
       color: var(--text-secondary) !important;
     }
@@ -649,12 +627,8 @@
       border-color: var(--accent) !important;
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
     }
-    .content-section .toggle-password {
-      color: var(--text-secondary);
-    }
-    .content-section .toggle-password:hover {
-      color: var(--text-secondary);
-    }
+    .content-section 
+    .content-section 
 
     /* ===== Responsive ===== */
     @media (max-width: 768px) {
