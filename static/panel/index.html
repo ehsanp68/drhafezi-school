@@ -141,15 +141,15 @@
 
     .login-box button {
       width: 100%;
-      padding: 14px 20px;
+      padding: 12px 20px;
       background: linear-gradient(135deg, rgba(59, 130, 246, 0.9), rgba(37, 99, 235, 0.9));
       color: white;
       border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 700;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
       cursor: pointer;
-      margin-top: 15px;
+      margin-top: 12px;
       transition: all 0.3s;
       backdrop-filter: blur(5px);
     }
@@ -550,24 +550,47 @@
     
     .password-wrapper {
       position: relative;
+      width: 100%;
     }
     .password-wrapper input {
-      padding-left: 40px !important;
+      width: 100%;
+      padding: 14px 45px 14px 20px !important;
+      margin: 10px 0;
+      background: rgba(255, 255, 255, 0.15);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      font-size: 15px;
+      color: white;
+      text-align: center;
+      transition: all 0.3s;
+      backdrop-filter: blur(5px);
+      box-sizing: border-box;
+    }
+    .password-wrapper input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+    .password-wrapper input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
     }
     .toggle-password {
       position: absolute;
-      left: 12px;
+      left: 15px;
       top: 50%;
       transform: translateY(-50%);
       background: none;
       border: none;
       cursor: pointer;
-      font-size: 18px;
-      color: var(--text-secondary);
+      font-size: 20px;
+      color: rgba(255, 255, 255, 0.7);
       padding: 5px;
+      z-index: 10;
+      transition: color 0.2s;
     }
     .toggle-password:hover {
-      color: var(--accent);
+      color: white;
     }
     .admin-only {
       display: none;
@@ -577,6 +600,27 @@
     }
     body.is-admin .admin-only-flex {
       display: flex;
+    }
+
+    
+    .content-section .password-wrapper input {
+      background: var(--bg-primary) !important;
+      border: 2px solid var(--border) !important;
+      color: var(--text-primary) !important;
+      padding: 12px 45px 12px 15px !important;
+    }
+    .content-section .password-wrapper input::placeholder {
+      color: var(--text-secondary) !important;
+    }
+    .content-section .password-wrapper input:focus {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+    }
+    .content-section .toggle-password {
+      color: var(--text-secondary);
+    }
+    .content-section .toggle-password:hover {
+      color: var(--accent);
     }
 
     /* ===== Responsive ===== */
@@ -629,7 +673,7 @@
         <input type="text" id="username" placeholder="نام کاربری (پیش‌فرض: admin)" onkeydown="if(event.key==='Enter')document.getElementById('password').focus()">
         <div class="password-wrapper">
           <input type="password" id="password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter')login()">
-          <button type="button" class="toggle-password" onclick="togglePassword('password')">👁️</button>
+          <button type="button" class="toggle-password" onclick="togglePassword('password')" title="نمایش/مخفی کردن رمز">️</button>
         </div>
         <button id="loginBtn" onclick="login()">ورود</button>
         <p id="loginError" class="error-message" style="display: none;"></p>
