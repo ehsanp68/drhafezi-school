@@ -1091,39 +1091,7 @@
     }
 
     // ===== Login =====
-    async function login() {
-      const password = document.getElementById('password').value;
-      const btn = document.getElementById('loginBtn');
-      if (!password) return showLoginError('رمز عبور را وارد کنید');
-      
-      btn.disabled = true;
-      btn.textContent = 'در حال ورود...';
-      
-      try {
-        const response = await fetch('/api/auth', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password: password })
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-          authToken = password;
-          currentUser = data.user || { username: 'admin', name: 'مدیر', role: 'admin' };
-          localStorage.setItem('panelAuth', password);
-          localStorage.setItem('currentUser', JSON.stringify(currentUser));
-          showDashboard();
-        } else {
-          showLoginError(data.error || 'رمز اشتباه است');
-        }
-      } catch (error) {
-        showLoginError('خطا: ' + error.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'ورود';
-      }
-    }
+    
 
     function showLoginError(m) {
       const e = document.getElementById('loginError');
@@ -1445,6 +1413,67 @@
       }
     }
 
+    
+    // ===== LOGIN FUNCTION v3.0 (FIXED) =====
+    console.log("🚀 Login Function v3.0 Loaded - Username will be sent!");
+    
+    async function login() {
+      console.log("🔵 [LOGIN] Button clicked");
+      
+      const usernameInput = document.getElementById('username');
+      const passwordInput = document.getElementById('password');
+      
+      if (!usernameInput || !passwordInput) {
+        console.error("🔴 [LOGIN] Input fields not found!");
+        return alert('خطا: فیلدهای ورود پیدا نشدند');
+      }
+      
+      const username = usernameInput.value.trim() || 'admin';
+      const password = passwordInput.value;
+      
+      console.log(" [LOGIN] Username:", username);
+      console.log("🔵 [LOGIN] Password length:", password.length);
+      
+      if (!password) {
+        return showLoginError('رمز عبور را وارد کنید');
+      }
+      
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'در حال ورود...';
+      
+      try {
+        console.log(" [LOGIN] Sending request to /api/auth...");
+        const response = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: username, password: password })
+        });
+        
+        console.log(" [LOGIN] Response status:", response.status);
+        const data = await response.json();
+        console.log("🟢 [LOGIN] Response data:", data);
+        
+        if (data.success) {
+          console.log("✅ [LOGIN] Success! Entering dashboard...");
+          authToken = password;
+          currentUser = data.user;
+          localStorage.setItem('panelAuth', password);
+          localStorage.setItem('currentUser', JSON.stringify(currentUser));
+          showDashboard();
+        } else {
+          console.log("❌ [LOGIN] Failed:", data.error);
+          showLoginError(data.error || 'نام کاربری یا رمز عبور اشتباه است');
+        }
+      } catch (error) {
+        console.error("🔴 [LOGIN] Exception:", error);
+        showLoginError('خطا در ارتباط: ' + error.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ورود';
+      }
+    }
+
     // Check saved login
     
     // ===== توابع ویرایشگر درباره ما =====
@@ -1716,6 +1745,67 @@
         field.type = 'text';
       } else {
         field.type = 'password';
+      }
+    }
+
+    
+    // ===== LOGIN FUNCTION v3.0 (FIXED) =====
+    console.log("🚀 Login Function v3.0 Loaded - Username will be sent!");
+    
+    async function login() {
+      console.log("🔵 [LOGIN] Button clicked");
+      
+      const usernameInput = document.getElementById('username');
+      const passwordInput = document.getElementById('password');
+      
+      if (!usernameInput || !passwordInput) {
+        console.error("🔴 [LOGIN] Input fields not found!");
+        return alert('خطا: فیلدهای ورود پیدا نشدند');
+      }
+      
+      const username = usernameInput.value.trim() || 'admin';
+      const password = passwordInput.value;
+      
+      console.log(" [LOGIN] Username:", username);
+      console.log("🔵 [LOGIN] Password length:", password.length);
+      
+      if (!password) {
+        return showLoginError('رمز عبور را وارد کنید');
+      }
+      
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'در حال ورود...';
+      
+      try {
+        console.log(" [LOGIN] Sending request to /api/auth...");
+        const response = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: username, password: password })
+        });
+        
+        console.log(" [LOGIN] Response status:", response.status);
+        const data = await response.json();
+        console.log("🟢 [LOGIN] Response data:", data);
+        
+        if (data.success) {
+          console.log("✅ [LOGIN] Success! Entering dashboard...");
+          authToken = password;
+          currentUser = data.user;
+          localStorage.setItem('panelAuth', password);
+          localStorage.setItem('currentUser', JSON.stringify(currentUser));
+          showDashboard();
+        } else {
+          console.log("❌ [LOGIN] Failed:", data.error);
+          showLoginError(data.error || 'نام کاربری یا رمز عبور اشتباه است');
+        }
+      } catch (error) {
+        console.error("🔴 [LOGIN] Exception:", error);
+        showLoginError('خطا در ارتباط: ' + error.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ورود';
       }
     }
 
