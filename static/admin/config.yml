@@ -9,8 +9,6 @@ public_folder: "/images/uploads"
 
 locale: 'fa'
 
-publish_mode: editorial_workflow
-
 collections:
   - name: "news"
     label: "اخبار و رویدادها"
