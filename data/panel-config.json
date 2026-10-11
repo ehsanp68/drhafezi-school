@@ -5,6 +5,12 @@
       "password": "Ehsanp68",
       "role": "admin",
       "name": "مدیر سیستم"
+    },
+    {
+      "username": "mahdis",
+      "password": "Mahdisg@65",
+      "name": "mahdis goodini",
+      "role": "admin"
     }
   ],
   "settings": {
