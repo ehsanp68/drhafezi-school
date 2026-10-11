@@ -1115,8 +1115,22 @@
     function showDashboard() {
       document.getElementById('loginPage').style.display = 'none';
       document.getElementById('dashboard').style.display = 'block';
-      document.body.classList.add('dashboard-active');
-      document.body.classList.add('dashboard-active');
+      
+      // نمایش نام کاربر در هدر
+      const userDisplay = document.getElementById('currentUserDisplay');
+      if (userDisplay && currentUser) {
+        const userName = currentUser.name || currentUser.username || 'کاربر';
+        userDisplay.textContent = '👤 ورود به عنوان: ' + userName;
+        userDisplay.style.display = 'block';
+      } else if (userDisplay) {
+        userDisplay.style.display = 'none';
+      }
+      
+      if (currentUser?.role === 'admin') {
+        document.body.classList.add('is-admin');
+      } else {
+        document.body.classList.remove('is-admin');
+      }
     }
 
     function logout() {
