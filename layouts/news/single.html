@@ -1,13 +1,13 @@
 {{ define "main" }}
 <section class="news-page">
   <div class="container" style="max-width:900px;">
-    <a href="/news/" style="display:inline-block;background:#6c757d;color:#fff;padding:.8rem 1.5rem;border-radius:.75rem;margin-bottom:1.5rem;font-family:'Lalezar',sans-serif;">← بازگشت به اخبار</a>
+    <a href="/news/" style="display:inline-block;background:#6c757d;color:#fff;padding:.8rem 1.5rem;border-radius:.75rem;margin-bottom:1.5rem;font-family:'Lalezar',sans-serif;text-decoration:none;">← بازگشت به اخبار</a>
     <article style="background:#fff;border-radius:1.5rem;box-shadow:0 10px 40px rgba(0,0,0,.1);overflow:hidden;">
       {{ if .Params.image }}<img src="{{ .Params.image }}" alt="{{ .Title }}" style="width:100%;height:350px;object-fit:cover;">{{ end }}
       <div style="padding:2.5rem;">
-        <div style="display:flex;gap:1rem;margin-bottom:1rem;align-items:center;">
-          <span class="news-category">{{ .Params.category }}</span>
-          <span class="news-date">{{ .Params.date }}</span>
+        <div style="display:flex;gap:1rem;margin-bottom:1rem;align-items:center;flex-wrap:wrap;">
+          {{ if .Params.category }}<span class="news-category">{{ .Params.category }}</span>{{ end }}
+          <span class="news-date" data-date="{{ .Params.date }}" style="color:#6b7280;font-size:.95rem;"></span>
         </div>
         <h1 style="font-size:2rem;color:#1e3a8a;margin-bottom:1.5rem;font-family:'Lalezar',sans-serif;">{{ .Title }}</h1>
         {{ if .Params.summary }}<p style="font-size:1.15rem;color:#3b82f6;margin-bottom:1.5rem;line-height:1.8;font-family:'Lalezar',sans-serif;">{{ .Params.summary }}</p>{{ end }}
@@ -16,4 +16,32 @@
     </article>
   </div>
 </section>
+
+<script src="https://cdn.jsdelivr.net/npm/jalaali-js@1.2.6/dist/jalaali.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.news-date').forEach(function(el) {
+    var dateStr = el.getAttribute('data-date');
+    if (!dateStr) {
+      el.textContent = '';
+      return;
+    }
+    // اگر تاریخ شمسی است (مثلاً 1405/07/20)
+    var shamsiMatch = dateStr.match(/^(\d{4})\/(\d{2})\/(\d{2})$/);
+    if (shamsiMatch) {
+      el.textContent = '📅 ' + shamsiMatch[1] + '/' + shamsiMatch[2] + '/' + shamsiMatch[3];
+      return;
+    }
+    // اگر تاریخ میلادی است (مثلاً 2026-09-25)
+    var gregMatch = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (gregMatch && typeof jalaali !== 'undefined') {
+      var j = jalaali.toJalaali(parseInt(gregMatch[1]), parseInt(gregMatch[2]), parseInt(gregMatch[3]));
+      el.textContent = '📅 ' + j.jy + '/' + String(j.jm).padStart(2, '0') + '/' + String(j.jd).padStart(2, '0');
+      return;
+    }
+    // در غیر این صورت، همان متن را نشان بده
+    el.textContent = '📅 ' + dateStr;
+  });
+});
+</script>
 {{ end }}
