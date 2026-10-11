@@ -1,33 +1,66 @@
+const REPO = 'ehsanp68/drhafezi-school';
+const BRANCH = 'main';
+const CONFIG_PATH = 'data/panel-config.json';
+
+async function getConfig(token) {
+  try {
+    const headers = {
+      'Accept': 'application/vnd.github+json',
+      'User-Agent': 'drhafezi-panel'
+    };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    
+    const resp = await fetch(`https://api.github.com/repos/${REPO}/contents/${CONFIG_PATH}?ref=${BRANCH}`, { headers });
+    if (!resp.ok) return null;
+    
+    const data = await resp.json();
+    const content = decodeURIComponent(escape(atob(data.content)));
+    return { config: JSON.parse(content), sha: data.sha };
+  } catch (e) {
+    console.error('getConfig error:', e);
+    return null;
+  }
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   
-  console.log('=== AUTH FUNCTION CALLED ===');
-  console.log('Request method:', request.method);
-  console.log('Request URL:', request.url);
-  
   try {
     const body = await request.json();
-    console.log('Request body:', JSON.stringify(body));
-    
+    const username = body.username || 'admin';
     const password = body.password;
-    console.log('Password received:', password ? 'YES (length: ' + password.length + ')' : 'NO');
-    console.log('PANEL_PASSWORD env:', env.PANEL_PASSWORD ? 'SET (length: ' + env.PANEL_PASSWORD.length + ')' : 'NOT SET');
+    
+    console.log(`[AUTH] Attempt: username=${username}, password_length=${password ? password.length : 0}`);
     
     if (!password) {
-      console.log('ERROR: No password provided');
       return new Response(JSON.stringify({ success: false, error: 'رمز عبور الزامی است' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' }
       });
     }
     
-    console.log('Comparing passwords...');
-    console.log('Provided:', password);
-    console.log('Expected:', env.PANEL_PASSWORD);
-    console.log('Match:', password === env.PANEL_PASSWORD);
+    // روش ۱: بررسی از فایل config (برای همه کاربران و رمزهای تغییر یافته)
+    const configData = await getConfig(env.GH_TOKEN);
+    if (configData && configData.config && configData.config.users) {
+      console.log('[AUTH] Config loaded, checking users...');
+      const user = configData.config.users.find(u => u.username === username && u.password === password);
+      if (user) {
+        console.log(`[AUTH] Success! User ${username} found in config.`);
+        return new Response(JSON.stringify({ 
+          success: true,
+          user: { username: user.username, name: user.name, role: user.role }
+        }), {
+          headers: { 
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*'
+          }
+        });
+      }
+    }
     
-    if (password === env.PANEL_PASSWORD) {
-      console.log('SUCCESS: Password matched!');
+    // روش ۲: Fallback به روش قدیمی (فقط برای admin و رمز اصلی محیطی)
+    if (username === 'admin' && password === env.PANEL_PASSWORD) {
+      console.log('[AUTH] Success! Fallback to env PANEL_PASSWORD.');
       return new Response(JSON.stringify({ 
         success: true,
         user: { username: 'admin', name: 'مدیر سیستم', role: 'admin' }
@@ -39,13 +72,13 @@ export async function onRequestPost(context) {
       });
     }
     
-    console.log('FAILURE: Password did not match');
-    return new Response(JSON.stringify({ success: false, error: 'رمز اشتباه است' }), {
+    console.log('[AUTH] Failed: Credentials do not match.');
+    return new Response(JSON.stringify({ success: false, error: 'نام کاربری یا رمز عبور اشتباه است' }), {
       status: 401,
       headers: { 'Content-Type': 'application/json' }
     });
   } catch (e) {
-    console.log('EXCEPTION:', e.message);
+    console.error('[AUTH] Exception:', e);
     return new Response(JSON.stringify({ error: e.message }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' }
