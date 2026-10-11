@@ -64,3 +64,4 @@ defaultContentLanguage = "fa"
 # Custom CSS
 [params.assets]
   
+buildFuture = true

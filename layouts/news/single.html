@@ -1,0 +1,19 @@
+{{ define "main" }}
+<section class="news-page">
+  <div class="container" style="max-width:900px;">
+    <a href="/news/" style="display:inline-block;background:#6c757d;color:#fff;padding:.8rem 1.5rem;border-radius:.75rem;margin-bottom:1.5rem;font-family:'Lalezar',sans-serif;">← بازگشت به اخبار</a>
+    <article style="background:#fff;border-radius:1.5rem;box-shadow:0 10px 40px rgba(0,0,0,.1);overflow:hidden;">
+      {{ if .Params.image }}<img src="{{ .Params.image }}" alt="{{ .Title }}" style="width:100%;height:350px;object-fit:cover;">{{ end }}
+      <div style="padding:2.5rem;">
+        <div style="display:flex;gap:1rem;margin-bottom:1rem;align-items:center;">
+          <span class="news-category">{{ .Params.category }}</span>
+          <span class="news-date">{{ .Params.date }}</span>
+        </div>
+        <h1 style="font-size:2rem;color:#1e3a8a;margin-bottom:1.5rem;font-family:'Lalezar',sans-serif;">{{ .Title }}</h1>
+        {{ if .Params.summary }}<p style="font-size:1.15rem;color:#3b82f6;margin-bottom:1.5rem;line-height:1.8;font-family:'Lalezar',sans-serif;">{{ .Params.summary }}</p>{{ end }}
+        <div style="color:#374151;line-height:2;font-size:1.05rem;white-space:pre-line;font-family:'Lalezar',sans-serif;">{{ .Content }}</div>
+      </div>
+    </article>
+  </div>
+</section>
+{{ end }}
