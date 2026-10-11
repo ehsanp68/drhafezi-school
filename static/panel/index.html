@@ -69,14 +69,15 @@
     .login-container {
       position: fixed;
       bottom: 40px;
-      left: 40px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 100;
-      animation: slideIn 0.6s ease;
+      animation: slideInCenter 0.6s ease;
     }
     
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateY(30px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes slideInCenter {
+      from { opacity: 0; transform: translate(-50%, 30px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
     }
 
     .login-box {
@@ -550,8 +551,10 @@
     @media (max-width: 768px) {
       .login-container {
         bottom: 20px;
-        left: 20px;
-        right: 20px;
+        left: 50%;
+        right: auto;
+        width: 90%;
+        max-width: 380px;
       }
       
       .login-box {
