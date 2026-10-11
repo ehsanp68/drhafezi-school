@@ -85,7 +85,12 @@
     <div id="dashboard" class="dashboard">
       <div class="header">
         <h1>👨‍💼 پنل مدیریت دبستان دکتر حافظی</h1>
-        <button class="btn btn-gray" onclick="logout()">🚪 خروج</button>
+        
+        <div id="liveDateTime" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 12px 20px; border-radius: 12px; font-size: 14px; text-align: center; min-width: 180px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">
+          <div id="liveTime" style="font-size: 22px; font-weight: bold; margin-bottom: 4px; font-family: monospace; letter-spacing: 2px;"></div>
+          <div id="liveDate" style="font-size: 12px; opacity: 0.9;"></div>
+        </div>
+<button class="btn btn-gray" onclick="logout()">🚪 خروج</button>
       </div>
 
       <div id="mainMenu" class="menu">
@@ -567,6 +572,47 @@
     }
     
     // شروع به‌روزرسانی ساعت
+    updateLiveDateTime();
+    setInterval(updateLiveDateTime, 1000);
+
+    
+    // ===== تبدیل تاریخ میلادی به شمسی =====
+    function toJalaali(gy, gm, gd) {
+      var g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+      var jy = (gy <= 1600) ? 0 : 979;
+      gy -= (gy <= 1600) ? 621 : 1600;
+      var gy2 = (gm > 2) ? (gy + 1) : gy;
+      var days = 365*gy + Math.floor((gy2+3)/4) - Math.floor((gy2+99)/100) + Math.floor((gy2+399)/400) - 80 + gd + g_d_m[gm-1];
+      jy += 33 * Math.floor(days/12053);
+      days %= 12053;
+      jy += 4 * Math.floor(days/1461);
+      days %= 1461;
+      if (days > 365) {
+        jy += Math.floor((days-1)/365);
+        days = (days-1) % 365;
+      }
+      var jm = (days < 186) ? 1 + Math.floor(days/31) : 7 + Math.floor((days-186)/30);
+      var jd = 1 + ((days < 186) ? (days%31) : ((days-186)%30));
+      return { jy: jy, jm: jm, jd: jd };
+    }
+    
+    // ===== به‌روزرسانی ساعت و تاریخ زنده =====
+    function updateLiveDateTime() {
+      const now = new Date();
+      const jDate = toJalaali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      
+      const timeEl = document.getElementById('liveTime');
+      const dateEl = document.getElementById('liveDate');
+      
+      if (timeEl) timeEl.textContent = hours + ':' + minutes + ':' + seconds;
+      if (dateEl) dateEl.textContent = jDate.jy + '/' + String(jDate.jm).padStart(2, '0') + '/' + String(jDate.jd).padStart(2, '0');
+    }
+    
+    // شروع به‌روزرسانی
     updateLiveDateTime();
     setInterval(updateLiveDateTime, 1000);
 
