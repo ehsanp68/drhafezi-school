@@ -1,136 +1,142 @@
 {{ define "main" }}
 {{ $data := site.Data.about }}
 
-<!-- بخش معرفی -->
+<!-- Hero Section -->
 {{ with $data.intro }}
-<section class="about-hero" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 80px 20px; text-align: center; margin-bottom: 60px;">
-  <h1 style="font-size: 2.5rem; margin-bottom: 20px; font-weight: 700;">{{ .title }}</h1>
-  <p style="font-size: 1.2rem; max-width: 800px; margin: 0 auto 30px; opacity: 0.95; line-height: 1.8;">{{ .lead }}</p>
-  <p style="max-width: 900px; margin: 0 auto; opacity: 0.9; line-height: 1.8;">{{ .description }}</p>
-  {{ if .experienceBadge }}
-  <div style="margin-top: 40px; display: inline-flex; align-items: center; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); padding: 20px 40px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.3);">
-    <span style="font-size: 3rem; font-weight: 700; margin-left: 15px;">{{ .experienceBadge }}</span>
-    <span style="font-size: 1.1rem;">{{ .experienceText }}</span>
-  </div>
-  {{ end }}
-</section>
-{{ end }}
-
-<!-- بخش آمار -->
-{{ with $data.stats }}
-<section class="about-stats" style="padding: 0 20px 60px; max-width: 1200px; margin: 0 auto;">
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px;">
-    {{ range $key, $stat := . }}
-    <div style="background: white; padding: 35px 25px; border-radius: 16px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.08); transition: transform 0.3s; border: 1px solid #e2e8f0;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
-      <div style="font-size: 3.5rem; margin-bottom: 15px;">{{ $stat.icon }}</div>
-      <div style="font-size: 2.5rem; font-weight: 700; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px;">{{ $stat.number }}</div>
-      <div style="color: #64748b; font-size: 1rem; font-weight: 500;">{{ $stat.label }}</div>
-    </div>
-    {{ end }}
-  </div>
-</section>
-{{ end }}
-
-<!-- بخش پایه‌ها -->
-{{ with $data.grades }}
-<section class="about-grades" style="background: #f8fafc; padding: 80px 20px; margin-bottom: 60px;">
-  <div style="max-width: 1200px; margin: 0 auto;">
-    <h2 style="text-align: center; font-size: 2rem; color: #1e293b; margin-bottom: 50px; font-weight: 700; position: relative;">
-      پایه‌های تحصیلی
-      <div style="width: 80px; height: 4px; background: linear-gradient(135deg, #667eea, #764ba2); margin: 15px auto 0;"></div>
-    </h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px;">
-      {{ range . }}
-      <div style="background: white; padding: 30px; border-radius: 16px; border-right: 5px solid #667eea; box-shadow: 0 5px 20px rgba(0,0,0,0.05); transition: all 0.3s;" onmouseover="this.style.boxShadow='0 10px 30px rgba(0,0,0,0.1)'; this.style.transform='translateX(-5px)'" onmouseout="this.style.boxShadow='0 5px 20px rgba(0,0,0,0.05)'; this.style.transform='translateX(0)'">
-        <div style="display: flex; align-items: center; margin-bottom: 15px;">
-          <span style="font-size: 2.5rem; margin-left: 15px;">{{ .icon }}</span>
-          <h3 style="font-size: 1.4rem; color: #1e293b; font-weight: 700;">{{ .title }}</span>
-        </div>
-        <p style="color: #64748b; line-height: 1.7;">{{ .description }}</p>
-      </div>
-      {{ end }}
-    </div>
-  </div>
-</section>
-{{ end }}
-
-<!-- بخش ارزش‌ها -->
-{{ with $data.values }}
-<section class="about-values" style="padding: 0 20px 60px; max-width: 1200px; margin: 0 auto;">
-  <h2 style="text-align: center; font-size: 2rem; color: #1e293b; margin-bottom: 50px; font-weight: 700;">
-    ارزش‌های ما
-    <div style="width: 80px; height: 4px; background: linear-gradient(135deg, #667eea, #764ba2); margin: 15px auto 0;"></div>
-  </h2>
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px;">
-    {{ range . }}
-    <div style="background: linear-gradient(135deg, #f8fafc, #ffffff); padding: 30px; border-radius: 16px; border: 2px solid #e2e8f0; transition: all 0.3s;" onmouseover="this.style.borderColor='#667eea'; this.style.boxShadow='0 10px 30px rgba(102,126,234,0.1)'" onmouseout="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
-      <div style="font-size: 3rem; margin-bottom: 15px; text-align: center;">{{ .icon }}</div>
-      <h3 style="font-size: 1.3rem; color: #1e293b; margin-bottom: 12px; text-align: center; font-weight: 700;">{{ .title }}</h3>
-      <p style="color: #64748b; line-height: 1.7; text-align: center;">{{ .description }}</p>
-    </div>
-    {{ end }}
-  </div>
-</section>
-{{ end }}
-
-<!-- بخش تیم -->
-{{ with $data.team }}
-<section class="about-team" style="background: #f8fafc; padding: 80px 20px; margin-bottom: 60px;">
-  <div style="max-width: 1200px; margin: 0 auto;">
-    <h2 style="text-align: center; font-size: 2rem; color: #1e293b; margin-bottom: 50px; font-weight: 700;">
-      تیم ما
-      <div style="width: 80px; height: 4px; background: linear-gradient(135deg, #667eea, #764ba2); margin: 15px auto 0;"></div>
-    </h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 30px;">
-      {{ range . }}
-      <div style="background: white; padding: 35px 25px; border-radius: 16px; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.05); transition: all 0.3s;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 15px 40px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 20px rgba(0,0,0,0.05)'">
-        <div style="font-size: 4rem; margin-bottom: 20px; display: inline-block;">{{ .avatar }}</div>
-        <h3 style="font-size: 1.3rem; color: #1e293b; margin-bottom: 8px; font-weight: 700;">{{ .name }}</h3>
-        <div style="color: #667eea; font-size: 0.95rem; margin-bottom: 12px; font-weight: 600;">{{ .role }}</div>
-        <p style="color: #64748b; font-size: 0.9rem; line-height: 1.6;">{{ .description }}</p>
-      </div>
-      {{ end }}
-    </div>
-  </div>
-</section>
-{{ end }}
-
-<!-- بخش تاریخچه -->
-{{ with $data.timeline }}
-<section class="about-timeline" style="padding: 0 20px 60px; max-width: 1000px; margin: 0 auto;">
-  <h2 style="text-align: center; font-size: 2rem; color: #1e293b; margin-bottom: 50px; font-weight: 700;">
-    تاریخچه ما
-    <div style="width: 80px; height: 4px; background: linear-gradient(135deg, #667eea, #764ba2); margin: 15px auto 0;"></div>
-  </h2>
-  <div style="position: relative; padding-right: 40px; border-right: 3px solid #667eea;">
-    {{ range . }}
-    <div style="position: relative; margin-bottom: 35px; padding-right: 40px;">
-      <div style="position: absolute; right: -49px; top: 5px; width: 20px; height: 20px; background: {{ if .current }}#10b981{{ else }}#667eea{{ end }}; border-radius: 50%; border: 4px solid white; box-shadow: 0 0 0 3px {{ if .current }}#10b981{{ else }}#667eea{{ end }}33;"></div>
-      <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); border: 1px solid #e2e8f0;">
-        <div style="display: flex; align-items: center; margin-bottom: 10px;">
-          <span style="color: #667eea; font-weight: 700; font-size: 1.2rem; margin-left: 10px;">{{ .year }}</span>
-          {{ if .current }}<span style="background: #10b981; color: white; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">امروز</span>{{ end }}
-        </div>
-        <h3 style="color: #1e293b; margin-bottom: 10px; font-weight: 700;">{{ .title }}</h3>
-        <p style="color: #64748b; line-height: 1.6;">{{ .description }}</p>
-      </div>
-    </div>
-    {{ end }}
-  </div>
-</section>
-{{ end }}
-
-<!-- بخش پیام مدیر -->
-{{ with $data.message }}
-<section class="about-message" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 80px 20px; text-align: center;">
+<section class="about-hero" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 100px 20px; text-align: center; margin-bottom: 80px;">
   <div style="max-width: 900px; margin: 0 auto;">
-    <div style="font-size: 4rem; margin-bottom: 20px;">💬</div>
-    <h2 style="font-size: 2rem; margin-bottom: 30px; font-weight: 700;">{{ .title }}</h2>
-    <p style="font-size: 1.15rem; line-height: 2; margin-bottom: 30px; opacity: 0.95;">{{ .text }}</p>
-    <div style="border-top: 2px solid rgba(255,255,255,0.3); padding-top: 20px; margin-top: 30px;">
-      <strong style="font-size: 1.2rem;">{{ .author }}</strong>
+    <h1 style="font-size: 3rem; margin-bottom: 25px; font-weight: 700;">{{ .title }}</h1>
+    <p style="font-size: 1.3rem; line-height: 1.8; opacity: 0.95; margin-bottom: 20px;">{{ .lead }}</p>
+    <p style="font-size: 1.1rem; line-height: 1.8; opacity: 0.9;">{{ .description }}</p>
+    {{ if .experienceBadge }}
+    <div style="margin-top: 40px; display: inline-flex; align-items: center; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); padding: 20px 40px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.3);">
+      <span style="font-size: 3rem; font-weight: 700; margin-left: 15px;">{{ .experienceBadge }}</span>
+      <span style="font-size: 1.1rem;">{{ .experienceText }}</span>
+    </div>
+    {{ end }}
+  </div>
+</section>
+{{ end }}
+
+<!-- Stats Section -->
+{{ with $data.stats }}
+<section class="about-stats" style="padding: 0 20px; margin-bottom: 80px;">
+  <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 30px;">
+    {{ range $key, $stat := . }}
+    <div style="background: white; padding: 40px 30px; border-radius: 16px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.08); transition: transform 0.3s;" onmouseover="this.style.transform='translateY(-10px)'" onmouseout="this.style.transform='translateY(0)'">
+      <div style="font-size: 4rem; margin-bottom: 15px;">{{ $stat.icon }}</div>
+      <div style="font-size: 3rem; font-weight: 700; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px;">{{ $stat.number }}</div>
+      <div style="color: #64748b; font-size: 1.1rem; font-weight: 500;">{{ $stat.label }}</div>
+    </div>
+    {{ end }}
+  </div>
+</section>
+{{ end }}
+
+<!-- Grades Section -->
+{{ with $data.grades }}
+<section class="about-grades" style="background: #f8fafc; padding: 80px 20px; margin-bottom: 80px;">
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <h2 style="text-align: center; font-size: 2.5rem; color: #1e293b; margin-bottom: 60px; font-weight: 700;">
+      پایه‌های تحصیلی
+      <div style="width: 100px; height: 4px; background: linear-gradient(135deg, #667eea, #764ba2); margin: 20px auto 0;"></div>
+    </h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+      {{ range . }}
+      <div style="background: white; padding: 35px; border-radius: 16px; border-right: 5px solid #667eea; box-shadow: 0 5px 20px rgba(0,0,0,0.05); transition: all 0.3s;" onmouseover="this.style.boxShadow='0 15px 40px rgba(0,0,0,0.1)'; this.style.transform='translateX(-5px)'" onmouseout="this.style.boxShadow='0 5px 20px rgba(0,0,0,0.05)'; this.style.transform='translateX(0)'">
+        <div style="display: flex; align-items: center; margin-bottom: 20px;">
+          <span style="font-size: 3rem; margin-left: 20px;">{{ .icon }}</span>
+          <h3 style="font-size: 1.5rem; color: #1e293b; font-weight: 700;">{{ .title }}</h3>
+        </div>
+        <p style="color: #64748b; line-height: 1.8; font-size: 1.05rem;">{{ .description }}</p>
+      </div>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}
+
+<!-- Values Section -->
+{{ with $data.values }}
+<section class="about-values" style="padding: 0 20px; margin-bottom: 80px;">
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <h2 style="text-align: center; font-size: 2.5rem; color: #1e293b; margin-bottom: 60px; font-weight: 700;">
+      ارزش‌های ما
+      <div style="width: 100px; height: 4px; background: linear-gradient(135deg, #667eea, #764ba2); margin: 20px auto 0;"></div>
+    </h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px;">
+      {{ range . }}
+      <div style="background: linear-gradient(135deg, #f8fafc, #ffffff); padding: 35px; border-radius: 16px; border: 2px solid #e2e8f0; transition: all 0.3s;" onmouseover="this.style.borderColor='#667eea'; this.style.boxShadow='0 15px 40px rgba(102,126,234,0.15)'" onmouseout="this.style.borderColor='#e2e8f0'; this.style.boxShadow='none'">
+        <div style="font-size: 3.5rem; margin-bottom: 20px; text-align: center;">{{ .icon }}</div>
+        <h3 style="font-size: 1.4rem; color: #1e293b; margin-bottom: 15px; text-align: center; font-weight: 700;">{{ .title }}</h3>
+        <p style="color: #64748b; line-height: 1.8; text-align: center; font-size: 1.05rem;">{{ .description }}</p>
+      </div>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}
+
+<!-- Team Section -->
+{{ with $data.team }}
+<section class="about-team" style="background: #f8fafc; padding: 80px 20px; margin-bottom: 80px;">
+  <div style="max-width: 1200px; margin: 0 auto;">
+    <h2 style="text-align: center; font-size: 2.5rem; color: #1e293b; margin-bottom: 60px; font-weight: 700;">
+      تیم ما
+      <div style="width: 100px; height: 4px; background: linear-gradient(135deg, #667eea, #764ba2); margin: 20px auto 0;"></div>
+    </h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 35px;">
+      {{ range . }}
+      <div style="background: white; padding: 40px 30px; border-radius: 16px; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.05); transition: all 0.3s;" onmouseover="this.style.transform='translateY(-10px)'; this.style.boxShadow='0 20px 50px rgba(0,0,0,0.12)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 20px rgba(0,0,0,0.05)'">
+        <div style="font-size: 5rem; margin-bottom: 25px; display: inline-block;">{{ .avatar }}</div>
+        <h3 style="font-size: 1.4rem; color: #1e293b; margin-bottom: 10px; font-weight: 700;">{{ .name }}</h3>
+        <div style="color: #667eea; font-size: 1rem; margin-bottom: 15px; font-weight: 600;">{{ .role }}</div>
+        <p style="color: #64748b; font-size: 0.95rem; line-height: 1.7;">{{ .description }}</p>
+      </div>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}
+
+<!-- Timeline Section -->
+{{ with $data.timeline }}
+<section class="about-timeline" style="padding: 0 20px; margin-bottom: 80px;">
+  <div style="max-width: 1000px; margin: 0 auto;">
+    <h2 style="text-align: center; font-size: 2.5rem; color: #1e293b; margin-bottom: 60px; font-weight: 700;">
+      تاریخچه ما
+      <div style="width: 100px; height: 4px; background: linear-gradient(135deg, #667eea, #764ba2); margin: 20px auto 0;"></div>
+    </h2>
+    <div style="position: relative; padding-right: 50px; border-right: 3px solid #667eea;">
+      {{ range . }}
+      <div style="position: relative; margin-bottom: 40px; padding-right: 50px;">
+        <div style="position: absolute; right: -59px; top: 5px; width: 22px; height: 22px; background: {{ if .current }}#10b981{{ else }}#667eea{{ end }}; border-radius: 50%; border: 4px solid white; box-shadow: 0 0 0 3px {{ if .current }}#10b981{{ else }}#667eea{{ end }}33;"></div>
+        <div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); border: 1px solid #e2e8f0;">
+          <div style="display: flex; align-items: center; margin-bottom: 15px;">
+            <span style="color: #667eea; font-weight: 700; font-size: 1.3rem; margin-left: 15px;">{{ .year }}</span>
+            {{ if .current }}<span style="background: #10b981; color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">امروز</span>{{ end }}
+          </div>
+          <h3 style="color: #1e293b; margin-bottom: 12px; font-weight: 700; font-size: 1.3rem;">{{ .title }}</h3>
+          <p style="color: #64748b; line-height: 1.7; font-size: 1.05rem;">{{ .description }}</p>
+        </div>
+      </div>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}
+
+<!-- Message Section -->
+{{ with $data.message }}
+<section class="about-message" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 100px 20px; text-align: center;">
+  <div style="max-width: 900px; margin: 0 auto;">
+    <div style="font-size: 5rem; margin-bottom: 30px;">💬</div>
+    <h2 style="font-size: 2.2rem; margin-bottom: 35px; font-weight: 700;">{{ .title }}</h2>
+    <p style="font-size: 1.2rem; line-height: 2; margin-bottom: 35px; opacity: 0.95;">{{ .text }}</p>
+    <div style="border-top: 2px solid rgba(255,255,255,0.3); padding-top: 25px; margin-top: 35px;">
+      <strong style="font-size: 1.3rem;">{{ .author }}</strong>
       {{ if .authorNote }}
-      <div style="font-size: 0.95rem; opacity: 0.85; margin-top: 8px;">{{ .authorNote }}</div>
+      <div style="font-size: 1rem; opacity: 0.85; margin-top: 10px;">{{ .authorNote }}</div>
       {{ end }}
     </div>
   </div>
