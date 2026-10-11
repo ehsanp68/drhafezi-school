@@ -43,9 +43,33 @@
 
     body {
       background: var(--bg-primary);
+      background-image: url('/images/login-bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
       color: var(--text-primary);
       min-height: 100vh;
-      transition: all 0.3s ease;
+      transition: all 0.5s ease;
+    }
+    
+    /* لایه تاریک روی والپیپر برای خوانایی متن */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.85); /* میزان تاریکی: 0 تا 1 */
+      z-index: -1;
+      transition: opacity 0.5s ease;
+    }
+
+    /* وقتی وارد داشبورد شدیم، والپیپر و لایه تاریک محو شوند */
+    body.dashboard-active {
+      background-image: none;
+      background: var(--bg-primary);
+    }
+    body.dashboard-active::before {
+      opacity: 0;
     }
 
     .container {
@@ -854,11 +878,13 @@
     function showDashboard() {
       document.getElementById('loginPage').style.display = 'none';
       document.getElementById('dashboard').style.display = 'block';
+      document.body.classList.add('dashboard-active');
     }
 
     function logout() {
       localStorage.removeItem('panelAuth');
       authToken = null;
+      document.body.classList.remove('dashboard-active');
       location.reload();
     }
 
