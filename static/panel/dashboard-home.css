@@ -1,0 +1,136 @@
+/* صفحه نخست پنل: ساعت ایران و تقویم شمسی */
+#homeWelcome {
+  padding: 26px;
+  background: rgba(255, 255, 255, .94);
+  border: 1px solid rgba(255, 255, 255, .8);
+  border-radius: 20px;
+  box-shadow: 0 16px 45px rgba(19, 36, 76, .2);
+  overflow: hidden;
+  color: #20304d;
+}
+.home-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 26px 30px;
+  margin-bottom: 20px;
+  color: #fff;
+  background: linear-gradient(120deg, #172d63, #3457a3 65%, #6878c9);
+  border-radius: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.home-intro::after {
+  content: '';
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 50%;
+  left: -56px;
+  top: -130px;
+  box-shadow: 0 0 0 35px rgba(255,255,255,.045), 0 0 0 75px rgba(255,255,255,.035);
+  pointer-events: none;
+}
+.home-eyebrow { display: block; color: #c9d8ff; font-size: 12px; margin-bottom: 9px; }
+#homeWelcome .home-intro h2 {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  color: #fff;
+  font-size: clamp(19px, 2.5vw, 27px);
+}
+.home-intro p { color: #e0e9ff; font-size: 13px; line-height: 1.9; }
+.home-intro-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  border-radius: 19px;
+  border: 1px solid rgba(255,255,255,.25);
+  background: rgba(255,255,255,.13);
+  font-size: 32px;
+  z-index: 1;
+}
+.home-widgets { display: grid; grid-template-columns: minmax(200px, .85fr) minmax(0, 1.35fr); gap: 18px; }
+.home-clock, .home-calendar { min-width: 0; border-radius: 18px; }
+.home-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 28px 24px;
+  color: #fff;
+  background: radial-gradient(circle at 0 0, #3d5eab, transparent 55%), linear-gradient(150deg, #1d3263, #121f43);
+  box-shadow: 0 10px 25px rgba(25, 44, 90, .18);
+}
+.home-widget-label { font-size: 13px; color: #dce8ff; display: flex; align-items: center; gap: 8px; }
+.home-label-icon { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 9px; background: rgba(255,255,255,.14); font-size: 22px; }
+.home-clock-time {
+  display: block;
+  align-self: stretch;
+  text-align: center;
+  margin: 30px 0 22px;
+  font-size: clamp(28px, 3.1vw, 43px);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  color: #fff;
+}
+.home-clock-rule { width: 100%; height: 1px; background: rgba(255,255,255,.2); margin-bottom: 22px; }
+.home-clock-caption { font-size: 12px; color: #a7c2f7; margin-bottom: 9px; }
+.home-today { display: block; font-size: 14px; line-height: 2; font-weight: bold; color: #fff; }
+.home-timezone { font-size: 11px; color: #b9c9eb; margin-top: auto; padding-top: 28px; }
+.home-calendar { padding: 23px 24px 17px; border: 1px solid #e4eaf5; background: #fff; box-shadow: 0 7px 22px rgba(30,58,138,.07); }
+.home-calendar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 15px; }
+.home-calendar-kicker { font-size: 11px; color: #7d8eac; }
+#homeWelcome .home-calendar h3 { border: 0; padding: 0; margin: 4px 0 0; color: #1d3263; font-size: 20px; }
+.home-calendar-controls { display: flex; align-items: center; gap: 5px; }
+.home-calendar-controls button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #e5eaf5;
+  border-radius: 9px;
+  background: #f5f7fd;
+  color: #27457e;
+  font: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+.home-calendar-controls button.home-calendar-today-btn { width: auto; padding: 0 10px; font-size: 11px; }
+.home-calendar-controls button:hover { background: #e4ebfc; }
+.home-calendar-controls button:focus-visible { outline: 2px solid #3457a3; outline-offset: 2px; }
+.home-calendar-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 4px; text-align: center; }
+.home-calendar-table th { padding: 8px 0; font-size: 12px; font-weight: normal; color: #8b9ab4; }
+.home-calendar-table td { height: 39px; padding: 0; font-size: 13px; color: #354769; font-variant-numeric: tabular-nums; }
+.home-calendar-table td:last-child { color: #df6672; }
+.home-calendar-table td.is-today span {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  color: #fff;
+  background: linear-gradient(135deg, #385ba8, #6b76ca);
+  box-shadow: 0 4px 10px rgba(58, 87, 171, .3);
+  font-weight: bold;
+}
+.home-calendar-foot { display: flex; align-items: center; gap: 7px; margin-top: 13px; padding-top: 11px; border-top: 1px solid #edf0f6; font-size: 11px; color: #7586a3; }
+.home-today-dot { width: 8px; height: 8px; border-radius: 3px; background: #536dc0; }
+.home-hint { margin: 19px 2px 0; color: #71809b; font-size: 12px; line-height: 1.9; }
+@media (max-width: 1180px) { .home-widgets { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .home-widgets { grid-template-columns: minmax(200px, .85fr) minmax(0, 1.35fr); } }
+@media (max-width: 700px) { .home-widgets { grid-template-columns: 1fr; } }
+@media (max-width: 480px) {
+  #homeWelcome { padding: 13px; }
+  .home-intro { padding: 21px 18px; }
+  .home-intro-icon { display: none; }
+  .home-clock { padding: 23px; }
+  .home-clock-time { margin: 18px 0; }
+  .home-calendar { padding: 18px 14px 12px; }
+}
