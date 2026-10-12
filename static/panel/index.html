@@ -740,5 +740,245 @@
     });
   })();
   </script>
+
+  <style>
+  /* ── ویرایشگر جدید درباره ما (هماهنگ با سایت اصلی) ── */
+  .aev2-top { background: linear-gradient(135deg,#1e3a8a,#1e40af 55%,#3b82f6); border-radius:18px; padding:22px 26px; color:#fff; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; box-shadow:0 15px 40px rgba(30,58,138,.3); margin-bottom:22px; }
+  .aev2-top h2 { color:#fff; font-size:22px; margin:0; }
+  .aev2-top .sub { opacity:.85; font-size:13px; margin-top:4px; }
+  .aev2-actions { display:flex; gap:10px; flex-wrap:wrap; }
+  .aev2-btn { border:none; border-radius:12px; padding:11px 22px; font-size:15px; cursor:pointer; font-family:inherit; transition:.3s; display:inline-flex; align-items:center; gap:8px; }
+  .aev2-btn.save { background:linear-gradient(135deg,#fb923c,#f97316); color:#fff; box-shadow:0 8px 22px rgba(249,115,22,.4); }
+  .aev2-btn.save:hover { transform:translateY(-3px); box-shadow:0 12px 30px rgba(249,115,22,.5); }
+  .aev2-btn.back { background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.35); backdrop-filter:blur(8px); }
+  .aev2-btn.back:hover { background:rgba(255,255,255,.3); transform:translateY(-2px); }
+  .aev2-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .aev2-card { background:#fff; border-radius:16px; border:1px solid #e8eefb; box-shadow:0 8px 26px rgba(30,58,138,.08); overflow:hidden; }
+  .aev2-card.wide { grid-column:1 / -1; }
+  .aev2-card > summary { list-style:none; cursor:pointer; padding:16px 20px; display:flex; align-items:center; gap:10px; font-size:16px; color:#1e3a8a; background:linear-gradient(180deg,#f8fbff,#eef4ff); border-bottom:1px solid #e3ecfb; }
+  .aev2-card > summary::-webkit-details-marker { display:none; }
+  .aev2-card > summary .chev { margin-right:auto; transition:.3s; }
+  .aev2-card[open] > summary .chev { transform:rotate(180deg); }
+  .aev2-body { padding:18px 20px; display:grid; gap:14px; }
+  .aev2-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .aev2-field label { display:block; font-size:12.5px; color:#6b7280; margin-bottom:6px; }
+  .aev2-field input, .aev2-field textarea { width:100%; border:2px solid #e5e7eb; border-radius:10px; padding:10px 12px; font-family:inherit; font-size:14px; background:#fbfcff; transition:.25s; }
+  .aev2-field input:focus, .aev2-field textarea:focus { outline:none; border-color:#3b82f6; box-shadow:0 0 0 4px rgba(59,130,246,.12); background:#fff; }
+  .aev2-field textarea { min-height:84px; resize:vertical; }
+  .aev2-item { border:1px dashed #c7d8f7; border-radius:12px; padding:12px; background:#f8fbff; }
+  .aev2-item .tag { font-size:12px; color:#1e40af; background:#dbeafe; display:inline-block; padding:2px 10px; border-radius:10px; margin-bottom:10px; }
+  .aev2-toast { position:fixed; bottom:26px; right:50%; transform:translateX(50%) translateY(90px); background:#1e40af; color:#fff; padding:12px 26px; border-radius:14px; box-shadow:0 12px 34px rgba(30,64,175,.45); opacity:0; transition:.4s; z-index:9999; font-size:14px; }
+  .aev2-toast.show { opacity:1; transform:translateX(50%) translateY(0); }
+  .aev2-toast.err { background:#dc2626; }
+  .aev2-loading { grid-column:1/-1; text-align:center; padding:40px; color:#6b7280; background:#fff; border-radius:16px; }
+  @media(max-width:900px){ .aev2-grid{grid-template-columns:1fr;} }
+  </style>
+
+  <script>
+  (function () {
+    'use strict';
+    var FA = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+    function faNum(n){ return String(n).replace(/\d/g, function(d){ return FA[+d]; }); }
+
+    /* ── ساختار فرم ── */
+    var STAT_KEYS = [
+      { k:'awards',   t:'🏆 افتخارات' },
+      { k:'classes',  t:'🏫 کلاس‌ها' },
+      { k:'students', t:'🎓 دانش‌آموزان' },
+      { k:'teachers', t:'👨‍🏫 معلمان' }
+    ];
+
+    function field(id, label, value, type) {
+      var v = (value === undefined || value === null) ? '' : value;
+      if (type === 'textarea') return '<div class="aev2-field"><label>' + label + '</label><textarea id="' + id + '">' + v + '</textarea></div>';
+      if (type === 'checkbox') return '<div class="aev2-field"><label><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + ' style="width:auto;margin-left:6px;">' + label + '</label></div>';
+      return '<div class="aev2-field"><label>' + label + '</label><input id="' + id + '" value="' + String(v).replace(/"/g,'&quot;') + '"></div>';
+    }
+
+    function renderEditor(d) {
+      var h = '';
+      /* معرفی */
+      h += '<details class="aev2-card wide" open><summary>🏫 معرفی مدرسه<span class="chev">▼</span></summary><div class="aev2-body">'
+        +  '<div class="aev2-row">' + field('ae_intro_title','نام مدرسه', d.intro.title) + field('ae_intro_badge','عدد نشان (مثلاً 15+)', d.intro.experienceBadge) + field('ae_intro_badgetext','متن نشان', d.intro.experienceText) + '</div>'
+        +  field('ae_intro_lead','جملهリード (lead)', d.intro.lead, 'textarea')
+        +  field('ae_intro_desc','توضیح کامل', d.intro.description, 'textarea')
+        +  '</div></details>';
+      /* آمار */
+      h += '<details class="aev2-card wide"><summary>📊 آمار و دستاوردها<span class="chev">▼</span></summary><div class="aev2-body">';
+      STAT_KEYS.forEach(function (sk) {
+        var st = (d.stats || {})[sk.k] || {};
+        h += '<div class="aev2-item"><span class="tag">' + sk.t + '</span><div class="aev2-row">'
+          +  field('ae_stat_' + sk.k + '_icon','آیکون (ایموجی)', st.icon)
+          +  field('ae_stat_' + sk.k + '_number','عدد', st.number)
+          +  field('ae_stat_' + sk.k + '_label','برچسب', st.label)
+          +  '</div></div>';
+      });
+      h += '</div></details>';
+      /* پایه‌ها */
+      h += '<details class="aev2-card"><summary>🎒 پایه‌های تحصیلی<span class="chev">▼</span></summary><div class="aev2-body">';
+      (d.grades || []).forEach(function (g, i) {
+        h += '<div class="aev2-item"><span class="tag">پایه ' + faNum(i+1) + '</span><div class="aev2-row">'
+          +  field('ae_grade_' + i + '_number','شماره', g.number) + field('ae_grade_' + i + '_icon','آیکون', g.icon) + '</div>'
+          +  field('ae_grade_' + i + '_title','عنوان', g.title)
+          +  field('ae_grade_' + i + '_desc','توضیح', g.description)
+          +  '</div>';
+      });
+      h += '</div></details>';
+      /* ارزش‌ها */
+      h += '<details class="aev2-card"><summary>🌟 ارزش‌ها<span class="chev">▼</span></summary><div class="aev2-body">';
+      (d.values || []).forEach(function (v, i) {
+        h += '<div class="aev2-item"><span class="tag">ارزش ' + faNum(i+1) + '</span><div class="aev2-row">'
+          +  field('ae_value_' + i + '_icon','آیکون', v.icon) + field('ae_value_' + i + '_title','عنوان', v.title) + '</div>'
+          +  field('ae_value_' + i + '_desc','توضیح', v.description, 'textarea')
+          +  '</div>';
+      });
+      h += '</div></details>';
+      /* تیم */
+      h += '<details class="aev2-card"><summary>👨‍🏫 تیم ما<span class="chev">▼</span></summary><div class="aev2-body">';
+      (d.team || []).forEach(function (t, i) {
+        h += '<div class="aev2-item"><span class="tag">عضو ' + faNum(i+1) + '</span><div class="aev2-row">'
+          +  field('ae_team_' + i + '_avatar','آیکون', t.avatar) + field('ae_team_' + i + '_name','نام', t.name) + '</div>'
+          +  field('ae_team_' + i + '_role','نقش', t.role)
+          +  field('ae_team_' + i + '_desc','توضیح', t.description)
+          +  '</div>';
+      });
+      h += '</div></details>';
+      /* تاریخچه */
+      h += '<details class="aev2-card"><summary>📜 تاریخچه<span class="chev">▼</span></summary><div class="aev2-body">';
+      (d.timeline || []).forEach(function (t, i) {
+        h += '<div class="aev2-item"><span class="tag">رویداد ' + faNum(i+1) + '</span><div class="aev2-row">'
+          +  field('ae_tl_' + i + '_year','سال', t.year) + field('ae_tl_' + i + '_title','عنوان', t.title)
+          +  field('ae_tl_' + i + '_current','رویداد جاری (امروز)', t.current, 'checkbox') + '</div>'
+          +  field('ae_tl_' + i + '_desc','توضیح', t.description)
+          +  '</div>';
+      });
+      h += '</div></details>';
+      /* پیام مدیر */
+      h += '<details class="aev2-card wide"><summary>💬 پیام مدیر مدرسه<span class="chev">▼</span></summary><div class="aev2-body">'
+        +  field('ae_msg_title','عنوان', d.message.title)
+        +  field('ae_msg_text','متن پیام', d.message.text, 'textarea')
+        +  '<div class="aev2-row">' + field('ae_msg_author','نام نویسنده', d.message.author) + field('ae_msg_note','توضیح نویسنده', d.message.authorNote) + '</div>'
+        +  '</div></details>';
+      document.getElementById('aev2Body').innerHTML = h;
+    }
+
+    function val(id) { var el = document.getElementById(id); return el ? el.value : ''; }
+    function chk(id) { var el = document.getElementById(id); return el ? el.checked : false; }
+
+    window.loadAboutV2 = function () {
+      document.getElementById('aev2Body').innerHTML = '<div class="aev2-loading">⏳ در حال بارگذاری داده‌ها…</div>';
+      fetch('/api/about', { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(renderEditor)
+        .catch(function (e) {
+          document.getElementById('aev2Body').innerHTML = '<div class="aev2-loading">❌ خطا در بارگذاری: ' + e.message + '</div>';
+        });
+    };
+
+    window.saveAboutV2 = function () {
+      var d = {
+        intro: {
+          title: val('ae_intro_title'), lead: val('ae_intro_lead'), description: val('ae_intro_desc'),
+          experienceBadge: val('ae_intro_badge'), experienceText: val('ae_intro_badgetext')
+        },
+        stats: {}, grades: [], values: [], team: [], timeline: [],
+        message: { title: val('ae_msg_title'), text: val('ae_msg_text'), author: val('ae_msg_author'), authorNote: val('ae_msg_note') }
+      };
+      STAT_KEYS.forEach(function (sk) {
+        d.stats[sk.k] = {
+          icon: val('ae_stat_' + sk.k + '_icon'),
+          number: parseInt(val('ae_stat_' + sk.k + '_number'), 10) || 0,
+          label: val('ae_stat_' + sk.k + '_label')
+        };
+      });
+      for (var i = 0; i < 6; i++) {
+        d.grades.push({ number: val('ae_grade_' + i + '_number'), title: val('ae_grade_' + i + '_title'), description: val('ae_grade_' + i + '_desc'), icon: val('ae_grade_' + i + '_icon') });
+        d.values.push({ icon: val('ae_value_' + i + '_icon'), title: val('ae_value_' + i + '_title'), description: val('ae_value_' + i + '_desc') });
+      }
+      for (var j = 0; j < 4; j++) {
+        d.team.push({ avatar: val('ae_team_' + j + '_avatar'), name: val('ae_team_' + j + '_name'), role: val('ae_team_' + j + '_role'), description: val('ae_team_' + j + '_desc') });
+        d.timeline.push({ year: val('ae_tl_' + j + '_year'), title: val('ae_tl_' + j + '_title'), description: val('ae_tl_' + j + '_desc'), current: chk('ae_tl_' + j + '_current') });
+      }
+      var btn = document.querySelector('.aev2-btn.save');
+      btn.disabled = true; btn.textContent = '⏳ در حال ذخیره…';
+      fetch('/api/about', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          btn.disabled = false; btn.textContent = '💾 ذخیره تغییرات';
+          toast(res.success ? '✅ با موفقیت ذخیره شد!' : '❌ خطا: ' + (res.error || ''), !res.success);
+        })
+        .catch(function (e) {
+          btn.disabled = false; btn.textContent = '💾 ذخیره تغییرات';
+          toast('❌ خطا: ' + e.message, true);
+        });
+    };
+
+    function toast(msg, isErr) {
+      var t = document.getElementById('aev2Toast');
+      if (!t) { t = document.createElement('div'); t.id = 'aev2Toast'; t.className = 'aev2-toast'; document.body.appendChild(t); }
+      t.textContent = msg;
+      t.className = 'aev2-toast show' + (isErr ? ' err' : '');
+      setTimeout(function () { t.className = 'aev2-toast' + (isErr ? ' err' : ''); }, 3500);
+    }
+
+    /* ── نصب بخش جدید + رفع باگ دکمه بازگشت ── */
+    function mount() {
+      var dash = document.getElementById('dashboard');
+      if (!dash || document.getElementById('aboutEditorV2')) return;
+      var sec = document.createElement('div');
+      sec.id = 'aboutEditorV2';
+      sec.className = 'content-area';
+      sec.style.display = 'none';
+      sec.innerHTML =
+        '<div class="aev2-top">'
+        + '<div><h2>✏️ ویرایش درباره ما</h2><div class="sub">تغییرات پس از ذخیره، روی صفحه «درباره ما» اعمال می‌شود.</div></div>'
+        + '<div class="aev2-actions">'
+        + '<button class="aev2-btn back" onclick="showDashboard()">← بازگشت به منو</button>'
+        + '<button class="aev2-btn save" onclick="saveAboutV2()">💾 ذخیره تغییرات</button>'
+        + '</div></div>'
+        + '<div id="aev2Body" class="aev2-grid"><div class="aev2-loading">⏳ در حال بارگذاری…</div></div>';
+      dash.appendChild(sec);
+    }
+
+    function hideAllAreas() {
+      document.querySelectorAll('.content-area').forEach(function (el) { el.style.display = 'none'; });
+    }
+    function showSidebar() {
+      var m = document.querySelector('.menu'), hd = document.querySelector('.header');
+      if (m) m.style.display = 'flex';
+      if (hd) hd.style.display = 'flex';
+    }
+
+    var prevShowSection = window.showSection;
+    var prevShowDashboard = window.showDashboard;
+
+    window.showSection = function (sec) {
+      if (sec === 'about') {
+        hideAllAreas();
+        showSidebar();
+        var ed = document.getElementById('aboutEditorV2');
+        if (ed) ed.style.display = 'block';
+        document.querySelectorAll('.menu .menu-item').forEach(function (mi) { mi.classList.remove('active'); });
+        var t = document.querySelector('.menu .menu-item[onclick*="about"]');
+        if (t) t.classList.add('active');
+        window.loadAboutV2();
+        return;
+      }
+      hideAllAreas();
+      if (prevShowSection) prevShowSection(sec);
+    };
+
+    window.showDashboard = function () {
+      hideAllAreas();
+      if (prevShowDashboard) prevShowDashboard();
+      showSidebar();
+      var home = document.getElementById('homeWelcome');
+      if (home) home.style.display = 'block';
+    };
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+    else mount();
+  })();
+  </script>
 </body>
 </html>
