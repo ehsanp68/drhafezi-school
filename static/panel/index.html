@@ -980,5 +980,49 @@
     else mount();
   })();
   </script>
+
+  <style>
+  /* ── news-gallery-restyle: هماهنگ با سایت اصلی ── */
+  #newsSection .form-group label, #gallerySection .form-group label { font-size: 12.5px; color: #6b7280; font-weight: normal; margin-bottom: 6px; }
+  #newsSection .form-group input, #newsSection .form-group textarea, #newsSection .form-group select,
+  #gallerySection .form-group input, #gallerySection .form-group textarea, #gallerySection .form-group select {
+    border: 2px solid #e5e7eb; border-radius: 10px; background: #fbfcff; font-family: inherit; font-size: 14px; transition: .25s; }
+  #newsSection .form-group input:focus, #newsSection .form-group textarea:focus, #newsSection .form-group select:focus,
+  #gallerySection .form-group input:focus, #gallerySection .form-group textarea:focus, #gallerySection .form-group select:focus {
+    outline: none; border-color: #3b82f6; box-shadow: 0 0 0 4px rgba(59,130,246,.12); background: #fff; }
+  #newsSection .btn-success, #gallerySection .btn-success {
+    background: linear-gradient(135deg, #fb923c, #f97316); box-shadow: 0 8px 22px rgba(249,115,22,.35); border-radius: 12px; font-family: inherit; }
+  #newsSection .btn-success:hover, #gallerySection .btn-success:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(249,115,22,.5); }
+  #newsSection .btn-danger { background: linear-gradient(135deg, #f87171, #dc2626); border-radius: 10px; box-shadow: 0 4px 14px rgba(220,38,38,.3); }
+  #newsSection .news-item { background: #fff !important; border: 1px solid #e8eefb; border-right: 4px solid #1e40af !important; border-radius: 14px; box-shadow: 0 6px 20px rgba(30,58,138,.08); transition: .3s; }
+  #newsSection .news-item:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(30,58,138,.15); }
+  #newsSection .news-item h4 { color: #1e3a8a; }
+  #newsSection h3 { color: #1e3a8a; }
+  </style>
+
+  <script>
+  (function () {
+    function restyle(id, icon, title, sub) {
+      var sec = document.getElementById(id);
+      if (!sec || sec.getAttribute('data-restyled')) return;
+      sec.setAttribute('data-restyled', '1');
+      var oldBack = sec.querySelector('.back-btn');
+      var oldH2 = sec.querySelector('h2');
+      var top = document.createElement('div');
+      top.className = 'aev2-top';
+      top.innerHTML = '<div><h2>' + icon + ' ' + title + '</h2><div class="sub">' + sub + '</div></div>'
+        + '<div class="aev2-actions"><button class="aev2-btn back" onclick="showDashboard()">\u2190 بازگشت به منو</button></div>';
+      sec.insertBefore(top, sec.firstChild);
+      if (oldBack) oldBack.style.display = 'none';
+      if (oldH2) oldH2.style.display = 'none';
+    }
+    function init() {
+      restyle('newsSection', '📰', 'مدیریت اخبار', 'انتشار خبر جدید و مدیریت فهرست اخبار مدرسه.');
+      restyle('gallerySection', '🖼️', 'مدیریت گالری', 'افزودن تصاویر جدید به گالری مدرسه.');
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+  </script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 
+<<<<<<< HEAD
 // ─── تشخیص شاخه هدف (داینامیک) ───
 // از متغیر محیطی Cloudflare (CF_PAGES_BRANCH) یا URL پیش‌نمایش استفاده می‌کنه
 function getBranch(context) {
@@ -7,18 +8,31 @@ function getBranch(context) {
     return context.env.CF_PAGES_BRANCH;
   }
   // اولویت ۲: تشخیص از hostname URL (برای پیش‌نمایش‌ها)
+=======
+function getBranch(context) {
+  if (context.env && context.env.CF_PAGES_BRANCH) {
+    return context.env.CF_PAGES_BRANCH;
+  }
+>>>>>>> dev
   try {
     const url = context.request ? new URL(context.request.url) : null;
     if (url && (url.hostname.includes('-preview.pages.dev') || url.hostname.includes('dev.'))) {
       return 'dev';
     }
   } catch (e) {}
+<<<<<<< HEAD
   // پیش‌فرض: شاخه اصلی
+=======
+>>>>>>> dev
   return 'main';
 }
 
 // تابع لیست اخبار و گالری از GitHub API
 const REPO = 'ehsanp68/drhafezi-school';
+<<<<<<< HEAD
+=======
+
+>>>>>>> dev
 function checkAuth(request, env) {
   const auth = request.headers.get('Authorization');
   return auth && auth === 'Bearer ' + env.PANEL_PASSWORD;
