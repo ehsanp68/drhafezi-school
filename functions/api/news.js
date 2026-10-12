@@ -103,6 +103,68 @@ export async function onRequestDelete(context) {
   }
 }
 
+
+export async function onRequestPut(context) {
+  const { request, env } = context;
+  if (!checkAuth(request, env)) {
+    return new Response(JSON.stringify({ error: 'عدم دسترسی' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+  }
+  try {
+    const url = new URL(request.url);
+    const filename = url.searchParams.get('file');
+    if (!filename) {
+      return new Response(JSON.stringify({ error: 'نام فایل مشخص نشده' }), { status: 400 });
+    }
+    const data = await request.json();
+    const path = `content/news/${filename}`;
+    const content = `---
+title: "${data.title}"
+date: ${data.date}
+category: "${data.category}"
+image: "${data.image || ''}"
+summary: "${data.summary || ''}"
+grades: "${data.grades || ''}"
+---
+
+${data.content}
+`;
+    const base64 = btoa(unescape(encodeURIComponent(content)));
+    // گرفتن SHA فعلی
+    const getResp = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${getBranch(context)}`, {
+      headers: {
+        'Authorization': `Bearer ${env.GH_TOKEN}`,
+        'Accept': 'application/vnd.github+json',
+        'User-Agent': 'drhafezi-panel'
+      }
+    });
+    if (!getResp.ok) {
+      return new Response(JSON.stringify({ error: 'فایل پیدا نشد' }), { status: 404 });
+    }
+    const fileInfo = await getResp.json();
+    // آپدیت
+    const putResp = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
+      method: 'PUT',
+      headers: {
+        'Authorization': `Bearer ${env.GH_TOKEN}`,
+        'Content-Type': 'application/json',
+        'Accept': 'application/vnd.github+json',
+        'User-Agent': 'drhafezi-panel',
+        'X-GitHub-Api-Version': '2022-11-28'
+      },
+      body: JSON.stringify({
+        message: `ویرایش خبر: ${data.title}`,
+        content: base64,
+        sha: fileInfo.sha,
+        branch: getBranch(context)
+      })
+    });
+    const result = await putResp.json();
+    return new Response(JSON.stringify(result), { status: putResp.status, headers: { 'Content-Type': 'application/json' } });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: e.message }), { status: 500 });
+  }
+}
+
 export function onRequestOptions() {
   return new Response(null, {
     headers: {
