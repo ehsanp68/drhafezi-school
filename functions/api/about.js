@@ -1,8 +1,21 @@
+// API صفحه درباره ما - شاخه‌هوشمند (dev/main)
 const REPO = 'ehsanp68/drhafezi-school';
-const BRANCH = 'main';
 const CONFIG_PATH = 'data/about.json';
 
-async function getAboutFile(token) {
+function getBranch(context) {
+  if (context.env && context.env.CF_PAGES_BRANCH) {
+    return context.env.CF_PAGES_BRANCH;
+  }
+  try {
+    const url = context.request ? new URL(context.request.url) : null;
+    if (url && (url.hostname.includes('-preview.pages.dev') || url.hostname.includes('dev.'))) {
+      return 'dev';
+    }
+  } catch (e) {}
+  return 'main';
+}
+
+async function getAboutFile(token, branch) {
   const headers = {
     'Accept': 'application/vnd.github+json',
     'Authorization': `Bearer ${token}`,
@@ -10,7 +23,7 @@ async function getAboutFile(token) {
     'X-GitHub-Api-Version': '2022-11-28',
     'Cache-Control': 'no-cache'
   };
-  const url = `https://api.github.com/repos/${REPO}/contents/${CONFIG_PATH}?ref=${BRANCH}&_=${Date.now()}`;
+  const url = `https://api.github.com/repos/${REPO}/contents/${CONFIG_PATH}?ref=${branch}&_=${Date.now()}`;
   const resp = await fetch(url, { headers, cache: 'no-store' });
   if (!resp.ok) throw new Error('Read failed: ' + resp.status);
   const data = await resp.json();
@@ -18,7 +31,7 @@ async function getAboutFile(token) {
   return { data: JSON.parse(content), sha: data.sha };
 }
 
-async function saveAboutFile(token, sha, data) {
+async function saveAboutFile(token, sha, data, branch) {
   const content = JSON.stringify(data, null, 2);
   const base64 = btoa(unescape(encodeURIComponent(content)));
   const headers = {
@@ -35,7 +48,7 @@ async function saveAboutFile(token, sha, data) {
       message: 'Update about page content via panel',
       content: base64,
       sha,
-      branch: BRANCH
+      branch
     })
   });
   if (!resp.ok) {
@@ -45,11 +58,10 @@ async function saveAboutFile(token, sha, data) {
   return await resp.json();
 }
 
-// GET: خواندن داده‌های about
 export async function onRequestGet(context) {
   const { env } = context;
   try {
-    const { data } = await getAboutFile(env.GH_TOKEN);
+    const { data } = await getAboutFile(env.GH_TOKEN, getBranch(context));
     return new Response(JSON.stringify(data), {
       headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
     });
@@ -58,13 +70,13 @@ export async function onRequestGet(context) {
   }
 }
 
-// PUT: ذخیره داده‌های about
 export async function onRequestPut(context) {
   const { request, env } = context;
   try {
     const newData = await request.json();
-    const { data: currentData, sha } = await getAboutFile(env.GH_TOKEN);
-    const result = await saveAboutFile(env.GH_TOKEN, sha, newData);
+    const branch = getBranch(context);
+    const { sha } = await getAboutFile(env.GH_TOKEN, branch);
+    const result = await saveAboutFile(env.GH_TOKEN, sha, newData, branch);
     return new Response(JSON.stringify({ success: true, commit: result.commit?.sha }), {
       headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
     });
