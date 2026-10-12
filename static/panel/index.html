@@ -351,6 +351,36 @@
       return await resp.json();
     }
 
+    async function editNews(filename) {
+      try {
+        const res = await fetch('/api/list?type=news', { headers: API_AUTH.headers });
+        const data = await res.json();
+        const item = (data.items || []).find(i => i.file === filename);
+        if (!item) { alert('❌ خبر پیدا نشد'); return; }
+        document.getElementById('newsTitle').value = item.title || '';
+        document.getElementById('newsDate').value = item.date || '';
+        document.getElementById('newsCategory').value = item.category || '';
+        document.getElementById('newsImage').value = item.image || '';
+        document.getElementById('newsSummary').value = item.summary || '';
+        document.getElementById('newsContent').value = item.body || '';
+        EDITING_FILENAME = filename;
+        const submitBtn = document.querySelector('#newsSection .btn-success');
+        if (submitBtn) submitBtn.textContent = '💾 ذخیره ویرایش';
+        const cancelBtn = document.getElementById('cancelEditBtn');
+        if (cancelBtn) cancelBtn.style.display = 'inline-block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) { alert('❌ خطا: ' + e.message); }
+    }
+
+    function cancelEditNews() {
+      EDITING_FILENAME = null;
+      ['newsTitle','newsDate','newsImage','newsSummary','newsContent'].forEach(id => document.getElementById(id).value = '');
+      const submitBtn = document.querySelector('#newsSection .btn-success');
+      if (submitBtn) submitBtn.textContent = '✅ انتشار';
+      const cancelBtn = document.getElementById('cancelEditBtn');
+      if (cancelBtn) cancelBtn.style.display = 'none';
+    }
+
     async function addNews() {
       const data = {
         title: document.getElementById('newsTitle').value.trim(),
@@ -411,7 +441,10 @@
             ${item.summary ? '<p>' + escapeHtml(item.summary) + '</p>' : ''}
             <p style="color:#888;font-size:12px;margin-top:10px;">📁 فایل: ${escapeHtml(item.file)}</p>
             <div style="margin-top:10px;">
-              <button class="btn btn-danger" onclick="deleteNews('${escapeHtml(item.file)}')">🗑️ حذف این خبر</button>
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <button class="btn" style="background:linear-gradient(135deg,#3b82f6,#1e40af);border-radius:10px;color:#fff;padding:8px 16px;font-size:14px;" onclick="editNews('${escapeHtml(item.file)}')">✏️ ویرایش</button>
+                <button class="btn btn-danger" onclick="deleteNews('${escapeHtml(item.file)}')">🗑️ حذف این خبر</button>
+              </div>
             </div>
           </div>
         `).join('');
