@@ -1,0 +1,154 @@
+/* تقویم شمسی برای انتخاب تاریخ خبر در پنل */
+.shamsi-date-field {
+  position: relative;
+  max-width: 440px;
+}
+
+.shamsi-date-control {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.shamsi-date-control input[type="text"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  direction: ltr;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .03em;
+}
+
+.shamsi-date-control .btn {
+  flex: 0 0 48px;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+}
+
+.shamsi-date-hint,
+.shamsi-date-error {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.shamsi-date-hint { color: #71809b; }
+.shamsi-date-error { color: #b42318; }
+.shamsi-date-error[hidden] { display: none; }
+
+.shamsi-date-popover {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: 0;
+  z-index: 1000;
+  width: min(100%, 360px);
+  padding: 15px;
+  direction: rtl;
+  color: #20304d;
+  background: #fff;
+  border: 1px solid #e1e8f4;
+  border-radius: 15px;
+  box-shadow: 0 16px 40px rgba(19, 36, 76, .2);
+}
+
+.shamsi-date-popover[hidden] { display: none; }
+
+.shamsi-date-calendar-header {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  gap: 8px;
+}
+
+.shamsi-date-calendar-header h4 {
+  margin: 0;
+  color: #1d3263;
+  font-size: 15px;
+  text-align: center;
+}
+
+.shamsi-date-calendar-header button,
+.shamsi-date-today-row button {
+  min-height: 34px;
+  border: 1px solid #e5eaf5;
+  border-radius: 9px;
+  background: #f5f7fd;
+  color: #27457e;
+  font: inherit;
+  cursor: pointer;
+}
+
+.shamsi-date-calendar-header button {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.shamsi-date-calendar-header button:hover,
+.shamsi-date-today-row button:hover { background: #e4ebfc; }
+
+.shamsi-date-calendar-header button:focus-visible,
+.shamsi-date-today-row button:focus-visible,
+.shamsi-date-table button:focus-visible {
+  outline: 2px solid #3457a3;
+  outline-offset: 2px;
+}
+
+.shamsi-date-today-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.shamsi-date-today-row button {
+  min-height: 30px;
+  padding: 3px 12px;
+  font-size: 11px;
+}
+
+.shamsi-date-table {
+  width: 100%;
+  margin-top: 8px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0 3px;
+  text-align: center;
+}
+
+.shamsi-date-table th {
+  padding: 6px 0;
+  color: #8b9ab4;
+  font-size: 11px;
+  font-weight: normal;
+}
+
+.shamsi-date-table td { height: 37px; padding: 0; }
+
+.shamsi-date-table button {
+  width: 33px;
+  height: 33px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #354769;
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.shamsi-date-table button:hover { background: #edf2fc; }
+.shamsi-date-table button.is-today { box-shadow: inset 0 0 0 1px #6b76ca; }
+.shamsi-date-table button.is-selected {
+  color: #fff;
+  background: linear-gradient(135deg, #385ba8, #6b76ca);
+  box-shadow: 0 4px 10px rgba(58, 87, 171, .3);
+  font-weight: bold;
+}
+
+@media (max-width: 480px) {
+  .shamsi-date-popover { width: min(100%, 330px); padding: 12px; }
+  .shamsi-date-table button { width: 31px; height: 31px; }
+}

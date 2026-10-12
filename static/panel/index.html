@@ -6,6 +6,7 @@
   <title>پنل مدیریت - دبستان دکتر حافظی</title>
   <link rel="stylesheet" href="/fonts/iransans.css">
   <link rel="stylesheet" href="/panel/dashboard-home.css">
+  <link rel="stylesheet" href="/panel/shamsi-date.css">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'IRANSans', Tahoma, Arial, sans-serif; }
     body { background: url('/images/panel-bg.jpg') center center / cover no-repeat fixed; min-height: 100vh; padding: 20px; }
@@ -174,7 +175,28 @@
 
         <h3 style="margin: 20px 0 10px; color: #667eea;">➕ افزودن خبر جدید</h3>
         <div class="form-group"><label>عنوان خبر: *</label><input type="text" id="newsTitle" placeholder="مثلاً: برگزاری جشن یلدا"></div>
-        <div class="form-group"><label>تاریخ: *</label><input type="date" id="newsDate"></div>
+        <div class="form-group shamsi-date-field" id="newsDatePicker">
+          <label for="newsDateShamsi">تاریخ شمسی: *</label>
+          <input type="hidden" id="newsDate">
+          <div class="shamsi-date-control">
+            <input type="text" id="newsDateShamsi" dir="ltr" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۷/۲۰" aria-describedby="newsDateHint newsDateError" aria-haspopup="dialog" aria-expanded="false" aria-controls="newsDateCalendar" required>
+            <button type="button" class="btn btn-gray" id="newsDateToggle" aria-label="باز کردن تقویم شمسی" aria-expanded="false" aria-controls="newsDateCalendar">📅</button>
+          </div>
+          <small id="newsDateHint" class="shamsi-date-hint">تاریخ را به شمسی وارد کنید یا از تقویم انتخاب کنید.</small>
+          <small id="newsDateError" class="shamsi-date-error" role="alert" hidden></small>
+          <div id="newsDateCalendar" class="shamsi-date-popover" role="dialog" aria-label="انتخاب تاریخ شمسی" hidden>
+            <div class="shamsi-date-calendar-header">
+              <button type="button" id="newsDatePrevMonth" aria-label="ماه قبل">›</button>
+              <h4 id="newsDateCalendarTitle">تقویم شمسی</h4>
+              <button type="button" id="newsDateNextMonth" aria-label="ماه بعد">‹</button>
+            </div>
+            <div class="shamsi-date-today-row"><button type="button" id="newsDateToday">امروز</button></div>
+            <table class="shamsi-date-table" aria-label="روزهای ماه شمسی">
+              <thead><tr><th scope="col">ش</th><th scope="col">ی</th><th scope="col">د</th><th scope="col">س</th><th scope="col">چ</th><th scope="col">پ</th><th scope="col">ج</th></tr></thead>
+              <tbody id="newsDateCalendarDays"></tbody>
+            </table>
+          </div>
+        </div>
         <div class="form-group">
           <label>دسته‌بندی: *</label>
           <select id="newsCategory">
@@ -401,7 +423,7 @@
         const item = (data.items || []).find(i => i.file === filename);
         if (!item) { alert('❌ خبر پیدا نشد'); return; }
         document.getElementById('newsTitle').value = item.title || '';
-        document.getElementById('newsDate').value = item.date || '';
+        window.PanelShamsiDate.setFromStored(item.date || '');
         document.getElementById('newsCategory').value = item.category || '';
         document.getElementById('newsImage').value = item.image || '';
         document.getElementById('newsSummary').value = item.summary || '';
@@ -417,7 +439,8 @@
 
     function cancelEditNews() {
       EDITING_FILENAME = null;
-      ['newsTitle','newsDate','newsImage','newsSummary','newsContent'].forEach(id => document.getElementById(id).value = '');
+      ['newsTitle','newsImage','newsSummary','newsContent'].forEach(id => document.getElementById(id).value = '');
+      window.PanelShamsiDate.clear();
       const submitBtn = document.querySelector('#newsSection .btn-success');
       if (submitBtn) submitBtn.textContent = '✅ انتشار';
       const cancelBtn = document.getElementById('cancelEditBtn');
@@ -427,15 +450,19 @@
     async function addNews() {
       const data = {
         title: document.getElementById('newsTitle').value.trim(),
-        date: document.getElementById('newsDate').value,
+        date: window.PanelShamsiDate.getGregorianValue(),
         category: document.getElementById('newsCategory').value,
         image: document.getElementById('newsImage').value.trim(),
         summary: document.getElementById('newsSummary').value.trim(),
         content: document.getElementById('newsContent').value.trim()
       };
       
-      if (!data.title || !data.date || !data.content) {
-        showAlert('newsAlert', '❌ لطفاً عنوان، تاریخ و متن خبر را وارد کنید', 'error');
+      if (!data.date) {
+        showAlert('newsAlert', '❌ لطفاً یک تاریخ شمسی معتبر وارد کنید یا از تقویم انتخاب کنید', 'error');
+        return;
+      }
+      if (!data.title || !data.content) {
+        showAlert('newsAlert', '❌ لطفاً عنوان و متن خبر را وارد کنید', 'error');
         return;
       }
       
@@ -448,7 +475,7 @@
         if (result.content || result.message) {
           showAlert('newsAlert', '✅ خبر با موفقیت منتشر شد! سایت در عرض ۱-۲ دقیقه به‌روزرسانی می‌شود.', 'success');
           document.getElementById('newsTitle').value = '';
-          document.getElementById('newsDate').value = '';
+          window.PanelShamsiDate.clear();
           document.getElementById('newsImage').value = '';
           document.getElementById('newsSummary').value = '';
           document.getElementById('newsContent').value = '';
@@ -480,7 +507,7 @@
         listEl.innerHTML = items.map(item => `
           <div class="news-item">
             <h4>${escapeHtml(item.title)}</h4>
-            <div class="meta">📅 ${escapeHtml(item.date)} | 📂 ${escapeHtml(item.category)}</div>
+            <div class="meta">📅 ${escapeHtml(window.PanelShamsiDate.formatStoredDate(item.date))} | 📂 ${escapeHtml(item.category)}</div>
             ${item.summary ? '<p>' + escapeHtml(item.summary) + '</p>' : ''}
             <p style="color:#888;font-size:12px;margin-top:10px;">📁 فایل: ${escapeHtml(item.file)}</p>
             <div style="margin-top:10px;">
@@ -1090,5 +1117,6 @@
   })();
   </script>
   <script src="/panel/dashboard-home.js" defer></script>
+  <script src="/panel/shamsi-date.js" defer></script>
 </body>
 </html>

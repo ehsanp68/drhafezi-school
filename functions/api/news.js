@@ -16,6 +16,19 @@ function checkAuth(request, env) {
   return true;
 }
 
+function isIsoDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00.000Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function invalidDateResponse() {
+  return new Response(JSON.stringify({ error: 'تاریخ باید به‌صورت میلادی معتبر و در قالب YYYY-MM-DD ارسال شود' }), {
+    status: 400,
+    headers: { 'Content-Type': 'application/json' }
+  });
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   if (!checkAuth(request, env)) {
@@ -23,6 +36,7 @@ export async function onRequestPost(context) {
   }
   try {
     const data = await request.json();
+    if (!data || !isIsoDate(data.date)) return invalidDateResponse();
     const slug = Date.now().toString();
     const path = `content/news/${slug}.md`;
     const content = `---
@@ -116,6 +130,7 @@ export async function onRequestPut(context) {
       return new Response(JSON.stringify({ error: 'نام فایل مشخص نشده' }), { status: 400 });
     }
     const data = await request.json();
+    if (!data || !isIsoDate(data.date)) return invalidDateResponse();
     const path = `content/news/${filename}`;
     const content = `---
 title: "${data.title}"
@@ -169,7 +184,7 @@ export function onRequestOptions() {
   return new Response(null, {
     headers: {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'POST, DELETE, OPTIONS',
+      'Access-Control-Allow-Methods': 'POST, PUT, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     },
   });
