@@ -353,7 +353,9 @@
 
     async function editNews(filename) {
       try {
-        const res = await fetch('/api/list?type=news', { headers: API_AUTH.headers });
+        const res = await fetch('/api/list?type=news', {
+          headers: { 'Authorization': 'Bearer hafezi1405@#@', 'Content-Type': 'application/json' }
+        });
         const data = await res.json();
         const item = (data.items || []).find(i => i.file === filename);
         if (!item) { alert('❌ خبر پیدا نشد'); return; }
@@ -363,13 +365,14 @@
         document.getElementById('newsImage').value = item.image || '';
         document.getElementById('newsSummary').value = item.summary || '';
         document.getElementById('newsContent').value = item.body || '';
-        EDITING_FILENAME = filename;
+        window.EDITING_FILENAME = filename;
         const submitBtn = document.querySelector('#newsSection .btn-success');
         if (submitBtn) submitBtn.textContent = '💾 ذخیره ویرایش';
         const cancelBtn = document.getElementById('cancelEditBtn');
         if (cancelBtn) cancelBtn.style.display = 'inline-block';
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (e) { alert('❌ خطا: ' + e.message); }
+    }
     }
 
     function cancelEditNews() {
