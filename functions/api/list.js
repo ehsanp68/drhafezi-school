@@ -1,7 +1,24 @@
+
+// ─── تشخیص شاخه هدف (داینامیک) ───
+// از متغیر محیطی Cloudflare (CF_PAGES_BRANCH) یا URL پیش‌نمایش استفاده می‌کنه
+function getBranch(context) {
+  // اولویت ۱: متغیر محیطی Cloudflare Pages (همیشه موجوده)
+  if (context.env && context.env.CF_PAGES_BRANCH) {
+    return context.env.CF_PAGES_BRANCH;
+  }
+  // اولویت ۲: تشخیص از hostname URL (برای پیش‌نمایش‌ها)
+  try {
+    const url = context.request ? new URL(context.request.url) : null;
+    if (url && (url.hostname.includes('-preview.pages.dev') || url.hostname.includes('dev.'))) {
+      return 'dev';
+    }
+  } catch (e) {}
+  // پیش‌فرض: شاخه اصلی
+  return 'main';
+}
+
 // تابع لیست اخبار و گالری از GitHub API
 const REPO = 'ehsanp68/drhafezi-school';
-const BRANCH = 'main';
-
 function checkAuth(request, env) {
   const auth = request.headers.get('Authorization');
   return auth && auth === 'Bearer ' + env.PANEL_PASSWORD;
@@ -21,7 +38,7 @@ export async function onRequestGet(context) {
     const type = url.searchParams.get('type') || 'news'; // news یا gallery
     const folder = type === 'gallery' ? 'content/gallery' : 'content/news';
     
-    const response = await fetch(`https://api.github.com/repos/${REPO}/contents/${folder}?ref=${BRANCH}`, {
+    const response = await fetch(`https://api.github.com/repos/${REPO}/contents/${folder}?ref=${getBranch(context)}`, {
       headers: {
         'Authorization': `Bearer ${env.GH_TOKEN}`,
         'Accept': 'application/vnd.github+json',

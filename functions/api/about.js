@@ -1,5 +1,23 @@
+
+// ─── تشخیص شاخه هدف (داینامیک) ───
+// از متغیر محیطی Cloudflare (CF_PAGES_BRANCH) یا URL پیش‌نمایش استفاده می‌کنه
+function getBranch(context) {
+  // اولویت ۱: متغیر محیطی Cloudflare Pages (همیشه موجوده)
+  if (context.env && context.env.CF_PAGES_BRANCH) {
+    return context.env.CF_PAGES_BRANCH;
+  }
+  // اولویت ۲: تشخیص از hostname URL (برای پیش‌نمایش‌ها)
+  try {
+    const url = context.request ? new URL(context.request.url) : null;
+    if (url && (url.hostname.includes('-preview.pages.dev') || url.hostname.includes('dev.'))) {
+      return 'dev';
+    }
+  } catch (e) {}
+  // پیش‌فرض: شاخه اصلی
+  return 'main';
+}
+
 const REPO = 'ehsanp68/drhafezi-school';
-const BRANCH = 'main';
 const CONFIG_PATH = 'data/about.json';
 
 async function getAboutFile(token) {
@@ -10,7 +28,7 @@ async function getAboutFile(token) {
     'X-GitHub-Api-Version': '2022-11-28',
     'Cache-Control': 'no-cache'
   };
-  const url = `https://api.github.com/repos/${REPO}/contents/${CONFIG_PATH}?ref=${BRANCH}&_=${Date.now()}`;
+  const url = `https://api.github.com/repos/${REPO}/contents/${CONFIG_PATH}?ref=${getBranch(context)}&_=${Date.now()}`;
   const resp = await fetch(url, { headers, cache: 'no-store' });
   if (!resp.ok) throw new Error('Read failed: ' + resp.status);
   const data = await resp.json();
@@ -35,7 +53,7 @@ async function saveAboutFile(token, sha, data) {
       message: 'Update about page content via panel',
       content: base64,
       sha,
-      branch: BRANCH
+      branch: getBranch(context)
     })
   });
   if (!resp.ok) {

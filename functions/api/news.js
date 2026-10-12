@@ -1,8 +1,25 @@
+
+// ─── تشخیص شاخه هدف (داینامیک) ───
+// از متغیر محیطی Cloudflare (CF_PAGES_BRANCH) یا URL پیش‌نمایش استفاده می‌کنه
+function getBranch(context) {
+  // اولویت ۱: متغیر محیطی Cloudflare Pages (همیشه موجوده)
+  if (context.env && context.env.CF_PAGES_BRANCH) {
+    return context.env.CF_PAGES_BRANCH;
+  }
+  // اولویت ۲: تشخیص از hostname URL (برای پیش‌نمایش‌ها)
+  try {
+    const url = context.request ? new URL(context.request.url) : null;
+    if (url && (url.hostname.includes('-preview.pages.dev') || url.hostname.includes('dev.'))) {
+      return 'dev';
+    }
+  } catch (e) {}
+  // پیش‌فرض: شاخه اصلی
+  return 'main';
+}
+
 // توابع افزودن و حذف خبر از طریق GitHub API
 
 const REPO = 'ehsanp68/drhafezi-school';
-const BRANCH = 'main';
-
 function checkAuth(request, env) {
   const auth = request.headers.get('Authorization');
   if (!auth || auth !== 'Bearer ' + env.PANEL_PASSWORD) {
@@ -54,7 +71,7 @@ ${data.content}
       body: JSON.stringify({
         message: `افزودن خبر جدید: ${data.title}`,
         content: base64,
-        branch: BRANCH
+        branch: getBranch(context)
       })
     });
     
@@ -92,7 +109,7 @@ export async function onRequestDelete(context) {
     const path = `content/news/${filename}`;
     
     // اول SHA فایل را می‌گیریم
-    const getResp = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}`, {
+    const getResp = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${getBranch(context)}`, {
       headers: {
         'Authorization': `Bearer ${env.GH_TOKEN}`,
         'Accept': 'application/vnd.github+json',
@@ -120,7 +137,7 @@ export async function onRequestDelete(context) {
       body: JSON.stringify({
         message: `حذف خبر: ${filename}`,
         sha: fileInfo.sha,
-        branch: BRANCH
+        branch: getBranch(context)
       })
     });
     

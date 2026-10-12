@@ -1,0 +1,311 @@
+{{ define "main" }}
+{{ $d := site.Data.about }}
+
+<!-- ═══════════════ بازطراحی صفحه درباره ما ═══════════════ -->
+<div class="about2-page">
+
+  <!-- ═══ هدر ═══ -->
+  <header class="about2-hero">
+    <span class="hero-shape s1"></span>
+    <span class="hero-shape s2"></span>
+    <span class="hero-shape s3"></span>
+    <span class="hero-shape s4"></span>
+
+    {{ with $d.intro }}
+    <div class="hero-badge">🏫 {{ .title }}</div>
+    {{ end }}
+    <div class="hero-icon-bubble">🎓</div>
+    <h1>{{ .Title }}</h1>
+    {{ with $d.intro }}
+    <p class="hero-sub">{{ .lead }}</p>
+    {{ end }}
+    <div class="hero-chips">
+      {{ with $d.intro }}
+      <span class="hero-chip">⭐ {{ .experienceBadge }} {{ .experienceText }}</span>
+      {{ end }}
+      <span class="hero-chip">📚 پایه اول تا ششم</span>
+      <span class="hero-chip">💙 کادری مجرب و دلسوز</span>
+    </div>
+
+    <div class="hero-wave">
+      <svg viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,40 C240,80 480,0 720,25 C960,50 1200,15 1440,40 L1440,70 L0,70 Z" fill="#ffffff"></path>
+      </svg>
+    </div>
+  </header>
+
+  <!-- ═══ ناوبری چسبان بخش‌ها ═══ -->
+  <nav class="section-nav" id="aboutSectionNav">
+    <a href="#intro" class="nav-active">🏠 معرفی</a>
+    <a href="#stats">📊 آمار</a>
+    <a href="#grades">🎒 پایه‌ها</a>
+    <a href="#values">🌟 ارزش‌ها</a>
+    <a href="#team">👨‍🏫 تیم ما</a>
+    <a href="#history">📜 تاریخچه</a>
+    <a href="#message">💬 پیام مدیر</a>
+  </nav>
+
+  <div class="about2-wrap">
+
+    <!-- ═══ معرفی ═══ -->
+    {{ with $d.intro }}
+    <section id="intro" class="intro-block reveal">
+      <div class="intro-visual">
+        <img src="/images/human-resources/classroom.png" alt="کلاس درس" loading="lazy">
+        <div class="intro-badge-float">
+          <span class="num">{{ .experienceBadge }}</span>
+          <span class="lbl">{{ .experienceText }}</span>
+        </div>
+      </div>
+      <div class="intro-text">
+        <h2>🏫 {{ .title }}</h2>
+        <p class="intro-lead-big">{{ .lead }}</p>
+        <p>{{ .description }}</p>
+        <div class="intro-features">
+          <span class="feature-pill">✅ کلاس‌های هوشمند</span>
+          <span class="feature-pill">👨‍ معلمان مجرب</span>
+          <span class="feature-pill">🎨 فوق‌برنامه متنوع</span>
+          <span class="feature-pill">🛡️ محیط امن و شاد</span>
+        </div>
+      </div>
+    </section>
+    {{ end }}
+
+    <!-- ═══ آمار ═══ -->
+    {{ with $d.stats }}
+    <section id="stats">
+      <div class="section-title-row reveal">
+        <span class="kicker">📊 مدرسه در یک نگاه</span>
+        <h2>آمار و دستاوردها</h2>
+        <div class="title-line"></div>
+      </div>
+      <div class="stats-grid">
+        {{ range $key, $val := . }}
+        <div class="stat-card2 reveal">
+          <div class="stat-icon2">{{ $val.icon }}</div>
+          <div class="stat-number2"><span class="count-up" data-target="{{ $val.number }}">۰</span></div>
+          <div class="stat-label2">{{ $val.label }}</div>
+        </div>
+        {{ end }}
+      </div>
+    </section>
+    {{ end }}
+
+    <!-- ═══ پایه‌های تحصیلی ═══ -->
+    {{ with $d.grades }}
+    <section id="grades" class="grades-section">
+      <div class="section-title-row reveal">
+        <span class="kicker">🎒 مسیر یادگیری</span>
+        <h2>پایه‌های تحصیلی</h2>
+        <p>از اولین قدم تا پل موفقیت به سوی دبیرستان</p>
+        <div class="title-line"></div>
+      </div>
+      <div class="grades-track">
+        {{ range . }}
+        <div class="grade-card2 reveal">
+          <div class="grade-num2">{{ .number }}</div>
+          <span class="grade-emoji2">{{ .icon }}</span>
+          <h3>{{ .title }}</h3>
+          <p>{{ .description }}</p>
+        </div>
+        {{ end }}
+      </div>
+    </section>
+    {{ end }}
+
+    <!-- ═══ ارزش‌ها ═══ -->
+    {{ with $d.values }}
+    <section id="values" class="values-section">
+      <div class="section-title-row reveal">
+        <span class="kicker">🌟 باورهای ما</span>
+        <h2>ارزش‌های ما</h2>
+        <p>اصولی که هر روز بر پایه آن‌ها آموزش می‌دهیم</p>
+        <div class="title-line"></div>
+      </div>
+      <div class="values-grid2">
+        {{ range . }}
+        <div class="value-card2 reveal">
+          <div class="value-icon2">{{ .icon }}</div>
+          <h3>{{ .title }}</h3>
+          <p>{{ .description }}</p>
+        </div>
+        {{ end }}
+      </div>
+    </section>
+    {{ end }}
+
+    <!-- ═══ تیم ═══ -->
+    {{ with $d.team }}
+    <section id="team" class="team-section">
+      <div class="section-title-row reveal">
+        <span class="kicker">👨‍🏫 سرمایه انسانی</span>
+        <h2>تیم ما</h2>
+        <p>افرادی متعهد که با عشق، راهنمای فرزندان شما هستند</p>
+        <div class="title-line"></div>
+      </div>
+      <div class="team-grid2">
+        {{ range . }}
+        <div class="team-card2 reveal">
+          <div class="team-avatar2">{{ .avatar }}</div>
+          <h3>{{ .name }}</h3>
+          <span class="team-role2">{{ .role }}</span>
+          <p class="team-desc2">{{ .description }}</p>
+        </div>
+        {{ end }}
+      </div>
+    </section>
+    {{ end }}
+
+    <!-- ═══ تاریخچه ═══ -->
+    {{ with $d.timeline }}
+    <section id="history" class="timeline-section">
+      <div class="section-title-row reveal">
+        <span class="kicker">📜 مسیر افتخار</span>
+        <h2>تاریخچه ما</h2>
+        <div class="title-line"></div>
+      </div>
+      <div class="timeline2">
+        {{ range . }}
+        <div class="tl-item{{ if .current }} current{{ end }} reveal">
+          <span class="tl-dot"></span>
+          <div class="tl-card">
+            <span class="tl-year">{{ .year }}{{ if .current }} — امروز ✨{{ end }}</span>
+            <h3>{{ .title }}</h3>
+            <p>{{ .description }}</p>
+          </div>
+        </div>
+        {{ end }}
+      </div>
+    </section>
+    {{ end }}
+
+    <!-- ═══ پیام مدیر ═══ -->
+    {{ with $d.message }}
+    <section id="message" class="message-section reveal">
+      <div class="msg-inner">
+        <div class="msg-quote">❝</div>
+        <h2>💬 {{ .title }}</h2>
+        <p class="msg-text">{{ .text }}</p>
+        <div class="msg-author">
+          <div class="msg-author-avatar">👨‍💼</div>
+          <div class="msg-author-info">
+            <strong>{{ .author }}</strong>
+            <span>{{ .authorNote }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    {{ end }}
+
+    <!-- ═══ فراخوان ═══ -->
+    <section class="cta-banner reveal">
+      <div class="cta-text">
+        <h2>🎒 آماده پیوستن به خانواده دکتر حافظی هستید؟</h2>
+        <p>برای ثبت‌نام و کسب اطلاعات بیشتر با ما در ارتباط باشید.</p>
+      </div>
+      <div class="cta-actions">
+        <a href="/contact/" class="btn-white">📞 تماس با ما</a>
+        <a href="/news/" class="btn-ghost">📰 مشاهده اخبار</a>
+      </div>
+    </section>
+
+  </div>
+
+  <button class="to-top" id="aboutToTop" aria-label="بازگشت به بالا">↑</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  function toPersianDigits(n) {
+    var fa = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+    return String(n).replace(/\d/g, function (d) { return fa[+d]; });
+  }
+
+  function initAbout2() {
+    var page = document.querySelector('.about2-page');
+    if (!page || page.dataset.aboutInit === '1') return;
+    page.dataset.aboutInit = '1';
+
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    page.querySelectorAll('.reveal').forEach(function (el) {
+      revealObserver.observe(el);
+    });
+
+    var countObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        countObserver.unobserve(el);
+        var target = parseInt(el.getAttribute('data-target'), 10) || 0;
+        var duration = 1600;
+        var startTime = null;
+        function step(ts) {
+          if (!startTime) startTime = ts;
+          var progress = Math.min((ts - startTime) / duration, 1);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = toPersianDigits(Math.round(eased * target));
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }, { threshold: 0.5 });
+
+    page.querySelectorAll('.count-up').forEach(function (el) {
+      countObserver.observe(el);
+    });
+
+    var navLinks = page.querySelectorAll('#aboutSectionNav a');
+    var sectionIds = [];
+    navLinks.forEach(function (link) {
+      sectionIds.push(link.getAttribute('href').slice(1));
+    });
+
+    var toTopBtn = document.getElementById('aboutToTop');
+    var scrollTick = false;
+
+    function onScroll() {
+      if (scrollTick) return;
+      scrollTick = true;
+      requestAnimationFrame(function () {
+        var scrollPos = window.scrollY + 180;
+        var activeId = sectionIds[0];
+        sectionIds.forEach(function (id) {
+          var sec = document.getElementById(id);
+          if (sec && sec.offsetTop <= scrollPos) activeId = id;
+        });
+        navLinks.forEach(function (link) {
+          link.classList.toggle('nav-active', link.getAttribute('href') === '#' + activeId);
+        });
+        if (toTopBtn) toTopBtn.classList.toggle('show', window.scrollY > 500);
+        scrollTick = false;
+      });
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    if (toTopBtn) {
+      toTopBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAbout2);
+  } else {
+    initAbout2();
+  }
+})();
+</script>
+{{ end }}
