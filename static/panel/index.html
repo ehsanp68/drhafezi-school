@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>پنل مدیریت - دبستان دکتر حافظی</title>
   <link rel="stylesheet" href="/fonts/iransans.css">
+  <link rel="stylesheet" href="/panel/dashboard-home.css">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'IRANSans', Tahoma, Arial, sans-serif; }
     body { background: url('/images/panel-bg.jpg') center center / cover no-repeat fixed; min-height: 100vh; padding: 20px; }
@@ -118,6 +119,47 @@
           <h3>مدیریت گالری</h3>
         </div>
       </div>
+
+      <!-- صفحه نخست پنل؛ فقط پس از ورود نمایش داده می‌شود -->
+      <section id="homeWelcome" class="content-area" style="display:block" aria-label="صفحه نخست پنل">
+        <div class="home-intro">
+          <div>
+            <span class="home-eyebrow">داشبورد مدیریت · دبستان دکتر حافظی</span>
+            <h2>سلام، خوش آمدید <span aria-hidden="true">👋</span></h2>
+            <p>امروز، روز خوبی برای ساختن آینده‌ای روشن‌تر است.</p>
+          </div>
+          <span class="home-intro-icon" aria-hidden="true">✦</span>
+        </div>
+        <div class="home-widgets">
+          <section class="home-clock" aria-label="ساعت ایران">
+            <div class="home-widget-label"><span class="home-label-icon" aria-hidden="true">◷</span> ساعت به وقت ایران</div>
+            <time id="panelClock" class="home-clock-time" dir="ltr">--:--:--</time>
+            <div class="home-clock-rule"></div>
+            <p class="home-clock-caption">تاریخ امروز</p>
+            <time id="panelToday" class="home-today">در حال بارگذاری...</time>
+            <span class="home-timezone">تهران · ایران</span>
+          </section>
+          <section class="home-calendar" aria-label="تقویم شمسی">
+            <div class="home-calendar-top">
+              <div>
+                <span class="home-calendar-kicker">تقویم شمسی</span>
+                <h3 id="panelCalendarTitle">در حال بارگذاری...</h3>
+              </div>
+              <div class="home-calendar-controls">
+                <button type="button" id="panelCalendarPrev" aria-label="ماه قبل" title="ماه قبل">›</button>
+                <button type="button" id="panelCalendarToday" class="home-calendar-today-btn">امروز</button>
+                <button type="button" id="panelCalendarNext" aria-label="ماه بعد" title="ماه بعد">‹</button>
+              </div>
+            </div>
+            <table class="home-calendar-table" aria-label="روزهای ماه شمسی">
+              <thead><tr><th scope="col">ش</th><th scope="col">ی</th><th scope="col">د</th><th scope="col">س</th><th scope="col">چ</th><th scope="col">پ</th><th scope="col">ج</th></tr></thead>
+              <tbody id="panelCalendarDays"></tbody>
+            </table>
+            <div class="home-calendar-foot"><span class="home-today-dot" aria-hidden="true"></span> امروز</div>
+          </section>
+        </div>
+        <p class="home-hint">برای مدیریت محتوای سایت، یکی از بخش‌های منو را انتخاب کنید.</p>
+      </section>
 
       <!-- بخش اخبار -->
       <div id="newsSection" class="content-area">
@@ -310,9 +352,8 @@
     }
 
     function backToMenu() {
-      document.getElementById('newsSection').style.display = 'none';
-      document.getElementById('gallerySection').style.display = 'none';
-      document.getElementById('mainMenu').style.display = 'grid';
+      // بازگشت از همه بخش‌ها به صفحه نخست، همراه با ساعت و تقویم
+      window.showDashboard();
     }
 
     function showSection(section) {
@@ -763,17 +804,6 @@
       document.querySelectorAll('.menu .menu-item').forEach(function (mi) { mi.classList.remove('active'); });
     };
 
-    document.addEventListener('DOMContentLoaded', function () {
-      var dash = document.getElementById('dashboard');
-      if (dash && !document.getElementById('homeWelcome')) {
-        var w = document.createElement('div');
-        w.id = 'homeWelcome';
-        w.className = 'content-area';
-        w.style.display = 'block';
-        w.innerHTML = '<h2>👋 خوش آمدید</h2><p style="color:#666;">از منوی سمت راست، یک بخش را انتخاب کنید تا همین‌جا در سمت چپ باز شود.</p>';
-        dash.appendChild(w);
-      }
-    });
   })();
   </script>
 
@@ -1042,7 +1072,7 @@
       var sec = document.getElementById(id);
       if (!sec || sec.getAttribute('data-restyled')) return;
       sec.setAttribute('data-restyled', '1');
-      var oldBack = sec.querySelector('.back-btn');
+      var oldBack = sec.querySelector(':scope > .back-btn, :scope > .btn.btn-gray');
       var oldH2 = sec.querySelector('h2');
       var top = document.createElement('div');
       top.className = 'aev2-top';
@@ -1060,5 +1090,6 @@
     else init();
   })();
   </script>
+  <script src="/panel/dashboard-home.js" defer></script>
 </body>
 </html>
