@@ -49,7 +49,7 @@ function mockR2(initial) {
   };
 }
 
-// پیوند عجیبی که فقط get/put/delete دارد (نه KV است نه R2) و نباید به‌عنوان انبار آمار استفاده شود
+// پیوند عجیبی که فقط get/put/delete دارد (نمی‌دانیم چیست) — قابل استفاده است ولی KV/R2 نیست
 function mockOddBinding() {
   const map = new Map();
   return {
@@ -57,6 +57,21 @@ function mockOddBinding() {
     async get(key) { return map.has(key) ? map.get(key) : null; },
     async put(key, value) { map.set(key, value); },
     async delete(key) { map.delete(key); }
+  };
+}
+
+// پروکسی کلاودفلر مثل ASSETS: همه متدها «هستند» ولی صدا زدنشان خطا می‌دهد
+function mockFetcherProxy() {
+  const calls = [];
+  const stub = name => () => { calls.push(name); return Promise.reject(new Error('The RPC receiver does not implement the method "' + name + '"')); };
+  return {
+    calls,
+    get: stub('get'),
+    put: stub('put'),
+    delete: stub('delete'),
+    getWithMetadata: stub('getWithMetadata'),
+    createMultipartUpload: stub('createMultipartUpload'),
+    fetch: () => Promise.reject(new Error('nope'))
   };
 }
 
@@ -372,15 +387,53 @@ test('an R2 bucket works as the store and its body objects are read correctly', 
   assert.equal(summary.online, 2);
 });
 
-test('a binding with only get/put/delete is never mistaken for a KV namespace', async () => {
-  const odd = mockOddBinding();
+test('a binding that looks like the ASSETS proxy is never used as the store', async () => {
+  const proxy = mockFetcherProxy();
   const ctx = loadApi('2026-10-13T09:00:00Z');
-  const env = { PANEL_PASSWORD: 'pw', SOMETHING: odd };
+  const env = { PANEL_PASSWORD: 'pw', ASSETS: proxy };
 
   const data = await (await post(ctx, env, { visitorId: 'a', path: '/' })).json();
-  assert.equal(data.storage, 'memory', 'پیوند ناشناخته نادیده گرفته می‌شود');
+  assert.equal(data.ok, true);
+  assert.equal(data.storage, 'memory', 'ASSETS انبار آمار نیست (خواندن آزمایشی خطا می‌دهد)');
   assert.equal(data.total, 1);
-  assert.equal(odd.map.size, 0, 'هیچ چیزی در پیوند ناشناخته نوشته نمی‌شود');
+  assert.ok(proxy.calls.includes('get'), 'برای تشخیص، یک خواندن آزمایشی انجام می‌شود');
+  assert.ok(!proxy.calls.includes('put'), 'هرگز در ASSETS چیزی نوشته نمی‌شود');
+
+  // حتی اگر ASSETS اول فهرست باشد، انبار واقعی (KV) برنده می‌شود
+  const kv = mockKv();
+  const ctx2 = loadApi('2026-10-13T09:00:00Z');
+  const data2 = await (await post(ctx2, { ASSETS: mockFetcherProxy(), STATS_KV: kv, PANEL_PASSWORD: 'pw' },
+    { visitorId: 'a', path: '/' })).json();
+  assert.equal(data2.storage, 'kv');
+  assert.equal(countersOf(kv).total, 1);
+});
+
+test('a working custom binding is used and reported as an own store', async () => {
+  const odd = mockOddBinding();
+  const ctx = loadApi('2026-10-13T09:00:00Z');
+  const env = { PANEL_PASSWORD: 'pw', MY_STORAGE: odd };
+
+  const data = await (await post(ctx, env, { visitorId: 'a', path: '/' })).json();
+  assert.equal(data.storage, 'store');
+  assert.equal(data.total, 1);
+  assert.equal(countersOf(odd).total, 1, 'در انبار متصل نوشته می‌شود');
+});
+
+test('the storage probe runs once per instance, not on every request', async () => {
+  let probeReads = 0;
+  const kv = mockKv();
+  const originalGet = kv.get.bind(kv);
+  kv.get = async key => {
+    if (key.indexOf('probe-does-not-exist') !== -1) probeReads += 1;
+    return originalGet(key);
+  };
+  const env = { PANEL_PASSWORD: 'pw', STATS_KV: kv };
+  const ctx = loadApi('2026-10-13T09:00:00Z');
+
+  await post(ctx, env, { visitorId: 'a', path: '/' });
+  await post(ctx, env, { visitorId: 'b', path: '/news/' });
+  await getStats(ctx, env);
+  assert.equal(probeReads, 1, 'خواندن آزمایشی فقط یک بار برای هر نمونه انجام می‌شود');
 });
 
 test('a named KV namespace wins over an R2 bucket', async () => {
@@ -501,6 +554,39 @@ test('the visitor IP is only ever stored as a short hash, and the daily cap prot
   assert.equal(capped.ok, true);
   assert.equal(capped.total, 2, 'بعد از رسیدن به سقف، بازدید جدید شمرده نمی‌شود');
   assert.equal(capped.today, 2);
+});
+
+test('a lagging KV read never makes the live numbers drop', async () => {
+  // شبیه‌سازی تأخیر KV: خواندن همیشه مقدار قبلی را برمی‌گرداند، نوشتن سر جایش می‌رود
+  const map = new Map();
+  let reads = 0;
+  const lagging = {
+    map,
+    async get(key) {
+      reads += 1;
+      if (reads === 1) return null;          // نخستین خواندن (آزمون تشخیص) خالی است
+      const current = map.get(key);
+      const previous = map.get(key + '::prev');
+      map.set(key + '::prev', current);
+      return previous === undefined ? null : previous;
+    },
+    async getWithMetadata(key) { return { value: await this.get(key), metadata: null }; },
+    async put(key, value) { map.set(key, value); },
+    async delete(key) {}
+  };
+  const ctx = loadApi('2026-10-13T09:00:00Z');
+  const env = { PANEL_PASSWORD: 'pw', STATS_KV: lagging };
+
+  const first = await (await post(ctx, env, { visitorId: 'v1', path: '/' })).json();
+  ctx.setTime('2026-10-13T09:05:00Z');
+  const second = await (await post(ctx, env, { visitorId: 'v2', path: '/' })).json();
+  const summary = await (await getStats(ctx, env)).json();
+
+  assert.equal(first.total, 1);
+  assert.equal(second.total, 2, 'با وجود خواندن عقب‌مانده، شمارش پایین نمی‌آید');
+  assert.equal(summary.total, 2);
+  assert.equal(summary.uniqueToday, 2);
+  assert.equal(summary.online, 2, 'بازدیدکننده‌های همین نمونه آنلاین می‌مانند');
 });
 
 test('CORS preflight allows GET and POST', async () => {

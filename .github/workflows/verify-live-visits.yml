@@ -32,20 +32,25 @@ jobs:
 
           call "storage diagnostics (preview)" \
             "$PREVIEW/api/__kvtest?key=arena-diag-2026-10-13&run=$GITHUB_RUN_ID"
+          call "storage diagnostics (production)" \
+            "$PROD/api/__kvtest?key=arena-diag-2026-10-13&run=$GITHUB_RUN_ID-prod"
           call "preview summary" "$PREVIEW/api/visit?probe=$GITHUB_RUN_ID-preview"
-          call "preview details (panel password)" -H "Authorization: Bearer $PASS" \
-            "$PREVIEW/api/visit?details=1&probe=$GITHUB_RUN_ID-preview-details"
           call "production summary" "$PROD/api/visit?probe=$GITHUB_RUN_ID-prod"
 
-          echo "== write test on the preview (new visitor) ==" >> "$OUT"
-          call "POST visit" -X POST -H 'Content-Type: application/json' \
+          echo "== write test: one visit on the preview, one on production ==" >> "$OUT"
+          call "POST visit on preview" -X POST -H 'Content-Type: application/json' \
             -d "{\"visitorId\":\"$ID\",\"path\":\"/arena-verify/\"}" "$PREVIEW/api/visit"
+          call "POST visit on production" -X POST -H 'Content-Type: application/json' \
+            -d "{\"visitorId\":\"$ID\",\"path\":\"/arena-verify/\"}" "$PROD/api/visit"
           call "preview summary right after" "$PREVIEW/api/visit?probe=$GITHUB_RUN_ID-after"
+          call "production summary right after" "$PROD/api/visit?probe=$GITHUB_RUN_ID-after"
 
-          echo "== waiting 90s to see whether that write becomes visible ==" >> "$OUT"
+          echo "== waiting 90s to see whether the writes become visible ==" >> "$OUT"
           sleep 90
           call "preview summary after 90s" "$PREVIEW/api/visit?probe=$GITHUB_RUN_ID-after90"
           call "production summary after 90s" "$PROD/api/visit?probe=$GITHUB_RUN_ID-prod90"
+          call "production details after 90s" -H "Authorization: Bearer $PASS" \
+            "$PROD/api/visit?details=1&probe=$GITHUB_RUN_ID-prod90-details"
 
           cat "$OUT"
       - name: Publish the output into the branch

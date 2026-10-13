@@ -8,7 +8,7 @@
 // ذخیره‌سازی (به ترتیب اولویت؛ هر کدام نبود، بعدی):
 //   ۱) فضای KV کلاودفلر (پیوند STATS_KV یا VISITS_KV یا KV)
 //   ۲) سطل R2 کلاودفلر (پیوند STATS_BUCKET یا VISITS_BUCKET یا R2 یا BUCKET)
-//   ۳) کش کلاودفلر
+//   ۳) کش کلاودفلر (موقت و منطقه‌ای)
 //   ۴) حافظه همین نمونه (فقط اجرای محلی؛ ماندگار نیست)
 // شمارنده‌ها و «حضور آنلاین» در دو کلید جدا نگه‌داری می‌شوند تا نوشتن‌های پرتکرار حضور،
 // عددهای بازدید را خراب نکنند.
@@ -134,60 +134,131 @@ function todayCount(map, key) {
 
 /* ───────────────────────────── ذخیره‌سازی ───────────────────────────── */
 
-// KVNamespace فقط و فقط این متد را دارد؛ R2 و بقیه پیوندها ندارند.
-function isKvNamespace(binding) {
-  return Boolean(binding) &&
-    typeof binding.getWithMetadata === 'function' &&
-    typeof binding.get === 'function' &&
-    typeof binding.put === 'function' &&
-    typeof binding.delete === 'function';
-}
+// نکته مهم: برخی پیوندهای کلاودفلر (مثل ASSETS برای فایل‌های استاتیک) هر متدی را «موجود» نشان
+// می‌دهند ولی هنگام صدا زدن خطا می‌دهند؛ پس نمی‌توان به typeof اعتماد کرد. به‌جایش یک خواندن
+// آزمایشی انجام می‌شود: انبار واقعی برای کلید ناموجود null برمی‌گرداند.
+const PROBE_KEY = 'drhafezi-site-visits:probe-does-not-exist';
+const NAMED_KV = ['STATS_KV', 'VISITS_KV', 'KV'];
+const NAMED_R2 = ['STATS_BUCKET', 'VISITS_BUCKET', 'R2', 'BUCKET'];
 
-// سطل R2 با این متدها شناخته می‌شود (get/put/delete را هم دارد، پس به‌تنهایی کافی نیست).
-function isR2Bucket(binding) {
-  if (!binding || isKvNamespace(binding)) return false;
-  const hasBasics = typeof binding.get === 'function' &&
-    typeof binding.put === 'function' &&
-    typeof binding.delete === 'function';
-  if (!hasBasics) return false;
-  return typeof binding.createMultipartUpload === 'function' ||
-    typeof binding.resumeMultipartUpload === 'function';
-}
-
-function firstOf(source, names, predicate) {
-  for (const name of names) {
-    if (predicate(source[name])) return { name: name, binding: source[name] };
+async function probeStore(binding) {
+  try {
+    const missing = await binding.get(PROBE_KEY);
+    if (missing !== null && missing !== undefined) return null;
+  } catch (error) {
+    return null; // پیوند انبار نیست (مثلاً ASSETS): کلید ناموجود را نمی‌تواند بخواند
   }
+  try {
+    // KV کلاودفلر getWithMetadata دارد؛ سطل R2 ندارد
+    const withMeta = await binding.getWithMetadata(PROBE_KEY);
+    if (withMeta && typeof withMeta === 'object' && 'value' in withMeta) return 'kv';
+  } catch (error) {}
+  try {
+    if (typeof binding.createMultipartUpload === 'function' || typeof binding.resumeMultipartUpload === 'function') {
+      return 'r2';
+    }
+    if (typeof binding.put === 'function' && typeof binding.delete === 'function') return 'store';
+  } catch (error) {}
   return null;
 }
 
-function firstNamed(source, predicate) {
-  const names = Object.keys(source).sort();
-  for (const name of names) {
-    if (predicate(source[name])) return { name: name, binding: source[name] };
-  }
-  return null;
-}
-
-// ترتیب: KV با نام مشخص → R2 با نام مشخص → هر KV → هر R2 → کش کلاودفلر → حافظه همین نمونه
-function resolveStore(env) {
+async function detectStore(env) {
   const source = env || {};
-  const named = firstOf(source, ['STATS_KV', 'VISITS_KV', 'KV'], isKvNamespace) ||
-    firstOf(source, ['STATS_BUCKET', 'VISITS_BUCKET', 'R2', 'BUCKET'], isR2Bucket) ||
-    firstNamed(source, isKvNamespace) ||
-    firstNamed(source, isR2Bucket);
-  if (named && isKvNamespace(named.binding)) return { kind: 'kv', name: named.name, handle: named.binding };
-  if (named) return { kind: 'r2', name: named.name, handle: named.binding };
+  const order = [];
+  const push = (name, binding, weight) => {
+    if (binding && typeof binding === 'object') order.push({ name: name, binding: binding, weight: weight });
+  };
+
+  NAMED_KV.forEach((name, index) => push(name, source[name], index));
+  NAMED_R2.forEach((name, index) => push(name, source[name], 20 + index));
+  Object.keys(source).sort().forEach(name => {
+    if (NAMED_KV.indexOf(name) !== -1 || NAMED_R2.indexOf(name) !== -1) return;
+    push(name, source[name], 40); // ASSETS و بقیه هم آزمایش می‌شوند و اگر انبار نباشند رد می‌شوند
+  });
+
+  order.sort((a, b) => a.weight - b.weight);
+  for (const candidate of order) {
+    const kind = await probeStore(candidate.binding);
+    if (kind) return { kind: kind, name: candidate.name, handle: candidate.binding };
+  }
+
   try {
     if (typeof caches !== 'undefined' && caches.default &&
         typeof caches.default.match === 'function' && typeof caches.default.put === 'function') {
       return { kind: 'cache', name: 'caches.default' };
     }
-  } catch (e) {}
+  } catch (error) {}
   return { kind: 'memory', name: 'memory' };
 }
 
+// نتیجه تشخیص برای هر نمونه یک‌بار حساب می‌شود تا خواندن آزمایشی در هر درخواست تکرار نشود
+// (فقط انبارهای واقعی کش می‌شوند تا اگر پیوندی بعداً اضافه شد، زودتر پیدا شود).
+let storeCache = { signature: null, store: null };
+
+async function resolveStore(env) {
+  const source = env || {};
+  const signature = Object.keys(source).sort().join(',');
+  if (storeCache.store && storeCache.signature === signature) return storeCache.store;
+  const store = await detectStore(source);
+  if (store.kind === 'kv' || store.kind === 'r2' || store.kind === 'store') {
+    storeCache = { signature: signature, store: store };
+  }
+  return store;
+}
+
 const memoryStore = new Map();
+
+// فضای KV کلاودفلر «سرانجام همگام» است؛ ممکن است خواندن بلافاصله بعد از نوشتن، مقدار قدیمی را
+// برگرداند. برای اینکه عددها روی سایت «زنده» به‌نظر برسند، آخرین چیزی که همین نمونه نوشته را نگه
+// می‌داریم و اگر انبار عقب‌تر بود، همان را ترجیح می‌دهیم (ادغام رو به جلو، هرگز شمارنده‌ای کم نمی‌شود).
+const recentWrites = new Map();
+const RECENT_WRITE_TTL = 10 * 60 * 1000;
+
+function rememberWrite(key, text) {
+  if (recentWrites.size > 4) recentWrites.clear();
+  recentWrites.set(key, { text: text, at: Date.now() });
+}
+
+function recentWrite(key) {
+  const entry = recentWrites.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.at > RECENT_WRITE_TTL) { recentWrites.delete(key); return null; }
+  return entry.text;
+}
+
+// شمارنده‌ها و حضور را «به سمت جلو» ادغام می‌کند: بزرگ‌ترین عدد و تازه‌ترین بازدیدکننده برنده است.
+function mergeForward(stored, recent) {
+  if (!stored || typeof stored !== 'object') return recent;
+  if (!recent || typeof recent !== 'object') return stored;
+  const out = {};
+  Object.keys(stored).concat(Object.keys(recent)).forEach(name => {
+    const a = stored[name];
+    const b = recent[name];
+    if (typeof a === 'number' || typeof b === 'number') {
+      out[name] = Math.max(typeof a === 'number' ? a : 0, typeof b === 'number' ? b : 0);
+    } else {
+      const am = a && typeof a === 'object' ? a : {};
+      const bm = b && typeof b === 'object' ? b : {};
+      const merged = Object.assign({}, am);
+      Object.keys(bm).forEach(id => {
+        const seen = merged[id];
+        const incoming = bm[id];
+        if (!seen) { merged[id] = incoming; return; }
+        const seenCount = seen && typeof seen.c === 'number' ? seen.c : null;
+        const incomingCount = incoming && typeof incoming.c === 'number' ? incoming.c : null;
+        if (seenCount !== null && incomingCount !== null) {
+          merged[id] = incomingCount > seenCount ? incoming : seen;   // شمارش روزانه: بزرگ‌تر برنده
+          return;
+        }
+        const seenLast = seen && (seen.last || seen.lastSeen || seen.ts || 0);
+        const incomingLast = incoming && (incoming.last || incoming.lastSeen || incoming.ts || 0);
+        merged[id] = incomingLast > seenLast ? incoming : seen;      // حضور: تازه‌تر برنده، در تساوی انبار معتبر است
+      });
+      out[name] = merged;
+    }
+  });
+  return out;
+}
 
 // مقدار خوانده‌شده از R2 یک بدنه است (نه رشته)؛ اینجا همه حالت‌ها به رشته تبدیل می‌شوند.
 async function toText(value) {
@@ -202,20 +273,28 @@ async function toText(value) {
 }
 
 async function storeGet(store, key) {
+  const local = recentWrite(key);
   try {
-    if (store.kind === 'memory') return memoryStore.get(key) || null;
+    if (store.kind === 'memory') return memoryStore.get(key) || local || null;
     if (store.kind === 'cache') {
       const hit = await caches.default.match(new Request(CACHE_BASE + '/' + key));
-      return hit ? await hit.text() : null;
+      return hit ? await hit.text() : local || null;
     }
-    return await toText(await store.handle.get(key));
+    const stored = await toText(await store.handle.get(key));
+    if (!local) return stored;
+    const flagged = store.kind === 'kv' || store.kind === 'store';
+    if (!flagged) return stored;                       // R2 خواندنش بی‌درنگ به‌روز است
+    if (!stored) return local;
+    const merged = mergeForward(parseJson(stored), parseJson(local));
+    return merged ? JSON.stringify(merged) : stored;
   } catch (e) {
-    return null;
+    return recentWrite(key);
   }
 }
 
 async function storePut(store, key, text) {
   if (store.kind === 'memory') { memoryStore.set(key, text); return; }
+  if (store.kind !== 'cache') rememberWrite(key, text);
   if (store.kind === 'cache') {
     await caches.default.put(new Request(CACHE_BASE + '/' + key), new Response(text, {
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=31536000' }
@@ -445,7 +524,7 @@ function applyVisit(state, options) {
 async function trackRequest(context, body, ping) {
   const request = context.request;
   const env = context.env || {};
-  const store = resolveStore(env);
+  const store = await resolveStore(env);
   const nowMs = Date.now();
   const todayKey = tehranDayKey(new Date(nowMs));
   const state = await readState(store);
@@ -496,7 +575,7 @@ export async function onRequestGet(context) {
     return jsonResponse({ ok: false, error: 'عدم دسترسی' }, 401);
   }
 
-  const store = resolveStore(env);
+  const store = await resolveStore(env);
   const nowMs = Date.now();
   const todayKey = tehranDayKey(new Date(nowMs));
   try {
@@ -540,7 +619,7 @@ export async function onRequestPost(context) {
     // ثبت آمار هرگز نباید صفحه سایت را به‌هم بزند
     const nowMs = Date.now();
     const fallback = summarize({ counters: emptyCounters(), presence: emptyPresence() }, nowMs, tehranDayKey(new Date(nowMs)));
-    fallback.storage = resolveStore(env).kind;
+    fallback.storage = (await resolveStore(env)).kind;
     fallback.warning = error && error.message ? error.message : 'خطا در ثبت بازدید';
     return jsonResponse(fallback);
   }

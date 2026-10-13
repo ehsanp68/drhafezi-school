@@ -75,6 +75,10 @@ function fileKv(file) {
       const data = read();
       return Object.prototype.hasOwnProperty.call(data, key) ? data[key] : null;
     },
+    async getWithMetadata(key) {
+      const data = read();
+      return { value: Object.prototype.hasOwnProperty.call(data, key) ? data[key] : null, metadata: null };
+    },
     async put(key, value) {
       const data = read();
       data[key] = String(value);
