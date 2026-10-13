@@ -1,21 +1,21 @@
-== production summary (2026-10-13T06:36:07Z) ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:36:08.152Z","timezone":"Asia/Tehran","storage":"kv"}
+== production summary (2026-10-13T06:38:41Z) ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:38:41.270Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
-== production details (panel password) (2026-10-13T06:36:08Z) ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:36:08.419Z","timezone":"Asia/Tehran","storage":"kv","daily":[{"date":"2026-09-30","views":0,"visitors":0},{"date":"2026-10-01","views":0,"visitors":0},{"date":"2026-10-02","views":0,"visitors":0},{"date":"2026-10-03","views":0,"visitors":0},{"date":"2026-10-04","views":0,"visitors":0},{"date":"2026-10-05","views":0,"visitors":0},{"date":"2026-10-06","views":0,"visitors":0},{"date":"2026-10-07","views":0,"visitors":0},{"date":"2026-10-08","views":0,"visitors":0},{"date":"2026-10-09","views":0,"visitors":0},{"date":"2026-10-10","views":0,"visitors":0},{"date":"2026-10-11","views":0,"visitors":0},{"date":"2026-10-12","views":0,"visitors":0},{"date":"2026-10-13","views":0,"visitors":0}],"pages":[],"busiestDay":{"date":"2026-10-13","views":0,"visitors":0}}
+== production details (panel password) (2026-10-13T06:38:41Z) ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:38:41.347Z","timezone":"Asia/Tehran","storage":"kv","daily":[{"date":"2026-09-30","views":0,"visitors":0},{"date":"2026-10-01","views":0,"visitors":0},{"date":"2026-10-02","views":0,"visitors":0},{"date":"2026-10-03","views":0,"visitors":0},{"date":"2026-10-04","views":0,"visitors":0},{"date":"2026-10-05","views":0,"visitors":0},{"date":"2026-10-06","views":0,"visitors":0},{"date":"2026-10-07","views":0,"visitors":0},{"date":"2026-10-08","views":0,"visitors":0},{"date":"2026-10-09","views":0,"visitors":0},{"date":"2026-10-10","views":0,"visitors":0},{"date":"2026-10-11","views":0,"visitors":0},{"date":"2026-10-12","views":0,"visitors":0},{"date":"2026-10-13","views":0,"visitors":0}],"pages":[],"busiestDay":{"date":"2026-10-13","views":0,"visitors":0}}
 HTTP 200
 
-== preview summary (2026-10-13T06:36:08Z) ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:36:08.568Z","timezone":"Asia/Tehran","storage":"kv"}
+== preview summary (2026-10-13T06:38:41Z) ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:38:41.443Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
-== preview details (panel password) (2026-10-13T06:36:08Z) ==
+== preview details (panel password) (2026-10-13T06:38:41Z) ==
 {"ok":false,"error":"عدم دسترسی"}
 HTTP 401
 
 == waiting 70s to see whether earlier writes show up ==
-== production summary after 70s (2026-10-13T06:37:18Z) ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:37:18.845Z","timezone":"Asia/Tehran","storage":"kv"}
+== production summary after 70s (2026-10-13T06:39:51Z) ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:39:51.686Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
