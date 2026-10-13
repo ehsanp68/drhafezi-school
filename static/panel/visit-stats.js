@@ -81,7 +81,10 @@
 
   function faClock(date) {
     try {
-      return new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(date);
+      // مثل ساعت بالای پنل، همیشه به وقت تهران
+      return new Intl.DateTimeFormat('fa-IR', {
+        timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', second: '2-digit'
+      }).format(date);
     } catch (e) {
       return pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':' + pad(date.getSeconds());
     }

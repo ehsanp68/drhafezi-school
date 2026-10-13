@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const nodeCrypto = require('node:crypto');
 
 const root = path.join(__dirname, '..');
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -21,8 +22,26 @@ function mockKv(initial) {
   };
 }
 
+// رمزنگاری مرورگر/کلاودفلر (crypto.subtle) در تست با نسخه Node شبیه‌سازی می‌شود
+function mockCrypto() {
+  return {
+    subtle: {
+      digest: async (algorithm, bytes) => {
+        const hash = nodeCrypto.createHash('sha256').update(Buffer.from(bytes)).digest();
+        return hash.buffer.slice(hash.byteOffset, hash.byteOffset + hash.byteLength);
+      }
+    }
+  };
+}
+
+function hashOfIp(ip, salt) {
+  return nodeCrypto.createHash('sha256')
+    .update(Buffer.from((salt || 'drhafezi-visit-salt') + '|' + ip, 'utf8'))
+    .digest().subarray(0, 8).toString('hex');
+}
+
 // بارگذاری همان کد تابع کلاودفلر در یک محیط ایزوله با کنترل زمان
-function loadApi(now) {
+function loadApi(now, extraGlobals) {
   const src = read('functions/api/visit.js')
     .replace(/\bexport async function\b/g, 'async function')
     .replace(/\bexport function\b/g, 'function');
@@ -31,7 +50,7 @@ function loadApi(now) {
     constructor(...args) { super(...(args.length ? args : [current.getTime()])); }
     static now() { return current.getTime(); }
   }
-  const ctx = { Response, Request, URL, Date: TestDate };
+  const ctx = Object.assign({ Response, Request, URL, Date: TestDate }, extraGlobals || {});
   vm.runInNewContext(src + '\nthis.h = { onRequestGet, onRequestPost, onRequestOptions };', ctx);
   ctx.setTime = iso => { current = new Date(iso); };
   return ctx;
@@ -323,4 +342,39 @@ test('CORS preflight allows GET and POST', async () => {
   const ctx = loadApi('2026-10-13T09:00:00Z');
   const response = ctx.h.onRequestOptions();
   assert.match(response.headers.get('Access-Control-Allow-Methods'), /GET, POST/);
+});
+
+test('the visitor IP is only ever stored as a short hash, and the daily cap protects the numbers', async () => {
+  const kv = mockKv();
+  const env = { PANEL_PASSWORD: 'pw', STATS_KV: kv };
+  const ctx = loadApi('2026-10-13T09:00:00Z', { crypto: mockCrypto(), TextEncoder });
+  const ip = '203.0.113.7';
+  const hash = hashOfIp(ip);
+  const withIp = (body, visitorId) => ctx.h.onRequestPost({
+    request: makeRequest('https://drhafezi-school.ir/api/visit', null, body, { 'CF-Connecting-IP': ip, 'X-Forwarded-For': ip + ', 10.0.0.1' }),
+    env
+  });
+
+  const first = await (await withIp({ visitorId: 'v1', path: '/' })).json();
+  assert.equal(first.total, 1);
+  const raw = kv.map.get(DOC_KEY);
+  assert.deepEqual(Object.keys(JSON.parse(raw).ips), [hash], 'فقط هش ۱۶ کاراکتری IP ذخیره می‌شود');
+  assert.equal(raw.includes(ip), false, 'IP خام هرگز در حافظه ذخیره نمی‌شود');
+  assert.equal(hash.length, 16);
+
+  // همان IP، بازدیدکننده دیگر: بازدید شمرده می‌شود ولی هش تکراری ساخته نمی‌شود
+  ctx.setTime('2026-10-13T09:01:00Z');
+  const second = await (await withIp({ visitorId: 'v2', path: '/' })).json();
+  assert.equal(second.total, 2);
+  assert.equal(Object.keys(JSON.parse(kv.map.get(DOC_KEY)).ips).length, 1);
+
+  // با پر شدن سقف روزانه همان IP، دیگر شمرده نمی‌شود (ضد تقلب) ولی پاسخ سالم است
+  const seeded = JSON.parse(kv.map.get(DOC_KEY));
+  seeded.ips[hash] = { d: '2026-10-13', c: 500 };
+  await kv.put(DOC_KEY, JSON.stringify(seeded));
+  ctx.setTime('2026-10-13T09:02:00Z');
+  const capped = await (await withIp({ visitorId: 'v3', path: '/' })).json();
+  assert.equal(capped.ok, true);
+  assert.equal(capped.total, 2, 'بعد از رسیدن به سقف، بازدید جدید شمرده نمی‌شود');
+  assert.equal(capped.today, 2);
 });

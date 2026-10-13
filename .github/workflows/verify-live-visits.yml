@@ -1,0 +1,39 @@
+# موقت
+name: verify-live-visits
+
+# این فایل فقط برای یک بررسی موقت روی سایت اصلی اضافه شده و بعد حذف می‌شود.
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record two test visits and read the live summary
+        run: |
+          set -e
+          BASE="https://drhafezi-school.ir"
+          ID="arena-verify-$GITHUB_RUN_ID"
+
+          echo "== POST 1 (new visitor) =="
+          curl -sS --max-time 30 -X POST -H 'Content-Type: application/json' \
+            -d "{\"visitorId\":\"$ID\",\"path\":\"/\"}" "$BASE/api/visit"
+          echo
+
+          echo "== POST 2 (same visitor, should NOT count again) =="
+          curl -sS --max-time 30 -X POST -H 'Content-Type: application/json' \
+            -d "{\"visitorId\":\"$ID\",\"path\":\"/\"}" "$BASE/api/visit"
+          echo
+
+          echo "== POST 3 (ping only) =="
+          curl -sS --max-time 30 -X POST -H 'Content-Type: application/json' \
+            -d "{\"visitorId\":\"$ID\",\"path\":\"/\",\"ping\":true}" "$BASE/api/visit"
+          echo
+
+          echo "== GET summary =="
+          curl -sS --max-time 30 "$BASE/api/visit"
+          echo
+
+          echo "== GET details without password (expect 401) =="
+          curl -sS --max-time 30 -o /dev/null -w '%{http_code}\n' "$BASE/api/visit?details=1"
