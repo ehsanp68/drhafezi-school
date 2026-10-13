@@ -1,4 +1,4 @@
-== storage diagnostics (preview) (2026-10-13T06:49:50Z) ==
+== storage diagnostics (preview) (2026-10-13T06:53:23Z) ==
 {
   "envKeys": [
     "ASSETS",
@@ -41,7 +41,7 @@
 }
 HTTP 200
 
-== storage diagnostics (production) (2026-10-13T06:49:50Z) ==
+== storage diagnostics (production) (2026-10-13T06:53:23Z) ==
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -391,7 +391,7 @@ HTTP 200
       <h3>تماس با ما</h3>
       <p>📍 تهران - خیابان آذربایجان - خیابان قصرالدشت - خیابان طوس - کوچه شهید حسینی فاتح - بن بست مدرسه - مدرسه دکتر حافظی</p>
       <p>📞 <a href="tel:&#43;982166873363" dir="ltr" style="color: inherit; text-decoration: none;">02166873363</a></p>
-      <p>✉️ <a href="/cdn-cgi/l/email-protection#731a1d151c3317011b121516091a5e00101b1c1c1f5d1a01" dir="ltr" style="color: inherit; text-decoration: none;"><span class="__cf_email__" data-cfemail="b1d8dfd7def1d5c3d9d0d7d4cbd89cc2d2d9dededd9fd8c3">[email&#160;protected]</span></a></p>
+      <p>✉️ <a href="/cdn-cgi/l/email-protection#b9d0d7dfd6f9ddcbd1d8dfdcc3d094cadad1d6d6d597d0cb" dir="ltr" style="color: inherit; text-decoration: none;"><span class="__cf_email__" data-cfemail="fe97909891be9a8c969f989b8497d38d9d96919192d0978c">[email&#160;protected]</span></a></p>
       <div class="footer-hours">
         <p>🕘 ساعات کاری:</p>
         
@@ -461,41 +461,41 @@ HTTP 200
 
 HTTP 200
 
-== preview summary (2026-10-13T06:49:50Z) ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:49:50.900Z","timezone":"Asia/Tehran","storage":"kv"}
+== preview summary (2026-10-13T06:53:24Z) ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:53:24.257Z","timezone":"Asia/Tehran","storage":"cache"}
 HTTP 200
 
-== production summary (2026-10-13T06:49:50Z) ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:49:50.998Z","timezone":"Asia/Tehran","storage":"kv"}
+== production summary (2026-10-13T06:53:24Z) ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:53:24.710Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
 == write test: one visit on the preview, one on production ==
-== POST visit on preview (2026-10-13T06:49:51Z) ==
-{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:49:51.093Z","updatedAt":"2026-10-13T06:49:51.093Z","timezone":"Asia/Tehran","storage":"kv","counted":true}
+== POST visit on preview (2026-10-13T06:53:24Z) ==
+{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:53:24.858Z","updatedAt":"2026-10-13T06:53:24.858Z","timezone":"Asia/Tehran","storage":"cache","counted":true}
 HTTP 200
 
-== POST visit on production (2026-10-13T06:49:51Z) ==
-{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:49:51.199Z","updatedAt":"2026-10-13T06:49:51.199Z","timezone":"Asia/Tehran","storage":"kv","counted":true}
+== POST visit on production (2026-10-13T06:53:24Z) ==
+{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:53:25.134Z","updatedAt":"2026-10-13T06:53:25.134Z","timezone":"Asia/Tehran","storage":"kv","counted":true}
 HTTP 200
 
-== preview summary right after (2026-10-13T06:49:51Z) ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:49:51.283Z","timezone":"Asia/Tehran","storage":"kv"}
+== preview summary right after (2026-10-13T06:53:25Z) ==
+{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:53:24.858Z","updatedAt":"2026-10-13T06:53:25.241Z","timezone":"Asia/Tehran","storage":"cache"}
 HTTP 200
 
-== production summary right after (2026-10-13T06:49:51Z) ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:49:51.384Z","timezone":"Asia/Tehran","storage":"kv"}
+== production summary right after (2026-10-13T06:53:25Z) ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:53:25.491Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
 == waiting 90s to see whether the writes become visible ==
-== preview summary after 90s (2026-10-13T06:51:21Z) ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:51:21.487Z","timezone":"Asia/Tehran","storage":"cache"}
+== preview summary after 90s (2026-10-13T06:54:55Z) ==
+{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:53:24.858Z","updatedAt":"2026-10-13T06:54:55.597Z","timezone":"Asia/Tehran","storage":"cache"}
 HTTP 200
 
-== production summary after 90s (2026-10-13T06:51:21Z) ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:51:21.623Z","timezone":"Asia/Tehran","storage":"kv"}
+== production summary after 90s (2026-10-13T06:54:55Z) ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:54:56.030Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
-== production details after 90s (2026-10-13T06:51:21Z) ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:51:21.712Z","timezone":"Asia/Tehran","storage":"kv","daily":[{"date":"2026-09-30","views":0,"visitors":0},{"date":"2026-10-01","views":0,"visitors":0},{"date":"2026-10-02","views":0,"visitors":0},{"date":"2026-10-03","views":0,"visitors":0},{"date":"2026-10-04","views":0,"visitors":0},{"date":"2026-10-05","views":0,"visitors":0},{"date":"2026-10-06","views":0,"visitors":0},{"date":"2026-10-07","views":0,"visitors":0},{"date":"2026-10-08","views":0,"visitors":0},{"date":"2026-10-09","views":0,"visitors":0},{"date":"2026-10-10","views":0,"visitors":0},{"date":"2026-10-11","views":0,"visitors":0},{"date":"2026-10-12","views":0,"visitors":0},{"date":"2026-10-13","views":0,"visitors":0}],"pages":[],"busiestDay":{"date":"2026-10-13","views":0,"visitors":0}}
+== production details after 90s (2026-10-13T06:54:56Z) ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:54:56.524Z","timezone":"Asia/Tehran","storage":"kv","daily":[{"date":"2026-09-30","views":0,"visitors":0},{"date":"2026-10-01","views":0,"visitors":0},{"date":"2026-10-02","views":0,"visitors":0},{"date":"2026-10-03","views":0,"visitors":0},{"date":"2026-10-04","views":0,"visitors":0},{"date":"2026-10-05","views":0,"visitors":0},{"date":"2026-10-06","views":0,"visitors":0},{"date":"2026-10-07","views":0,"visitors":0},{"date":"2026-10-08","views":0,"visitors":0},{"date":"2026-10-09","views":0,"visitors":0},{"date":"2026-10-10","views":0,"visitors":0},{"date":"2026-10-11","views":0,"visitors":0},{"date":"2026-10-12","views":0,"visitors":0},{"date":"2026-10-13","views":0,"visitors":0}],"pages":[],"busiestDay":{"date":"2026-10-13","views":0,"visitors":0}}
 HTTP 200
 
