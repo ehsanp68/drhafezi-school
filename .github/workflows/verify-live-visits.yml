@@ -1,39 +1,55 @@
-# موقت
+# موقت — بررسی ثبت بازدید روی سایت اصلی (بعد از بررسی حذف می‌شود)
 name: verify-live-visits
 
-# این فایل فقط برای یک بررسی موقت روی سایت اصلی اضافه شده و بعد حذف می‌شود.
 on:
   push:
-  workflow_dispatch:
+    paths:
+      - '.github/workflows/verify-live-visits.yml'
+
+permissions:
+  contents: write
 
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - name: Record two test visits and read the live summary
+      - name: Record test visits and capture the raw responses
         run: |
-          set -e
           BASE="https://drhafezi-school.ir"
           ID="arena-verify-$GITHUB_RUN_ID"
+          OUT="verify-live-visits.txt"
+          : > "$OUT"
 
-          echo "== POST 1 (new visitor) =="
-          curl -sS --max-time 30 -X POST -H 'Content-Type: application/json' \
+          call() {
+            echo "== $1 ==" >> "$OUT"
+            curl -sS --max-time 30 -w '\nHTTP %{http_code}\n' "${@:2}" >> "$OUT" 2>&1 || echo "curl failed: $?" >> "$OUT"
+            echo >> "$OUT"
+          }
+
+          call "POST 1 (new visitor)" -X POST -H 'Content-Type: application/json' \
             -d "{\"visitorId\":\"$ID\",\"path\":\"/\"}" "$BASE/api/visit"
-          echo
-
-          echo "== POST 2 (same visitor, should NOT count again) =="
-          curl -sS --max-time 30 -X POST -H 'Content-Type: application/json' \
+          call "POST 2 (same visitor again)" -X POST -H 'Content-Type: application/json' \
             -d "{\"visitorId\":\"$ID\",\"path\":\"/\"}" "$BASE/api/visit"
-          echo
-
-          echo "== POST 3 (ping only) =="
-          curl -sS --max-time 30 -X POST -H 'Content-Type: application/json' \
+          call "POST 3 (ping)" -X POST -H 'Content-Type: application/json' \
             -d "{\"visitorId\":\"$ID\",\"path\":\"/\",\"ping\":true}" "$BASE/api/visit"
-          echo
+          call "GET summary" "$BASE/api/visit?after=$GITHUB_RUN_ID"
+          call "GET details without password" "$BASE/api/visit?details=1&after=$GITHUB_RUN_ID"
+          call "HEAD homepage" -I "$BASE/"
 
-          echo "== GET summary =="
-          curl -sS --max-time 30 "$BASE/api/visit"
-          echo
-
-          echo "== GET details without password (expect 401) =="
-          curl -sS --max-time 30 -o /dev/null -w '%{http_code}\n' "$BASE/api/visit?details=1"
+          cat "$OUT"
+      - name: Publish the output into the branch (so it can be read from the API)
+        run: |
+          FILE="verify-live-visits.txt"
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/$FILE?ref=$GITHUB_REF_NAME" --jq .sha 2>/dev/null || true)
+          if [ -n "$SHA" ]; then
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$FILE" \
+              -f message="verify output [skip ci]" -f branch="$GITHUB_REF_NAME" -f sha="$SHA" \
+              -f content="$(base64 -w0 "$FILE")" > /dev/null
+          else
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$FILE" \
+              -f message="verify output [skip ci]" -f branch="$GITHUB_REF_NAME" \
+              -f content="$(base64 -w0 "$FILE")" > /dev/null
+          fi
+          echo "published"
+        env:
+          GH_TOKEN: ${{ github.token }}
