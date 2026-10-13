@@ -21,10 +21,13 @@
   };
 
   var STORAGE_LABELS = {
-    kv: 'ذخیره‌سازی دائمی (KV کلاودفلر) — آمار حتی با انتشار نسخه جدید باقی می‌ماند.',
-    cache: 'ذخیره‌سازی موقت (کش کلاودفلر) — برای ماندگاری همیشگی، فضای KV را با نام STATS_KV وصل کنید.',
-    memory: 'ذخیره‌سازی آزمایشی — فقط برای اجرای محلی؛ در سایت اصلی فضای KV را با نام STATS_KV وصل کنید.'
+    kv: 'ذخیره‌سازی دائمی (KV کلاودفلر) — آمار با انتشار نسخه جدید پاک نمی‌شود؛ ممکن است عددها چند لحظه دیرتر تازه شوند.',
+    r2: 'ذخیره‌سازی دائمی (R2 کلاودفلر) — دقیق‌ترین حالت شمارش؛ عددها بی‌درنگ به‌روز می‌شوند.',
+    store: 'ذخیره‌سازی دائمی (انبار داده متصل به پروژه) — عددها بی‌درنگ به‌روز می‌شوند.',
+    cache: 'ذخیره‌سازی موقت (کش کلاودفلر) — عددها ممکن است بین بازدیدکننده‌های مناطق مختلف کمی فرق کند و با انتشار نسخه جدید از صفر شروع شود. برای ماندگاری، فضای KV با نام STATS_KV یا سطل R2 وصل کنید.',
+    memory: 'ذخیره‌سازی آزمایشی — فقط برای اجرای محلی؛ در سایت اصلی فضای KV با نام STATS_KV یا سطل R2 وصل کنید.'
   };
+  var PERMANENT_KINDS = ['kv', 'r2', 'store'];
 
   var lastStarted = 0;
   var inFlight = false;
@@ -81,7 +84,10 @@
 
   function faClock(date) {
     try {
-      return new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(date);
+      // مثل ساعت بالای پنل، همیشه به وقت تهران
+      return new Intl.DateTimeFormat('fa-IR', {
+        timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', second: '2-digit'
+      }).format(date);
     } catch (e) {
       return pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':' + pad(date.getSeconds());
     }
@@ -114,7 +120,7 @@
     if (!box) return;
     var label = STORAGE_LABELS[storage] || ('وضعیت ذخیره‌سازی: ' + (storage || 'نامشخص'));
     box.textContent = 'ℹ️ ' + label;
-    box.classList.toggle('is-warning', storage !== 'kv');
+    box.classList.toggle('is-warning', PERMANENT_KINDS.indexOf(storage) === -1);
   }
 
   function renderChart(daily) {

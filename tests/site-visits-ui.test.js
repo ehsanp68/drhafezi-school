@@ -311,12 +311,22 @@ test('a stale panel session shows a clear message instead of an empty chart', as
   assert.match(panel.elements.homeVisitsError.textContent, /دوباره وارد شوید/);
 });
 
-test('without KV the panel explains how to switch to permanent storage', async () => {
+test('without KV or R2 the panel explains how to switch to permanent storage', async () => {
   const panel = loadPanelScript({ storage: 'cache' });
   await new Promise(resolve => setTimeout(resolve, 10));
 
   assert.equal(panel.elements.homeVisitsStorage.classList.contains('is-warning'), true);
   assert.match(panel.elements.homeVisitsStorage.textContent, /STATS_KV/);
+  assert.match(panel.elements.homeVisitsStorage.textContent, /R2/);
+});
+
+test('an R2 bucket is reported as permanent, exact storage', async () => {
+  const panel = loadPanelScript({ storage: 'r2' });
+  await new Promise(resolve => setTimeout(resolve, 10));
+
+  assert.equal(panel.elements.homeVisitsStorage.classList.contains('is-warning'), false);
+  assert.match(panel.elements.homeVisitsStorage.textContent, /R2 کلاودفلر/);
+  assert.match(panel.elements.homeVisitsStorage.textContent, /دقیق‌ترین/);
 });
 
 test('refresh button forces a fresh read', async () => {
