@@ -792,6 +792,27 @@ main {
   text-decoration: underline;
 }
 
+.contact-email {
+  color: var(--blue-primary);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  direction: ltr;
+}
+
+.contact-email:hover {
+  color: var(--blue-dark);
+  text-decoration: underline;
+}
+
+.footer-contact > p,
+.footer-hours p {
+  line-height: 1.8;
+}
+
+.footer-hours p {
+  margin: 0.25rem 0;
+}
+
 /* دکمه مشاهده مسیر روی نقشه */
 .contact-action {
   display: inline-flex;

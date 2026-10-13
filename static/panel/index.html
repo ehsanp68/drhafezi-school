@@ -124,6 +124,10 @@
           <div class="icon">🖼️</div>
           <h3>مدیریت گالری</h3>
         </div>
+        <div class="menu-item" onclick="showSection('contactInfo')">
+          <div class="icon">☎️</div>
+          <h3>اطلاعات تماس و ساعات کاری</h3>
+        </div>
       </div>
 
       <!-- صفحه نخست پنل؛ فقط پس از ورود نمایش داده می‌شود -->
@@ -281,6 +285,43 @@
         <h3 style="margin: 30px 0 10px; color: #667eea;">🖼️ لیست تصاویر موجود</h3>
         <div id="galleryList" class="news-list"><div class="loading">در حال بارگذاری...</div></div>
       </div>
+
+      <!-- ویرایش اطلاعات تماس و ساعات کاری -->
+      <section id="contactInfoSection" class="content-area" aria-labelledby="contactInfoTitle">
+        <div class="aev2-top">
+          <div>
+            <h2 id="contactInfoTitle">☎️ اطلاعات تماس و ساعات کاری مدرسه</h2>
+            <div class="sub">این اطلاعات در صفحه «تماس با ما» و پابرگ سایت نمایش داده می‌شود.</div>
+          </div>
+          <div class="aev2-actions">
+            <button type="button" class="aev2-btn back" onclick="showDashboard()">← بازگشت به منو</button>
+            <button type="button" class="aev2-btn save" id="saveContactInfoBtn" onclick="saveContactInfo()" disabled>💾 ذخیره تغییرات</button>
+          </div>
+        </div>
+
+        <div id="contactInfoAlert" class="alert" role="status" aria-live="polite"></div>
+        <div id="contactInfoLoading" class="notice" role="status">⏳ در حال دریافت اطلاعات تماس…</div>
+        <div id="contactInfoFields" style="display:none;">
+          <div class="form-group">
+            <label for="contactAddress">نشانی مدرسه: *</label>
+            <textarea id="contactAddress" rows="3" maxlength="500" required placeholder="نشانی کامل مدرسه"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="contactPhone">شماره تلفن: *</label>
+            <input type="tel" id="contactPhone" dir="ltr" maxlength="50" required placeholder="02166873363">
+          </div>
+          <div class="form-group">
+            <label for="contactEmail">پست الکترونیکی:</label>
+            <input type="email" id="contactEmail" dir="ltr" maxlength="254" placeholder="info@drhafezi-school.ir">
+            <small>در صورت نداشتن ایمیل، این فیلد را خالی بگذارید.</small>
+          </div>
+          <div class="form-group">
+            <label for="contactHours">ساعات کاری مدرسه: *</label>
+            <textarea id="contactHours" rows="4" maxlength="1200" required aria-describedby="contactHoursHint" placeholder="شنبه تا چهارشنبه: ۷:۳۰ الی ۱۴:۰۰&#10;پنج‌شنبه و جمعه: تعطیل"></textarea>
+            <small id="contactHoursHint">هر بازه یا روز را در یک خط جداگانه وارد کنید؛ خط‌های خالی هنگام ذخیره حذف می‌شوند.</small>
+          </div>
+        </div>
+      </section>
 
       <!-- بخش ویرایش درباره ما -->
       <div id="aboutSection" class="content-area">
@@ -1739,5 +1780,134 @@
   </script>
   <script src="/panel/dashboard-home.js" defer></script>
   <script src="/panel/shamsi-date.js" defer></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var previousShowSection = window.showSection;
+
+    function getPanelToken() {
+      if (typeof authToken !== 'undefined' && authToken) return authToken;
+      return typeof localStorage !== 'undefined' ? (localStorage.getItem('panelAuth') || '') : '';
+    }
+
+    function showContactAlert(message, type) {
+      var alert = document.getElementById('contactInfoAlert');
+      if (!alert) return;
+      alert.textContent = message;
+      alert.className = 'alert alert-' + type;
+      alert.style.display = 'block';
+    }
+
+    window.loadContactInfo = async function () {
+      var loading = document.getElementById('contactInfoLoading');
+      var fields = document.getElementById('contactInfoFields');
+      var saveButton = document.getElementById('saveContactInfoBtn');
+      var alert = document.getElementById('contactInfoAlert');
+      if (alert) {
+        alert.textContent = '';
+        alert.style.display = 'none';
+      }
+      if (loading) {
+        loading.textContent = '⏳ در حال دریافت اطلاعات تماس…';
+        loading.style.display = 'block';
+      }
+      if (fields) fields.style.display = 'none';
+      if (saveButton) saveButton.disabled = true;
+
+      try {
+        var response = await fetch('/api/contact', {
+          method: 'GET',
+          cache: 'no-store',
+          headers: { 'Authorization': 'Bearer ' + getPanelToken() }
+        });
+        var data = await response.json();
+        if (!response.ok || data.error) throw new Error(data.error || 'دریافت اطلاعات تماس ناموفق بود');
+
+        document.getElementById('contactAddress').value = data.address || '';
+        document.getElementById('contactPhone').value = data.phone || '';
+        document.getElementById('contactEmail').value = data.email || '';
+        document.getElementById('contactHours').value = Array.isArray(data.hours) ? data.hours.join('\n') : (data.hours || '');
+        if (loading) loading.style.display = 'none';
+        if (fields) fields.style.display = 'block';
+        if (saveButton) saveButton.disabled = false;
+      } catch (error) {
+        if (loading) {
+          loading.textContent = '❌ خطا در بارگذاری اطلاعات: ' + error.message;
+          loading.style.display = 'block';
+        }
+        showContactAlert('بارگذاری اطلاعات انجام نشد. پس از بررسی اتصال، دوباره این بخش را باز کنید.', 'error');
+      }
+    };
+
+    window.saveContactInfo = async function () {
+      var address = document.getElementById('contactAddress').value.trim();
+      var phone = document.getElementById('contactPhone').value.trim();
+      var email = document.getElementById('contactEmail').value.trim();
+      var hours = document.getElementById('contactHours').value
+        .split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean).join('\n');
+      if (!address || !phone || !hours) {
+        showContactAlert('نشانی، شماره تلفن و ساعات کاری را کامل کنید.', 'error');
+        return;
+      }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showContactAlert('نشانی ایمیل معتبر وارد کنید یا فیلد ایمیل را خالی بگذارید.', 'error');
+        return;
+      }
+
+      var button = document.getElementById('saveContactInfoBtn');
+      var originalText = button ? button.textContent : '💾 ذخیره تغییرات';
+      if (button) {
+        button.disabled = true;
+        button.textContent = '⏳ در حال ذخیره…';
+      }
+      try {
+        var response = await fetch('/api/contact', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + getPanelToken()
+          },
+          body: JSON.stringify({ address: address, phone: phone, email: email, hours: hours })
+        });
+        var result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'ذخیره اطلاعات تماس ناموفق بود');
+        document.getElementById('contactHours').value = hours;
+        showContactAlert('✅ اطلاعات تماس و ساعات کاری ذخیره شد. پس از تکمیل به‌روزرسانی سایت، تغییرات نمایش داده می‌شود.', 'success');
+      } catch (error) {
+        showContactAlert('❌ خطا در ذخیره اطلاعات: ' + error.message, 'error');
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = originalText;
+        }
+      }
+    };
+
+    window.showSection = function (section) {
+      if (section !== 'contactInfo') {
+        if (previousShowSection) return previousShowSection(section);
+        return;
+      }
+
+      document.querySelectorAll('.content-area').forEach(function (area) {
+        area.style.display = 'none';
+      });
+      var menu = document.querySelector('.menu');
+      var header = document.querySelector('.header');
+      if (menu) menu.style.display = 'flex';
+      if (header) header.style.display = 'flex';
+
+      var contactSection = document.getElementById('contactInfoSection');
+      if (contactSection) contactSection.style.display = 'block';
+      document.querySelectorAll('.menu .menu-item').forEach(function (item) {
+        item.classList.remove('active');
+      });
+      var menuItem = document.querySelector('.menu .menu-item[onclick*="contactInfo"]');
+      if (menuItem) menuItem.classList.add('active');
+      window.loadContactInfo();
+    };
+  })();
+  </script>
 </body>
 </html>
