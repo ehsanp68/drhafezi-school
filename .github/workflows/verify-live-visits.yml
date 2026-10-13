@@ -15,6 +15,7 @@ jobs:
     steps:
       - name: Record test visits and capture the raw responses
         run: |
+          set -u
           BASE="https://drhafezi-school.ir"
           ID="arena-verify-$GITHUB_RUN_ID"
           OUT="verify-live-visits.txt"
@@ -26,15 +27,21 @@ jobs:
             echo >> "$OUT"
           }
 
-          call "POST 1 (new visitor)" -X POST -H 'Content-Type: application/json' \
-            -d "{\"visitorId\":\"$ID\",\"path\":\"/\"}" "$BASE/api/visit"
-          call "POST 2 (same visitor again)" -X POST -H 'Content-Type: application/json' \
-            -d "{\"visitorId\":\"$ID\",\"path\":\"/\"}" "$BASE/api/visit"
-          call "POST 3 (ping)" -X POST -H 'Content-Type: application/json' \
-            -d "{\"visitorId\":\"$ID\",\"path\":\"/\",\"ping\":true}" "$BASE/api/visit"
-          call "GET summary" "$BASE/api/visit?after=$GITHUB_RUN_ID"
-          call "GET details without password" "$BASE/api/visit?details=1&after=$GITHUB_RUN_ID"
-          call "HEAD homepage" -I "$BASE/"
+          call "GET baseline" "$BASE/api/visit?run=$GITHUB_RUN_ID-a"
+          call "POST visit (visitor A)" -X POST -H 'Content-Type: application/json' \
+            -d "{\"visitorId\":\"$ID-a\",\"path\":\"/arena-verify/\"}" "$BASE/api/visit"
+          call "GET right after the visit" "$BASE/api/visit?run=$GITHUB_RUN_ID-b"
+          echo "waiting 20s for storage to settle..." >> "$OUT"
+          sleep 20
+          call "GET after 20s" "$BASE/api/visit?run=$GITHUB_RUN_ID-c"
+          call "POST ping (visitor A, no new view)" -X POST -H 'Content-Type: application/json' \
+            -d "{\"visitorId\":\"$ID-a\",\"path\":\"/arena-verify/\",\"ping\":true}" "$BASE/api/visit"
+          call "POST visit (visitor B)" -X POST -H 'Content-Type: application/json' \
+            -d "{\"visitorId\":\"$ID-b\",\"path\":\"/arena-verify/\"}" "$BASE/api/visit"
+          echo "waiting 25s..." >> "$OUT"
+          sleep 25
+          call "GET final" "$BASE/api/visit?run=$GITHUB_RUN_ID-d"
+          call "GET details without password" "$BASE/api/visit?details=1&run=$GITHUB_RUN_ID"
 
           cat "$OUT"
       - name: Publish the output into the branch (so it can be read from the API)
