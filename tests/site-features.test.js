@@ -123,8 +123,8 @@ test('the three school-number cards are gone from the content-status section', (
 
 test('contact section uses the requested title and label', () => {
   const html = read('static/panel/index.html');
-  assert.match(html, /☎️ ویرایش اطلاعات تماس و ساعات کاری مدرسه/);
-  assert.match(html, /<h3>ویرایش اطلاعات تماس و ساعات کاری<\/h3>/);
+  assert.match(html, /☎️ ویرایش اطلاعات تماس مدرسه/);
+  assert.match(html, /<h3>ویرایش اطلاعات تماس مدرسه<\/h3>/);
 });
 
 test('header marks the current section active on desktop and mobile (template)', () => {
