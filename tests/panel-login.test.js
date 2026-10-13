@@ -26,41 +26,144 @@ test('login button handler and password submit are wired to login()', () => {
   assert.match(inlineScripts.join('\n'), /async function login\(\)/);
 });
 
+// همهٔ بلوک‌های @media صفحه با شرط و بدنه‌شان (برای بررسی «فقط موبایل» بودن)
+function mediaBlocks(style) {
+  const blocks = [];
+  let i = 0;
+  while (true) {
+    const at = style.indexOf('@media', i);
+    if (at === -1) break;
+    const brace = style.indexOf('{', at);
+    const condition = style.slice(at + '@media'.length, brace).replace(/\s+/g, ' ').trim();
+    let depth = 0;
+    let end = brace;
+    for (; end < style.length; end++) {
+      if (style[end] === '{') depth++;
+      else if (style[end] === '}') { depth--; if (depth === 0) break; }
+    }
+    blocks.push({ condition, body: style.slice(brace + 1, end) });
+    i = brace + 1;
+  }
+  return blocks;
+}
+
+// درک ساده از شرط‌های @media این صفحه: max-width / max-height / orientation / pointer
+function matchesProfile(condition, profile) {
+  return condition.split(',').some(part => {
+    const maxWidth = part.match(/max-width:\s*(\d+)px/);
+    const maxHeight = part.match(/max-height:\s*(\d+)px/);
+    const orientation = part.match(/orientation:\s*(landscape|portrait)/);
+    const needsCoarse = /pointer:\s*coarse/.test(part);
+
+    if (maxWidth && profile.width > Number(maxWidth[1])) return false;
+    if (maxHeight && profile.height > Number(maxHeight[1])) return false;
+    if (orientation) {
+      const isLandscape = profile.width > profile.height;
+      if (orientation[1] === 'landscape' && !isLandscape) return false;
+      if (orientation[1] === 'portrait' && isLandscape) return false;
+    }
+    if (needsCoarse && profile.pointer !== 'coarse') return false;
+    return true;
+  });
+}
+
+// ابعاد JPEG بدون هیچ کتابخانه‌ای (خواندن نشانگر SOF)
+function jpegSize(file) {
+  const buf = fs.readFileSync(file);
+  for (let i = 2; i < buf.length - 9;) {
+    if (buf[i] !== 0xFF) { i++; continue; }
+    const marker = buf[i + 1];
+    const len = buf.readUInt16BE(i + 2);
+    const isSof = marker >= 0xC0 && marker <= 0xCF && ![0xC4, 0xC8, 0xCC].includes(marker);
+    if (isSof) return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+    i += 2 + len;
+  }
+  return null;
+}
+
 test('mobile login card fits narrow and short screens', () => {
   assert.match(html, /name="viewport" content="width=device-width, initial-scale=1\.0, viewport-fit=cover"/);
 
   const style = html.match(/<style>([\s\S]*?)<\/style>/)?.[1] || '';
-  const mobileStart = style.lastIndexOf('@media (max-width: 640px), (max-height: 500px)');
-  assert.notEqual(mobileStart, -1, 'mobile login styles should be present');
-  const mobileStyles = style.slice(mobileStart);
-  const loginRule = mobileStyles.match(/\.login-box\s*\{([^}]*)\}/)?.[1] || '';
+  const layout = mediaBlocks(style).find(b => b.condition.includes('max-width: 640px') && b.body.includes('.login-box'));
+  assert.ok(layout, 'mobile login styles should be present');
+  const loginRule = layout.body.match(/\.login-box\s*\{([^}]*)\}/)?.[1] || '';
 
   assert.match(loginRule, /top:\s*50%/);
   assert.match(loginRule, /width:\s*min\(500px, calc\(100vw - 32px\)\)/);
   assert.match(loginRule, /max-height:\s*calc\(100dvh - 32px\)/);
   assert.match(loginRule, /overflow-y:\s*auto/);
-  assert.match(mobileStyles, /\.login-box input\s*\{[^}]*font-size:\s*16px/);
-  assert.match(mobileStyles, /\.login-box button\s*\{[^}]*min-height:\s*48px/);
-  assert.match(mobileStyles, /@media \(max-width: 640px\) and \(max-height: 480px\)/);
+  assert.match(layout.body, /\.login-box input\s*\{[^}]*font-size:\s*16px/);
+  assert.match(layout.body, /\.login-box button\s*\{[^}]*min-height:\s*48px/);
+  assert.match(style, /@media \(max-width: 640px\) and \(max-height: 480px\)/);
 });
 
-test('mobile login uses a portrait wallpaper with a soft gradient, scoped to the login screen only', () => {
+test('the school photo is the login wallpaper on mobile only — never on desktop, never after login', () => {
   const style = html.match(/<style>([\s\S]*?)<\/style>/)?.[1] || '';
-  const mobileStart = style.lastIndexOf('@media (max-width: 640px), (max-height: 500px)');
-  const mobileStyles = style.slice(mobileStart);
+  const blocks = mediaBlocks(style);
 
+  // عکس عمودی مدرسه روی صفحهٔ ورود موبایل
+  const wallpaper = blocks.find(b => b.body.includes("url('/images/panel-bg-mobile.jpg')"));
+  assert.ok(wallpaper, 'mobile login wallpaper block should exist');
+  assert.match(wallpaper.condition, /max-width: 820px/);
+  assert.match(wallpaper.condition, /pointer: coarse/);
+  assert.doesNotMatch(wallpaper.condition, /pointer: fine/);
+  assert.match(wallpaper.body, /body\.login-screen::before\s*\{[^}]*position:\s*fixed[^}]*\}/);
+  assert.match(wallpaper.body, /body\.login-screen::before\s*\{[^}]*linear-gradient\(180deg[^}]*\}/);
+  assert.match(wallpaper.body, /body\.login-screen\s*\{[^}]*background:\s*#1e3a8a/);
+
+  // کلاس login-screen روی body است و با ورود موفق حذف می‌شود (پس عکس به پنل نمی‌آید)
   assert.match(html, /<body class="login-screen">/);
-  assert.match(mobileStyles, /body\.login-screen::before\s*\{[^}]*url\('\/images\/panel-bg-mobile\.jpg'\)[^}]*\}/);
-  assert.match(mobileStyles, /body\.login-screen::before\s*\{[^}]*linear-gradient\(180deg/);
-  assert.match(mobileStyles, /body\.login-screen::before\s*\{[^}]*position:\s*fixed/);
-
-  // desktop body background must stay untouched
-  const desktopBody = style.slice(0, mobileStart).match(/\n\s*body \{([^}]*)\}/)?.[1] || '';
-  assert.match(desktopBody, /url\('\/images\/panel-bg\.jpg'\)/);
-
-  // the class is removed once the dashboard is shown
   const fn = inlineScripts.join('\n').match(/function showDashboard\(\) \{([\s\S]*?)\n    \}/)?.[1] || '';
   assert.match(fn, /document\.body\?\.classList\?\.remove\('login-screen'\)/);
+
+  // دسکتاپ دست‌نخورده: قاعدهٔ سراسری body خارج از هر @media است و عکس افقی را نگه می‌دارد
+  const desktopBody = style.slice(0, style.indexOf('@media')).match(/\n\s*body \{([^}]*)\}/)?.[1] || '';
+  assert.match(desktopBody, /url\('\/images\/panel-bg\.jpg'\)/);
+  assert.ok(!desktopBody.includes('panel-bg-mobile'), 'desktop background must not use the mobile photo');
+  assert.ok(!blocks.some(b => b.body.includes("url('/images/panel-bg-mobile.jpg')") && /pointer: fine/.test(b.condition)));
+
+  // گوشی چرخیده (افقی) عکس افقی مدرسه را می‌گیرد، نه برش عمودی را
+  const landscape = blocks.find(b => /orientation: landscape/.test(b.condition) && b.body.includes("url('/images/panel-bg.jpg')"));
+  assert.ok(landscape, 'landscape phones should fall back to the landscape photo');
+  assert.match(landscape.condition, /pointer: coarse/);
+  assert.match(landscape.body, /body\.login-screen::before/);
+});
+
+test('the login wallpaper media queries pick the right photo per device', () => {
+  const style = html.match(/<style>([\s\S]*?)<\/style>/)?.[1] || '';
+  const blocks = mediaBlocks(style);
+
+  // آخرین تصویری که برای لایهٔ login-screen::before در یک دستگاه اعمال می‌شود
+  const loginWallpaper = profile => {
+    const urls = blocks
+      .filter(b => matchesProfile(b.condition, profile) && b.body.includes('body.login-screen::before'))
+      .map(b => b.body.match(/body\.login-screen::before\s*\{[^}]*url\('([^']+)'\)/)?.[1])
+      .filter(Boolean);
+    return urls[urls.length - 1] || null;
+  };
+
+  const phone = { width: 390, height: 844, pointer: 'coarse' };          // موبایل عمودی
+  const smallPhone = { width: 320, height: 568, pointer: 'coarse' };     // موبایل کوچک
+  const landscapePhone = { width: 844, height: 390, pointer: 'coarse' }; // موبایل چرخیده
+  const desktop = { width: 1440, height: 900, pointer: 'fine' };         // دسکتاپ
+  const narrowDesktop = { width: 420, height: 800, pointer: 'fine' };    // پنجرهٔ باریک دسکتاپ
+
+  assert.equal(loginWallpaper(phone), '/images/panel-bg-mobile.jpg');
+  assert.equal(loginWallpaper(smallPhone), '/images/panel-bg-mobile.jpg');
+  assert.equal(loginWallpaper(landscapePhone), '/images/panel-bg.jpg');
+  assert.equal(loginWallpaper(desktop), null);
+  assert.equal(loginWallpaper(narrowDesktop), null);
+});
+
+test('the mobile wallpaper file is a portrait photo and the desktop one is landscape', () => {
+  const mobile = jpegSize(path.join(__dirname, '../static/images/panel-bg-mobile.jpg'));
+  const desktop = jpegSize(path.join(__dirname, '../static/images/panel-bg.jpg'));
+
+  assert.ok(mobile, 'panel-bg-mobile.jpg should be a readable JPEG');
+  assert.ok(desktop, 'panel-bg.jpg should be a readable JPEG');
+  assert.ok(mobile.height > mobile.width, `mobile wallpaper must be portrait (got ${mobile.width}x${mobile.height})`);
+  assert.ok(desktop.width > desktop.height, `desktop wallpaper must be landscape (got ${desktop.width}x${desktop.height})`);
 });
 
 test('news edit workflow populates form, sends PUT on save, and supports cancel', async () => {

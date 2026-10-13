@@ -92,7 +92,15 @@
       .login-box input { min-height: 48px; padding: 12px 14px; margin: 8px 0; font-size: 16px; }
       .login-box button { min-height: 48px; padding: 12px 16px; font-size: 16px; }
       .login-box #loginError { line-height: 1.7; overflow-wrap: anywhere; }
-      /* والپیپر عمودی + گرادیان ملایم فقط برای صفحه ورود موبایل؛ لایهٔ ثابت (fixed) در iOS هم درست نمایش داده می‌شود. */
+    }
+    @media (max-width: 640px) and (max-height: 480px) {
+      .login-box { top: 16px; bottom: 16px; transform: translateX(-50%); max-height: none; }
+    }
+    /* ── عکس مدرسه روی «صفحهٔ ورود» و «فقط در موبایل» ──
+       شرط: نمایشگر لمسی/گوشی (اشاره‌گر درشت) — هم موبایل عمودی (تا ۸۲۰px) و هم گوشیِ چرخیده (کوتاه).
+       دسکتاپ و لپ‌تاپ با ماوس (اشاره‌گر دقیق) این عکس را نمی‌بینند، حتی اگر پنجره را باریک کنند.
+       لایهٔ ثابت (fixed) است تا در iOS هم درست بایستد و پس از ورود (حذف کلاس login-screen) محو شود. */
+    @media (max-width: 820px) and (pointer: coarse), (max-height: 500px) and (pointer: coarse) {
       body.login-screen { position: relative; isolation: isolate; background: #1e3a8a; }
       body.login-screen::before {
         content: "";
@@ -101,12 +109,17 @@
         z-index: -1;
         pointer-events: none;
         background:
-          linear-gradient(180deg, rgba(15,23,42,0.10) 0%, rgba(30,58,138,0.28) 50%, rgba(15,23,42,0.60) 100%),
-          url('/images/panel-bg-mobile.jpg') center center / cover no-repeat;
+          linear-gradient(180deg, rgba(15,23,42,0.10) 0%, rgba(30,58,138,0.28) 50%, rgba(15,23,42,0.58) 100%),
+          url('/images/panel-bg-mobile.jpg') 25% 20% / cover no-repeat;
       }
     }
-    @media (max-width: 640px) and (max-height: 480px) {
-      .login-box { top: 16px; bottom: 16px; transform: translateX(-50%); max-height: none; }
+    /* گوشی در حالت افقی: همان عکس افقی مدرسه، تا تصویر عمودی در قاب افقی برش نخورد. */
+    @media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+      body.login-screen::before {
+        background:
+          linear-gradient(180deg, rgba(15,23,42,0.12) 0%, rgba(30,58,138,0.30) 55%, rgba(15,23,42,0.55) 100%),
+          url('/images/panel-bg.jpg') center center / cover no-repeat;
+      }
     }
   
     /* ── چیدمان سایدبار عمودی (راست) + محتوا (چپ) ── */
