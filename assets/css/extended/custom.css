@@ -612,6 +612,74 @@ main {
   font-family: 'Lalezar', sans-serif !important;
 }
 
+/* ===== آمار بازدید زنده فوتر ===== */
+.footer-visits .footer-stats { display: flex; flex-direction: column; gap: 0.5rem; }
+.footer-visits .stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed rgba(255,255,255,0.14);
+}
+.footer-visits .stat-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.footer-visits .stat-label {
+  color: rgba(255,255,255,0.78);
+  font-family: 'Lalezar', sans-serif !important;
+  font-size: 1rem;
+}
+.footer-visits .stat-value {
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.5rem;
+  text-align: left;
+}
+.footer-visits .stat-value.is-fresh { animation: visit-flash 1.1s ease; }
+@keyframes visit-flash {
+  0% { color: #7dd3fc; transform: scale(1.08); }
+  100% { color: #ffffff; transform: scale(1); }
+}
+.footer-visits-updated {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  color: rgba(255,255,255,0.62);
+  font-size: 0.85rem;
+  font-family: 'Lalezar', sans-serif !important;
+}
+.live-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  animation: live-pulse 2s infinite;
+}
+.live-dot.is-loading { background: #fbbf24; }
+.live-dot.is-offline { background: #f87171; animation: none; }
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); }
+  70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+.footer-visits-refresh {
+  margin-inline-start: auto;
+  padding: 2px 8px;
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.08);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.footer-visits-refresh:hover { background: rgba(255,255,255,0.18); }
+.footer-visits-refresh:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 992px) {
   body {

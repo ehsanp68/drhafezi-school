@@ -1,0 +1,331 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
+const PERSIAN_DIGITS = /^[\u06F0-\u06F9\u0660-\u0669\u066B\u066C\s٬,]+$/;
+
+/* ───────── یک DOM ساده و کافی برای تست اسکریپت‌های مرورگر ───────── */
+
+function createElement(tag) {
+  const el = {
+    tagName: tag || 'div',
+    textContent: '',
+    children: [],
+    style: {},
+    hidden: false,
+    open: false,
+    title: '',
+    isFragment: false,
+    attributes: {},
+    handlers: {},
+    offsetWidth: 10,
+    offsetParent: {},
+    classList: {
+      names: new Set(),
+      add(...list) { list.forEach(name => this.names.add(name)); },
+      remove(...list) { list.forEach(name => this.names.delete(name)); },
+      contains(name) { return this.names.has(name); },
+      toggle(name, on) {
+        const next = on === undefined ? !this.names.has(name) : Boolean(on);
+        if (next) this.names.add(name); else this.names.delete(name);
+        return next;
+      }
+    },
+    appendChild(child) {
+      if (child && child.isFragment) this.children.push(...child.children);
+      else this.children.push(child);
+      return child;
+    },
+    replaceChildren(child) { this.children = child ? this.children.slice() : []; },
+    addEventListener(type, callback) { (this.handlers[type] = this.handlers[type] || []).push(callback); },
+    dispatch(type, event) { (this.handlers[type] || []).forEach(callback => callback(event || {})); },
+    click() { this.dispatch('click', {}); },
+    setAttribute(key, value) { this.attributes[key] = value; },
+    getClientRects() { return [{ width: 10, height: 10 }]; },
+    querySelectorAll() { return []; }
+  };
+  return el;
+}
+
+function createDom() {
+  const elements = {};
+  const document = {
+    readyState: 'complete',
+    hidden: false,
+    getElementById(id) { return (elements[id] = elements[id] || createElement('div')); },
+    createElement(tag) { return createElement(tag); },
+    createDocumentFragment() { const fragment = createElement('#fragment'); fragment.isFragment = true; return fragment; },
+    addEventListener() {},
+    querySelectorAll() { return []; }
+  };
+  return { document, elements };
+}
+
+function memoryStorage() {
+  const map = {};
+  return {
+    map,
+    getItem(key) { return Object.prototype.hasOwnProperty.call(map, key) ? map[key] : null; },
+    setItem(key, value) { map[key] = String(value); },
+    removeItem(key) { delete map[key]; }
+  };
+}
+
+/* ────────────── اسکریپت فوتر سایت (static/js/site-visits.js) ────────────── */
+
+function loadFooterScript(options) {
+  const dom = createDom();
+  const local = options.localStorage || memoryStorage();
+  const session = options.sessionStorage || memoryStorage();
+  const calls = [];
+  const fetchImpl = options.fetchImpl || (async (url, init) => {
+    calls.push({ url, init });
+    return { ok: true, status: 200, json: async () => (options.summary || { online: 3, today: 12, week: 68, month: 240, total: 1234 }) };
+  });
+  const window = { crypto: undefined, localStorage: local, sessionStorage: session };
+  const context = {
+    window,
+    document: dom.document,
+    location: { pathname: options.path || '/news/' },
+    fetch: (url, init) => { if (fetchImpl === options.fetchImpl) calls.push({ url, init }); return fetchImpl(url, init); },
+    Intl,
+    console,
+    setTimeout,
+    setInterval: () => 0,
+    clearInterval: () => {},
+    Date,
+    Math
+  };
+  window.window = window;
+  vm.runInNewContext(read('static/js/site-visits.js'), context);
+  return { window, elements: dom.elements, calls, localStorage: local, sessionStorage: session };
+}
+
+test('footer template has live visit targets instead of hard-coded numbers', () => {
+  const footer = read('layouts/partials/footer.html');
+  assert.match(footer, /id="siteVisits"/);
+  assert.match(footer, /<script src="\/js\/site-visits\.js" defer><\/script>/);
+  for (const id of ['siteVisitOnline', 'siteVisitToday', 'siteVisitWeek', 'siteVisitMonth', 'siteVisitTotal', 'siteVisitUpdated']) {
+    assert.match(footer, new RegExp('id="' + id + '"'), id);
+  }
+  assert.doesNotMatch(footer, /۲ نفر|۶۸۳|۱۹<\//, 'عددهای ساختگی قبلی باید حذف شده باشند');
+  assert.match(footer, /آنلاین در سایت/);
+  assert.match(footer, /مجموع بازدید/);
+});
+
+test('the footer script reports a visit once and shows live numbers', async () => {
+  const page = loadFooterScript({ path: '/gallery/' });
+  await new Promise(resolve => setTimeout(resolve, 10));
+
+  assert.equal(page.calls.length, 1, 'فقط یک درخواست در هر بازدید صفحه');
+  assert.equal(page.calls[0].url, '/api/visit');
+  assert.equal(page.calls[0].init.method, 'POST');
+  const body = JSON.parse(page.calls[0].init.body);
+  assert.equal(body.path, '/gallery/');
+  assert.match(body.visitorId, /^[A-Za-z0-9_-]{6,}$/);
+  assert.equal(body.ping, undefined);
+
+  assert.equal(page.elements.siteVisitOnline.textContent, new Intl.NumberFormat('fa-IR').format(3));
+  assert.equal(page.elements.siteVisitToday.textContent, new Intl.NumberFormat('fa-IR').format(12));
+  assert.equal(page.elements.siteVisitWeek.textContent, new Intl.NumberFormat('fa-IR').format(68));
+  assert.equal(page.elements.siteVisitMonth.textContent, new Intl.NumberFormat('fa-IR').format(240));
+  assert.equal(page.elements.siteVisitTotal.textContent, new Intl.NumberFormat('fa-IR').format(1234));
+  assert.ok(PERSIAN_DIGITS.test(page.elements.siteVisitTotal.textContent), page.elements.siteVisitTotal.textContent);
+  assert.match(page.elements.siteVisitUpdated.textContent, /زنده/);
+  assert.equal(page.elements.siteVisitDot.classList.contains('is-offline'), false);
+
+  assert.equal(page.localStorage.getItem('drhafeziVisitorId'), body.visitorId, 'شناسه بازدیدکننده ذخیره می‌شود');
+  assert.equal(page.sessionStorage.getItem('drhafeziVisitReported'), '1');
+});
+
+test('the same session only pings afterwards and the refresh button updates numbers', async () => {
+  const local = memoryStorage();
+  const session = memoryStorage();
+  session.setItem('drhafeziVisitReported', '1');
+  local.setItem('drhafeziVisitorId', 'abc123def456');
+  const summary = { online: 1, today: 1, week: 1, month: 1, total: 9 };
+
+  const page = loadFooterScript({ localStorage: local, sessionStorage: session, summary });
+  await new Promise(resolve => setTimeout(resolve, 10));
+
+  assert.equal(page.calls.length, 1);
+  assert.equal(page.calls[0].init.method, 'POST');
+  assert.equal(JSON.parse(page.calls[0].init.body).ping, true, 'بازدید دوم در همان نشست شمرده نمی‌شود');
+  assert.equal(JSON.parse(page.calls[0].init.body).visitorId, 'abc123def456');
+
+  page.elements.siteVisitRefresh.click();
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal(page.calls.length, 2);
+  assert.equal(page.calls[1].init.method, 'GET', 'به‌روزرسانی دستی فقط آمار را می‌خواند');
+});
+
+test('when the API is unavailable the footer shows dashes and an honest notice', async () => {
+  const page = loadFooterScript({ fetchImpl: async () => { throw new Error('offline'); } });
+  await new Promise(resolve => setTimeout(resolve, 10));
+
+  assert.equal(page.elements.siteVisitTotal.textContent, '—');
+  assert.equal(page.elements.siteVisitOnline.textContent, '—');
+  assert.match(page.elements.siteVisitUpdated.textContent, /در دسترس نیست/);
+  assert.ok(page.elements.siteVisitDot.classList.contains('is-offline'));
+});
+
+/* ────────────── اسکریپت پنل (static/panel/visit-stats.js) ────────────── */
+
+function loadPanelScript(options = {}) {
+  const dom = createDom();
+  const calls = [];
+  const summary = options.summary || {
+    ok: true,
+    online: 2,
+    today: 15,
+    week: 90,
+    month: 400,
+    total: 5000,
+    uniqueToday: 7,
+    storage: options.storage || 'kv',
+    updatedAt: '2026-10-13T09:00:00.000Z'
+  };
+  const details = options.details || {
+    online: 2, today: 15, week: 90, month: 400, total: 5000, uniqueToday: 7, storage: options.storage || 'kv',
+    updatedAt: '2026-10-13T09:00:00.000Z',
+    daily: [
+      { date: '2026-10-12', views: 4, visitors: 2 },
+      { date: '2026-10-13', views: 15, visitors: 7 }
+    ],
+    pages: [{ path: '/news/', views: 40 }, { path: '/', views: 25 }]
+  };
+
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, init });
+    if (String(url).indexOf('details=1') !== -1) {
+      if (options.detailsDenied) return { ok: false, status: 401, json: async () => ({ error: 'عدم دسترسی' }) };
+      return { ok: true, status: 200, json: async () => details };
+    }
+    return { ok: true, status: 200, json: async () => summary };
+  };
+
+  const context = {
+    window: { refreshVisitStats: null },
+    document: dom.document,
+    fetch: fetchImpl,
+    Intl,
+    console,
+    setTimeout,
+    setInterval: () => 0,
+    MutationObserver: function () { return { observe() {} }; },
+    localStorage: { getItem: () => options.token || '', setItem() {}, removeItem() {} },
+    authToken: options.token || '',
+    Date,
+    Math
+  };
+  vm.runInNewContext(read('static/panel/visit-stats.js'), context);
+  return { window: context.window, elements: dom.elements, calls };
+}
+
+const fa = value => new Intl.NumberFormat('fa-IR').format(value);
+
+test('panel home keeps only news and gallery in «وضعیت محتوای سایت»', () => {
+  const html = read('static/panel/index.html');
+  const liveStats = read('static/panel/live-stats.js');
+
+  assert.match(html, /id="liveStatNews"/);
+  assert.match(html, /id="liveStatGallery"/);
+  for (const id of ['liveStatStudents', 'liveStatTeachers', 'liveStatClasses']) {
+    assert.doesNotMatch(html, new RegExp('id="' + id + '"'), id + ' باید از پنل حذف شده باشد');
+    assert.doesNotMatch(liveStats, new RegExp(id), id + ' نباید در اسکریپت بماند');
+  }
+  assert.doesNotMatch(html, /data-stat="students"/);
+  assert.doesNotMatch(html, /data-stat="teachers"/);
+  assert.doesNotMatch(html, /data-stat="classes"/);
+  // تب «آمار» ویرایش درباره ما باید دست‌نخورده بماند
+  assert.match(html, /id="stat_students_num"/);
+  assert.match(html, /id="stat_teachers_num"/);
+  assert.match(html, /id="stat_classes_num"/);
+});
+
+test('panel home has a live «آمار بازدید سایت» section wired to /api/visit', () => {
+  const html = read('static/panel/index.html');
+  assert.match(html, /<h3 id="homeVisitsTitle">آمار بازدید سایت<\/h3>/);
+  assert.match(html, /id="visitsRefresh"/);
+  assert.match(html, /id="homeVisitsMore"/);
+  for (const id of ['visitStatOnline', 'visitStatToday', 'visitStatUniqueToday', 'visitStatWeek', 'visitStatMonth', 'visitStatTotal']) {
+    assert.match(html, new RegExp('id="' + id + '"'), id);
+  }
+  assert.match(html, /<script src="\/panel\/visit-stats\.js" defer><\/script>/);
+});
+
+test('panel visit section renders live numbers in Persian', async () => {
+  const panel = loadPanelScript();
+  await new Promise(resolve => setTimeout(resolve, 10));
+
+  assert.equal(panel.calls[0].url, '/api/visit');
+  assert.equal(panel.elements.visitStatOnline.textContent, fa(2));
+  assert.equal(panel.elements.visitStatToday.textContent, fa(15));
+  assert.equal(panel.elements.visitStatUniqueToday.textContent, fa(7));
+  assert.equal(panel.elements.visitStatWeek.textContent, fa(90));
+  assert.equal(panel.elements.visitStatMonth.textContent, fa(400));
+  assert.equal(panel.elements.visitStatTotal.textContent, fa(5000));
+  assert.match(panel.elements.visitsUpdated.textContent, /زنده/);
+  assert.match(panel.elements.homeVisitsStorage.textContent, /دائمی/);
+  assert.equal(panel.elements.homeVisitsStorage.classList.contains('is-warning'), false);
+  assert.equal(panel.elements.homeVisitsError.hidden, true);
+});
+
+test('opening the details box loads the chart and top pages with the panel password', async () => {
+  const panel = loadPanelScript({ token: 'secret-pass' });
+  await new Promise(resolve => setTimeout(resolve, 10));
+
+  panel.elements.homeVisitsMore.open = true;
+  panel.elements.homeVisitsMore.dispatch('toggle');
+  await new Promise(resolve => setTimeout(resolve, 10));
+
+  const detailCall = panel.calls.find(call => String(call.url).includes('details=1'));
+  assert.ok(detailCall, 'جزئیات باید از /api/visit?details=1 گرفته شود');
+  assert.equal(detailCall.init.headers.Authorization, 'Bearer secret-pass');
+
+  const bars = panel.elements.visitDailyChart.children;
+  assert.equal(bars.length, 2);
+  assert.equal(bars[1].title.includes('۱۵'), true, bars[1].title);
+  assert.match(bars[0].children[1].style.height, /^\d+px$/);
+
+  const rows = panel.elements.visitTopPages.children;
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].children[0].textContent, 'اخبار و رویدادها');
+  assert.equal(rows[0].children[1].textContent, fa(40) + ' بازدید');
+  assert.equal(rows[1].children[0].children[0].textContent, '/', 'مسیر اصلی در کنار نام فارسی می‌آید');
+});
+
+test('a stale panel session shows a clear message instead of an empty chart', async () => {
+  const panel = loadPanelScript({ detailsDenied: true });
+  await new Promise(resolve => setTimeout(resolve, 10));
+
+  panel.elements.homeVisitsMore.open = true;
+  panel.elements.homeVisitsMore.dispatch('toggle');
+  await new Promise(resolve => setTimeout(resolve, 10));
+
+  assert.equal(panel.elements.homeVisitsError.hidden, false);
+  assert.match(panel.elements.homeVisitsError.textContent, /دوباره وارد شوید/);
+});
+
+test('without KV the panel explains how to switch to permanent storage', async () => {
+  const panel = loadPanelScript({ storage: 'cache' });
+  await new Promise(resolve => setTimeout(resolve, 10));
+
+  assert.equal(panel.elements.homeVisitsStorage.classList.contains('is-warning'), true);
+  assert.match(panel.elements.homeVisitsStorage.textContent, /STATS_KV/);
+});
+
+test('refresh button forces a fresh read', async () => {
+  const panel = loadPanelScript();
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal(panel.calls.length, 1);
+
+  panel.elements.visitsRefresh.click();
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal(panel.calls.length, 2);
+  assert.equal(panel.calls[1].init.method, undefined, 'خواندن ساده با GET');
+});

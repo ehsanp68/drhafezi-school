@@ -1,5 +1,5 @@
-/* کارت‌های آمار زنده صفحه نخست پنل
- * تعداد اخبار، تصاویر گالری و عددهای «درباره ما» را از /api/stats می‌گیرد.
+/* کارت‌های «وضعیت محتوای سایت» در صفحه نخست پنل
+ * تعداد اخبار و تصاویر گالری را از /api/stats می‌گیرد.
  * فقط وقتی صفحه نخست دیده می‌شود به‌روز می‌شود: هنگام نمایش، هر ۶۰ ثانیه و با دکمه.
  */
 (function () {
@@ -62,9 +62,6 @@
   function render(data) {
     setText('liveStatNews', faNum(data.news || 0));
     setText('liveStatGallery', faNum(data.gallery || 0));
-    setText('liveStatStudents', faNum(data.students || 0));
-    setText('liveStatTeachers', faNum(data.teachers || 0));
-    setText('liveStatClasses', faNum(data.classes || 0));
     setText('homeLiveUpdated', 'آخرین به‌روزرسانی: ' + faNum(formatTime(data.updatedAt)));
   }
 

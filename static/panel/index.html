@@ -166,23 +166,64 @@
               <strong class="home-live-value" id="liveStatGallery">—</strong>
               <span class="home-live-label">تصویر در گالری</span>
             </article>
-            <article class="home-live-card" data-stat="students">
-              <span class="home-live-icon" aria-hidden="true">🎓</span>
-              <strong class="home-live-value" id="liveStatStudents">—</strong>
-              <span class="home-live-label">دانش‌آموز</span>
-            </article>
-            <article class="home-live-card" data-stat="teachers">
-              <span class="home-live-icon" aria-hidden="true">👨‍🏫</span>
-              <strong class="home-live-value" id="liveStatTeachers">—</strong>
-              <span class="home-live-label">معلم</span>
-            </article>
-            <article class="home-live-card" data-stat="classes">
-              <span class="home-live-icon" aria-hidden="true">🏫</span>
-              <strong class="home-live-value" id="liveStatClasses">—</strong>
-              <span class="home-live-label">کلاس</span>
-            </article>
           </div>
           <p id="homeLiveError" class="home-live-error" role="status" hidden></p>
+        </section>
+
+        <!-- آمار بازدید زنده سایت -->
+        <section class="home-live home-visits" id="homeVisits" aria-labelledby="homeVisitsTitle">
+          <div class="home-live-head">
+            <div>
+              <span class="home-live-kicker"><span class="home-live-pulse" aria-hidden="true"></span> آمار زنده · به وقت تهران</span>
+              <h3 id="homeVisitsTitle">آمار بازدید سایت</h3>
+            </div>
+            <div class="home-live-actions">
+              <span id="visitsUpdated" class="home-live-updated" aria-live="polite">در حال دریافت…</span>
+              <button type="button" id="visitsRefresh" class="home-live-refresh" title="به‌روزرسانی آمار بازدید">↻ به‌روزرسانی</button>
+            </div>
+          </div>
+          <div class="home-live-grid">
+            <article class="home-live-card" data-stat="online">
+              <span class="home-live-icon" aria-hidden="true">🟢</span>
+              <strong class="home-live-value" id="visitStatOnline">—</strong>
+              <span class="home-live-label">آنلاین در همین لحظه</span>
+            </article>
+            <article class="home-live-card" data-stat="today">
+              <span class="home-live-icon" aria-hidden="true">👀</span>
+              <strong class="home-live-value" id="visitStatToday">—</strong>
+              <span class="home-live-label">بازدید امروز</span>
+            </article>
+            <article class="home-live-card" data-stat="uniqueToday">
+              <span class="home-live-icon" aria-hidden="true">🧑‍🎓</span>
+              <strong class="home-live-value" id="visitStatUniqueToday">—</strong>
+              <span class="home-live-label">بازدیدکننده یکتای امروز</span>
+            </article>
+            <article class="home-live-card" data-stat="week">
+              <span class="home-live-icon" aria-hidden="true">🗓️</span>
+              <strong class="home-live-value" id="visitStatWeek">—</strong>
+              <span class="home-live-label">بازدید ۷ روز اخیر</span>
+            </article>
+            <article class="home-live-card" data-stat="month">
+              <span class="home-live-icon" aria-hidden="true">📅</span>
+              <strong class="home-live-value" id="visitStatMonth">—</strong>
+              <span class="home-live-label">بازدید ۳۰ روز اخیر</span>
+            </article>
+            <article class="home-live-card" data-stat="total">
+              <span class="home-live-icon" aria-hidden="true">📊</span>
+              <strong class="home-live-value" id="visitStatTotal">—</strong>
+              <span class="home-live-label">مجموع بازدید</span>
+            </article>
+          </div>
+          <p id="homeVisitsError" class="home-live-error" role="status" hidden></p>
+
+          <details class="home-visits-more" id="homeVisitsMore">
+            <summary>📈 نمودار ۱۴ روز اخیر و پربازدیدترین صفحه‌ها</summary>
+            <div class="home-visits-body">
+              <div class="home-visits-chart" id="visitDailyChart" dir="ltr"></div>
+              <ul class="home-visits-pages" id="visitTopPages"></ul>
+              <p class="home-visits-note" id="homeVisitsStorage"></p>
+            </div>
+          </details>
         </section>
 
         <div class="home-widgets">
@@ -1890,6 +1931,7 @@
   <script src="/panel/dashboard-home.js" defer></script>
   <script src="/panel/shamsi-date.js" defer></script>
   <script src="/panel/live-stats.js" defer></script>
+  <script src="/panel/visit-stats.js" defer></script>
   <script>
   (function () {
     'use strict';

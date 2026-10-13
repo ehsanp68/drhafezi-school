@@ -19,7 +19,7 @@ function loadApi(rel) {
 }
 const b64 = s => Buffer.from(s, 'utf8').toString('base64');
 
-test('stats API counts news and gallery files without _index and reads about stats', async () => {
+test('stats API counts news and gallery files without _index (prose and labels live in /api/about)', async () => {
   const ctx = loadApi('functions/api/stats.js');
   const calls = [];
   ctx.fetch = async (url) => {
@@ -28,7 +28,6 @@ test('stats API counts news and gallery files without _index and reads about sta
       { name: '_index.md', type: 'file' }, { name: 'a.md', type: 'file' }, { name: 'b.md', type: 'file' }, { name: 'img', type: 'dir' }
     ]), { status: 200 });
     if (url.includes('/contents/content/gallery')) return new Response(JSON.stringify([{ name: 'g.md', type: 'file' }]), { status: 200 });
-    if (url.includes('/contents/data/about.json')) return new Response(JSON.stringify({ content: b64(JSON.stringify({ stats: { students: { number: '812' }, teachers: { number: 47 }, classes: {} } })) }), { status: 200 });
     return new Response('{}', { status: 404 });
   };
   const env = { GH_TOKEN: 't', PANEL_PASSWORD: 'pw' };
@@ -42,10 +41,13 @@ test('stats API counts news and gallery files without _index and reads about sta
   const data = await ok.json();
   assert.equal(data.news, 2);
   assert.equal(data.gallery, 1);
-  assert.equal(data.students, 812);
-  assert.equal(data.teachers, 47);
-  assert.equal(data.classes, 0);
   assert.ok(data.updatedAt);
+  // کارت‌های تعداد معلم/دانش‌آموز/کلاس از پنل حذف شده‌اند، پس این API هم آن‌ها را نمی‌خواند
+  assert.equal(data.students, undefined);
+  assert.equal(data.teachers, undefined);
+  assert.equal(data.classes, undefined);
+  assert.equal(calls.length, 2, 'فقط دو فراخوانی شمارش انجام می‌شود');
+  assert.ok(!calls.some(url => url.includes('data/about.json')));
 });
 
 test('gallery PUT updates the same file with a SHA and escapes YAML values', async () => {
@@ -99,16 +101,24 @@ test('panel gallery UI: edit button, edit mode form and PUT wiring are present',
   assert.match(html, /'\/gallery\?file=' \+ encodeURIComponent\(editingFile\)/);
 });
 
-test('panel home has the site button and live stats cards wired to /api/stats', () => {
+test('panel home has the site button and content-status cards wired to /api/stats', () => {
   const html = read('static/panel/index.html');
   const js = read('static/panel/live-stats.js');
   assert.match(html, /href="\/" target="_blank" rel="noopener noreferrer">🌐 مشاهده سایت مدرسه ↗/);
-  for (const id of ['liveStatNews', 'liveStatGallery', 'liveStatStudents', 'liveStatTeachers', 'liveStatClasses']) {
+  for (const id of ['liveStatNews', 'liveStatGallery']) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
   assert.match(html, /<script src="\/panel\/live-stats\.js" defer><\/script>/);
   assert.match(js, /fetch\('\/api\/stats'/);
   assert.match(js, /'Authorization': 'Bearer ' \+ currentToken\(\)/);
+});
+
+test('the three school-number cards are gone from the content-status section', () => {
+  const html = read('static/panel/index.html');
+  const section = html.slice(html.indexOf('home-live-grid'), html.indexOf('id="homeLiveError"'));
+  assert.doesNotMatch(section, /data-stat="(students|teachers|classes)"/);
+  assert.match(section, /data-stat="news"/);
+  assert.match(section, /data-stat="gallery"/);
 });
 
 test('contact section uses the requested title and label', () => {
