@@ -502,7 +502,7 @@ test('broken JSON inside storage never breaks the endpoint', async () => {
   assert.equal(countersOf(kv).views['2026-10-13'], 1);
 });
 
-test('storage failure does not break the page response', async () => {
+test('a configured but unavailable store returns an explicit error instead of resetting statistics', async () => {
   const env = {
     PANEL_PASSWORD: 'pw',
     STATS_KV: {
@@ -514,10 +514,13 @@ test('storage failure does not break the page response', async () => {
   };
   const ctx = loadApi('2026-10-13T09:00:00Z');
   const res = await post(ctx, env, { visitorId: 'a', path: '/' });
-  assert.equal(res.status, 200);
+  assert.equal(res.status, 503);
   const data = await res.json();
-  assert.equal(data.ok, true);
-  assert.equal(typeof data.total, 'number');
+  assert.equal(data.ok, false);
+  assert.equal(data.total, undefined);
+  const read = await getStats(ctx, env);
+  assert.equal(read.status, 503);
+  assert.equal((await read.json()).ok, false);
 });
 
 test('the visitor IP is only ever stored as a short hash, and the daily cap protects the numbers', async () => {
@@ -593,4 +596,59 @@ test('CORS preflight allows GET and POST', async () => {
   const ctx = loadApi('2026-10-13T09:00:00Z');
   const response = ctx.h.onRequestOptions();
   assert.match(response.headers.get('Access-Control-Allow-Methods'), /GET, POST/);
+});
+
+
+test('failed writes are not acknowledged or kept as successful local counters', async () => {
+  const kv = mockKv();
+  kv.put = async () => { throw new Error('quota exceeded'); };
+  const ctx = loadApi('2026-10-13T09:00:00Z');
+  const env = { STATS_KV: kv };
+  const response = await post(ctx, env, { visitorId: 'a', path: '/' });
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).ok, false);
+  assert.equal((await (await getStats(ctx, env)).json()).total, 0);
+});
+
+test('a store read failure is not silently treated as an empty counter', async () => {
+  const kv = mockKv();
+  const ctx = loadApi('2026-10-13T09:00:00Z');
+  const env = { STATS_KV: kv };
+  await post(ctx, env, { visitorId: 'a', path: '/' });
+  kv.get = async () => { throw new Error('storage down'); };
+  const response = await getStats(ctx, env);
+  assert.equal(response.status, 503);
+  const data = await response.json();
+  assert.equal(data.ok, false);
+  assert.equal(data.total, undefined);
+});
+
+test('Tehran day keys do not depend on locale punctuation or field order', async () => {
+  const intl = { DateTimeFormat: class {
+    format() { return '10/13/2026'; }
+    formatToParts() { return [{ type: 'month', value: '10' }, { type: 'day', value: '13' }, { type: 'year', value: '2026' }]; }
+  } };
+  const ctx = loadApi('2026-10-13T09:00:00Z', { Intl: intl });
+  const kv = mockKv();
+  const result = await (await post(ctx, { STATS_KV: kv }, { visitorId: 'a', path: '/' })).json();
+  assert.equal(result.today, 1);
+  assert.equal(result.week, 1);
+  assert.equal(result.month, 1);
+  assert.equal(countersOf(kv).views['2026-10-13'], 1);
+});
+
+
+test('a subsequent read preserves firstSeen and a later page view increments saved counters', async () => {
+  const kv = mockKv();
+  const ctx = loadApi('2026-10-13T09:00:00Z');
+  const env = { STATS_KV: kv };
+  const first = await (await post(ctx, env, { visitorId: 'a', path: '/' })).json();
+  const read = await (await getStats(ctx, env)).json();
+  assert.equal(read.firstSeen, first.firstSeen);
+  ctx.setTime('2026-10-13T09:00:20Z');
+  const second = await (await post(ctx, env, { visitorId: 'a', path: '/news/' })).json();
+  assert.equal(second.total, 2);
+  assert.equal(second.uniqueToday, 1);
+  const cold = loadApi('2026-10-13T09:00:21Z');
+  assert.equal((await (await getStats(cold, env)).json()).total, 2);
 });

@@ -4050,3 +4050,27 @@ main {
   .about2-page .btn-white,
   .about2-page .btn-ghost { justify-content: center; }
 }
+
+/* قاب‌های مینیمال آیکن منو، هماهنگ در دسکتاپ و موبایل */
+.desktop-nav .nav-icon-wrapper {
+  border-radius: 19px;
+  border: 1px solid #e2e8f0;
+  background: linear-gradient(145deg, #fff, #f1f5ff);
+  box-shadow: 0 5px 16px rgba(30, 58, 138, .08);
+}
+.desktop-nav a.active .nav-icon-wrapper {
+  border-color: transparent;
+  background: linear-gradient(145deg, #60a5fa, #2563eb);
+  animation: none;
+}
+.desktop-nav .nav-icon { width: 27px; height: 27px; }
+.mobile-nav .mobile-icon { stroke-width: 1.7; }
+.desktop-nav a:focus-visible, .mobile-nav a:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop-nav a, .desktop-nav .nav-icon-wrapper, .desktop-nav .nav-icon,
+  .mobile-nav a, .mobile-nav .mobile-icon { transition: none; transform: none; }
+}
