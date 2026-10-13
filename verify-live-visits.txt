@@ -1,34 +1,41 @@
+== preview url (same code as this branch, same storage bindings) ==
+https://arena-3b4dce35-drhafezi-scho.drhafezi-school.pages.dev
+
 == GET baseline ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:32:40.680Z","timezone":"Asia/Tehran","storage":"kv"}
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:33:55.246Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
 == POST visit (visitor A) ==
-{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:32:40.807Z","updatedAt":"2026-10-13T06:32:40.807Z","timezone":"Asia/Tehran","storage":"kv","counted":true}
+{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:33:55.339Z","updatedAt":"2026-10-13T06:33:55.339Z","timezone":"Asia/Tehran","storage":"kv","counted":true}
 HTTP 200
 
 == GET right after the visit ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:32:41.268Z","timezone":"Asia/Tehran","storage":"kv"}
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:33:55.434Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
 waiting 20s for storage to settle...
 == GET after 20s ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:33:01.781Z","timezone":"Asia/Tehran","storage":"kv"}
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:34:15.527Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
 == POST ping (visitor A, no new view) ==
-{"ok":true,"online":1,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":"2026-10-13T06:33:01.926Z","updatedAt":"2026-10-13T06:33:01.926Z","timezone":"Asia/Tehran","storage":"kv"}
+{"ok":true,"online":1,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":"2026-10-13T06:34:15.612Z","updatedAt":"2026-10-13T06:34:15.612Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
 == POST visit (visitor B) ==
-{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:33:02.162Z","updatedAt":"2026-10-13T06:33:02.162Z","timezone":"Asia/Tehran","storage":"kv","counted":true}
+{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:34:15.697Z","updatedAt":"2026-10-13T06:34:15.697Z","timezone":"Asia/Tehran","storage":"kv","counted":true}
 HTTP 200
 
 waiting 25s...
 == GET final ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:33:27.394Z","timezone":"Asia/Tehran","storage":"kv"}
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:34:40.788Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
 == GET details without password ==
 {"ok":false,"error":"عدم دسترسی"}
 HTTP 401
+
+== GET production (main) for comparison ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:34:41.255Z","timezone":"Asia/Tehran","storage":"kv"}
+HTTP 200
 
