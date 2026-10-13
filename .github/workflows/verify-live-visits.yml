@@ -3,6 +3,7 @@ name: verify-live-visits
 
 on:
   push:
+  workflow_dispatch:
 
 permissions:
   contents: write
