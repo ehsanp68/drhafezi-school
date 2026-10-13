@@ -1,41 +1,21 @@
-== preview url (same code as this branch, same storage bindings) ==
-https://arena-3b4dce35-drhafezi-scho.drhafezi-school.pages.dev
-
-== GET baseline ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:33:55.246Z","timezone":"Asia/Tehran","storage":"kv"}
+== production summary (2026-10-13T06:36:07Z) ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:36:08.152Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
-== POST visit (visitor A) ==
-{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:33:55.339Z","updatedAt":"2026-10-13T06:33:55.339Z","timezone":"Asia/Tehran","storage":"kv","counted":true}
+== production details (panel password) (2026-10-13T06:36:08Z) ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:36:08.419Z","timezone":"Asia/Tehran","storage":"kv","daily":[{"date":"2026-09-30","views":0,"visitors":0},{"date":"2026-10-01","views":0,"visitors":0},{"date":"2026-10-02","views":0,"visitors":0},{"date":"2026-10-03","views":0,"visitors":0},{"date":"2026-10-04","views":0,"visitors":0},{"date":"2026-10-05","views":0,"visitors":0},{"date":"2026-10-06","views":0,"visitors":0},{"date":"2026-10-07","views":0,"visitors":0},{"date":"2026-10-08","views":0,"visitors":0},{"date":"2026-10-09","views":0,"visitors":0},{"date":"2026-10-10","views":0,"visitors":0},{"date":"2026-10-11","views":0,"visitors":0},{"date":"2026-10-12","views":0,"visitors":0},{"date":"2026-10-13","views":0,"visitors":0}],"pages":[],"busiestDay":{"date":"2026-10-13","views":0,"visitors":0}}
 HTTP 200
 
-== GET right after the visit ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:33:55.434Z","timezone":"Asia/Tehran","storage":"kv"}
+== preview summary (2026-10-13T06:36:08Z) ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:36:08.568Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
-waiting 20s for storage to settle...
-== GET after 20s ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:34:15.527Z","timezone":"Asia/Tehran","storage":"kv"}
-HTTP 200
-
-== POST ping (visitor A, no new view) ==
-{"ok":true,"online":1,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":"2026-10-13T06:34:15.612Z","updatedAt":"2026-10-13T06:34:15.612Z","timezone":"Asia/Tehran","storage":"kv"}
-HTTP 200
-
-== POST visit (visitor B) ==
-{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:34:15.697Z","updatedAt":"2026-10-13T06:34:15.697Z","timezone":"Asia/Tehran","storage":"kv","counted":true}
-HTTP 200
-
-waiting 25s...
-== GET final ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:34:40.788Z","timezone":"Asia/Tehran","storage":"kv"}
-HTTP 200
-
-== GET details without password ==
+== preview details (panel password) (2026-10-13T06:36:08Z) ==
 {"ok":false,"error":"عدم دسترسی"}
 HTTP 401
 
-== GET production (main) for comparison ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:34:41.255Z","timezone":"Asia/Tehran","storage":"kv"}
+== waiting 70s to see whether earlier writes show up ==
+== production summary after 70s (2026-10-13T06:37:18Z) ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:37:18.845Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
