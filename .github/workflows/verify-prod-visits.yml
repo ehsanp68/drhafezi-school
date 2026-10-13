@@ -1,0 +1,53 @@
+# موقت — فقط برای آزمودن شمارش بازدید روی سایت اصلی (بلافاصله حذف می‌شود)
+name: verify-prod-visits
+
+on:
+  push:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe production
+        run: |
+          set -u
+          PROD="https://drhafezi-school.ir"
+          OUT="verify-prod-visits.txt"
+          : > "$OUT"
+          ID="arena-prod-$GITHUB_RUN_ID"
+          stamp() { date -u +'%Y-%m-%dT%H:%M:%SZ'; }
+          call() {
+            echo "== $1 ($(stamp)) ==" >> "$OUT"
+            curl -sS --max-time 30 -H 'Cache-Control: no-cache' -H 'Pragma: no-cache' \
+              -w '\nHTTP %{http_code}\n' "${@:2}" >> "$OUT" 2>&1 || echo "curl failed: $?" >> "$OUT"
+            echo >> "$OUT"
+          }
+          call "summary before" "$PROD/api/visit?probe=$GITHUB_RUN_ID-before"
+          call "POST visit 1" -X POST -H 'Content-Type: application/json' \
+            -d "{\"visitorId\":\"$ID\",\"path\":\"/\"}" "$PROD/api/visit"
+          call "summary right after" "$PROD/api/visit?probe=$GITHUB_RUN_ID-after"
+          call "POST visit 2 (same visitor, should not double count)" -X POST -H 'Content-Type: application/json' \
+            -d "{\"visitorId\":\"$ID\",\"path\":\"/news/\"}" "$PROD/api/visit"
+          echo "== waiting 60s ==" >> "$OUT"
+          sleep 60
+          call "summary after 60s" "$PROD/api/visit?probe=$GITHUB_RUN_ID-after60"
+          call "page footer script" "$PROD/js/site-visits.js"
+          cat "$OUT"
+      - name: Publish the output into the branch
+        run: |
+          FILE="verify-prod-visits.txt"
+          CONTENT=$(base64 -w0 "$FILE")
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/$FILE?ref=$GITHUB_REF_NAME" -q .sha 2>/dev/null || true)
+          if [ -n "$SHA" ]; then
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$FILE" \
+              -f message="verify output [skip ci]" -f content="$CONTENT" -f sha="$SHA" -f branch="$GITHUB_REF_NAME" >/dev/null
+          else
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$FILE" \
+              -f message="verify output [skip ci]" -f content="$CONTENT" -f branch="$GITHUB_REF_NAME" >/dev/null
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
