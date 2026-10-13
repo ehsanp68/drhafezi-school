@@ -44,6 +44,25 @@ test('mobile login card fits narrow and short screens', () => {
   assert.match(mobileStyles, /@media \(max-width: 640px\) and \(max-height: 480px\)/);
 });
 
+test('mobile login uses a portrait wallpaper with a soft gradient, scoped to the login screen only', () => {
+  const style = html.match(/<style>([\s\S]*?)<\/style>/)?.[1] || '';
+  const mobileStart = style.lastIndexOf('@media (max-width: 640px), (max-height: 500px)');
+  const mobileStyles = style.slice(mobileStart);
+
+  assert.match(html, /<body class="login-screen">/);
+  assert.match(mobileStyles, /body\.login-screen::before\s*\{[^}]*url\('\/images\/panel-bg-mobile\.jpg'\)[^}]*\}/);
+  assert.match(mobileStyles, /body\.login-screen::before\s*\{[^}]*linear-gradient\(180deg/);
+  assert.match(mobileStyles, /body\.login-screen::before\s*\{[^}]*position:\s*fixed/);
+
+  // desktop body background must stay untouched
+  const desktopBody = style.slice(0, mobileStart).match(/\n\s*body \{([^}]*)\}/)?.[1] || '';
+  assert.match(desktopBody, /url\('\/images\/panel-bg\.jpg'\)/);
+
+  // the class is removed once the dashboard is shown
+  const fn = inlineScripts.join('\n').match(/function showDashboard\(\) \{([\s\S]*?)\n    \}/)?.[1] || '';
+  assert.match(fn, /document\.body\?\.classList\?\.remove\('login-screen'\)/);
+});
+
 test('news edit workflow populates form, sends PUT on save, and supports cancel', async () => {
   const elements = {};
   const makeEl = (id = '') => ({
