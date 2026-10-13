@@ -48,8 +48,19 @@
    - **R2 bucket**: همان سطل
 3. ذخیره و یک‌بار **Redeploy**.
 
-**راه KV:** همان مراحل، ولی از بخش **KV** یک namespace بسازید (نام مثلاً `drhafezi-visits`) و در
-**KV namespace bindings** با نام متغیر `STATS_KV` وصلش کنید.
+اگر پروژه‌تان هنوز هیچ انبار وصل‌شده‌ای ندارد (یعنی در **Settings → Functions** فقط پیوند `ASSETS` را
+می‌بینید)، پیش از همه چیز باید این کار انجام شود؛ تا آن زمان آمار روی کش کلاودفلر می‌ماند و در پنل
+پیام «ذخیره‌سازی موقت» دیده می‌شود.
+
+**راه KV (ساده‌ترین و بدون کارت بانکی):**
+
+1. داشبورد کلودفلر (dash.cloudflare.com) → **Storage & Databases** → **KV** → **Create namespace**
+   (نام مثلاً `drhafezi-visits`).
+2. **Workers & Pages** → پروژه `drhafezi-school` → **Settings** → **Functions** →
+   **KV namespace bindings** → **Add binding**:
+   - **Variable name**: `STATS_KV`
+   - **KV namespace**: همان namespace
+3. ذخیره و یک‌بار **Redeploy** (یا یک commit تازه به مخزن بزنید).
 
 پس از این کار، در پنل زیر «جزئیات» می‌نویسد: «ذخیره‌سازی دائمی (R2 کلاودفلر)» یا «(KV کلاودفلر)».
 اگر پیام «ذخیره‌سازی موقت» را دیدید، یعنی هنوز هیچ پیوندی برقرار نشده است. پیوند با نام‌های
