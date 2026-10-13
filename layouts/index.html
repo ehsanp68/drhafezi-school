@@ -1,12 +1,15 @@
 {{ define "main" }}
+{{ $home := site.Data.home }}
+{{ $welcome := $home.welcome }}
+{{ $ticker := $home.ticker }}
 
 <!-- بنر خوش‌آمدگویی -->
-<div class="welcome-banner">
+<div class="welcome-banner" id="homeWelcomeBanner">
   <div class="welcome-content">
-    <div class="welcome-icon">🎒</div>
+    <div class="welcome-icon" id="homeWelcomeIcon">{{ if and $welcome $welcome.icon }}{{ $welcome.icon }}{{ else }}🎒{{ end }}</div>
     <div class="welcome-text">
-      <h1>به دبستان پسرانه دکتر حافظی خوش آمدید</h1>
-      <p>📚 سال تحصیلی ۱۴۰۵-۱۴۰۶ آغاز شد</p>
+      <h1 id="homeWelcomeTitle">{{ if and $welcome $welcome.title }}{{ $welcome.title }}{{ else }}به دبستان پسرانه دکتر حافظی خوش آمدید{{ end }}</h1>
+      <p id="homeWelcomeSubtitle">{{ if and $welcome $welcome.subtitle }}{{ $welcome.subtitle }}{{ else }}📚 سال تحصیلی ۱۴۰۵-۱۴۰۶ آغاز شد{{ end }}</p>
     </div>
     <div class="welcome-decoration">
       <span class="deco-star">⭐</span>
@@ -49,13 +52,18 @@
 </section>
 
 <!-- News Ticker -->
-<div class="news-ticker">
-  <span class="ticker-label">📢 اخبار فوری</span>
+<div class="news-ticker" id="homeNewsTicker"{{ if and $ticker (eq $ticker.enabled false) }} style="display:none;"{{ end }}>
+  <span class="ticker-label" id="homeTickerLabel">{{ if and $ticker $ticker.label }}{{ $ticker.label }}{{ else }}📢 اخبار فوری{{ end }}</span>
   <div class="ticker-content">
-    <span class="ticker-text">
-       مراسم تودیع و معارفه اعضای هیئت‌مدیره با حضور مدیرعامل محترم &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
-      📚 ثبت‌نام کلاس‌های فوق‌برنامه نیم‌سال دوم آغاز شد &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
-      🏆 کسب رتبه اول المپیاد ریاضی توسط دانش‌آموزان پایه ششم
+    <span class="ticker-text" id="homeTickerText">
+      {{- if and $ticker $ticker.items -}}
+        {{- range $i, $item := $ticker.items -}}
+          {{- if gt $i 0 }} &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; {{ end -}}
+          {{- $item -}}
+        {{- end -}}
+      {{- else -}}
+        مراسم تودیع و معارفه اعضای هیئت‌مدیره با حضور مدیرعامل محترم &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; 📚 ثبت‌نام کلاس‌های فوق‌برنامه نیم‌سال دوم آغاز شد &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; 🏆 کسب رتبه اول المپیاد ریاضی توسط دانش‌آموزان پایه ششم
+      {{- end -}}
     </span>
   </div>
 </div>
@@ -155,6 +163,38 @@
     
     setInterval(nextSlide, 5000);
   }
+
+  // همگام‌سازی آنی بنر خوش‌آمدگویی و اخبار فوری با آخرین تغییرات پنل
+  fetch('/api/home', { cache: 'no-store' })
+    .then(function(r) { return r.ok ? r.json() : null; })
+    .then(function(d) {
+      if (!d) return;
+      if (d.welcome) {
+        var iconEl = document.getElementById('homeWelcomeIcon');
+        var titleEl = document.getElementById('homeWelcomeTitle');
+        var subEl = document.getElementById('homeWelcomeSubtitle');
+        if (iconEl && d.welcome.icon) iconEl.textContent = d.welcome.icon;
+        if (titleEl && d.welcome.title) titleEl.textContent = d.welcome.title;
+        if (subEl && d.welcome.subtitle) subEl.textContent = d.welcome.subtitle;
+      }
+      if (d.ticker) {
+        var tickerBox = document.getElementById('homeNewsTicker');
+        var labelEl = document.getElementById('homeTickerLabel');
+        var textEl = document.getElementById('homeTickerText');
+        if (tickerBox) {
+          tickerBox.style.display = d.ticker.enabled === false ? 'none' : '';
+        }
+        if (labelEl && d.ticker.label) labelEl.textContent = d.ticker.label;
+        if (textEl && Array.isArray(d.ticker.items) && d.ticker.items.length > 0) {
+          textEl.innerHTML = d.ticker.items
+            .map(function(s) {
+              return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+            })
+            .join(' &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; ');
+        }
+      }
+    })
+    .catch(function() {});
 })();
 </script>
 
