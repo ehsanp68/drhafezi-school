@@ -1,10 +1,8 @@
-# موقت — بررسی ثبت بازدید روی سایت اصلی (بعد از بررسی حذف می‌شود)
+# موقت — بررسی خواندنی وضعیت انبار آمار (بعد از بررسی حذف می‌شود)
 name: verify-live-visits
 
 on:
   push:
-    paths:
-      - '.github/workflows/verify-live-visits.yml'
 
 permissions:
   contents: write
@@ -13,44 +11,37 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - name: Record test visits and capture the raw responses
+      - name: Read-only probe of the storage behind /api/visit
         run: |
           set -u
           PROD="https://drhafezi-school.ir"
-          BASE="https://arena-3b4dce35-drhafezi-scho.drhafezi-school.pages.dev"   # پیش‌نمایش همین شاخه (کد اصلاح‌شده)
-          ID="arena-verify-$GITHUB_RUN_ID"
+          PREVIEW="https://arena-3b4dce35-drhafezi-scho.drhafezi-school.pages.dev"
+          PASS='hafezi1405@#@'
           OUT="verify-live-visits.txt"
           : > "$OUT"
 
-          echo "== preview url (same code as this branch, same storage bindings) ==" >> "$OUT"
-          echo "$BASE" >> "$OUT"
-          echo >> "$OUT"
+          stamp() { date -u +'%Y-%m-%dT%H:%M:%SZ'; }
 
           call() {
-            echo "== $1 ==" >> "$OUT"
-            curl -sS --max-time 30 -w '\nHTTP %{http_code}\n' "${@:2}" >> "$OUT" 2>&1 || echo "curl failed: $?" >> "$OUT"
+            echo "== $1 ($(stamp)) ==" >> "$OUT"
+            curl -sS --max-time 30 -H 'Cache-Control: no-cache' -H 'Pragma: no-cache' \
+              -w '\nHTTP %{http_code}\n' "${@:2}" >> "$OUT" 2>&1 || echo "curl failed: $?" >> "$OUT"
             echo >> "$OUT"
           }
 
-          call "GET baseline" "$BASE/api/visit?run=$GITHUB_RUN_ID-a"
-          call "POST visit (visitor A)" -X POST -H 'Content-Type: application/json' \
-            -d "{\"visitorId\":\"$ID-a\",\"path\":\"/arena-verify/\"}" "$BASE/api/visit"
-          call "GET right after the visit" "$BASE/api/visit?run=$GITHUB_RUN_ID-b"
-          echo "waiting 20s for storage to settle..." >> "$OUT"
-          sleep 20
-          call "GET after 20s" "$BASE/api/visit?run=$GITHUB_RUN_ID-c"
-          call "POST ping (visitor A, no new view)" -X POST -H 'Content-Type: application/json' \
-            -d "{\"visitorId\":\"$ID-a\",\"path\":\"/arena-verify/\",\"ping\":true}" "$BASE/api/visit"
-          call "POST visit (visitor B)" -X POST -H 'Content-Type: application/json' \
-            -d "{\"visitorId\":\"$ID-b\",\"path\":\"/arena-verify/\"}" "$BASE/api/visit"
-          echo "waiting 25s..." >> "$OUT"
-          sleep 25
-          call "GET final" "$BASE/api/visit?run=$GITHUB_RUN_ID-d"
-          call "GET details without password" "$BASE/api/visit?details=1&run=$GITHUB_RUN_ID"
-          call "GET production (main) for comparison" "$PROD/api/visit?run=$GITHUB_RUN_ID-prod"
+          call "production summary" "$PROD/api/visit?probe=$GITHUB_RUN_ID-prod"
+          call "production details (panel password)" -H "Authorization: Bearer $PASS" \
+            "$PROD/api/visit?details=1&probe=$GITHUB_RUN_ID-prod-details"
+          call "preview summary" "$PREVIEW/api/visit?probe=$GITHUB_RUN_ID-preview"
+          call "preview details (panel password)" -H "Authorization: Bearer $PASS" \
+            "$PREVIEW/api/visit?details=1&probe=$GITHUB_RUN_ID-preview-details"
+
+          echo "== waiting 70s to see whether earlier writes show up ==" >> "$OUT"
+          sleep 70
+          call "production summary after 70s" "$PROD/api/visit?probe=$GITHUB_RUN_ID-prod-2"
 
           cat "$OUT"
-      - name: Publish the output into the branch (so it can be read from the API)
+      - name: Publish the output into the branch
         run: |
           FILE="verify-live-visits.txt"
           SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/$FILE?ref=$GITHUB_REF_NAME" --jq .sha 2>/dev/null || true)
