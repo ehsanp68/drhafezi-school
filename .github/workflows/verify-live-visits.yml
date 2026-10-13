@@ -16,10 +16,15 @@ jobs:
       - name: Record test visits and capture the raw responses
         run: |
           set -u
-          BASE="https://drhafezi-school.ir"
+          PROD="https://drhafezi-school.ir"
+          BASE="https://arena-3b4dce35-drhafezi-scho.drhafezi-school.pages.dev"   # پیش‌نمایش همین شاخه (کد اصلاح‌شده)
           ID="arena-verify-$GITHUB_RUN_ID"
           OUT="verify-live-visits.txt"
           : > "$OUT"
+
+          echo "== preview url (same code as this branch, same storage bindings) ==" >> "$OUT"
+          echo "$BASE" >> "$OUT"
+          echo >> "$OUT"
 
           call() {
             echo "== $1 ==" >> "$OUT"
@@ -42,6 +47,7 @@ jobs:
           sleep 25
           call "GET final" "$BASE/api/visit?run=$GITHUB_RUN_ID-d"
           call "GET details without password" "$BASE/api/visit?details=1&run=$GITHUB_RUN_ID"
+          call "GET production (main) for comparison" "$PROD/api/visit?run=$GITHUB_RUN_ID-prod"
 
           cat "$OUT"
       - name: Publish the output into the branch (so it can be read from the API)
