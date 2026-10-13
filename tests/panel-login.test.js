@@ -26,6 +26,24 @@ test('login button handler and password submit are wired to login()', () => {
   assert.match(inlineScripts.join('\n'), /async function login\(\)/);
 });
 
+test('mobile login card fits narrow and short screens', () => {
+  assert.match(html, /name="viewport" content="width=device-width, initial-scale=1\.0, viewport-fit=cover"/);
+
+  const style = html.match(/<style>([\s\S]*?)<\/style>/)?.[1] || '';
+  const mobileStart = style.lastIndexOf('@media (max-width: 640px), (max-height: 500px)');
+  assert.notEqual(mobileStart, -1, 'mobile login styles should be present');
+  const mobileStyles = style.slice(mobileStart);
+  const loginRule = mobileStyles.match(/\.login-box\s*\{([^}]*)\}/)?.[1] || '';
+
+  assert.match(loginRule, /top:\s*50%/);
+  assert.match(loginRule, /width:\s*min\(500px, calc\(100vw - 32px\)\)/);
+  assert.match(loginRule, /max-height:\s*calc\(100dvh - 32px\)/);
+  assert.match(loginRule, /overflow-y:\s*auto/);
+  assert.match(mobileStyles, /\.login-box input\s*\{[^}]*font-size:\s*16px/);
+  assert.match(mobileStyles, /\.login-box button\s*\{[^}]*min-height:\s*48px/);
+  assert.match(mobileStyles, /@media \(max-width: 640px\) and \(max-height: 480px\)/);
+});
+
 test('news edit workflow populates form, sends PUT on save, and supports cancel', async () => {
   const elements = {};
   const makeEl = (id = '') => ({

@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>پنل مدیریت وب سایت دبستان دکتر حافظی</title>
   <link rel="stylesheet" href="/fonts/iransans.css">
   <link rel="stylesheet" href="/panel/dashboard-home.css">
@@ -65,8 +65,36 @@
     .login-box input { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); color: #fff; }
     .login-box input::placeholder { color: rgba(255,255,255,0.65); }
     .login-box input:focus { outline: none; border-color: rgba(255,255,255,0.65); background: rgba(255,255,255,0.2); }
-    @media (max-width: 640px) {
-      .login-box { bottom: 24px; padding: 28px 20px; }
+    /* ورود موبایل: کارت با عرض امن در مرکز قرار می‌گیرد و در صفحه‌کلید/نمایشگر کوتاه قابل پیمایش می‌ماند. */
+    @media (max-width: 640px), (max-height: 500px) {
+      body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      }
+      .login-box {
+        position: fixed;
+        top: 50%;
+        right: auto;
+        bottom: auto;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: min(500px, calc(100vw - 32px));
+        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - 32px);
+        margin: 0;
+        padding: clamp(20px, 6vw, 28px) clamp(16px, 6vw, 24px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      .login-box h2 { font-size: clamp(18px, 5vw, 22px); line-height: 1.6; margin-bottom: 14px; }
+      .login-box input { min-height: 48px; padding: 12px 14px; margin: 8px 0; font-size: 16px; }
+      .login-box button { min-height: 48px; padding: 12px 16px; font-size: 16px; }
+      .login-box #loginError { line-height: 1.7; overflow-wrap: anywhere; }
+    }
+    @media (max-width: 640px) and (max-height: 480px) {
+      .login-box { top: 16px; bottom: 16px; transform: translateX(-50%); max-height: none; }
     }
   
     /* ── چیدمان سایدبار عمودی (راست) + محتوا (چپ) ── */
