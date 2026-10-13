@@ -92,7 +92,9 @@ function tehranDayKey(date) {
         timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit'
       });
     }
-    return tehranFormatter.format(date);
+    const parts = tehranFormatter.formatToParts(date);
+    const part = type => parts.find(item => item.type === type).value;
+    return part('year') + '-' + part('month') + '-' + part('day');
   } catch (e) {
     return new Date(date.getTime() + (3 * 60 + 30) * 60 * 1000).toISOString().slice(0, 10);
   }
@@ -182,6 +184,11 @@ async function detectStore(env) {
     if (kind) return { kind: kind, name: candidate.name, handle: candidate.binding };
   }
 
+  // اگر یک پیوند مشخص تنظیم شده اما خراب است، به حافظه موقت سقوط نکنیم.
+  if (order.some(candidate => NAMED_KV.includes(candidate.name) || NAMED_R2.includes(candidate.name))) {
+    throw new Error('فضای ذخیره‌سازی تنظیم‌شده در دسترس نیست');
+  }
+
   try {
     if (typeof caches !== 'undefined' && caches.default &&
         typeof caches.default.match === 'function' && typeof caches.default.put === 'function') {
@@ -198,7 +205,9 @@ let storeCache = { signature: null, store: null };
 async function resolveStore(env) {
   const source = env || {};
   const signature = Object.keys(source).sort().join(',');
-  if (storeCache.store && storeCache.signature === signature) return storeCache.store;
+  if (storeCache.store && storeCache.signature === signature &&
+      source[storeCache.store.name] === storeCache.store.handle) return storeCache.store;
+  recentWrites.clear();
   const store = await detectStore(source);
   if (store.kind === 'kv' || store.kind === 'r2' || store.kind === 'store') {
     storeCache = { signature: signature, store: store };
@@ -234,7 +243,11 @@ function mergeForward(stored, recent) {
   Object.keys(stored).concat(Object.keys(recent)).forEach(name => {
     const a = stored[name];
     const b = recent[name];
-    if (typeof a === 'number' || typeof b === 'number') {
+    if (typeof a === 'string' || typeof b === 'string') {
+      // تاریخ شروع باید رشته باقی بماند، نه یک شیء خالی.
+      out[name] = typeof a === 'string' && typeof b === 'string'
+        ? (a < b ? a : b) : (typeof a === 'string' ? a : b);
+    } else if (typeof a === 'number' || typeof b === 'number') {
       out[name] = Math.max(typeof a === 'number' ? a : 0, typeof b === 'number' ? b : 0);
     } else {
       const am = a && typeof a === 'object' ? a : {};
@@ -250,8 +263,8 @@ function mergeForward(stored, recent) {
           merged[id] = incomingCount > seenCount ? incoming : seen;   // شمارش روزانه: بزرگ‌تر برنده
           return;
         }
-        const seenLast = seen && (seen.last || seen.lastSeen || seen.ts || 0);
-        const incomingLast = incoming && (incoming.last || incoming.lastSeen || incoming.ts || 0);
+        const seenLast = seen && (seen.s || seen.last || seen.lastSeen || seen.ts || 0);
+        const incomingLast = incoming && (incoming.s || incoming.last || incoming.lastSeen || incoming.ts || 0);
         merged[id] = incomingLast > seenLast ? incoming : seen;      // حضور: تازه‌تر برنده، در تساوی انبار معتبر است
       });
       out[name] = merged;
@@ -288,13 +301,12 @@ async function storeGet(store, key) {
     const merged = mergeForward(parseJson(stored), parseJson(local));
     return merged ? JSON.stringify(merged) : stored;
   } catch (e) {
-    return recentWrite(key);
+    throw new Error('خواندن از فضای ذخیره‌سازی آمار ناموفق بود');
   }
 }
 
 async function storePut(store, key, text) {
   if (store.kind === 'memory') { memoryStore.set(key, text); return; }
-  if (store.kind !== 'cache') rememberWrite(key, text);
   if (store.kind === 'cache') {
     await caches.default.put(new Request(CACHE_BASE + '/' + key), new Response(text, {
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=31536000' }
@@ -302,6 +314,7 @@ async function storePut(store, key, text) {
     return;
   }
   await store.handle.put(key, text);
+  rememberWrite(key, text);
 }
 
 async function storeDelete(store, key) {
@@ -551,14 +564,12 @@ async function trackRequest(context, body, ping) {
     });
     counted = result.counted;
     trimState(state, todayKey, nowMs);
-    try {
-      // حضور همیشه تازه می‌شود؛ شمارنده‌ها فقط وقتی بازدید تازه‌ای شمرده شده باشد
-      await persist(store, PRESENCE_KEY, state.presence);
-      if (counted) {
-        await persist(store, COUNTERS_KEY, state.counters);
-        if (state.migrated) await storeDelete(store, LEGACY_KEY);
-      }
-    } catch (e) {}
+    // خطای ذخیره‌سازی نباید به‌عنوان آمار موفق (یا صفر) گزارش شود.
+    if (counted) {
+      await persist(store, COUNTERS_KEY, state.counters);
+      if (state.migrated) await storeDelete(store, LEGACY_KEY);
+    }
+    await persist(store, PRESENCE_KEY, state.presence);
   }
 
   return { summary: summarize(state, nowMs, todayKey), counted: counted, storage: store.kind };
@@ -575,10 +586,10 @@ export async function onRequestGet(context) {
     return jsonResponse({ ok: false, error: 'عدم دسترسی' }, 401);
   }
 
-  const store = await resolveStore(env);
   const nowMs = Date.now();
   const todayKey = tehranDayKey(new Date(nowMs));
   try {
+    const store = await resolveStore(env);
     const state = await readState(store);
     const summary = summarize(state, nowMs, todayKey);
     summary.storage = store.kind;
@@ -591,10 +602,7 @@ export async function onRequestGet(context) {
     }
     return jsonResponse(summary);
   } catch (error) {
-    const fallback = summarize({ counters: emptyCounters(), presence: emptyPresence() }, nowMs, todayKey);
-    fallback.storage = store.kind;
-    fallback.warning = error && error.message ? error.message : 'خطا در خواندن آمار';
-    return jsonResponse(fallback);
+    return jsonResponse({ ok: false, error: 'خواندن آمار بازدید ناموفق بود؛ اتصال فضای ذخیره‌سازی را بررسی کنید.' }, 503);
   }
 }
 
@@ -616,12 +624,8 @@ export async function onRequestPost(context) {
     if (result.counted) summary.counted = true;
     return jsonResponse(summary);
   } catch (error) {
-    // ثبت آمار هرگز نباید صفحه سایت را به‌هم بزند
-    const nowMs = Date.now();
-    const fallback = summarize({ counters: emptyCounters(), presence: emptyPresence() }, nowMs, tehranDayKey(new Date(nowMs)));
-    fallback.storage = (await resolveStore(env)).kind;
-    fallback.warning = error && error.message ? error.message : 'خطا در ثبت بازدید';
-    return jsonResponse(fallback);
+    // خطا فقط در بخش آمار نشان داده می‌شود و مانع نمایش صفحه نیست.
+    return jsonResponse({ ok: false, error: 'ثبت بازدید ناموفق بود؛ اتصال فضای ذخیره‌سازی را بررسی کنید.' }, 503);
   }
 }
 

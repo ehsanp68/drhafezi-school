@@ -11,7 +11,6 @@
   var REFRESH_MS = 60000;      // فاصله به‌روزرسانی خودکار عددها
   var HEARTBEAT_MS = 120000;   // اعلام حضور برای شمردن «آنلاین» (پنجره آنلاین ۵ دقیقه است)
   var VISITOR_KEY = 'drhafeziVisitorId';
-  var SESSION_KEY = 'drhafeziVisitReported';
   var MIN_GAP_MS = 3000;       // جلوگیری از درخواست‌های پشت‌سرهم
 
   var FIELDS = ['Online', 'Today', 'Week', 'Month', 'Total'];
@@ -127,18 +126,20 @@
     return fetch(ENDPOINT, options)
       .then(function (response) {
         if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.json();
+        return response.json().then(function (data) {
+          if (!data || data.ok === false || data.warning || data.error ||
+              !FIELDS.every(function (field) { return typeof data[field.toLowerCase()] === 'number'; })) {
+            throw new Error('Invalid visit statistics');
+          }
+          return data;
+        });
       })
       .catch(function () { return null; })
       .then(function (data) { inFlight = false; return data; });
   }
 
   function reportVisit() {
-    var store = safeStorage('sessionStorage');
-    var already = false;
-    try { already = Boolean(store && store.getItem(SESSION_KEY) === '1'); } catch (e) {}
-    if (already) return request('POST', { visitorId: getVisitorId(), path: location.pathname, ping: true });
-    try { if (store) store.setItem(SESSION_KEY, '1'); } catch (e) {}
+    // هر بار نمایش صفحه یک بازدید است؛ جلوگیری از رفرش سریع سمت سرور انجام می‌شود.
     return request('POST', { visitorId: getVisitorId(), path: location.pathname });
   }
 

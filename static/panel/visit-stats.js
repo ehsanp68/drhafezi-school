@@ -196,7 +196,7 @@
         });
       })
       .then(function (result) {
-        if (!result.ok) {
+        if (!result.ok || result.data.ok === false || result.data.warning || result.data.error) {
           showError(result.status === 401
             ? '❌ برای دیدن نمودار و صفحه‌های پربازدید، یک بار خارج شوید و دوباره وارد شوید.'
             : '❌ دریافت جزئیات آمار بازدید ناموفق بود.');
@@ -228,7 +228,7 @@
         });
       })
       .then(function (result) {
-        if (!result.ok || result.data.error) throw new Error(result.data.error || 'دریافت آمار بازدید ناموفق بود');
+        if (!result.ok || result.data.ok === false || result.data.warning || result.data.error) throw new Error(result.data.error || result.data.warning || 'دریافت آمار بازدید ناموفق بود');
         showError('');
         render(result.data);
         var more = document.getElementById('homeVisitsMore');

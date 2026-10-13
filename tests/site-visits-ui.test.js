@@ -139,10 +139,10 @@ test('the footer script reports a visit once and shows live numbers', async () =
   assert.equal(page.elements.siteVisitDot.classList.contains('is-offline'), false);
 
   assert.equal(page.localStorage.getItem('drhafeziVisitorId'), body.visitorId, 'شناسه بازدیدکننده ذخیره می‌شود');
-  assert.equal(page.sessionStorage.getItem('drhafeziVisitReported'), '1');
+  assert.equal(page.sessionStorage.getItem('drhafeziVisitReported'), null, 'پرچم نشست جلوی بازدید صفحه‌های بعدی را نمی‌گیرد');
 });
 
-test('the same session only pings afterwards and the refresh button updates numbers', async () => {
+test('each page reports a view even with the old session flag, and refresh only reads numbers', async () => {
   const local = memoryStorage();
   const session = memoryStorage();
   session.setItem('drhafeziVisitReported', '1');
@@ -154,7 +154,7 @@ test('the same session only pings afterwards and the refresh button updates numb
 
   assert.equal(page.calls.length, 1);
   assert.equal(page.calls[0].init.method, 'POST');
-  assert.equal(JSON.parse(page.calls[0].init.body).ping, true, 'بازدید دوم در همان نشست شمرده نمی‌شود');
+  assert.equal(JSON.parse(page.calls[0].init.body).ping, undefined, 'هر نمایش صفحه باید درخواست ثبت بازدید بفرستد');
   assert.equal(JSON.parse(page.calls[0].init.body).visitorId, 'abc123def456');
 
   page.elements.siteVisitRefresh.click();
@@ -338,4 +338,35 @@ test('refresh button forces a fresh read', async () => {
   await new Promise(resolve => setTimeout(resolve, 10));
   assert.equal(panel.calls.length, 2);
   assert.equal(panel.calls[1].init.method, undefined, 'خواندن ساده با GET');
+});
+
+
+test('failed or warning API responses never render a fake zero in the footer', async () => {
+  for (const summary of [{ ok: false, error: 'storage down', total: 0 }, { ok: true, warning: 'storage down', online: 0, today: 0, week: 0, month: 0, total: 0 }, {}]) {
+    const page = loadFooterScript({ summary });
+    await new Promise(resolve => setTimeout(resolve, 10));
+    assert.equal(page.elements.siteVisitTotal.textContent, '—');
+    assert.match(page.elements.siteVisitUpdated.textContent, /در دسترس نیست/);
+  }
+});
+
+test('panel surfaces legacy API warnings instead of presenting successful zero statistics', async () => {
+  const panel = loadPanelScript({ summary: { ok: true, warning: 'storage down', total: 0 } });
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal(panel.elements.homeVisitsError.hidden, false);
+  assert.match(panel.elements.homeVisitsError.textContent, /storage down/);
+  assert.match(panel.elements.visitsUpdated.textContent, /خطا/);
+});
+
+test('panel branding, logout and menus use accessible local vector icons', () => {
+  const html = read('static/panel/index.html');
+  assert.match(html, /<h1>پنل مدیریت وب سایت دبستان دکتر حافظی<\/h1>/);
+  assert.match(html, /class="btn logout-btn" onclick="logout\(\)"/);
+  const menu = html.split('id="mainMenu"')[1].split('<!-- صفحه نخست')[0];
+  assert.equal((menu.match(/<svg /g) || []).length, 5);
+  assert.equal((menu.match(/role="button" tabindex="0"/g) || []).length, 5);
+  assert.doesNotMatch(menu, /📰|📢|📝|🖼️|☎️/);
+  const header = read('layouts/partials/header.html');
+  assert.equal((header.match(/<svg /g) || []).length, 10);
+  assert.equal((header.match(/aria-hidden="true"/g) || []).length, 10);
 });
