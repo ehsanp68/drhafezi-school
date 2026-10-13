@@ -1,38 +1,34 @@
-== POST 1 (new visitor) ==
-{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:29:11.192Z","updatedAt":"2026-10-13T06:29:11.192Z","timezone":"Asia/Tehran","storage":"kv","counted":true}
+== GET baseline ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:32:40.680Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
-== POST 2 (same visitor again) ==
-{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:29:11.321Z","updatedAt":"2026-10-13T06:29:11.321Z","timezone":"Asia/Tehran","storage":"kv","counted":true}
+== POST visit (visitor A) ==
+{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:32:40.807Z","updatedAt":"2026-10-13T06:32:40.807Z","timezone":"Asia/Tehran","storage":"kv","counted":true}
 HTTP 200
 
-== POST 3 (ping) ==
-{"ok":true,"online":1,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":"2026-10-13T06:29:11.415Z","updatedAt":"2026-10-13T06:29:11.415Z","timezone":"Asia/Tehran","storage":"kv"}
+== GET right after the visit ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:32:41.268Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
-== GET summary ==
-{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:29:11.490Z","timezone":"Asia/Tehran","storage":"kv"}
+waiting 20s for storage to settle...
+== GET after 20s ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:33:01.781Z","timezone":"Asia/Tehran","storage":"kv"}
+HTTP 200
+
+== POST ping (visitor A, no new view) ==
+{"ok":true,"online":1,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":"2026-10-13T06:33:01.926Z","updatedAt":"2026-10-13T06:33:01.926Z","timezone":"Asia/Tehran","storage":"kv"}
+HTTP 200
+
+== POST visit (visitor B) ==
+{"ok":true,"online":1,"today":1,"week":1,"month":1,"total":1,"uniqueToday":1,"uniqueWeek":1,"uniqueMonth":1,"firstSeen":"2026-10-13T06:33:02.162Z","updatedAt":"2026-10-13T06:33:02.162Z","timezone":"Asia/Tehran","storage":"kv","counted":true}
+HTTP 200
+
+waiting 25s...
+== GET final ==
+{"ok":true,"online":0,"today":0,"week":0,"month":0,"total":0,"uniqueToday":0,"uniqueWeek":0,"uniqueMonth":0,"firstSeen":null,"updatedAt":"2026-10-13T06:33:27.394Z","timezone":"Asia/Tehran","storage":"kv"}
 HTTP 200
 
 == GET details without password ==
 {"ok":false,"error":"عدم دسترسی"}
 HTTP 401
-
-== HEAD homepage ==
-HTTP/2 200 
-date: Tue, 13 Oct 2026 06:29:11 GMT
-content-type: text/html; charset=utf-8
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=XEf7g4rFMP8GUov1VPmIhRTBwBze7l2b%2Fgi2YTD9rEVRuyyReGGE6gdTx8zufl0uyrN2YJArh%2BqPTC9p3tj7B5e%2BO2ZQ0UTLHj3NsqZCF%2FOh0k5keYcoNYoXZVrbdPVgaGrf2M0%3D"}]}
-nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
-access-control-allow-origin: *
-cache-control: public, max-age=0, must-revalidate
-x-content-type-options: nosniff
-referrer-policy: strict-origin-when-cross-origin
-server: cloudflare
-cf-cache-status: DYNAMIC
-cf-ray: a49c49dbab1b9123-ORD
-alt-svc: h3=":443"; ma=86400
-
-
-HTTP 200
 
