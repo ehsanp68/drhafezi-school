@@ -126,7 +126,7 @@
         </div>
         <div class="menu-item" onclick="showSection('contactInfo')">
           <div class="icon">☎️</div>
-          <h3>اطلاعات تماس و ساعات کاری</h3>
+          <h3>ویرایش اطلاعات تماس و ساعات کاری</h3>
         </div>
       </div>
 
@@ -140,6 +140,51 @@
           </div>
           <span class="home-intro-icon" aria-hidden="true">✦</span>
         </div>
+        <div class="home-quick-actions">
+          <a class="home-site-link" href="/" target="_blank" rel="noopener noreferrer">🌐 مشاهده سایت مدرسه ↗</a>
+        </div>
+
+        <section class="home-live" aria-labelledby="homeLiveTitle">
+          <div class="home-live-head">
+            <div>
+              <span class="home-live-kicker"><span class="home-live-pulse" aria-hidden="true"></span> آمار زنده</span>
+              <h3 id="homeLiveTitle">وضعیت محتوای سایت</h3>
+            </div>
+            <div class="home-live-actions">
+              <span id="homeLiveUpdated" class="home-live-updated" aria-live="polite">در حال دریافت…</span>
+              <button type="button" id="homeLiveRefresh" class="home-live-refresh" title="به‌روزرسانی آمار">↻ به‌روزرسانی</button>
+            </div>
+          </div>
+          <div class="home-live-grid">
+            <article class="home-live-card" data-stat="news">
+              <span class="home-live-icon" aria-hidden="true">📰</span>
+              <strong class="home-live-value" id="liveStatNews">—</strong>
+              <span class="home-live-label">خبر منتشرشده</span>
+            </article>
+            <article class="home-live-card" data-stat="gallery">
+              <span class="home-live-icon" aria-hidden="true">🖼️</span>
+              <strong class="home-live-value" id="liveStatGallery">—</strong>
+              <span class="home-live-label">تصویر در گالری</span>
+            </article>
+            <article class="home-live-card" data-stat="students">
+              <span class="home-live-icon" aria-hidden="true">🎓</span>
+              <strong class="home-live-value" id="liveStatStudents">—</strong>
+              <span class="home-live-label">دانش‌آموز</span>
+            </article>
+            <article class="home-live-card" data-stat="teachers">
+              <span class="home-live-icon" aria-hidden="true">👨‍🏫</span>
+              <strong class="home-live-value" id="liveStatTeachers">—</strong>
+              <span class="home-live-label">معلم</span>
+            </article>
+            <article class="home-live-card" data-stat="classes">
+              <span class="home-live-icon" aria-hidden="true">🏫</span>
+              <strong class="home-live-value" id="liveStatClasses">—</strong>
+              <span class="home-live-label">کلاس</span>
+            </article>
+          </div>
+          <p id="homeLiveError" class="home-live-error" role="status" hidden></p>
+        </section>
+
         <div class="home-widgets">
           <section class="home-clock" aria-label="ساعت ایران">
             <div class="home-widget-label"><span class="home-label-icon" aria-hidden="true">◷</span> ساعت به وقت ایران</div>
@@ -253,7 +298,7 @@
 
         <div id="galleryAlert" class="alert"></div>
 
-        <h3 style="margin: 20px 0 10px; color: #667eea;">➕ افزودن تصویر جدید</h3>
+        <h3 id="galleryFormTitle" style="margin: 20px 0 10px; color: #667eea;">➕ افزودن تصویر جدید</h3>
         <div class="form-group"><label>عنوان تصویر: *</label><input type="text" id="galleryTitle"></div>
         <div class="form-group"><label>توضیح کوتاه:</label><input type="text" id="galleryDesc"></div>
         <div class="form-group">
@@ -280,7 +325,10 @@
             <option value="فعالیت‌ها">فعالیت‌ها</option>
           </select>
         </div>
-        <button class="btn btn-success" id="galleryAddBtn" onclick="addGallery()">✅ افزودن به گالری</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-success" id="galleryAddBtn" onclick="addGallery()">✅ افزودن به گالری</button>
+          <button type="button" class="btn btn-gray" id="galleryCancelEditBtn" onclick="cancelEditGallery()" style="display:none;border-radius:12px;">❌ انصراف از ویرایش</button>
+        </div>
 
         <h3 style="margin: 30px 0 10px; color: #667eea;">🖼️ لیست تصاویر موجود</h3>
         <div id="galleryList" class="news-list"><div class="loading">در حال بارگذاری...</div></div>
@@ -290,8 +338,8 @@
       <section id="contactInfoSection" class="content-area" aria-labelledby="contactInfoTitle">
         <div class="aev2-top">
           <div>
-            <h2 id="contactInfoTitle">☎️ اطلاعات تماس و ساعات کاری مدرسه</h2>
-            <div class="sub">این اطلاعات در صفحه «تماس با ما» و پابرگ سایت نمایش داده می‌شود.</div>
+            <h2 id="contactInfoTitle">☎️ ویرایش اطلاعات تماس و ساعات کاری مدرسه</h2>
+            <div class="sub">این اطلاعات در صفحه «تماس با ما» و پابرگ (فوتر) سایت نمایش داده می‌شود. <a href="/contact/" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline;">مشاهده صفحه تماس ↗</a></div>
           </div>
           <div class="aev2-actions">
             <button type="button" class="aev2-btn back" onclick="showDashboard()">← بازگشت به منو</button>
@@ -652,6 +700,54 @@
       }
     }
 
+    window.EDITING_GALLERY_FILE = null;
+    window.galleryItemsCache = [];
+
+    function setGalleryFormMode(editing, title) {
+      var formTitle = document.getElementById('galleryFormTitle');
+      if (formTitle) formTitle.textContent = editing ? '✏️ ویرایش تصویر: ' + (title || '') : '➕ افزودن تصویر جدید';
+      var addBtn = document.getElementById('galleryAddBtn');
+      if (addBtn) addBtn.textContent = editing ? '💾 ذخیره ویرایش' : '✅ افزودن به گالری';
+      var cancelBtn = document.getElementById('galleryCancelEditBtn');
+      if (cancelBtn) cancelBtn.style.display = editing ? 'inline-block' : 'none';
+    }
+
+    function resetGalleryForm() {
+      ['galleryTitle', 'galleryDesc', 'galleryImage'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      var catEl = document.getElementById('galleryCategory');
+      if (catEl) catEl.selectedIndex = 0;
+      if (window.clearSelectedImage) window.clearSelectedImage('gallery');
+    }
+
+    window.editGallery = function (filename) {
+      var item = (window.galleryItemsCache || []).find(function (i) { return i.file === filename; });
+      if (!item) {
+        showAlert('galleryAlert', '❌ تصویر مورد نظر پیدا نشد. فهرست را بارگذاری کنید.', 'error');
+        return;
+      }
+      document.getElementById('galleryTitle').value = item.title || '';
+      document.getElementById('galleryDesc').value = item.summary || '';
+      document.getElementById('galleryImage').value = item.image || '';
+      if (window.updateImagePreview) window.updateImagePreview('gallery');
+      var catEl = document.getElementById('galleryCategory');
+      if (catEl && item.category) {
+        var found = Array.prototype.some.call(catEl.options, function (opt) { return opt.value === item.category; });
+        if (found) catEl.value = item.category;
+      }
+      window.EDITING_GALLERY_FILE = filename;
+      setGalleryFormMode(true, item.title || filename);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.cancelEditGallery = function () {
+      window.EDITING_GALLERY_FILE = null;
+      resetGalleryForm();
+      setGalleryFormMode(false);
+    };
+
     async function addGallery() {
       const data = {
         title: document.getElementById('galleryTitle').value.trim(),
@@ -659,49 +755,58 @@
         image: document.getElementById('galleryImage').value.trim(),
         category: document.getElementById('galleryCategory').value
       };
-      
+
       if (!data.title || !data.image) {
         showAlert('galleryAlert', '❌ لطفاً عنوان و لینک تصویر را وارد کنید', 'error');
         return;
       }
-      
+
+      const editingFile = window.EDITING_GALLERY_FILE;
       const btn = document.getElementById('galleryAddBtn');
       btn.disabled = true;
-      btn.textContent = 'در حال افزودن...';
-      
+      btn.textContent = editingFile ? 'در حال ذخیره ویرایش...' : 'در حال افزودن...';
+
       try {
-        const result = await apiCall('/gallery', 'POST', data);
-        if (result.content || result.message) {
-          showAlert('galleryAlert', '✅ تصویر با موفقیت اضافه شد! سایت در عرض ۱-۲ دقیقه به‌روزرسانی می‌شود.', 'success');
-          document.getElementById('galleryTitle').value = '';
-          document.getElementById('galleryDesc').value = '';
-          document.getElementById('galleryImage').value = '';
-          if (window.clearSelectedImage) window.clearSelectedImage('gallery');
+        const endpoint = editingFile ? '/gallery?file=' + encodeURIComponent(editingFile) : '/gallery';
+        const method = editingFile ? 'PUT' : 'POST';
+        const result = await apiCall(endpoint, method, data);
+        if (result.content || result.commit || result.message) {
+          showAlert(
+            'galleryAlert',
+            editingFile
+              ? '✅ تصویر با موفقیت ویرایش شد! سایت در عرض ۱-۲ دقیقه به‌روزرسانی می‌شود.'
+              : '✅ تصویر با موفقیت اضافه شد! سایت در عرض ۱-۲ دقیقه به‌روزرسانی می‌شود.',
+            'success'
+          );
+          window.EDITING_GALLERY_FILE = null;
+          resetGalleryForm();
+          setGalleryFormMode(false);
           setTimeout(loadGalleryList, 1000);
         } else {
-          showAlert('galleryAlert', '❌ خطا: ' + (result.error || 'نامشخص'), 'error');
+          showAlert('galleryAlert', '❌ خطا: ' + (result.error || result.message || 'نامشخص'), 'error');
         }
       } catch (e) {
         showAlert('galleryAlert', '❌ خطا: ' + e.message, 'error');
       } finally {
         btn.disabled = false;
-        btn.textContent = '✅ افزودن به گالری';
+        btn.textContent = window.EDITING_GALLERY_FILE ? '💾 ذخیره ویرایش' : '✅ افزودن به گالری';
       }
     }
 
     async function loadGalleryList() {
       const listEl = document.getElementById('galleryList');
       listEl.innerHTML = '<div class="loading">در حال بارگذاری...</div>';
-      
+
       try {
         const result = await apiCall('/list?type=gallery');
         const items = result.items || [];
-        
+        window.galleryItemsCache = items;
+
         if (items.length === 0) {
           listEl.innerHTML = '<p style="text-align:center;color:#999;padding:20px;">هنوز تصویری ثبت نشده است</p>';
           return;
         }
-        
+
         listEl.innerHTML = items.map(item => `
           <div class="news-item">
             <h4>${escapeHtml(item.title)}</h4>
@@ -710,7 +815,10 @@
             ${item.image ? '<img src="' + escapeHtml(item.image) + '" style="max-width:200px;border-radius:8px;margin-top:10px;">' : ''}
             <p style="color:#888;font-size:12px;margin-top:10px;">📁 فایل: ${escapeHtml(item.file)}</p>
             <div style="margin-top:10px;">
-              <button class="btn btn-danger" onclick="deleteGallery('${escapeHtml(item.file)}')">🗑️ حذف</button>
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <button class="btn" style="background:linear-gradient(135deg,#3b82f6,#1e40af);border-radius:10px;color:#fff;padding:8px 16px;font-size:14px;" onclick="editGallery('${escapeHtml(item.file)}')">✏️ ویرایش</button>
+                <button class="btn btn-danger" onclick="deleteGallery('${escapeHtml(item.file)}')">🗑️ حذف</button>
+              </div>
             </div>
           </div>
         `).join('');
@@ -721,10 +829,11 @@
 
     async function deleteGallery(filename) {
       if (!confirm('آیا از حذف این تصویر مطمئن هستید؟')) return;
-      
+
       try {
         const result = await apiCall('/gallery?file=' + encodeURIComponent(filename), 'DELETE');
         if (result.commit || result.message) {
+          if (window.EDITING_GALLERY_FILE === filename) window.cancelEditGallery();
           showAlert('galleryAlert', '✅ تصویر حذف شد!', 'success');
           setTimeout(loadGalleryList, 1000);
         } else {
@@ -1780,6 +1889,7 @@
   </script>
   <script src="/panel/dashboard-home.js" defer></script>
   <script src="/panel/shamsi-date.js" defer></script>
+  <script src="/panel/live-stats.js" defer></script>
   <script>
   (function () {
     'use strict';

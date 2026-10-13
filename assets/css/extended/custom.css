@@ -157,7 +157,9 @@ a { text-decoration: none; color: inherit; }
   animation: pulse 2s infinite;
 }
 
-.desktop-nav a.active .nav-icon {
+.desktop-nav a.active .nav-icon,
+.desktop-nav li a.active .nav-icon {
+  /* افزایش وزن انتخابگر تا بر رنگ‌های nth-child هر آیکون غلبه کند */
   color: white;
 }
 

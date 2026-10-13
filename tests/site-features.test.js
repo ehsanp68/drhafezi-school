@@ -1,0 +1,159 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { execFileSync } = require('node:child_process');
+const os = require('node:os');
+
+const root = path.join(__dirname, '..');
+const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
+
+function loadApi(rel) {
+  const src = read(rel)
+    .replace(/\bexport async function\b/g, 'async function')
+    .replace(/\bexport function\b/g, 'function');
+  const ctx = { Response, URL, Date, atob, btoa, escape, unescape, encodeURIComponent, decodeURIComponent, JSON, Promise, fetch: null };
+  vm.runInNewContext(src + '\nthis.h = { onRequestGet: typeof onRequestGet !== "undefined" ? onRequestGet : undefined, onRequestPut: typeof onRequestPut !== "undefined" ? onRequestPut : undefined, onRequestPost: typeof onRequestPost !== "undefined" ? onRequestPost : undefined };', ctx);
+  return ctx;
+}
+const b64 = s => Buffer.from(s, 'utf8').toString('base64');
+
+test('stats API counts news and gallery files without _index and reads about stats', async () => {
+  const ctx = loadApi('functions/api/stats.js');
+  const calls = [];
+  ctx.fetch = async (url) => {
+    calls.push(url);
+    if (url.includes('/contents/content/news')) return new Response(JSON.stringify([
+      { name: '_index.md', type: 'file' }, { name: 'a.md', type: 'file' }, { name: 'b.md', type: 'file' }, { name: 'img', type: 'dir' }
+    ]), { status: 200 });
+    if (url.includes('/contents/content/gallery')) return new Response(JSON.stringify([{ name: 'g.md', type: 'file' }]), { status: 200 });
+    if (url.includes('/contents/data/about.json')) return new Response(JSON.stringify({ content: b64(JSON.stringify({ stats: { students: { number: '812' }, teachers: { number: 47 }, classes: {} } })) }), { status: 200 });
+    return new Response('{}', { status: 404 });
+  };
+  const env = { GH_TOKEN: 't', PANEL_PASSWORD: 'pw' };
+  const req = (auth) => ({ headers: { get: k => (k === 'Authorization' ? auth : null) } });
+  const denied = await ctx.h.onRequestGet({ request: req(null), env });
+  assert.equal(denied.status, 401);
+  assert.equal(calls.length, 0, 'unauthorized requests must not reach GitHub');
+
+  const ok = await ctx.h.onRequestGet({ request: { ...req('Bearer pw'), url: 'https://x.example/api/stats' }, env });
+  assert.equal(ok.status, 200);
+  const data = await ok.json();
+  assert.equal(data.news, 2);
+  assert.equal(data.gallery, 1);
+  assert.equal(data.students, 812);
+  assert.equal(data.teachers, 47);
+  assert.equal(data.classes, 0);
+  assert.ok(data.updatedAt);
+});
+
+test('gallery PUT updates the same file with a SHA and escapes YAML values', async () => {
+  const ctx = loadApi('functions/api/gallery.js');
+  const writes = [];
+  ctx.fetch = async (url, opts = {}) => {
+    if (opts.method === 'PUT') {
+      writes.push({ url, body: JSON.parse(opts.body) });
+      return new Response(JSON.stringify({ content: { path: 'x' } }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ sha: 'old-sha' }), { status: 200 });
+  };
+  const env = { GH_TOKEN: 't', PANEL_PASSWORD: 'pw' };
+  const request = (auth, body, url = 'https://x.example/api/gallery?file=1700.md') => ({
+    url,
+    headers: { get: k => (k === 'Authorization' ? auth : null) },
+    json: async () => body
+  });
+  const denied = await ctx.h.onRequestPut({ request: request(null, {}), env });
+  assert.equal(denied.status, 401);
+  assert.equal(writes.length, 0);
+
+  const badName = await ctx.h.onRequestPut({ request: request('Bearer pw', { title: 'a', image: 'b' }, 'https://x.example/api/gallery?file=../x.md'), env });
+  assert.equal(badName.status, 400);
+
+  const res = await ctx.h.onRequestPut({ request: request('Bearer pw', { title: 'عنوان "ویژه" \\ تست', description: '', image: 'https://e.x/a.jpg', category: 'رویدادها' }), env });
+  assert.equal(res.status, 200);
+  assert.equal(writes.length, 1);
+  assert.match(writes[0].url, /content\/gallery\/1700\.md$/);
+  assert.equal(writes[0].body.sha, 'old-sha');
+  const markdown = Buffer.from(writes[0].body.content, 'base64').toString('utf8');
+  assert.match(markdown, /^title: "عنوان \\"ویژه\\" \\\\ تست"$/m);
+  assert.match(markdown, /^category: "رویدادها"$/m);
+});
+
+test('list reader reverses YAML escaping so edits round-trip without growing backslashes', () => {
+  const src = read('functions/api/list.js');
+  const quoted = '"عنوان \\"ویژه\\" \\\\ تست"';
+  const line = `title: ${quoted}`;
+  const m = line.match(/^([^:]+):\s*(.*)$/);
+  const q = m[2].trim().match(/^"(.*)"$/);
+  assert.equal(q[1].replace(/\\(["\\])/g, '$1'), 'عنوان "ویژه" \\ تست');
+  assert.match(src, /replace\(\/\\\\\(\["\\\\\]\)\/g, '\$1'\)/);
+});
+
+test('panel gallery UI: edit button, edit mode form and PUT wiring are present', () => {
+  const html = read('static/panel/index.html');
+  assert.match(html, /editGallery\('\$\{escapeHtml\(item\.file\)\}'\)/);
+  assert.match(html, /id="galleryCancelEditBtn"/);
+  assert.match(html, /apiCall\(endpoint, method, data\)/);
+  assert.match(html, /'\/gallery\?file=' \+ encodeURIComponent\(editingFile\)/);
+});
+
+test('panel home has the site button and live stats cards wired to /api/stats', () => {
+  const html = read('static/panel/index.html');
+  const js = read('static/panel/live-stats.js');
+  assert.match(html, /href="\/" target="_blank" rel="noopener noreferrer">🌐 مشاهده سایت مدرسه ↗/);
+  for (const id of ['liveStatNews', 'liveStatGallery', 'liveStatStudents', 'liveStatTeachers', 'liveStatClasses']) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /<script src="\/panel\/live-stats\.js" defer><\/script>/);
+  assert.match(js, /fetch\('\/api\/stats'/);
+  assert.match(js, /'Authorization': 'Bearer ' \+ currentToken\(\)/);
+});
+
+test('contact section uses the requested title and label', () => {
+  const html = read('static/panel/index.html');
+  assert.match(html, /☎️ ویرایش اطلاعات تماس و ساعات کاری مدرسه/);
+  assert.match(html, /<h3>ویرایش اطلاعات تماس و ساعات کاری<\/h3>/);
+});
+
+test('header marks the current section active on desktop and mobile (template)', () => {
+  const header = read('layouts/partials/header.html');
+  assert.equal((header.match(/\$isHome/g) || []).length, 3);
+  assert.doesNotMatch(header, /<a href="\/" class="active">/);
+  for (const sec of ['about', 'news', 'gallery', 'contact']) {
+    assert.equal((header.match(new RegExp('eq \\$section "' + sec + '"', 'g')) || []).length, 2, sec);
+  }
+});
+
+test('footer lists the three newest news items from the site data (template)', () => {
+  const footer = read('layouts/partials/footer.html');
+  assert.doesNotMatch(footer, /\/news\/[123]\//);
+  assert.match(footer, /range first 3 \(where site\.RegularPages "Section" "news"\)\.ByDate\.Reverse/);
+  assert.match(footer, /\.RelPermalink/);
+});
+
+const hasHugo = (() => {
+  try { execFileSync('hugo', ['version'], { stdio: 'ignore' }); return true; } catch (e) { return false; }
+})();
+
+test('built site: active nav, footer news links and contact data (requires hugo)', { skip: !hasHugo && 'hugo not installed' }, () => {
+  const dest = fs.mkdtempSync(path.join(os.tmpdir(), 'site-test-'));
+  execFileSync('hugo', ['--source', root, '--destination', dest, '--quiet'], { stdio: 'ignore' });
+  const page = rel => fs.readFileSync(path.join(dest, rel), 'utf8');
+  const active = html => [...html.matchAll(/<a href="([^"]+)"[^>]*class="active"/g)].map(m => m[1]);
+
+  assert.deepEqual([...new Set(active(page('index.html')))], ['/']);
+  assert.deepEqual([...new Set(active(page('news/index.html')))], ['/news/']);
+  assert.deepEqual([...new Set(active(page('about/index.html')))], ['/about/']);
+  assert.deepEqual([...new Set(active(page('contact/index.html')))], ['/contact/']);
+
+  const home = page('index.html');
+  const footerNews = home.slice(home.indexOf('آخرین اخبار')).split('</ul>')[0];
+  const links = [...footerNews.matchAll(/<a href="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(links.length, 3);
+  for (const link of links) assert.ok(fs.existsSync(path.join(dest, link, 'index.html')), link + ' must exist');
+
+  assert.match(page('contact/index.html'), /02166873363/);
+  assert.match(home, /02166873363/);
+});
