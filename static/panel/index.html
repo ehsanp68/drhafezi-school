@@ -111,6 +111,11 @@
           <h3>مدیریت اخبار</h3>
         </div>
 
+        <div class="menu-item" onclick="showSection('homeConfig')">
+          <div class="icon">📢</div>
+          <h3>بنر و اخبار فوری</h3>
+        </div>
+
         <div class="menu-item" onclick="showSection('about')">
           <div class="icon">📝</div>
           <h3>ویرایش درباره ما</h3>
@@ -173,7 +178,7 @@
 
         <div id="newsAlert" class="alert"></div>
 
-        <h3 style="margin: 20px 0 10px; color: #667eea;">➕ افزودن خبر جدید</h3>
+        <h3 id="newsFormTitle" style="margin: 20px 0 10px; color: #667eea;">➕ افزودن خبر جدید</h3>
         <div class="form-group"><label>عنوان خبر: *</label><input type="text" id="newsTitle" placeholder="مثلاً: برگزاری جشن یلدا"></div>
         <div class="form-group shamsi-date-field" id="newsDatePicker">
           <label for="newsDateShamsi">تاریخ شمسی: *</label>
@@ -206,10 +211,28 @@
             <option value="اردوها">اردوها</option>
           </select>
         </div>
-        <div class="form-group"><label>لینک تصویر (URL):</label><input type="text" id="newsImage" placeholder="https://example.com/image.jpg"></div>
+        <div class="form-group">
+          <label>تصویر خبر (آپلود از گوشی/کامپیوتر یا لینک مستقیم):</label>
+          <div class="img-upload-bar">
+            <input type="text" id="newsImage" placeholder="https://example.com/image.jpg یا آپلود از دکمه روبرو" oninput="updateImagePreview('news')">
+            <input type="file" id="newsImageFile" accept="image/*" hidden onchange="handleImageFileSelect('news', this)">
+            <button type="button" class="btn-upload-img" id="newsUploadBtn" onclick="document.getElementById('newsImageFile').click()">📤 آپلود از گوشی / سیستم</button>
+          </div>
+          <small id="newsUploadStatus" class="upload-status-hint" hidden></small>
+          <div id="newsImagePreviewBox" class="img-preview-box" hidden>
+            <img id="newsImagePreview" src="" alt="پیش‌نمایش تصویر خبر">
+            <div class="img-preview-meta">
+              <span>پیش‌نمایش تصویر خبر</span>
+              <button type="button" class="img-preview-clear" onclick="clearSelectedImage('news')">✕ حذف تصویر</button>
+            </div>
+          </div>
+        </div>
         <div class="form-group"><label>خلاصه خبر (۲-۳ خط):</label><textarea id="newsSummary" style="min-height: 80px;"></textarea></div>
         <div class="form-group"><label>متن کامل خبر: *</label><textarea id="newsContent"></textarea></div>
-        <button class="btn btn-success" id="newsAddBtn" onclick="addNews()">✅ انتشار خبر</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-success" id="newsAddBtn" onclick="addNews()">✅ انتشار خبر</button>
+          <button type="button" class="btn btn-gray" id="cancelEditBtn" onclick="cancelEditNews()" style="display:none;border-radius:12px;">❌ انصراف از ویرایش</button>
+        </div>
 
         <h3 style="margin: 30px 0 10px; color: #667eea;">📋 لیست اخبار موجود</h3>
         <div id="newsList" class="news-list"><div class="loading">در حال بارگذاری...</div></div>
@@ -229,7 +252,22 @@
         <h3 style="margin: 20px 0 10px; color: #667eea;">➕ افزودن تصویر جدید</h3>
         <div class="form-group"><label>عنوان تصویر: *</label><input type="text" id="galleryTitle"></div>
         <div class="form-group"><label>توضیح کوتاه:</label><input type="text" id="galleryDesc"></div>
-        <div class="form-group"><label>لینک تصویر (URL): *</label><input type="text" id="galleryImage" placeholder="https://example.com/image.jpg"></div>
+        <div class="form-group">
+          <label>تصویر گالری (آپلود از گوشی/کامپیوتر یا لینک مستقیم): *</label>
+          <div class="img-upload-bar">
+            <input type="text" id="galleryImage" placeholder="https://example.com/image.jpg یا آپلود از دکمه روبرو" oninput="updateImagePreview('gallery')">
+            <input type="file" id="galleryImageFile" accept="image/*" hidden onchange="handleImageFileSelect('gallery', this)">
+            <button type="button" class="btn-upload-img" id="galleryUploadBtn" onclick="document.getElementById('galleryImageFile').click()">📤 آپلود از گوشی / سیستم</button>
+          </div>
+          <small id="galleryUploadStatus" class="upload-status-hint" hidden></small>
+          <div id="galleryImagePreviewBox" class="img-preview-box" hidden>
+            <img id="galleryImagePreview" src="" alt="پیش‌نمایش تصویر گالری">
+            <div class="img-preview-meta">
+              <span>پیش‌نمایش تصویر گالری</span>
+              <button type="button" class="img-preview-clear" onclick="clearSelectedImage('gallery')">✕ حذف تصویر</button>
+            </div>
+          </div>
+        </div>
         <div class="form-group">
           <label>دسته‌بندی: *</label>
           <select id="galleryCategory">
@@ -414,35 +452,60 @@
       return await resp.json();
     }
 
+    window.EDITING_FILENAME = null;
+    window.newsItemsCache = [];
+
     async function editNews(filename) {
       try {
-        const res = await fetch('/api/list?type=news', {
-          headers: { 'Authorization': 'Bearer hafezi1405@#@', 'Content-Type': 'application/json' }
-        });
-        const data = await res.json();
-        const item = (data.items || []).find(i => i.file === filename);
-        if (!item) { alert('❌ خبر پیدا نشد'); return; }
+        let item = (window.newsItemsCache || []).find(i => i.file === filename);
+        if (!item) {
+          const data = await apiCall('/list?type=news');
+          window.newsItemsCache = data.items || [];
+          item = window.newsItemsCache.find(i => i.file === filename);
+        }
+        if (!item) {
+          showAlert('newsAlert', '❌ خبر مورد نظر پیدا نشد', 'error');
+          return;
+        }
         document.getElementById('newsTitle').value = item.title || '';
-        window.PanelShamsiDate.setFromStored(item.date || '');
-        document.getElementById('newsCategory').value = item.category || '';
+        if (window.PanelShamsiDate) {
+          window.PanelShamsiDate.setFromStored(item.date || '');
+        }
+        const catEl = document.getElementById('newsCategory');
+        if (catEl && item.category) catEl.value = item.category;
         document.getElementById('newsImage').value = item.image || '';
+        if (window.updateImagePreview) window.updateImagePreview('news');
         document.getElementById('newsSummary').value = item.summary || '';
-        document.getElementById('newsContent').value = item.body || '';
+        document.getElementById('newsContent').value = (item.body || '').trim();
         window.EDITING_FILENAME = filename;
-        const submitBtn = document.querySelector('#newsSection .btn-success');
+        const formTitle = document.getElementById('newsFormTitle');
+        if (formTitle) formTitle.textContent = '✏️ ویرایش خبر: ' + (item.title || filename);
+        const submitBtn = document.getElementById('newsAddBtn');
         if (submitBtn) submitBtn.textContent = '💾 ذخیره ویرایش';
         const cancelBtn = document.getElementById('cancelEditBtn');
         if (cancelBtn) cancelBtn.style.display = 'inline-block';
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      } catch (e) { alert('❌ خطا: ' + e.message); }
+      } catch (e) {
+        showAlert('newsAlert', '❌ خطا در بارگذاری اطلاعات خبر: ' + e.message, 'error');
+      }
     }
 
     function cancelEditNews() {
-      EDITING_FILENAME = null;
-      ['newsTitle','newsImage','newsSummary','newsContent'].forEach(id => document.getElementById(id).value = '');
-      window.PanelShamsiDate.clear();
-      const submitBtn = document.querySelector('#newsSection .btn-success');
-      if (submitBtn) submitBtn.textContent = '✅ انتشار';
+      window.EDITING_FILENAME = null;
+      ['newsTitle','newsImage','newsSummary','newsContent'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      if (window.clearSelectedImage) window.clearSelectedImage('news');
+      const catEl = document.getElementById('newsCategory');
+      if (catEl) catEl.value = 'آموزشی';
+      if (window.PanelShamsiDate) {
+        window.PanelShamsiDate.clear();
+      }
+      const formTitle = document.getElementById('newsFormTitle');
+      if (formTitle) formTitle.textContent = '➕ افزودن خبر جدید';
+      const submitBtn = document.getElementById('newsAddBtn');
+      if (submitBtn) submitBtn.textContent = '✅ انتشار خبر';
       const cancelBtn = document.getElementById('cancelEditBtn');
       if (cancelBtn) cancelBtn.style.display = 'none';
     }
@@ -466,19 +529,26 @@
         return;
       }
       
+      const editingFile = window.EDITING_FILENAME;
       const btn = document.getElementById('newsAddBtn');
       btn.disabled = true;
-      btn.textContent = 'در حال انتشار...';
+      btn.textContent = editingFile ? 'در حال ذخیره ویرایش...' : 'در حال انتشار...';
       
       try {
-        const result = await apiCall('/news', 'POST', data);
-        if (result.content || result.message) {
-          showAlert('newsAlert', '✅ خبر با موفقیت منتشر شد! سایت در عرض ۱-۲ دقیقه به‌روزرسانی می‌شود.', 'success');
-          document.getElementById('newsTitle').value = '';
-          window.PanelShamsiDate.clear();
-          document.getElementById('newsImage').value = '';
-          document.getElementById('newsSummary').value = '';
-          document.getElementById('newsContent').value = '';
+        const endpoint = editingFile
+          ? '/news?file=' + encodeURIComponent(editingFile)
+          : '/news';
+        const method = editingFile ? 'PUT' : 'POST';
+        const result = await apiCall(endpoint, method, data);
+        if ((result.content || result.commit || result.message) && !result.error) {
+          showAlert(
+            'newsAlert',
+            editingFile
+              ? '✅ خبر با موفقیت ویرایش شد! سایت در عرض ۱-۲ دقیقه به‌روزرسانی می‌شود.'
+              : '✅ خبر با موفقیت منتشر شد! سایت در عرض ۱-۲ دقیقه به‌روزرسانی می‌شود.',
+            'success'
+          );
+          cancelEditNews();
           setTimeout(loadNewsList, 1000);
         } else {
           showAlert('newsAlert', '❌ خطا: ' + (result.error || result.message || 'نامشخص'), 'error');
@@ -487,7 +557,7 @@
         showAlert('newsAlert', '❌ خطا در ارتباط: ' + e.message, 'error');
       } finally {
         btn.disabled = false;
-        btn.textContent = '✅ انتشار خبر';
+        btn.textContent = window.EDITING_FILENAME ? '💾 ذخیره ویرایش' : '✅ انتشار خبر';
       }
     }
 
@@ -498,6 +568,7 @@
       try {
         const result = await apiCall('/list?type=news');
         const items = result.items || [];
+        window.newsItemsCache = items;
         
         if (items.length === 0) {
           listEl.innerHTML = '<p style="text-align:center;color:#999;padding:20px;">هنوز خبری ثبت نشده است</p>';
@@ -529,6 +600,7 @@
       try {
         const result = await apiCall('/news?file=' + encodeURIComponent(filename), 'DELETE');
         if (result.commit || result.message) {
+          if (window.EDITING_FILENAME === filename) cancelEditNews();
           showAlert('newsAlert', '✅ خبر حذف شد! سایت در عرض ۱-۲ دقیقه به‌روزرسانی می‌شود.', 'success');
           setTimeout(loadNewsList, 1000);
         } else {
@@ -563,6 +635,7 @@
           document.getElementById('galleryTitle').value = '';
           document.getElementById('galleryDesc').value = '';
           document.getElementById('galleryImage').value = '';
+          if (window.clearSelectedImage) window.clearSelectedImage('gallery');
           setTimeout(loadGalleryList, 1000);
         } else {
           showAlert('galleryAlert', '❌ خطا: ' + (result.error || 'نامشخص'), 'error');
@@ -859,6 +932,12 @@
   .aev2-field textarea { min-height:84px; resize:vertical; }
   .aev2-item { border:1px dashed #c7d8f7; border-radius:12px; padding:12px; background:#f8fbff; }
   .aev2-item .tag { font-size:12px; color:#1e40af; background:#dbeafe; display:inline-block; padding:2px 10px; border-radius:10px; margin-bottom:10px; }
+  .aev2-item-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  .aev2-item-head .tag { margin-bottom:0; }
+  .aev2-del-btn { border:1px solid #fecaca; background:#fef2f2; color:#dc2626; border-radius:8px; padding:4px 10px; font-size:12px; font-family:inherit; cursor:pointer; transition:.2s; }
+  .aev2-del-btn:hover { background:#fee2e2; border-color:#f87171; }
+  .aev2-add-btn { width:100%; border:2px dashed #93c5fd; background:linear-gradient(180deg,#eff6ff,#dbeafe); color:#1e40af; border-radius:12px; padding:11px 16px; font-size:14px; font-weight:bold; font-family:inherit; cursor:pointer; transition:.25s; display:inline-flex; align-items:center; justify-content:center; gap:6px; margin-top:4px; }
+  .aev2-add-btn:hover { background:#dbeafe; border-color:#3b82f6; transform:translateY(-2px); box-shadow:0 6px 16px rgba(59,130,246,.18); }
   .aev2-toast { position:fixed; bottom:26px; right:50%; transform:translateX(50%) translateY(90px); background:#1e40af; color:#fff; padding:12px 26px; border-radius:14px; box-shadow:0 12px 34px rgba(30,64,175,.45); opacity:0; transition:.4s; z-index:9999; font-size:14px; }
   .aev2-toast.show { opacity:1; transform:translateX(50%) translateY(0); }
   .aev2-toast.err { background:#dc2626; }
@@ -880,23 +959,127 @@
       { k:'teachers', t:'👨‍🏫 معلمان' }
     ];
 
-    function field(id, label, value, type) {
-      var v = (value === undefined || value === null) ? '' : value;
-      if (type === 'textarea') return '<div class="aev2-field"><label>' + label + '</label><textarea id="' + id + '">' + v + '</textarea></div>';
-      if (type === 'checkbox') return '<div class="aev2-field"><label><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + ' style="width:auto;margin-left:6px;">' + label + '</label></div>';
-      return '<div class="aev2-field"><label>' + label + '</label><input id="' + id + '" value="' + String(v).replace(/"/g,'&quot;') + '"></div>';
+    var currentAboutData = null;
+
+    function normalizeAboutData(d) {
+      d = d || {};
+      return {
+        intro: Object.assign({ title: '', lead: '', description: '', experienceBadge: '', experienceText: '' }, d.intro || {}),
+        stats: Object.assign({}, d.stats || {}),
+        grades: Array.isArray(d.grades) ? d.grades.slice() : [],
+        values: Array.isArray(d.values) ? d.values.slice() : [],
+        team: Array.isArray(d.team) ? d.team.slice() : [],
+        timeline: Array.isArray(d.timeline) ? d.timeline.slice() : [],
+        message: Object.assign({ title: '', text: '', author: '', authorNote: '' }, d.message || {})
+      };
     }
 
-    function renderEditor(d) {
+    function field(id, label, value, type) {
+      var v = (value === undefined || value === null) ? '' : value;
+      var esc = String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      if (type === 'textarea') return '<div class="aev2-field"><label>' + label + '</label><textarea id="' + id + '">' + esc + '</textarea></div>';
+      if (type === 'checkbox') return '<div class="aev2-field"><label><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + ' style="width:auto;margin-left:6px;">' + label + '</label></div>';
+      return '<div class="aev2-field"><label>' + label + '</label><input id="' + id + '" value="' + esc.replace(/"/g,'&quot;') + '"></div>';
+    }
+
+    function val(id) { var el = document.getElementById(id); return el ? el.value : ''; }
+    function chk(id) { var el = document.getElementById(id); return el ? el.checked : false; }
+
+    function getOpenSections() {
+      var openMap = {};
+      var body = document.getElementById('aev2Body');
+      if (!body || !body.querySelectorAll) return openMap;
+      body.querySelectorAll('details.aev2-card[data-section]').forEach(function (det) {
+        if (det.open || det.hasAttribute('open')) {
+          openMap[det.getAttribute('data-section')] = true;
+        }
+      });
+      return openMap;
+    }
+
+    function syncFromDom() {
+      if (!currentAboutData) return null;
+      if (!document.getElementById('ae_intro_title')) return currentAboutData;
+      var d = {
+        intro: {
+          title: val('ae_intro_title'),
+          lead: val('ae_intro_lead'),
+          description: val('ae_intro_desc'),
+          experienceBadge: val('ae_intro_badge'),
+          experienceText: val('ae_intro_badgetext')
+        },
+        stats: {},
+        grades: [],
+        values: [],
+        team: [],
+        timeline: [],
+        message: {
+          title: val('ae_msg_title'),
+          text: val('ae_msg_text'),
+          author: val('ae_msg_author'),
+          authorNote: val('ae_msg_note')
+        }
+      };
+      STAT_KEYS.forEach(function (sk) {
+        d.stats[sk.k] = {
+          icon: val('ae_stat_' + sk.k + '_icon'),
+          number: parseInt(val('ae_stat_' + sk.k + '_number'), 10) || 0,
+          label: val('ae_stat_' + sk.k + '_label')
+        };
+      });
+      var gradesLen = (currentAboutData.grades || []).length;
+      for (var i = 0; i < gradesLen; i++) {
+        d.grades.push({
+          number: val('ae_grade_' + i + '_number'),
+          title: val('ae_grade_' + i + '_title'),
+          description: val('ae_grade_' + i + '_desc'),
+          icon: val('ae_grade_' + i + '_icon')
+        });
+      }
+      var valuesLen = (currentAboutData.values || []).length;
+      for (var vIdx = 0; vIdx < valuesLen; vIdx++) {
+        d.values.push({
+          icon: val('ae_value_' + vIdx + '_icon'),
+          title: val('ae_value_' + vIdx + '_title'),
+          description: val('ae_value_' + vIdx + '_desc')
+        });
+      }
+      var teamLen = (currentAboutData.team || []).length;
+      for (var tIdx = 0; tIdx < teamLen; tIdx++) {
+        d.team.push({
+          avatar: val('ae_team_' + tIdx + '_avatar'),
+          name: val('ae_team_' + tIdx + '_name'),
+          role: val('ae_team_' + tIdx + '_role'),
+          description: val('ae_team_' + tIdx + '_desc')
+        });
+      }
+      var tlLen = (currentAboutData.timeline || []).length;
+      for (var j = 0; j < tlLen; j++) {
+        d.timeline.push({
+          year: val('ae_tl_' + j + '_year'),
+          title: val('ae_tl_' + j + '_title'),
+          description: val('ae_tl_' + j + '_desc'),
+          current: chk('ae_tl_' + j + '_current')
+        });
+      }
+      currentAboutData = d;
+      return d;
+    }
+
+    function renderEditor(d, openSections) {
+      currentAboutData = normalizeAboutData(d);
+      d = currentAboutData;
+      var open = openSections || { intro: true };
+      var attrOpen = function (sec) { return open[sec] ? ' open' : ''; };
       var h = '';
       /* معرفی */
-      h += '<details class="aev2-card wide" open><summary>🏫 معرفی مدرسه<span class="chev">▼</span></summary><div class="aev2-body">'
+      h += '<details class="aev2-card wide" data-section="intro"' + attrOpen('intro') + '><summary>🏫 معرفی مدرسه<span class="chev">▼</span></summary><div class="aev2-body">'
         +  '<div class="aev2-row">' + field('ae_intro_title','نام مدرسه', d.intro.title) + field('ae_intro_badge','عدد نشان (مثلاً 15+)', d.intro.experienceBadge) + field('ae_intro_badgetext','متن نشان', d.intro.experienceText) + '</div>'
         +  field('ae_intro_lead','جملهリード (lead)', d.intro.lead, 'textarea')
         +  field('ae_intro_desc','توضیح کامل', d.intro.description, 'textarea')
         +  '</div></details>';
       /* آمار */
-      h += '<details class="aev2-card wide"><summary>📊 آمار و دستاوردها<span class="chev">▼</span></summary><div class="aev2-body">';
+      h += '<details class="aev2-card wide" data-section="stats"' + attrOpen('stats') + '><summary>📊 آمار و دستاوردها<span class="chev">▼</span></summary><div class="aev2-body">';
       STAT_KEYS.forEach(function (sk) {
         var st = (d.stats || {})[sk.k] || {};
         h += '<div class="aev2-item"><span class="tag">' + sk.t + '</span><div class="aev2-row">'
@@ -907,7 +1090,7 @@
       });
       h += '</div></details>';
       /* پایه‌ها */
-      h += '<details class="aev2-card"><summary>🎒 پایه‌های تحصیلی<span class="chev">▼</span></summary><div class="aev2-body">';
+      h += '<details class="aev2-card" data-section="grades"' + attrOpen('grades') + '><summary>🎒 پایه‌های تحصیلی<span class="chev">▼</span></summary><div class="aev2-body">';
       (d.grades || []).forEach(function (g, i) {
         h += '<div class="aev2-item"><span class="tag">پایه ' + faNum(i+1) + '</span><div class="aev2-row">'
           +  field('ae_grade_' + i + '_number','شماره', g.number) + field('ae_grade_' + i + '_icon','آیکون', g.icon) + '</div>'
@@ -917,26 +1100,34 @@
       });
       h += '</div></details>';
       /* ارزش‌ها */
-      h += '<details class="aev2-card"><summary>🌟 ارزش‌ها<span class="chev">▼</span></summary><div class="aev2-body">';
+      h += '<details class="aev2-card" data-section="values"' + attrOpen('values') + '><summary>🌟 ارزش‌ها<span class="chev">▼</span></summary><div class="aev2-body">';
       (d.values || []).forEach(function (v, i) {
-        h += '<div class="aev2-item"><span class="tag">ارزش ' + faNum(i+1) + '</span><div class="aev2-row">'
+        h += '<div class="aev2-item" data-value-index="' + i + '">'
+          +  '<div class="aev2-item-head"><span class="tag">ارزش ' + faNum(i+1) + '</span>'
+          +  '<button type="button" class="aev2-del-btn" onclick="removeAboutValueV2(' + i + ')">🗑️ حذف</button></div>'
+          +  '<div class="aev2-row">'
           +  field('ae_value_' + i + '_icon','آیکون', v.icon) + field('ae_value_' + i + '_title','عنوان', v.title) + '</div>'
           +  field('ae_value_' + i + '_desc','توضیح', v.description, 'textarea')
           +  '</div>';
       });
+      h += '<button type="button" class="aev2-add-btn" id="addAboutValueBtn" onclick="addAboutValueV2()">➕ افزودن ارزش جدید</button>';
       h += '</div></details>';
       /* تیم */
-      h += '<details class="aev2-card"><summary>👨‍🏫 تیم ما<span class="chev">▼</span></summary><div class="aev2-body">';
+      h += '<details class="aev2-card" data-section="team"' + attrOpen('team') + '><summary>👨‍🏫 تیم ما<span class="chev">▼</span></summary><div class="aev2-body">';
       (d.team || []).forEach(function (t, i) {
-        h += '<div class="aev2-item"><span class="tag">عضو ' + faNum(i+1) + '</span><div class="aev2-row">'
+        h += '<div class="aev2-item" data-team-index="' + i + '">'
+          +  '<div class="aev2-item-head"><span class="tag">عضو ' + faNum(i+1) + '</span>'
+          +  '<button type="button" class="aev2-del-btn" onclick="removeAboutTeamV2(' + i + ')">🗑️ حذف</button></div>'
+          +  '<div class="aev2-row">'
           +  field('ae_team_' + i + '_avatar','آیکون', t.avatar) + field('ae_team_' + i + '_name','نام', t.name) + '</div>'
           +  field('ae_team_' + i + '_role','نقش', t.role)
           +  field('ae_team_' + i + '_desc','توضیح', t.description)
           +  '</div>';
       });
+      h += '<button type="button" class="aev2-add-btn" id="addAboutTeamBtn" onclick="addAboutTeamV2()">➕ افزودن عضو جدید</button>';
       h += '</div></details>';
       /* تاریخچه */
-      h += '<details class="aev2-card"><summary>📜 تاریخچه<span class="chev">▼</span></summary><div class="aev2-body">';
+      h += '<details class="aev2-card" data-section="timeline"' + attrOpen('timeline') + '><summary>📜 تاریخچه<span class="chev">▼</span></summary><div class="aev2-body">';
       (d.timeline || []).forEach(function (t, i) {
         h += '<div class="aev2-item"><span class="tag">رویداد ' + faNum(i+1) + '</span><div class="aev2-row">'
           +  field('ae_tl_' + i + '_year','سال', t.year) + field('ae_tl_' + i + '_title','عنوان', t.title)
@@ -946,7 +1137,7 @@
       });
       h += '</div></details>';
       /* پیام مدیر */
-      h += '<details class="aev2-card wide"><summary>💬 پیام مدیر مدرسه<span class="chev">▼</span></summary><div class="aev2-body">'
+      h += '<details class="aev2-card wide" data-section="message"' + attrOpen('message') + '><summary>💬 پیام مدیر مدرسه<span class="chev">▼</span></summary><div class="aev2-body">'
         +  field('ae_msg_title','عنوان', d.message.title)
         +  field('ae_msg_text','متن پیام', d.message.text, 'textarea')
         +  '<div class="aev2-row">' + field('ae_msg_author','نام نویسنده', d.message.author) + field('ae_msg_note','توضیح نویسنده', d.message.authorNote) + '</div>'
@@ -954,43 +1145,61 @@
       document.getElementById('aev2Body').innerHTML = h;
     }
 
-    function val(id) { var el = document.getElementById(id); return el ? el.value : ''; }
-    function chk(id) { var el = document.getElementById(id); return el ? el.checked : false; }
+    window.addAboutValueV2 = function () {
+      syncFromDom();
+      if (!currentAboutData) currentAboutData = normalizeAboutData({});
+      var open = getOpenSections();
+      open.values = true;
+      currentAboutData.values.push({ icon: '🌟', title: '', description: '' });
+      renderEditor(currentAboutData, open);
+      var newIdx = currentAboutData.values.length - 1;
+      var focusEl = document.getElementById('ae_value_' + newIdx + '_title');
+      if (focusEl && focusEl.focus) focusEl.focus();
+    };
+
+    window.removeAboutValueV2 = function (index) {
+      syncFromDom();
+      if (!currentAboutData || !Array.isArray(currentAboutData.values)) return;
+      var open = getOpenSections();
+      open.values = true;
+      currentAboutData.values.splice(index, 1);
+      renderEditor(currentAboutData, open);
+    };
+
+    window.addAboutTeamV2 = function () {
+      syncFromDom();
+      if (!currentAboutData) currentAboutData = normalizeAboutData({});
+      var open = getOpenSections();
+      open.team = true;
+      currentAboutData.team.push({ avatar: '👨‍🏫', name: '', role: '', description: '' });
+      renderEditor(currentAboutData, open);
+      var newIdx = currentAboutData.team.length - 1;
+      var focusEl = document.getElementById('ae_team_' + newIdx + '_name');
+      if (focusEl && focusEl.focus) focusEl.focus();
+    };
+
+    window.removeAboutTeamV2 = function (index) {
+      syncFromDom();
+      if (!currentAboutData || !Array.isArray(currentAboutData.team)) return;
+      var open = getOpenSections();
+      open.team = true;
+      currentAboutData.team.splice(index, 1);
+      renderEditor(currentAboutData, open);
+    };
 
     window.loadAboutV2 = function () {
       document.getElementById('aev2Body').innerHTML = '<div class="aev2-loading">⏳ در حال بارگذاری داده‌ها…</div>';
       fetch('/api/about', { cache: 'no-store' })
         .then(function (r) { return r.json(); })
-        .then(renderEditor)
+        .then(function (data) { renderEditor(data, { intro: true }); })
         .catch(function (e) {
           document.getElementById('aev2Body').innerHTML = '<div class="aev2-loading">❌ خطا در بارگذاری: ' + e.message + '</div>';
         });
     };
 
     window.saveAboutV2 = function () {
-      var d = {
-        intro: {
-          title: val('ae_intro_title'), lead: val('ae_intro_lead'), description: val('ae_intro_desc'),
-          experienceBadge: val('ae_intro_badge'), experienceText: val('ae_intro_badgetext')
-        },
-        stats: {}, grades: [], values: [], team: [], timeline: [],
-        message: { title: val('ae_msg_title'), text: val('ae_msg_text'), author: val('ae_msg_author'), authorNote: val('ae_msg_note') }
-      };
-      STAT_KEYS.forEach(function (sk) {
-        d.stats[sk.k] = {
-          icon: val('ae_stat_' + sk.k + '_icon'),
-          number: parseInt(val('ae_stat_' + sk.k + '_number'), 10) || 0,
-          label: val('ae_stat_' + sk.k + '_label')
-        };
-      });
-      for (var i = 0; i < 6; i++) {
-        d.grades.push({ number: val('ae_grade_' + i + '_number'), title: val('ae_grade_' + i + '_title'), description: val('ae_grade_' + i + '_desc'), icon: val('ae_grade_' + i + '_icon') });
-        d.values.push({ icon: val('ae_value_' + i + '_icon'), title: val('ae_value_' + i + '_title'), description: val('ae_value_' + i + '_desc') });
-      }
-      for (var j = 0; j < 4; j++) {
-        d.team.push({ avatar: val('ae_team_' + j + '_avatar'), name: val('ae_team_' + j + '_name'), role: val('ae_team_' + j + '_role'), description: val('ae_team_' + j + '_desc') });
-        d.timeline.push({ year: val('ae_tl_' + j + '_year'), title: val('ae_tl_' + j + '_title'), description: val('ae_tl_' + j + '_desc'), current: chk('ae_tl_' + j + '_current') });
-      }
+      var d = syncFromDom();
+      if (!d) return;
       var btn = document.querySelector('.aev2-btn.save');
       btn.disabled = true; btn.textContent = '⏳ در حال ذخیره…';
       fetch('/api/about', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
@@ -1114,6 +1323,418 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
+  })();
+  </script>
+
+  <style>
+  /* ── استایل آپلود مستقیم تصویر + پیش‌نمایش و بخش بنر و اخبار فوری ── */
+  .img-upload-bar { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+  .img-upload-bar input[type="text"] { flex: 1 1 240px; min-width: 0; }
+  .btn-upload-img {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    background: linear-gradient(135deg, #1e40af, #3b82f6);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(30, 64, 175, 0.25);
+    transition: .25s;
+  }
+  .btn-upload-img:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(30, 64, 175, 0.35); }
+  .btn-upload-img:disabled { opacity: 0.65; cursor: not-allowed; }
+  .upload-status-hint { display: block; margin-top: 8px; font-size: 12.5px; color: #1e40af; }
+  .upload-status-hint.err { color: #dc2626; }
+  .upload-status-hint.ok { color: #15803d; }
+  .img-preview-box {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px dashed #93c5fd;
+    border-radius: 12px;
+    background: #f8fbff;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .img-preview-box[hidden] { display: none !important; }
+  .img-preview-box img {
+    max-width: 150px;
+    max-height: 110px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid #dbeafe;
+    background: #fff;
+  }
+  .img-preview-meta { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #1e3a8a; }
+  .img-preview-clear {
+    align-self: flex-start;
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #dc2626;
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: .2s;
+  }
+  .img-preview-clear:hover { background: #fee2e2; border-color: #f87171; }
+  .ticker-live-preview {
+    background: linear-gradient(90deg, #1e3a8a, #1e40af);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13.5px;
+    overflow: hidden;
+  }
+  .ticker-live-preview .badge {
+    background: #f97316;
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+    font-weight: bold;
+  }
+  </style>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var FA = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+    function faNum(n) { return String(n).replace(/\d/g, function (d) { return FA[+d]; }); }
+
+    /* ── ۱. آپلود مستقیم تصویر و پیش‌نمایش زنده ── */
+    function getPrefixEls(target) {
+      var p = target === 'gallery' ? 'gallery' : 'news';
+      return {
+        input: document.getElementById(p + 'Image'),
+        fileInput: document.getElementById(p + 'ImageFile'),
+        btn: document.getElementById(p + 'UploadBtn'),
+        status: document.getElementById(p + 'UploadStatus'),
+        box: document.getElementById(p + 'ImagePreviewBox'),
+        img: document.getElementById(p + 'ImagePreview')
+      };
+    }
+
+    function setUploadStatus(target, text, kind) {
+      var els = getPrefixEls(target);
+      if (!els.status) return;
+      if (!text) {
+        els.status.hidden = true;
+        els.status.textContent = '';
+        els.status.className = 'upload-status-hint';
+        return;
+      }
+      els.status.hidden = false;
+      els.status.textContent = text;
+      els.status.className = 'upload-status-hint' + (kind ? ' ' + kind : '');
+    }
+
+    window.updateImagePreview = function (target, overridePreviewSrc) {
+      var els = getPrefixEls(target);
+      if (!els.input || !els.box || !els.img) return;
+      var val = (els.input.value || '').trim();
+      var src = overridePreviewSrc || val;
+      if (!src) {
+        els.box.hidden = true;
+        els.img.src = '';
+        return;
+      }
+      els.img.src = src;
+      els.box.hidden = false;
+    };
+
+    window.clearSelectedImage = function (target) {
+      var els = getPrefixEls(target);
+      if (els.input) els.input.value = '';
+      if (els.fileInput) els.fileInput.value = '';
+      if (els.box) els.box.hidden = true;
+      if (els.img) els.img.src = '';
+      setUploadStatus(target, '', '');
+    };
+
+    window.uploadImageBase64 = async function (target, filename, base64DataUrl) {
+      var els = getPrefixEls(target);
+      if (els.btn) {
+        els.btn.disabled = true;
+        els.btn.textContent = '⏳ در حال آپلود...';
+      }
+      setUploadStatus(target, '⏳ در حال آپلود تصویر روی سرور...', '');
+      // نمایش فوری پیش‌نمایش محلی
+      window.updateImagePreview(target, base64DataUrl);
+
+      try {
+        var token = (typeof authToken !== 'undefined' && authToken) ? authToken : (localStorage.getItem('panelAuth') || '');
+        var resp = await fetch('/api/upload', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({
+            filename: filename || 'photo.jpg',
+            contentBase64: base64DataUrl
+          })
+        });
+        var res = await resp.json();
+        if (res && res.success && res.url) {
+          if (els.input) els.input.value = res.url;
+          window.updateImagePreview(target, base64DataUrl || res.rawUrl || res.url);
+          setUploadStatus(target, '✅ تصویر با موفقیت آپلود شد و آدرس آن قرار گرفت.', 'ok');
+          return res;
+        } else {
+          setUploadStatus(target, '❌ خطا در آپلود: ' + ((res && res.error) || 'نامشخص'), 'err');
+          return res;
+        }
+      } catch (e) {
+        setUploadStatus(target, '❌ خطا در ارتباط با سرور: ' + e.message, 'err');
+        throw e;
+      } finally {
+        if (els.btn) {
+          els.btn.disabled = false;
+          els.btn.textContent = '📤 آپلود از گوشی / سیستم';
+        }
+      }
+    };
+
+    window.handleImageFileSelect = function (target, fileInput) {
+      var file = fileInput && fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) {
+        setUploadStatus(target, '❌ حجم تصویر نباید بیشتر از ۸ مگابایت باشد.', 'err');
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var dataUrl = ev.target.result;
+        window.uploadImageBase64(target, file.name, dataUrl);
+      };
+      reader.onerror = function () {
+        setUploadStatus(target, '❌ خطا در خواندن فایل تصویر', 'err');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    /* ── ۲. مدیریت بنر خوش‌آمدگویی و نوار اخبار فوری صفحه اول ── */
+    var currentHomeConfig = {
+      welcome: {
+        icon: '🎒',
+        title: 'به دبستان پسرانه دکتر حافظی خوش آمدید',
+        subtitle: '📚 سال تحصیلی ۱۴۰۵-۱۴۰۶ آغاز شد'
+      },
+      ticker: {
+        enabled: true,
+        label: '📢 اخبار فوری',
+        items: [
+          'مراسم تودیع و معارفه اعضای هیئت‌مدیره با حضور مدیرعامل محترم',
+          '📚 ثبت‌نام کلاس‌های فوق‌برنامه نیم‌سال دوم آغاز شد',
+          '🏆 کسب رتبه اول المپیاد ریاضی توسط دانش‌آموزان پایه ششم'
+        ]
+      }
+    };
+
+    function normalizeHomeConfig(d) {
+      d = d || {};
+      var w = d.welcome || {};
+      var t = d.ticker || {};
+      return {
+        welcome: {
+          icon: w.icon !== undefined ? w.icon : '🎒',
+          title: w.title !== undefined ? w.title : 'به دبستان پسرانه دکتر حافظی خوش آمدید',
+          subtitle: w.subtitle !== undefined ? w.subtitle : '📚 سال تحصیلی ۱۴۰۵-۱۴۰۶ آغاز شد'
+        },
+        ticker: {
+          enabled: t.enabled !== false,
+          label: t.label !== undefined ? t.label : '📢 اخبار فوری',
+          items: Array.isArray(t.items) ? t.items.slice() : []
+        }
+      };
+    }
+
+    function escAttr(v) {
+      return String(v === undefined || v === null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function valById(id) {
+      var el = document.getElementById(id);
+      return el ? el.value : '';
+    }
+
+    function syncHomeConfigFromDom() {
+      if (!document.getElementById('hc_welcome_title')) return currentHomeConfig;
+      var enabledEl = document.getElementById('hc_ticker_enabled');
+      var items = [];
+      var count = (currentHomeConfig.ticker && currentHomeConfig.ticker.items) ? currentHomeConfig.ticker.items.length : 0;
+      for (var i = 0; i < count; i++) {
+        var v = valById('hc_ticker_item_' + i).trim();
+        items.push(v);
+      }
+      currentHomeConfig = {
+        welcome: {
+          icon: valById('hc_welcome_icon').trim() || '🎒',
+          title: valById('hc_welcome_title').trim(),
+          subtitle: valById('hc_welcome_subtitle').trim()
+        },
+        ticker: {
+          enabled: enabledEl ? !!enabledEl.checked : true,
+          label: valById('hc_ticker_label').trim() || '📢 اخبار فوری',
+          items: items
+        }
+      };
+      return currentHomeConfig;
+    }
+
+    function renderHomeConfigEditor(d) {
+      currentHomeConfig = normalizeHomeConfig(d);
+      var w = currentHomeConfig.welcome;
+      var t = currentHomeConfig.ticker;
+      var previewText = (t.items || []).filter(Boolean).join('   |   ') || 'هنوز اطلاعیه فوری ثبت نشده است';
+
+      var h = '';
+      /* کارت بنر خوش‌آمدگویی */
+      h += '<details class="aev2-card wide" open><summary>🎒 بنر خوش‌آمدگویی بالای صفحه اصلی<span class="chev">▼</span></summary><div class="aev2-body">'
+        +  '<div class="aev2-row">'
+        +  '<div class="aev2-field"><label>آیکون بنر (ایموجی)</label><input id="hc_welcome_icon" value="' + escAttr(w.icon) + '"></div>'
+        +  '<div class="aev2-field"><label>عنوان اصلی خوش‌آمدگویی</label><input id="hc_welcome_title" value="' + escAttr(w.title) + '"></div>'
+        +  '</div>'
+        +  '<div class="aev2-field"><label>زیرعنوان بنر (مثلاً پیام آغاز سال تحصیلی)</label><input id="hc_welcome_subtitle" value="' + escAttr(w.subtitle) + '"></div>'
+        +  '</div></details>';
+
+      /* کارت نوار اخبار فوری */
+      h += '<details class="aev2-card wide" open><summary>📢 نوار اخبار فوری و اطلاعیه‌ها (Ticker)<span class="chev">▼</span></summary><div class="aev2-body">'
+        +  '<div class="ticker-live-preview"><span class="badge">' + escAttr(t.label || '📢 اخبار فوری') + '</span><span>' + escAttr(previewText) + '</span></div>'
+        +  '<div class="aev2-row">'
+        +  '<div class="aev2-field"><label>عنوان برچسب نوار</label><input id="hc_ticker_label" value="' + escAttr(t.label) + '"></div>'
+        +  '<div class="aev2-field" style="display:flex;align-items:center;padding-top:22px;"><label style="font-size:14px;color:#1e3a8a;cursor:pointer;"><input type="checkbox" id="hc_ticker_enabled"' + (t.enabled ? ' checked' : '') + ' style="width:auto;margin-left:8px;">نمایش نوار اخبار فوری در صفحه اصلی فعال باشد</label></div>'
+        +  '</div>';
+
+      (t.items || []).forEach(function (item, i) {
+        h += '<div class="aev2-item" data-ticker-index="' + i + '">'
+          +  '<div class="aev2-item-head"><span class="tag">اطلاعیه فوری ' + faNum(i + 1) + '</span>'
+          +  '<button type="button" class="aev2-del-btn" onclick="removeTickerItem(' + i + ')">🗑️ حذف</button></div>'
+          +  '<div class="aev2-field"><label>متن پیام / خبر فوری</label><input id="hc_ticker_item_' + i + '" value="' + escAttr(item) + '" placeholder="مثلاً: 📚 ثبت‌نام کلاس‌های فوق‌برنامه آغاز شد"></div>'
+          +  '</div>';
+      });
+
+      h += '<button type="button" class="aev2-add-btn" id="addTickerItemBtn" onclick="addTickerItem()">➕ افزودن اطلاعیه فوری جدید</button>'
+        +  '</div></details>';
+
+      var container = document.getElementById('homeConfigBody');
+      if (container) container.innerHTML = h;
+    }
+
+    window.addTickerItem = function () {
+      syncHomeConfigFromDom();
+      currentHomeConfig.ticker.items.push('');
+      renderHomeConfigEditor(currentHomeConfig);
+      var newIdx = currentHomeConfig.ticker.items.length - 1;
+      var el = document.getElementById('hc_ticker_item_' + newIdx);
+      if (el && el.focus) el.focus();
+    };
+
+    window.removeTickerItem = function (idx) {
+      syncHomeConfigFromDom();
+      currentHomeConfig.ticker.items.splice(idx, 1);
+      renderHomeConfigEditor(currentHomeConfig);
+    };
+
+    window.loadHomeConfig = function () {
+      var container = document.getElementById('homeConfigBody');
+      if (container) container.innerHTML = '<div class="aev2-loading">⏳ در حال بارگذاری اطلاعات صفحه اصلی…</div>';
+      fetch('/api/home', { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (data) { renderHomeConfigEditor(data); })
+        .catch(function (e) {
+          if (container) container.innerHTML = '<div class="aev2-loading">❌ خطا در بارگذاری: ' + e.message + '</div>';
+        });
+    };
+
+    window.saveHomeConfig = function () {
+      var d = syncHomeConfigFromDom();
+      // حذف آیتم‌های کاملاً خالی قبل از ذخیره
+      d.ticker.items = (d.ticker.items || []).map(function (s) { return s.trim(); }).filter(Boolean);
+      var btn = document.getElementById('saveHomeConfigBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ در حال ذخیره…'; }
+      var token = (typeof authToken !== 'undefined' && authToken) ? authToken : (localStorage.getItem('panelAuth') || '');
+      fetch('/api/home', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify(d)
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (btn) { btn.disabled = false; btn.textContent = '💾 ذخیره تغییرات'; }
+          renderHomeConfigEditor(d);
+          showHomeToast(res.success ? '✅ بنر و اخبار فوری با موفقیت ذخیره شد!' : '❌ خطا: ' + (res.error || ''), !res.success);
+        })
+        .catch(function (e) {
+          if (btn) { btn.disabled = false; btn.textContent = '💾 ذخیره تغییرات'; }
+          showHomeToast('❌ خطا: ' + e.message, true);
+        });
+    };
+
+    function showHomeToast(msg, isErr) {
+      var t = document.getElementById('aev2Toast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'aev2Toast';
+        t.className = 'aev2-toast';
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.className = 'aev2-toast show' + (isErr ? ' err' : '');
+      setTimeout(function () { t.className = 'aev2-toast' + (isErr ? ' err' : ''); }, 3500);
+    }
+
+    function mountHomeConfig() {
+      var dash = document.getElementById('dashboard');
+      if (!dash || document.getElementById('homeConfigEditor')) return;
+      var sec = document.createElement('div');
+      sec.id = 'homeConfigEditor';
+      sec.className = 'content-area';
+      sec.style.display = 'none';
+      sec.innerHTML =
+        '<div class="aev2-top">'
+        + '<div><h2>📢 مدیریت بنر خوش‌آمدگویی و اخبار فوری</h2><div class="sub">تغییرات بلافاصله در بالای صفحه اول سایت اعمال می‌شود.</div></div>'
+        + '<div class="aev2-actions">'
+        + '<button class="aev2-btn back" onclick="showDashboard()">← بازگشت به منو</button>'
+        + '<button class="aev2-btn save" id="saveHomeConfigBtn" onclick="saveHomeConfig()">💾 ذخیره تغییرات</button>'
+        + '</div></div>'
+        + '<div id="homeConfigBody" class="aev2-grid"><div class="aev2-loading">⏳ در حال بارگذاری…</div></div>';
+      dash.appendChild(sec);
+    }
+
+    var prevShowSection2 = window.showSection;
+    window.showSection = function (sec) {
+      if (sec === 'homeConfig') {
+        document.querySelectorAll('.content-area').forEach(function (el) { el.style.display = 'none'; });
+        var m = document.querySelector('.menu'), hd = document.querySelector('.header');
+        if (m) m.style.display = 'flex';
+        if (hd) hd.style.display = 'flex';
+        var ed = document.getElementById('homeConfigEditor');
+        if (ed) ed.style.display = 'block';
+        document.querySelectorAll('.menu .menu-item').forEach(function (mi) { mi.classList.remove('active'); });
+        var t = document.querySelector('.menu .menu-item[onclick*="homeConfig"]');
+        if (t) t.classList.add('active');
+        window.loadHomeConfig();
+        return;
+      }
+      if (prevShowSection2) prevShowSection2(sec);
+    };
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountHomeConfig);
+    else mountHomeConfig();
   })();
   </script>
   <script src="/panel/dashboard-home.js" defer></script>

@@ -24,13 +24,17 @@ export async function onRequestGet(context) {
     const url = new URL(request.url);
     const type = url.searchParams.get('type') || 'news';
     const folder = type === 'gallery' ? 'content/gallery' : 'content/news';
-    const response = await fetch(`https://api.github.com/repos/${REPO}/contents/${folder}?ref=${getBranch(context)}`, {
-      headers: {
-        'Authorization': `Bearer ${env.GH_TOKEN}`,
-        'Accept': 'application/vnd.github+json',
-        'User-Agent': 'drhafezi-panel',
-        'X-GitHub-Api-Version': '2022-11-28'
-      }
+    const branch = getBranch(context);
+    const ghHeaders = {
+      'Authorization': `Bearer ${env.GH_TOKEN}`,
+      'Accept': 'application/vnd.github+json',
+      'User-Agent': 'drhafezi-panel',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'Cache-Control': 'no-cache'
+    };
+    const response = await fetch(`https://api.github.com/repos/${REPO}/contents/${folder}?ref=${branch}&_=${Date.now()}`, {
+      headers: ghHeaders,
+      cache: 'no-store'
     });
     if (!response.ok) {
       return new Response(JSON.stringify({ items: [] }), { headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } });
@@ -39,17 +43,32 @@ export async function onRequestGet(context) {
     const mdFiles = files.filter(f => f.name.endsWith('.md') && f.name !== '_index.md');
     const items = await Promise.all(mdFiles.map(async (file) => {
       try {
-        const fileResp = await fetch(file.download_url);
-        const text = await fileResp.text();
-        const match = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+        let text = '';
+        if (file.url) {
+          const apiResp = await fetch(`${file.url}${file.url.includes('?') ? '&' : '?'}_=${Date.now()}`, {
+            headers: ghHeaders,
+            cache: 'no-store'
+          });
+          if (apiResp.ok) {
+            const fileData = await apiResp.json();
+            if (fileData && fileData.content) {
+              text = decodeURIComponent(escape(atob(fileData.content.replace(/\s/g, ''))));
+            }
+          }
+        }
+        if (!text && file.download_url) {
+          const fileResp = await fetch(`${file.download_url}${file.download_url.includes('?') ? '&' : '?'}_=${Date.now()}`, { cache: 'no-store' });
+          text = await fileResp.text();
+        }
+        const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
         let meta = {};
         let body = '';
         if (match) {
-          match[1].split('\n').forEach(line => {
-            const m = line.match(/^([^:]+):\s*(.+)$/);
+          match[1].split(/\r?\n/).forEach(line => {
+            const m = line.match(/^([^:]+):\s*(.*)$/);
             if (m) meta[m[1].trim()] = m[2].trim().replace(/^"(.*)"$/, '$1');
           });
-          body = match[2];
+          body = match[2].trim();
         }
         return {
           file: file.name,
