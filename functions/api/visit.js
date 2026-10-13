@@ -5,13 +5,21 @@
 //   POST /api/visit              → ثبت بازدید (خیلی سبک؛ نتیجه همان خلاصه آمار)
 //   POST /api/visit  {ping:true} → فقط اعلام حضور («آنلاین») بدون شمردن بازدید جدید
 //
-// ذخیره‌سازی: اول KV (پیوند STATS_KV یا هر پیوند KV دیگری که وصل شود)، بعد کش کلاودفلر و
-// در نهایت حافظه همین نمونه (فقط برای اجرای محلی و آزمایش).
+// ذخیره‌سازی (به ترتیب اولویت؛ هر کدام نبود، بعدی):
+//   ۱) فضای KV کلاودفلر (پیوند STATS_KV یا VISITS_KV یا KV)
+//   ۲) سطل R2 کلاودفلر (پیوند STATS_BUCKET یا VISITS_BUCKET یا R2 یا BUCKET)
+//   ۳) کش کلاودفلر
+//   ۴) حافظه همین نمونه (فقط اجرای محلی؛ ماندگار نیست)
+// شمارنده‌ها و «حضور آنلاین» در دو کلید جدا نگه‌داری می‌شوند تا نوشتن‌های پرتکرار حضور،
+// عددهای بازدید را خراب نکنند.
+//
 // هیچ داده شخصی ذخیره نمی‌شود: شناسه بازدیدکننده فقط یک رشته تصادفی در مرورگر خودش است و
 // IP فقط به‌صورت هش برای جلوگیری از تقلب شمرده می‌شود.
 
-const DOC_KEY = 'drhafezi-site-visits:v1';
-const CACHE_URL = 'https://site-visits.internal.drhafezi/v1';
+const COUNTERS_KEY = 'drhafezi-site-visits:v1:counters';
+const PRESENCE_KEY = 'drhafezi-site-visits:v1:presence';
+const LEGACY_KEY = 'drhafezi-site-visits:v1';        // قالب قدیمی (یک سند یکجا) برای انتقال داده
+const CACHE_BASE = 'https://site-visits.internal.drhafezi/v1';
 const KEEP_DAYS = 90;              // نگه‌داشتن آمار روزانه
 const UNIQUE_KEEP_DAYS = 7;        // نگه‌داشتن فهرست شناسه‌ها برای شمارش یکتا
 const ONLINE_WINDOW_MS = 5 * 60 * 1000;   // «آنلاین» = حضور در ۵ دقیقه اخیر
@@ -44,21 +52,34 @@ function checkPanelAuth(request, env) {
   return Boolean(env && env.PANEL_PASSWORD && auth && auth === 'Bearer ' + env.PANEL_PASSWORD);
 }
 
-function emptyDoc() {
-  return { v: 1, firstSeen: null, total: 0, views: {}, uniq: {}, visitors: {}, paths: {}, ips: {} };
+function emptyCounters() {
+  return { firstSeen: null, total: 0, views: {}, uniq: {}, paths: {}, ips: {} };
 }
 
-function parseDoc(raw) {
-  if (!raw) return emptyDoc();
-  let parsed = null;
-  try { parsed = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { parsed = null; }
-  if (!parsed || typeof parsed !== 'object') return emptyDoc();
-  const doc = emptyDoc();
-  doc.firstSeen = typeof parsed.firstSeen === 'string' ? parsed.firstSeen : null;
-  doc.total = Number.isFinite(Number(parsed.total)) ? Math.max(0, Math.floor(Number(parsed.total))) : 0;
-  ['views', 'uniq', 'visitors', 'recent', 'paths', 'ips'].forEach(function (key) {
-    if (parsed[key] && typeof parsed[key] === 'object') doc[key] = parsed[key];
+function emptyPresence() {
+  return { visitors: {} };
+}
+
+function parseCounters(raw) {
+  const doc = emptyCounters();
+  if (!raw || typeof raw !== 'object') return doc;
+  doc.firstSeen = typeof raw.firstSeen === 'string' ? raw.firstSeen : null;
+  doc.total = Number.isFinite(Number(raw.total)) ? Math.max(0, Math.floor(Number(raw.total))) : 0;
+  ['views', 'uniq', 'paths', 'ips'].forEach(function (key) {
+    if (raw[key] && typeof raw[key] === 'object') doc[key] = raw[key];
   });
+  // سازگاری با قالب قدیمی که «حضور» را هم داخل همین سند نگه می‌داشت
+  if (raw.visitors && typeof raw.visitors === 'object') {
+    doc.legacyVisitors = raw.visitors;
+  }
+  return doc;
+}
+
+function parsePresence(raw) {
+  const doc = emptyPresence();
+  if (raw && typeof raw === 'object' && raw.visitors && typeof raw.visitors === 'object') {
+    doc.visitors = raw.visitors;
+  }
   return doc;
 }
 
@@ -111,77 +132,164 @@ function todayCount(map, key) {
   return Number.isFinite(num) ? num : 0;
 }
 
-/* ───────────────────────── ذخیره‌سازی (KV یا حافظه موقت) ───────────────────────── */
+/* ───────────────────────────── ذخیره‌سازی ───────────────────────────── */
 
-function isKvLike(binding) {
+// KVNamespace فقط و فقط این متد را دارد؛ R2 و بقیه پیوندها ندارند.
+function isKvNamespace(binding) {
   return Boolean(binding) &&
+    typeof binding.getWithMetadata === 'function' &&
     typeof binding.get === 'function' &&
     typeof binding.put === 'function' &&
     typeof binding.delete === 'function';
 }
 
-// در کلاودفلر پیوند KV با نام STATS_KV توصیه می‌شود؛ اگر نام دیگری هم داده شود پیدا می‌شود.
+// سطل R2 با این متدها شناخته می‌شود (get/put/delete را هم دارد، پس به‌تنهایی کافی نیست).
+function isR2Bucket(binding) {
+  if (!binding || isKvNamespace(binding)) return false;
+  const hasBasics = typeof binding.get === 'function' &&
+    typeof binding.put === 'function' &&
+    typeof binding.delete === 'function';
+  if (!hasBasics) return false;
+  return typeof binding.createMultipartUpload === 'function' ||
+    typeof binding.resumeMultipartUpload === 'function';
+}
+
+function firstOf(source, names, predicate) {
+  for (const name of names) {
+    if (predicate(source[name])) return { name: name, binding: source[name] };
+  }
+  return null;
+}
+
+function firstNamed(source, predicate) {
+  const names = Object.keys(source).sort();
+  for (const name of names) {
+    if (predicate(source[name])) return { name: name, binding: source[name] };
+  }
+  return null;
+}
+
+// ترتیب: KV با نام مشخص → R2 با نام مشخص → هر KV → هر R2 → کش کلاودفلر → حافظه همین نمونه
 function resolveStore(env) {
   const source = env || {};
-  if (isKvLike(source.STATS_KV)) return { kind: 'kv', kv: source.STATS_KV };
-  if (isKvLike(source.VISITS_KV)) return { kind: 'kv', kv: source.VISITS_KV };
-  if (isKvLike(source.KV)) return { kind: 'kv', kv: source.KV };
-  for (const key of Object.keys(source)) {
-    if (isKvLike(source[key])) return { kind: 'kv', kv: source[key] };
-  }
+  const named = firstOf(source, ['STATS_KV', 'VISITS_KV', 'KV'], isKvNamespace) ||
+    firstOf(source, ['STATS_BUCKET', 'VISITS_BUCKET', 'R2', 'BUCKET'], isR2Bucket) ||
+    firstNamed(source, isKvNamespace) ||
+    firstNamed(source, isR2Bucket);
+  if (named && isKvNamespace(named.binding)) return { kind: 'kv', name: named.name, handle: named.binding };
+  if (named) return { kind: 'r2', name: named.name, handle: named.binding };
   try {
     if (typeof caches !== 'undefined' && caches.default &&
         typeof caches.default.match === 'function' && typeof caches.default.put === 'function') {
-      return { kind: 'cache' };
+      return { kind: 'cache', name: 'caches.default' };
     }
   } catch (e) {}
-  // آخرین حالت (مثلاً اجرای محلی): حافظه خود این نمونه؛ اعداد زنده‌اند ولی ماندگار نیستند.
-  return { kind: 'memory' };
+  return { kind: 'memory', name: 'memory' };
 }
 
-const memoryDoc = { value: null };
+const memoryStore = new Map();
 
-async function readDoc(store) {
-  try {
-    if (store.kind === 'kv') return parseDoc(await store.kv.get(DOC_KEY));
-    if (store.kind === 'cache') {
-      const hit = await caches.default.match(new Request(CACHE_URL));
-      if (!hit) return emptyDoc();
-      return parseDoc(await hit.text());
-    }
-  } catch (e) {
-    return memoryDoc.value ? parseDoc(memoryDoc.value) : emptyDoc();
+// مقدار خوانده‌شده از R2 یک بدنه است (نه رشته)؛ اینجا همه حالت‌ها به رشته تبدیل می‌شوند.
+async function toText(value) {
+  if (value == null) return null;
+  if (typeof value === 'string') return value;
+  if (typeof value.text === 'function') return await value.text();          // R2ObjectBody
+  if (typeof ArrayBuffer !== 'undefined' && value instanceof ArrayBuffer) {
+    return new TextDecoder().decode(value);
   }
-  return memoryDoc.value ? parseDoc(memoryDoc.value) : emptyDoc();
+  if (typeof value.json === 'function') return JSON.stringify(await value.json());
+  return null;
 }
 
-async function writeDoc(store, doc) {
-  const text = JSON.stringify(doc);
-  if (store.kind === 'memory') { memoryDoc.value = text; return; }
-  if (store.kind === 'kv') { await store.kv.put(DOC_KEY, text); return; }
-  await caches.default.put(new Request(CACHE_URL), new Response(text, {
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=31536000' }
-  }));
+async function storeGet(store, key) {
+  try {
+    if (store.kind === 'memory') return memoryStore.get(key) || null;
+    if (store.kind === 'cache') {
+      const hit = await caches.default.match(new Request(CACHE_BASE + '/' + key));
+      return hit ? await hit.text() : null;
+    }
+    return await toText(await store.handle.get(key));
+  } catch (e) {
+    return null;
+  }
+}
+
+async function storePut(store, key, text) {
+  if (store.kind === 'memory') { memoryStore.set(key, text); return; }
+  if (store.kind === 'cache') {
+    await caches.default.put(new Request(CACHE_BASE + '/' + key), new Response(text, {
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=31536000' }
+    }));
+    return;
+  }
+  await store.handle.put(key, text);
+}
+
+async function storeDelete(store, key) {
+  try {
+    if (store.kind === 'memory') { memoryStore.delete(key); return; }
+    if (store.kind === 'cache') { await caches.default.delete(new Request(CACHE_BASE + '/' + key)); return; }
+    await store.handle.delete(key);
+  } catch (e) {}
+}
+
+function parseJson(text) {
+  if (!text || typeof text !== 'string') return null;
+  try {
+    const parsed = JSON.parse(text);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// خواندن وضعیت کامل: شمارنده‌ها + حضور. اگر داده‌ای با قالب قدیمی مانده باشد، منتقل می‌شود.
+async function readState(store) {
+  const [countersText, presenceText] = await Promise.all([
+    storeGet(store, COUNTERS_KEY),
+    storeGet(store, PRESENCE_KEY)
+  ]);
+  let countersText2 = countersText;
+  let migratedVisitors = null;
+  if (!countersText2) {
+    const legacyText = await storeGet(store, LEGACY_KEY);
+    const legacy = parseJson(legacyText);
+    if (legacy) {
+      countersText2 = legacyText;
+      migratedVisitors = legacy.visitors && typeof legacy.visitors === 'object' ? legacy.visitors : null;
+    }
+  }
+  const counters = parseCounters(parseJson(countersText2));
+  const presence = parsePresence(parseJson(presenceText));
+  if (!presenceText && migratedVisitors) presence.visitors = migratedVisitors;
+  if (!presenceText && counters.legacyVisitors) presence.visitors = counters.legacyVisitors;
+  delete counters.legacyVisitors;
+  return { counters: counters, presence: presence, migrated: Boolean(countersText2 && !countersText) };
+}
+
+async function persist(store, key, value) {
+  await storePut(store, key, JSON.stringify(value));
 }
 
 /* ─────────────────────────────── محاسبه آمار ─────────────────────────────── */
 
-function summarize(doc, nowMs, todayKey) {
+function summarize(state, nowMs, todayKey) {
+  const counters = state.counters || emptyCounters();
+  const presence = state.presence || emptyPresence();
   let week = 0;
   let month = 0;
   let uniqueWeek = 0;
   let uniqueMonth = 0;
-  const keys = dayKeysBackwards(todayKey, 30);
-  keys.forEach(function (key, index) {
-    const views = todayCount(doc.views, key);
-    const unique = todayCount(doc.uniq, key);
+  dayKeysBackwards(todayKey, 30).forEach(function (key, index) {
+    const views = todayCount(counters.views, key);
+    const unique = todayCount(counters.uniq, key);
     month += views;
     uniqueMonth += unique;
     if (index < 7) { week += views; uniqueWeek += unique; }
   });
 
   let online = 0;
-  const visitors = doc.visitors || {};
+  const visitors = presence.visitors || {};
   Object.keys(visitors).forEach(function (id) {
     if (lastSeenOf(visitors[id]) >= nowMs - ONLINE_WINDOW_MS) online += 1;
   });
@@ -189,29 +297,32 @@ function summarize(doc, nowMs, todayKey) {
   return {
     ok: true,
     online: online,
-    today: todayCount(doc.views, todayKey),
+    today: todayCount(counters.views, todayKey),
     week: week,
     month: month,
-    total: doc.total || 0,
-    uniqueToday: todayCount(doc.uniq, todayKey),
+    total: counters.total || 0,
+    uniqueToday: todayCount(counters.uniq, todayKey),
     uniqueWeek: uniqueWeek,
     uniqueMonth: uniqueMonth,
-    firstSeen: doc.firstSeen,
+    firstSeen: counters.firstSeen,
     updatedAt: new Date(nowMs).toISOString(),
     timezone: 'Asia/Tehran'
   };
 }
 
-function detailsOf(doc, todayKey) {
+function detailsOf(state, todayKey) {
+  const counters = state.counters || emptyCounters();
   const daily = dayKeysBackwards(todayKey, DAILY_CHART_DAYS).reverse().map(function (key) {
-    return { date: key, views: todayCount(doc.views, key), visitors: todayCount(doc.uniq, key) };
+    return { date: key, views: todayCount(counters.views, key), visitors: todayCount(counters.uniq, key) };
   });
-  const pages = Object.keys(doc.paths || {}).map(function (path) {
-    const entry = doc.paths[path] || {};
+  const pages = Object.keys(counters.paths || {}).map(function (path) {
+    const entry = counters.paths[path] || {};
     return { path: path, views: Number(entry.c) || 0 };
   }).sort(function (a, b) { return b.views - a.views; }).slice(0, TOP_PAGES);
 
-  const busiest = daily.reduce(function (best, item) { return item.views > best.views ? item : best; }, { date: todayKey, views: 0, visitors: 0 });
+  const busiest = daily.reduce(function (best, item) {
+    return item.views > best.views ? item : best;
+  }, { date: todayKey, views: 0, visitors: 0 });
   return { daily: daily, pages: pages, busiestDay: busiest };
 }
 
@@ -235,60 +346,61 @@ function hashIp(request, env) {
   }
 }
 
-function trimDoc(doc, todayKey, nowMs) {
-  const keep = dayKeysBackwards(todayKey, KEEP_DAYS);
-  const keepSet = {};
-  keep.forEach(function (key) { keepSet[key] = true; });
+function trimState(state, todayKey, nowMs) {
+  const counters = state.counters;
+  const presence = state.presence;
 
-  Object.keys(doc.views || {}).forEach(function (key) {
-    if (!keepSet[key]) delete doc.views[key];
+  const keepSet = {};
+  dayKeysBackwards(todayKey, KEEP_DAYS).forEach(function (key) { keepSet[key] = true; });
+  Object.keys(counters.views || {}).forEach(function (key) {
+    if (!keepSet[key]) delete counters.views[key];
   });
 
   const uniqueKeep = {};
   dayKeysBackwards(todayKey, UNIQUE_KEEP_DAYS).forEach(function (key) { uniqueKeep[key] = true; });
-  Object.keys(doc.uniq || {}).forEach(function (key) {
-    if (!uniqueKeep[key]) { delete doc.uniq[key]; return; }
-    const entry = doc.uniq[key];
+  Object.keys(counters.uniq || {}).forEach(function (key) {
+    if (!uniqueKeep[key]) { delete counters.uniq[key]; return; }
+    const entry = counters.uniq[key];
     if (entry && typeof entry === 'object' && entry.ids && !Number.isFinite(Number(entry.c))) {
       entry.c = Object.keys(entry.ids).length;
     }
   });
 
-  Object.keys(doc.visitors || {}).forEach(function (id) {
-    if (!(lastSeenOf(doc.visitors[id]) >= nowMs - RECENT_KEEP_MS)) delete doc.visitors[id];
+  Object.keys(presence.visitors || {}).forEach(function (id) {
+    if (!(lastSeenOf(presence.visitors[id]) >= nowMs - RECENT_KEEP_MS)) delete presence.visitors[id];
   });
-  Object.keys(doc.recent || {}).forEach(function (id) { delete doc.recent[id]; }); // قالب قدیمی
 
-  const paths = Object.keys(doc.paths || {});
+  const paths = Object.keys(counters.paths || {});
   if (paths.length > MAX_PATHS) {
-    paths.sort(function (a, b) { return (Number(doc.paths[b].c) || 0) - (Number(doc.paths[a].c) || 0); });
-    paths.slice(MAX_PATHS).forEach(function (path) { delete doc.paths[path]; });
+    paths.sort(function (a, b) { return (Number(counters.paths[b].c) || 0) - (Number(counters.paths[a].c) || 0); });
+    paths.slice(MAX_PATHS).forEach(function (path) { delete counters.paths[path]; });
   }
 
   const ipKeep = {};
   dayKeysBackwards(todayKey, IP_KEEP_DAYS).forEach(function (key) { ipKeep[key] = true; });
-  Object.keys(doc.ips || {}).forEach(function (hash) {
-    const entry = doc.ips[hash];
-    if (!entry || !ipKeep[entry.d]) delete doc.ips[hash];
+  Object.keys(counters.ips || {}).forEach(function (hash) {
+    const entry = counters.ips[hash];
+    if (!entry || !ipKeep[entry.d]) delete counters.ips[hash];
   });
-  return doc;
+  return state;
 }
 
 // خروجی: { counted, reason } — چه چیزی شمرده شد (برای تست‌ها و شفافیت)
-function applyVisit(doc, options) {
+function applyVisit(state, options) {
   const nowMs = options.nowMs;
   const todayKey = options.todayKey;
   const visitorId = options.visitorId;
   const path = options.path;
+  const counters = state.counters;
+  const presence = state.presence;
 
-  if (!doc.firstSeen) doc.firstSeen = new Date(nowMs).toISOString();
-  doc.visitors = doc.visitors || {};
-  const entry = doc.visitors[visitorId] && typeof doc.visitors[visitorId] === 'object'
-    ? doc.visitors[visitorId]
+  if (!counters.firstSeen) counters.firstSeen = new Date(nowMs).toISOString();
+  const entry = presence.visitors[visitorId] && typeof presence.visitors[visitorId] === 'object'
+    ? presence.visitors[visitorId]
     : { s: 0, v: 0 };
   const previousView = Number(entry.v) || 0;
   entry.s = nowMs;
-  doc.visitors[visitorId] = entry;
+  presence.visitors[visitorId] = entry;
 
   // تپش (ping) فقط حضور را تازه می‌کند و بازدید شمرده نمی‌شود
   if (options.ping) return { counted: false, reason: 'ping' };
@@ -297,30 +409,35 @@ function applyVisit(doc, options) {
   if (previousView && nowMs - previousView < MIN_VIEW_GAP_MS) return { counted: false, reason: 'too-soon' };
 
   if (options.ipHash) {
-    const ipEntry = doc.ips[options.ipHash];
+    const ipEntry = counters.ips[options.ipHash];
     if (ipEntry && ipEntry.d === todayKey && Number(ipEntry.c) >= IP_DAILY_CAP) {
       return { counted: false, reason: 'ip-cap' };
     }
-    doc.ips[options.ipHash] = { d: todayKey, c: ipEntry && ipEntry.d === todayKey ? Number(ipEntry.c) + 1 : 1 };
+    counters.ips[options.ipHash] = {
+      d: todayKey,
+      c: ipEntry && ipEntry.d === todayKey ? Number(ipEntry.c) + 1 : 1
+    };
   }
 
   entry.v = nowMs;
 
-  doc.views[todayKey] = todayCount(doc.views, todayKey) + 1;
-  doc.total = (Number(doc.total) || 0) + 1;
+  counters.views[todayKey] = todayCount(counters.views, todayKey) + 1;
+  counters.total = (Number(counters.total) || 0) + 1;
 
-  const uniqueEntry = doc.uniq[todayKey] && typeof doc.uniq[todayKey] === 'object' ? doc.uniq[todayKey] : { c: 0, ids: {} };
+  const uniqueEntry = counters.uniq[todayKey] && typeof counters.uniq[todayKey] === 'object'
+    ? counters.uniq[todayKey]
+    : { c: 0, ids: {} };
   uniqueEntry.ids = uniqueEntry.ids || {};
   if (!uniqueEntry.ids[visitorId]) {
     uniqueEntry.ids[visitorId] = 1;
     uniqueEntry.c = Object.keys(uniqueEntry.ids).length;
   }
-  doc.uniq[todayKey] = uniqueEntry;
+  counters.uniq[todayKey] = uniqueEntry;
 
-  const pageEntry = doc.paths[path] || { c: 0 };
+  const pageEntry = counters.paths[path] || { c: 0 };
   pageEntry.c = (Number(pageEntry.c) || 0) + 1;
   pageEntry.last = nowMs;
-  doc.paths[path] = pageEntry;
+  counters.paths[path] = pageEntry;
 
   return { counted: true, reason: 'view' };
 }
@@ -331,7 +448,7 @@ async function trackRequest(context, body, ping) {
   const store = resolveStore(env);
   const nowMs = Date.now();
   const todayKey = tehranDayKey(new Date(nowMs));
-  const doc = await readDoc(store);
+  const state = await readState(store);
 
   const headers = request && request.headers ? request.headers : null;
   const dnt = headers && typeof headers.get === 'function'
@@ -345,7 +462,7 @@ async function trackRequest(context, body, ping) {
   let counted = false;
   if (!skipCounting) {
     const ipHash = await hashIp(request, env);
-    const result = applyVisit(doc, {
+    const result = applyVisit(state, {
       nowMs: nowMs,
       todayKey: todayKey,
       visitorId: sanitizeVisitor(body && body.visitorId),
@@ -354,16 +471,18 @@ async function trackRequest(context, body, ping) {
       ipHash: ipHash
     });
     counted = result.counted;
-    trimDoc(doc, todayKey, nowMs);
-    try { await writeDoc(store, doc); } catch (e) {}
+    trimState(state, todayKey, nowMs);
+    try {
+      // حضور همیشه تازه می‌شود؛ شمارنده‌ها فقط وقتی بازدید تازه‌ای شمرده شده باشد
+      await persist(store, PRESENCE_KEY, state.presence);
+      if (counted) {
+        await persist(store, COUNTERS_KEY, state.counters);
+        if (state.migrated) await storeDelete(store, LEGACY_KEY);
+      }
+    } catch (e) {}
   }
 
-  return {
-    summary: summarize(doc, nowMs, todayKey),
-    counted: counted,
-    storage: store.kind,
-    skipped: skipCounting
-  };
+  return { summary: summarize(state, nowMs, todayKey), counted: counted, storage: store.kind };
 }
 
 /* ──────────────────────────────── هندلرها ──────────────────────────────── */
@@ -381,21 +500,22 @@ export async function onRequestGet(context) {
   const nowMs = Date.now();
   const todayKey = tehranDayKey(new Date(nowMs));
   try {
-    const doc = await readDoc(store);
-    const summary = summarize(doc, nowMs, todayKey);
+    const state = await readState(store);
+    const summary = summarize(state, nowMs, todayKey);
     summary.storage = store.kind;
     if (wantsDetails) {
-      const details = detailsOf(doc, todayKey);
+      const details = detailsOf(state, todayKey);
       summary.daily = details.daily;
       summary.pages = details.pages;
       summary.busiestDay = details.busiestDay;
+      summary.store = { kind: store.kind, name: store.name };
     }
     return jsonResponse(summary);
   } catch (error) {
-    return jsonResponse(Object.assign(summarize(emptyDoc(), nowMs, todayKey), {
-      storage: store.kind,
-      warning: error && error.message ? error.message : 'خطا در خواندن آمار'
-    }));
+    const fallback = summarize({ counters: emptyCounters(), presence: emptyPresence() }, nowMs, todayKey);
+    fallback.storage = store.kind;
+    fallback.warning = error && error.message ? error.message : 'خطا در خواندن آمار';
+    return jsonResponse(fallback);
   }
 }
 
@@ -419,10 +539,10 @@ export async function onRequestPost(context) {
   } catch (error) {
     // ثبت آمار هرگز نباید صفحه سایت را به‌هم بزند
     const nowMs = Date.now();
-    return jsonResponse(Object.assign(summarize(emptyDoc(), nowMs, tehranDayKey(new Date(nowMs))), {
-      storage: resolveStore(env).kind,
-      warning: error && error.message ? error.message : 'خطا در ثبت بازدید'
-    }));
+    const fallback = summarize({ counters: emptyCounters(), presence: emptyPresence() }, nowMs, tehranDayKey(new Date(nowMs)));
+    fallback.storage = resolveStore(env).kind;
+    fallback.warning = error && error.message ? error.message : 'خطا در ثبت بازدید';
+    return jsonResponse(fallback);
   }
 }
 
