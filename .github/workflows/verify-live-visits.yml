@@ -17,6 +17,7 @@ jobs:
           PROD="https://drhafezi-school.ir"
           PREVIEW="https://arena-3b4dce35-drhafezi-scho.drhafezi-school.pages.dev"
           PASS='hafezi1405@#@'
+          ID="arena-verify-$GITHUB_RUN_ID"
           OUT="verify-live-visits.txt"
           : > "$OUT"
 
