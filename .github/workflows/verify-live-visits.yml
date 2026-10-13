@@ -29,16 +29,22 @@ jobs:
             echo >> "$OUT"
           }
 
-          call "production summary" "$PROD/api/visit?probe=$GITHUB_RUN_ID-prod"
-          call "production details (panel password)" -H "Authorization: Bearer $PASS" \
-            "$PROD/api/visit?details=1&probe=$GITHUB_RUN_ID-prod-details"
+          call "storage diagnostics (preview)" \
+            "$PREVIEW/api/__kvtest?key=arena-diag-2026-10-13&run=$GITHUB_RUN_ID"
           call "preview summary" "$PREVIEW/api/visit?probe=$GITHUB_RUN_ID-preview"
           call "preview details (panel password)" -H "Authorization: Bearer $PASS" \
             "$PREVIEW/api/visit?details=1&probe=$GITHUB_RUN_ID-preview-details"
+          call "production summary" "$PROD/api/visit?probe=$GITHUB_RUN_ID-prod"
 
-          echo "== waiting 70s to see whether earlier writes show up ==" >> "$OUT"
-          sleep 70
-          call "production summary after 70s" "$PROD/api/visit?probe=$GITHUB_RUN_ID-prod-2"
+          echo "== write test on the preview (new visitor) ==" >> "$OUT"
+          call "POST visit" -X POST -H 'Content-Type: application/json' \
+            -d "{\"visitorId\":\"$ID\",\"path\":\"/arena-verify/\"}" "$PREVIEW/api/visit"
+          call "preview summary right after" "$PREVIEW/api/visit?probe=$GITHUB_RUN_ID-after"
+
+          echo "== waiting 90s to see whether that write becomes visible ==" >> "$OUT"
+          sleep 90
+          call "preview summary after 90s" "$PREVIEW/api/visit?probe=$GITHUB_RUN_ID-after90"
+          call "production summary after 90s" "$PROD/api/visit?probe=$GITHUB_RUN_ID-prod90"
 
           cat "$OUT"
       - name: Publish the output into the branch
