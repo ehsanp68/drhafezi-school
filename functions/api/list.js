@@ -66,7 +66,11 @@ export async function onRequestGet(context) {
         if (match) {
           match[1].split(/\r?\n/).forEach(line => {
             const m = line.match(/^([^:]+):\s*(.*)$/);
-            if (m) meta[m[1].trim()] = m[2].trim().replace(/^"(.*)"$/, '$1');
+            if (m) {
+              const quoted = m[2].trim().match(/^"(.*)"$/);
+              // معکوس کردن escape ای که در نوشتن YAML انجام می‌شود (\" و \\)
+              meta[m[1].trim()] = quoted ? quoted[1].replace(/\\(["\\])/g, '$1') : m[2].trim();
+            }
           });
           body = match[2].trim();
         }
