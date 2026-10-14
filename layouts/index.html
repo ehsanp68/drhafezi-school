@@ -2,6 +2,14 @@
 {{ $home := site.Data.home }}
 {{ $welcome := $home.welcome }}
 {{ $ticker := $home.ticker }}
+{{ $defaultSlides := slice
+  (dict "image" "/images/slider/slide1.jpg" "title" "به دبستان پسرانه دکتر حافظی خوش آمدید" "alt" "اسلاید ۱")
+  (dict "image" "/images/slider/slide2.jpg" "title" "کادری مجرب و متعهد در خدمت آموزش" "alt" "اسلاید ۲")
+  (dict "image" "/images/slider/slide3.jpg" "title" "محیطی شاد و پویا برای یادگیری" "alt" "اسلاید ۳")
+  (dict "image" "/images/slider/slide4.jpg" "title" "ثبت‌نام سال تحصیلی جدید آغاز شد" "alt" "اسلاید ۴")
+}}
+{{ $slides := $home.slider }}
+{{ if not $slides }}{{ $slides = $defaultSlides }}{{ end }}
 
 <!-- بنر خوش‌آمدگویی -->
 <div class="welcome-banner" id="homeWelcomeBanner">
@@ -22,18 +30,11 @@
 <!-- Hero Slider -->
 <section class="hero-slider" id="heroSlider">
   <div class="slider-container">
-    <div class="slide active">
-      <img src="/images/slider/slide1.jpg" alt="اسلاید " loading="eager" fetchpriority="high">
+    {{- range $i, $s := $slides }}
+    <div class="slide{{ if eq $i 0 }} active{{ end }}" data-title="{{ $s.title }}">
+      <img src="{{ $s.image }}"{{ with $s.alt }} alt="{{ . }}"{{ else }} alt="اسلاید {{ add $i 1 }}"{{ end }}{{ if eq $i 0 }} loading="eager" fetchpriority="high"{{ else }} loading="lazy"{{ end }}>
     </div>
-    <div class="slide">
-      <img src="/images/slider/slide2.jpg" alt="اسلاید ۲" loading="lazy">
-    </div>
-    <div class="slide">
-      <img src="/images/slider/slide3.jpg" alt="اسلاید " loading="lazy">
-    </div>
-    <div class="slide">
-      <img src="/images/slider/slide4.jpg" alt="اسلاید ۴" loading="lazy">
-    </div>
+    {{- end }}
   </div>
   
   <div class="slider-overlay">
@@ -44,10 +45,9 @@
   <button class="slider-arrow next" id="nextBtn">❮</button>
   
   <div class="slider-dots">
-    <button class="dot active" data-slide="0"></button>
-    <button class="dot" data-slide="1"></button>
-    <button class="dot" data-slide="2"></button>
-    <button class="dot" data-slide="3"></button>
+    {{- range $i, $s := $slides }}
+    <button class="dot{{ if eq $i 0 }} active{{ end }}" data-slide="{{ $i }}" aria-label="اسلاید {{ add $i 1 }}"></button>
+    {{- end }}
   </div>
 </section>
 
@@ -106,95 +106,132 @@
 <script>
 (function() {
   'use strict';
-  
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initSlider);
   } else {
     initSlider();
   }
-  
+
   function initSlider() {
     var slider = document.getElementById('heroSlider');
     if (!slider) return;
-    
-    var slides = slider.querySelectorAll('.slide');
-    var dots = slider.querySelectorAll('.dot');
+
+    var container = slider.querySelector('.slider-container');
+    var dotsWrap = slider.querySelector('.slider-dots');
     var prevBtn = document.getElementById('prevBtn');
     var nextBtn = document.getElementById('nextBtn');
     var titleEl = document.getElementById('sliderTitle');
-    
-    if (slides.length === 0) return;
-    
+
+    var slides = slider.querySelectorAll('.slide');
+    var dots = slider.querySelectorAll('.dot');
     var currentSlide = 0;
-    var titles = [
-      'به دبستان پسرانه دکتر حافظی خوش آمدید',
-      'کادری مجرب و متعهد در خدمت آموزش',
-      'محیطی شاد و پویا برای یادگیری',
-      'ثبت‌نام سال تحصیلی جدید آغاز شد'
-    ];
-    
+
+    if (slides.length === 0) return;
+
+    function escAttr(value) {
+      return String(value === undefined || value === null ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // بازسازی اسلایدها از داده پنل؛ هم برای همگام‌سازی آنی و هم برای پشتیبانِ نبودِ داده در ساخت
+    function applySlider(list) {
+      if (!container || !Array.isArray(list)) return;
+      var markup = '';
+      for (var i = 0; i < list.length; i++) {
+        var item = list[i] || {};
+        var image = String(item.image || '').trim();
+        if (!image) continue;
+        markup += '<div class="slide' + (markup === '' ? ' active' : '') + '" data-title="' + escAttr(item.title) + '">'
+          + '<img src="' + escAttr(image) + '" alt="' + escAttr(item.alt || ('اسلاید ' + (i + 1))) + '"'
+          + (markup === '' ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"') + '></div>';
+      }
+      if (!markup) return;
+      container.innerHTML = markup;
+      if (dotsWrap) {
+        var total = container.children.length;
+        var dotsMarkup = '';
+        for (var j = 0; j < total; j++) {
+          dotsMarkup += '<button class="dot' + (j === 0 ? ' active' : '') + '" data-slide="' + j + '" aria-label="اسلاید ' + (j + 1) + '"></button>';
+        }
+        dotsWrap.innerHTML = dotsMarkup;
+      }
+      slides = slider.querySelectorAll('.slide');
+      dots = slider.querySelectorAll('.dot');
+      for (var k = 0; k < dots.length; k++) {
+        (function(index) {
+          dots[index].addEventListener('click', function(e) { e.preventDefault(); showSlide(index); });
+        })(k);
+      }
+      showSlide(0);
+    }
+
     function showSlide(index) {
       for (var i = 0; i < slides.length; i++) {
         slides[i].classList.remove('active');
-        dots[i].classList.remove('active');
+        if (dots[i]) dots[i].classList.remove('active');
       }
-      
+
       currentSlide = (index + slides.length) % slides.length;
-      
+
       slides[currentSlide].classList.add('active');
-      dots[currentSlide].classList.add('active');
-      
-      if (titleEl && titles[currentSlide]) {
-        titleEl.textContent = titles[currentSlide];
+      if (dots[currentSlide]) dots[currentSlide].classList.add('active');
+
+      if (titleEl) {
+        var nextTitle = slides[currentSlide].getAttribute('data-title');
+        if (nextTitle) titleEl.textContent = nextTitle;
       }
     }
-    
+
     function nextSlide() { showSlide(currentSlide + 1); }
     function prevSlide() { showSlide(currentSlide - 1); }
-    
+
     if (nextBtn) nextBtn.addEventListener('click', function(e) { e.preventDefault(); nextSlide(); });
     if (prevBtn) prevBtn.addEventListener('click', function(e) { e.preventDefault(); prevSlide(); });
-    
+
     for (var i = 0; i < dots.length; i++) {
       (function(index) {
         dots[index].addEventListener('click', function(e) { e.preventDefault(); showSlide(index); });
       })(i);
     }
-    
-    setInterval(nextSlide, 5000);
-  }
 
-  // همگام‌سازی آنی بنر خوش‌آمدگویی و اخبار فوری با آخرین تغییرات پنل
-  fetch('/api/home', { cache: 'no-store' })
-    .then(function(r) { return r.ok ? r.json() : null; })
-    .then(function(d) {
-      if (!d) return;
-      if (d.welcome) {
-        var iconEl = document.getElementById('homeWelcomeIcon');
-        var titleEl = document.getElementById('homeWelcomeTitle');
-        var subEl = document.getElementById('homeWelcomeSubtitle');
-        if (iconEl && d.welcome.icon) iconEl.textContent = d.welcome.icon;
-        if (titleEl && d.welcome.title) titleEl.textContent = d.welcome.title;
-        if (subEl && d.welcome.subtitle) subEl.textContent = d.welcome.subtitle;
-      }
-      if (d.ticker) {
-        var tickerBox = document.getElementById('homeNewsTicker');
-        var labelEl = document.getElementById('homeTickerLabel');
-        var textEl = document.getElementById('homeTickerText');
-        if (tickerBox) {
-          tickerBox.style.display = d.ticker.enabled === false ? 'none' : '';
+    setInterval(nextSlide, 5000);
+
+    // همگام‌سازی آنی بنر خوش‌آمدگویی، اخبار فوری و اسلایدر با آخرین تغییرات پنل
+    fetch('/api/home', { cache: 'no-store' })
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(d) {
+        if (!d) return;
+        if (d.welcome) {
+          var iconEl = document.getElementById('homeWelcomeIcon');
+          var titleEl = document.getElementById('homeWelcomeTitle');
+          var subEl = document.getElementById('homeWelcomeSubtitle');
+          if (iconEl && d.welcome.icon) iconEl.textContent = d.welcome.icon;
+          if (titleEl && d.welcome.title) titleEl.textContent = d.welcome.title;
+          if (subEl && d.welcome.subtitle) subEl.textContent = d.welcome.subtitle;
         }
-        if (labelEl && d.ticker.label) labelEl.textContent = d.ticker.label;
-        if (textEl && Array.isArray(d.ticker.items) && d.ticker.items.length > 0) {
-          textEl.innerHTML = d.ticker.items
-            .map(function(s) {
-              return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-            })
-            .join(' &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; ');
+        if (d.ticker) {
+          var tickerBox = document.getElementById('homeNewsTicker');
+          var labelEl = document.getElementById('homeTickerLabel');
+          var textEl = document.getElementById('homeTickerText');
+          if (tickerBox) {
+            tickerBox.style.display = d.ticker.enabled === false ? 'none' : '';
+          }
+          if (labelEl && d.ticker.label) labelEl.textContent = d.ticker.label;
+          if (textEl && Array.isArray(d.ticker.items) && d.ticker.items.length > 0) {
+            textEl.innerHTML = d.ticker.items
+              .map(function(s) {
+                return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+              })
+              .join(' &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; ');
+          }
         }
-      }
-    })
-    .catch(function() {});
+        if (Array.isArray(d.slider) && d.slider.length > 0) {
+          applySlider(d.slider);
+        }
+      })
+      .catch(function() {});
+  }
 })();
 </script>
 

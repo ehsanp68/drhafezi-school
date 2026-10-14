@@ -1,6 +1,18 @@
-// API مدیریت بنر خوش‌آمدگویی و نوار اخبار فوری صفحه اول - شاخه‌هوشمند (dev/main)
+// API مدیریت بنر خوش‌آمدگویی، نوار اخبار فوری و اسلایدر صفحه اول - شاخه‌هوشمند (dev/main)
+// GET  عمومی است (خود سایت برای همگام‌سازی آنی صدا می‌زند) و همیشه پیکربندی کامل با
+//      مقدارهای پیش‌فرض برمی‌گرداند.
+// PUT  نیازمند رمز پنل است و «تلفیقی» کار می‌کند: هر کلیدی که در بدنه نیامده باشد،
+//      مقدار ذخیره‌شده‌اش حفظ می‌شود؛ در نتیجه ذخیره کردن اسلایدر، بنر را خراب نمی‌کند
+//      و ذخیره کردن بنر، اسلایدر را.
 const REPO = 'ehsanp68/drhafezi-school';
 const CONFIG_PATH = 'data/home.json';
+
+const DEFAULT_SLIDER = [
+  { image: '/images/slider/slide1.jpg', title: 'به دبستان پسرانه دکتر حافظی خوش آمدید', alt: 'اسلاید ۱' },
+  { image: '/images/slider/slide2.jpg', title: 'کادری مجرب و متعهد در خدمت آموزش', alt: 'اسلاید ۲' },
+  { image: '/images/slider/slide3.jpg', title: 'محیطی شاد و پویا برای یادگیری', alt: 'اسلاید ۳' },
+  { image: '/images/slider/slide4.jpg', title: 'ثبت‌نام سال تحصیلی جدید آغاز شد', alt: 'اسلاید ۴' }
+];
 
 const DEFAULT_HOME = {
   welcome: {
@@ -16,7 +28,21 @@ const DEFAULT_HOME = {
       '📚 ثبت‌نام کلاس‌های فوق‌برنامه نیم‌سال دوم آغاز شد',
       '🏆 کسب رتبه اول المپیاد ریاضی توسط دانش‌آموزان پایه ششم'
     ]
-  }
+  },
+  slider: DEFAULT_SLIDER.map(s => ({ ...s }))
+};
+
+/* سقف‌های اعتبارسنجی ورودی پنل */
+const LIMITS = {
+  welcomeIcon: 16,
+  welcomeTitle: 200,
+  welcomeSubtitle: 300,
+  tickerLabel: 100,
+  tickerItem: 300,
+  tickerItems: 20,
+  slides: 8,
+  slideImage: 500,
+  slideText: 200
 };
 
 function getBranch(context) {
@@ -32,12 +58,95 @@ function getBranch(context) {
   return 'main';
 }
 
+// فقط PUT از این بررسی استفاده می‌کند؛ GET عمومی می‌ماند (خود سایت هم صدا می‌زند).
 function checkAuth(request, env) {
-  if (!env || !env.PANEL_PASSWORD) return true;
-  const auth = request.headers.get('Authorization');
-  if (!auth) return true; // سازگار با الگوی about.js و همچنین پشتیبانی از Bearer
-  return auth === 'Bearer ' + env.PANEL_PASSWORD;
+  if (!env || !env.PANEL_PASSWORD) return true; // اجرای محلی بدون رمز تنظیم‌شده
+  return request.headers.get('Authorization') === 'Bearer ' + env.PANEL_PASSWORD;
 }
+
+/* ───────────────────────── اعتبارسنجی و نرمال‌سازی ───────────────────────── */
+
+function asTrimmedString(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function normalizeWelcome(w) {
+  w = (w && typeof w === 'object') ? w : {};
+  return {
+    icon: asTrimmedString(w.icon) || DEFAULT_HOME.welcome.icon,
+    title: asTrimmedString(w.title) || DEFAULT_HOME.welcome.title,
+    subtitle: asTrimmedString(w.subtitle) || DEFAULT_HOME.welcome.subtitle
+  };
+}
+
+function normalizeTicker(t) {
+  t = (t && typeof t === 'object') ? t : {};
+  const items = Array.isArray(t.items)
+    ? t.items.map(i => asTrimmedString(i)).filter(Boolean).slice(0, LIMITS.tickerItems)
+    : DEFAULT_HOME.ticker.items.slice();
+  return {
+    enabled: t.enabled !== false,
+    label: asTrimmedString(t.label) || DEFAULT_HOME.ticker.label,
+    items: items.length ? items : DEFAULT_HOME.ticker.items.slice()
+  };
+}
+
+// آرایه خالی یا نامعتبر = بازگشت به اسلایدهای پیش‌فرض سایت
+function normalizeSlider(s) {
+  if (!Array.isArray(s) || s.length === 0) return DEFAULT_SLIDER.map(x => ({ ...x }));
+  const slides = [];
+  for (const item of s) {
+    if (!item || typeof item !== 'object') continue;
+    const image = asTrimmedString(item.image);
+    if (!image) continue;
+    slides.push({
+      image: image.slice(0, LIMITS.slideImage),
+      title: asTrimmedString(item.title).slice(0, LIMITS.slideText),
+      alt: asTrimmedString(item.alt).slice(0, LIMITS.slideText)
+    });
+  }
+  return slides.length ? slides : DEFAULT_SLIDER.map(x => ({ ...x }));
+}
+
+function normalizeHome(data) {
+  data = (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+  return {
+    welcome: normalizeWelcome(data.welcome),
+    ticker: normalizeTicker(data.ticker),
+    slider: normalizeSlider(data.slider)
+  };
+}
+
+function validateWelcome(w) {
+  if (w.icon.length > LIMITS.welcomeIcon) return 'آیکن بنر بیش از حد طولانی است';
+  if (w.title.length > LIMITS.welcomeTitle) return 'عنوان بنر نباید بیشتر از ۲۰۰ نویسه باشد';
+  if (w.subtitle.length > LIMITS.welcomeSubtitle) return 'زیرعنوان بنر نباید بیشتر از ۳۰۰ نویسه باشد';
+  return null;
+}
+
+function validateTicker(t) {
+  if (t.label.length > LIMITS.tickerLabel) return 'برچسب اخبار فوری نباید بیشتر از ۱۰۰ نویسه باشد';
+  if (t.items.length > LIMITS.tickerItems) return 'حداکثر ۲۰ خبر فوری می‌توانید داشته باشید';
+  if (t.items.some(i => i.length > LIMITS.tickerItem)) return 'متن هر خبر فوری نباید بیشتر از ۳۰۰ نویسه باشد';
+  return null;
+}
+
+function validateSlider(s) {
+  if (s.length > LIMITS.slides) return 'حداکثر ۸ اسلاید مجاز است';
+  for (const slide of s) {
+    if (!slide.image) return 'نشانی تصویر هر اسلاید الزامی است';
+    if (!/^(https?:\/\/|\/)/i.test(slide.image)) {
+      return 'نشانی تصویر اسلاید باید با / (مسیر داخلی سایت) یا http شروع شود';
+    }
+    if (slide.image.length > LIMITS.slideImage) return 'نشانی تصویر اسلاید بیش از حد طولانی است';
+    if (slide.title.length > LIMITS.slideText || slide.alt.length > LIMITS.slideText) {
+      return 'عنوان و متن جایگزین هر اسلاید نباید بیشتر از ۲۰۰ نویسه باشد';
+    }
+  }
+  return null;
+}
+
+/* ───────────────────────── خواندن و نوشتن مخزن ───────────────────────── */
 
 async function getHomeFile(token, branch) {
   const headers = {
@@ -50,12 +159,14 @@ async function getHomeFile(token, branch) {
   const url = `https://api.github.com/repos/${REPO}/contents/${CONFIG_PATH}?ref=${branch}&_=${Date.now()}`;
   const resp = await fetch(url, { headers, cache: 'no-store' });
   if (resp.status === 404) {
-    return { data: DEFAULT_HOME, sha: null };
+    return { data: null, sha: null };
   }
   if (!resp.ok) throw new Error('Read failed: ' + resp.status);
   const data = await resp.json();
   const content = decodeURIComponent(escape(atob(data.content.replace(/\s/g, ''))));
-  return { data: JSON.parse(content), sha: data.sha };
+  let parsed = null;
+  try { parsed = JSON.parse(content); } catch (e) { parsed = null; }
+  return { data: parsed, sha: data.sha };
 }
 
 async function saveHomeFile(token, sha, data, branch) {
@@ -69,7 +180,7 @@ async function saveHomeFile(token, sha, data, branch) {
     'X-GitHub-Api-Version': '2022-11-28'
   };
   const body = {
-    message: 'به‌روزرسانی بنر خوش‌آمدگویی و اخبار فوری صفحه اول',
+    message: 'به‌روزرسانی صفحه اول سایت (بنر، اخبار فوری و اسلایدر)',
     content: base64,
     branch
   };
@@ -86,41 +197,65 @@ async function saveHomeFile(token, sha, data, branch) {
   return await resp.json();
 }
 
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*'
+    }
+  });
+}
+
+/* ───────────────────────────────── پردازشگرها ───────────────────────────────── */
+
 export async function onRequestGet(context) {
   const { env } = context;
   try {
     const { data } = await getHomeFile(env.GH_TOKEN, getBranch(context));
-    return new Response(JSON.stringify(data), {
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-    });
+    return jsonResponse(normalizeHome(data));
   } catch (e) {
-    return new Response(JSON.stringify(DEFAULT_HOME), {
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-    });
+    return jsonResponse(normalizeHome(null));
   }
 }
 
 export async function onRequestPut(context) {
   const { request, env } = context;
   if (!checkAuth(request, env)) {
-    return new Response(JSON.stringify({ error: 'عدم دسترسی' }), {
-      status: 401,
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-    });
+    return jsonResponse({ error: 'عدم دسترسی' }, 401);
   }
   try {
-    const newData = await request.json();
+    const body = await request.json();
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return jsonResponse({ error: 'داده ارسالی نامعتبر است' }, 400);
+    }
     const branch = getBranch(context);
-    const { sha } = await getHomeFile(env.GH_TOKEN, branch);
-    const result = await saveHomeFile(env.GH_TOKEN, sha, newData, branch);
-    return new Response(JSON.stringify({ success: true, commit: result.commit?.sha }), {
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-    });
+    const { data: stored, sha } = await getHomeFile(env.GH_TOKEN, branch);
+
+    // تلفیق: از داده ذخیره‌شده شروع می‌کنیم و فقط کلیدهای ارسالی را جایگزین می‌کنیم.
+    const merged = normalizeHome(stored);
+    if (body.welcome !== undefined) merged.welcome = normalizeWelcome(body.welcome);
+    if (body.ticker !== undefined) merged.ticker = normalizeTicker(body.ticker);
+    if (body.slider !== undefined) merged.slider = normalizeSlider(body.slider);
+
+    const problem =
+      validateWelcome(merged.welcome) ||
+      validateTicker(merged.ticker) ||
+      validateSlider(merged.slider);
+    if (problem) return jsonResponse({ error: problem }, 400);
+
+    // کلیدهای ناشناخته احتمالی فایل ذخیره‌شده از بین نمی‌روند.
+    const payload = Object.assign(
+      {},
+      (stored && typeof stored === 'object' && !Array.isArray(stored)) ? stored : {},
+      merged
+    );
+
+    const result = await saveHomeFile(env.GH_TOKEN, sha, payload, branch);
+    return jsonResponse({ success: true, commit: result.commit?.sha });
   } catch (e) {
-    return new Response(JSON.stringify({ error: e.message }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-    });
+    return jsonResponse({ error: e.message }, 500);
   }
 }
 
