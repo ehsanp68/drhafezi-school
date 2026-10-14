@@ -389,3 +389,17 @@ test('panel management menu follows the requested top-to-bottom order', () => {
     'پشتیبان‌گیری و خروجی محتوا'
   ]);
 });
+
+test('panel management menu icons use sleek duotone SVGs and per-section color themes', () => {
+  const html = read('static/panel/index.html');
+  const menu = html.split('id="mainMenu"')[1].split('<!-- صفحه نخست')[0];
+  const svgs = [...menu.matchAll(/<svg [\s\S]*?<\/svg>/g)].map(match => match[0]);
+  assert.equal(svgs.length, 8);
+  for (const svg of svgs) {
+    assert.match(svg, /fill-opacity="0\./, 'هر آیکون باید لایه دوتون داشته باشد');
+  }
+  for (const section of ['news', 'gallery', 'slider', 'homeConfig', 'middle', 'about', 'contactInfo', 'backup']) {
+    assert.match(html, new RegExp(`\\.menu-item\\[onclick\\*="${section}"\\]\\s*\\{[\\s\\S]*?--icon-color:`));
+  }
+});
+
