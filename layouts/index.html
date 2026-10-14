@@ -68,37 +68,24 @@
   </div>
 </div>
 
-<!-- Sections -->
-<section class="section">
+<!-- بخش میانی قابل ویرایش از پنل -->
+{{ $middle := $home.middle }}
+{{ if not $middle }}{{ $middle = partial "home-middle-defaults.html" . }}{{ end }}
+<section class="section" id="homeMiddleSection">
   <div class="section-header">
-    <h2>سرمایه انسانی</h2>
-    <p>کادر آموزشی و اداری مدرسه</p>
+    <h2 id="homeMiddleTitle">{{ $middle.title }}</h2>
+    <p id="homeMiddleSubtitle">{{ $middle.subtitle }}</p>
   </div>
-  
-  <div class="cards-grid">
+  <div class="cards-grid" id="homeMiddleCards">
+    {{ range $middle.cards }}
     <div class="card">
-      <img src="/images/human-resources/teachers.png" alt="معلمان" class="card-image" loading="lazy">
+      <img src="{{ .image }}" alt="{{ .alt }}" class="card-image" loading="lazy">
       <div class="card-content">
-        <h3>معلمان برتر</h3>
-        <p>کادری مجرب و متعهد در خدمت آموزش فرزندان شما</p>
+        <h3>{{ .title }}</h3>
+        <p>{{ .description }}</p>
       </div>
     </div>
-    
-    <div class="card">
-      <img src="/images/human-resources/students.png" alt="دانش‌آموزان" class="card-image" loading="lazy">
-      <div class="card-content">
-        <h3>دانش‌آموزان ممتاز</h3>
-        <p>پرورش استعدادهای درخشان برای آینده‌ای روشن</p>
-      </div>
-    </div>
-    
-    <div class="card">
-      <img src="/images/human-resources/classroom.png" alt="کلاس" class="card-image" loading="lazy">
-      <div class="card-content">
-        <h3>کلاس‌های هوشمند</h3>
-        <p>تجهیزات آموزشی مدرن و فناوری‌های نوین</p>
-      </div>
-    </div>
+    {{ end }}
   </div>
 </section>
 
@@ -225,6 +212,18 @@
               })
               .join(' &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; ');
           }
+        }
+        if (d.middle && Array.isArray(d.middle.cards) && d.middle.cards.length === 3) {
+          var middleTitle = document.getElementById('homeMiddleTitle');
+          var middleSubtitle = document.getElementById('homeMiddleSubtitle');
+          var middleCards = document.getElementById('homeMiddleCards');
+          if (middleTitle) middleTitle.textContent = d.middle.title;
+          if (middleSubtitle) middleSubtitle.textContent = d.middle.subtitle;
+          if (middleCards) middleCards.innerHTML = d.middle.cards.map(function(card) {
+            return '<div class="card"><img class="card-image" loading="lazy" src="' + escAttr(card.image)
+              + '" alt="' + escAttr(card.alt) + '"><div class="card-content"><h3>' + escAttr(card.title)
+              + '</h3><p>' + escAttr(card.description) + '</p></div></div>';
+          }).join('');
         }
         if (Array.isArray(d.slider) && d.slider.length > 0) {
           applySlider(d.slider);

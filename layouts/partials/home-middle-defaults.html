@@ -1,0 +1,6 @@
+{{ $cards := slice
+  (dict "image" "/images/human-resources/teachers.png" "alt" "معلمان" "title" "معلمان برتر" "description" "کادری مجرب و متعهد در خدمت آموزش فرزندان شما")
+  (dict "image" "/images/human-resources/students.png" "alt" "دانش‌آموزان" "title" "دانش‌آموزان ممتاز" "description" "پرورش استعدادهای درخشان برای آینده‌ای روشن")
+  (dict "image" "/images/human-resources/classroom.png" "alt" "کلاس" "title" "کلاس‌های هوشمند" "description" "تجهیزات آموزشی مدرن و فناوری‌های نوین")
+}}
+{{ return (dict "title" "سرمایه انسانی" "subtitle" "کادر آموزشی و اداری مدرسه" "cards" $cards) }}

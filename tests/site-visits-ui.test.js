@@ -363,8 +363,8 @@ test('panel branding, logout and menus use accessible local vector icons', () =>
   assert.match(html, /<h1>پنل مدیریت وب سایت دبستان دکتر حافظی<\/h1>/);
   assert.match(html, /class="btn logout-btn" onclick="logout\(\)"/);
   const menu = html.split('id="mainMenu"')[1].split('<!-- صفحه نخست')[0];
-  assert.equal((menu.match(/<svg /g) || []).length, 7);
-  assert.equal((menu.match(/role="button" tabindex="0"/g) || []).length, 7);
+  assert.equal((menu.match(/<svg /g) || []).length, 8);
+  assert.equal((menu.match(/role="button" tabindex="0"/g) || []).length, 8);
   assert.doesNotMatch(menu, /📰|📢|📝|🖼️|☎️/);
   const header = read('layouts/partials/header.html');
   assert.equal((header.match(/<svg /g) || []).length, 10);
