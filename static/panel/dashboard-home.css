@@ -54,7 +54,7 @@
   font-size: 32px;
   z-index: 1;
 }
-.home-widgets { display: grid; grid-template-columns: minmax(200px, .85fr) minmax(0, 1.35fr); gap: 18px; }
+.home-widgets { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(200px, .85fr); gap: 18px; margin-bottom: 18px; }
 .home-clock, .home-calendar { min-width: 0; border-radius: 18px; }
 .home-clock {
   display: flex;
@@ -190,7 +190,7 @@
 .home-live-error[hidden] { display: none; }
 .home-hint { margin: 19px 2px 0; color: #71809b; font-size: 12px; line-height: 1.9; }
 @media (max-width: 1180px) { .home-widgets { grid-template-columns: 1fr; } }
-@media (max-width: 900px) { .home-widgets { grid-template-columns: minmax(200px, .85fr) minmax(0, 1.35fr); } }
+@media (max-width: 900px) { .home-widgets { grid-template-columns: minmax(0, 1.35fr) minmax(200px, .85fr); } }
 @media (max-width: 700px) { .home-widgets { grid-template-columns: 1fr; } }
 @media (max-width: 480px) {
   #homeWelcome { padding: 13px; }

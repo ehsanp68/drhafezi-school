@@ -6,6 +6,20 @@ const vm = require('node:vm');
 
 const script = fs.readFileSync(path.join(__dirname, '../static/panel/dashboard-home.js'), 'utf8');
 
+test('panel home shows the calendar first, then content status and visit statistics', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../static/panel/index.html'), 'utf8');
+  const start = html.indexOf('<section id="homeWelcome"');
+  const end = html.indexOf('<div id="newsSection"', start);
+  assert.ok(start >= 0 && end > start, 'the panel home must precede the news editor');
+  const home = html.slice(start, end);
+  const sections = [...home.matchAll(/<section class="([^"]+)"/g)].map(match => match[1]);
+
+  assert.deepEqual(sections, ['home-calendar', 'home-clock', 'home-live', 'home-live home-visits']);
+  for (const id of ['panelCalendarTitle', 'panelCalendarDays', 'panelClock', 'panelToday', 'homeLiveTitle', 'homeVisitsTitle']) {
+    assert.equal([...html.matchAll(new RegExp('id="' + id + '"', 'g'))].length, 1, id + ' must remain unique');
+  }
+});
+
 function loadAt(iso) {
   let now = new Date(iso);
   let tick;
