@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const script = fs.readFileSync(path.join(__dirname, '../static/panel/dashboard-home.js'), 'utf8');
 
-test('panel home shows the calendar first, then content status and visit statistics', () => {
+test('panel home shows the calendar first, then storage space, content status and visit statistics', () => {
   const html = fs.readFileSync(path.join(__dirname, '../static/panel/index.html'), 'utf8');
   const start = html.indexOf('<section id="homeWelcome"');
   const end = html.indexOf('<div id="newsSection"', start);
@@ -14,10 +14,17 @@ test('panel home shows the calendar first, then content status and visit statist
   const home = html.slice(start, end);
   const sections = [...home.matchAll(/<section class="([^"]+)"/g)].map(match => match[1]);
 
-  assert.deepEqual(sections, ['home-calendar', 'home-clock', 'home-live', 'home-live home-visits']);
-  for (const id of ['panelCalendarTitle', 'panelCalendarDays', 'panelClock', 'panelToday', 'homeLiveTitle', 'homeVisitsTitle']) {
+  assert.deepEqual(sections, ['home-calendar', 'home-clock', 'home-live home-storage', 'home-live', 'home-live home-visits']);
+  const storageStart = home.indexOf('home-live home-storage');
+  const calendarEnd = home.indexOf('</section>', home.indexOf('home-clock'));
+  assert.ok(storageStart > calendarEnd, 'the storage section must sit right below the calendar widgets');
+  for (const id of ['panelCalendarTitle', 'panelCalendarDays', 'panelClock', 'panelToday', 'homeStorageTitle', 'homeLiveTitle', 'homeVisitsTitle']) {
     assert.equal([...html.matchAll(new RegExp('id="' + id + '"', 'g'))].length, 1, id + ' must remain unique');
   }
+  for (const id of ['storageBar', 'storageBarFill', 'storagePercent', 'storageFreeLabel', 'storageStatTotal', 'storageStatUsed', 'storageStatFree', 'storageStatUploads', 'storagePartContent', 'storagePartOther', 'storageWarning', 'homeStorageError', 'storageLargest', 'storageNote', 'storageUpdated', 'storageRefresh']) {
+    assert.equal([...html.matchAll(new RegExp('id="' + id + '"', 'g'))].length, 1, id + ' must remain unique');
+  }
+  assert.match(html, /<script src="\/panel\/storage-stats\.js" defer><\/script>/);
 });
 
 function loadAt(iso) {
