@@ -52,6 +52,12 @@
     @media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
       body { background: linear-gradient(135deg, rgba(102,126,234,0.78) 0%, rgba(118,75,162,0.78) 100%), url('/images/panel-bg.jpg') center center / cover no-repeat fixed; }
     }
+
+    /* ── باکس ورود موبایل: پایین صفحه و وسط افقی (هم‌راستا با چیدمان پنل: bottom: 6vh) ──
+       دسکتاپ همان کارتِ در جریانِ بالای صفحه را نگه می‌دارد. */
+    @media (max-width: 640px), (max-height: 500px) {
+      .login-box { position: fixed; top: auto; right: auto; bottom: 6vh; left: 50%; transform: translateX(-50%); width: min(500px, calc(100vw - 32px)); margin: 0; }
+    }
   </style>
 </head>
 <body>

@@ -65,7 +65,7 @@
     .login-box input { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); color: #fff; }
     .login-box input::placeholder { color: rgba(255,255,255,0.65); }
     .login-box input:focus { outline: none; border-color: rgba(255,255,255,0.65); background: rgba(255,255,255,0.2); }
-    /* ورود موبایل: کارت با عرض امن در مرکز قرار می‌گیرد و در صفحه‌کلید/نمایشگر کوتاه قابل پیمایش می‌ماند. */
+    /* ورود موبایل: کارت با عرض امن پایین صفحه و وسط افقی می‌نشیند (هم‌راستا با دسکتاپ: bottom: 6vh) و در صفحه‌کلید/نمایشگر کوتاه قابل پیمایش می‌ماند. */
     @media (max-width: 640px), (max-height: 500px) {
       body {
         min-height: 100vh;
@@ -74,11 +74,11 @@
       }
       .login-box {
         position: fixed;
-        top: 50%;
+        top: auto;
         right: auto;
-        bottom: auto;
+        bottom: 6vh;
         left: 50%;
-        transform: translate(-50%, -50%);
+        transform: translateX(-50%);
         width: min(500px, calc(100vw - 32px));
         max-height: calc(100vh - 32px);
         max-height: calc(100dvh - 32px);

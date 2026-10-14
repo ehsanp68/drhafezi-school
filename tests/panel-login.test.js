@@ -89,7 +89,13 @@ test('mobile login card fits narrow and short screens', () => {
   assert.ok(layout, 'mobile login styles should be present');
   const loginRule = layout.body.match(/\.login-box\s*\{([^}]*)\}/)?.[1] || '';
 
-  assert.match(loginRule, /top:\s*50%/);
+  // باکس ورود موبایل باید پایین صفحه و وسط افقی بنشیند — هم‌راستا با چیدمان دسکتاپ (bottom: 6vh)، نه وسط عمودی
+  const desktopRule = style.slice(0, style.indexOf('@media')).match(/\.login-box\s*\{([^}]*)\}/)?.[1] || '';
+  assert.match(desktopRule, /bottom:\s*6vh/);
+  assert.match(loginRule, /bottom:\s*6vh/);
+  assert.doesNotMatch(loginRule, /top:\s*50%/);
+  assert.match(loginRule, /left:\s*50%/);
+  assert.match(loginRule, /transform:\s*translateX\(-50%\)/);
   assert.match(loginRule, /width:\s*min\(500px, calc\(100vw - 32px\)\)/);
   assert.match(loginRule, /max-height:\s*calc\(100dvh - 32px\)/);
   assert.match(loginRule, /overflow-y:\s*auto/);
