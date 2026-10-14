@@ -143,6 +143,16 @@ test('footer lists the three newest news items from the site data (template)', (
   assert.match(footer, /\.RelPermalink/);
 });
 
+test('footer styling matches the top welcome banner gradient, is boxed with rounded corners, and does not overlap side menu', () => {
+  const css = read('assets/css/extended/custom.css');
+  const redesignedFooter = css.slice(css.indexOf('/* ===== بازطراحی شیک و واکنش‌گرای فوتر ===== */'));
+  assert.match(redesignedFooter, /background:\s*linear-gradient\(135deg,\s*#667eea 0%,\s*#764ba2 100%\)/);
+  assert.match(redesignedFooter, /border-radius:\s*1\.5rem/);
+  assert.match(redesignedFooter, /max-width:\s*calc\(1400px - 4rem\)/);
+  assert.doesNotMatch(redesignedFooter, /margin-inline-start:\s*-120px/);
+  assert.doesNotMatch(redesignedFooter, /width:\s*calc\(100% \+ 120px\)/);
+});
+
 const hasHugo = (() => {
   try { execFileSync('hugo', ['version'], { stdio: 'ignore' }); return true; } catch (e) { return false; }
 })();

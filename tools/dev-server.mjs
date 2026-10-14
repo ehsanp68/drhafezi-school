@@ -254,9 +254,24 @@ function renderFooterPreview() {
   return html;
 }
 
+function renderHeaderPreview() {
+  let html = fs.readFileSync(path.join(ROOT, 'layouts/partials/header.html'), 'utf8');
+  html = html.replace(/^\{\{-?\s*\$isHome[\s\S]*?-\}\}\s*/m, '');
+  html = html.replace(/^\{\{-?\s*\$section[\s\S]*?-\}\}\s*/m, '');
+  html = html.replace(/\{\{\s*if \$isHome\s*\}\}\s*class="active"\s*aria-current="page"\{\{\s*end\s*\}\}/g, ' class="active" aria-current="page"');
+  html = html.replace(/\{\{\s*if eq \$section "[^"]+"\s*\}\}\s*class="active"\s*aria-current="page"\{\{\s*end\s*\}\}/g, '');
+  return html;
+}
+
 function previewPage() {
   const css = fs.readFileSync(path.join(ROOT, 'assets/css/extended/custom.css'), 'utf8');
+  const header = renderHeaderPreview();
   const footer = renderFooterPreview();
+  const home = readData('home.json');
+  const welcome = (home && home.welcome) || {};
+  const welcomeIcon = escapeHtml(welcome.icon || '🎒');
+  const welcomeTitle = escapeHtml(welcome.title || 'به دبستان پسرانه دکتر حافظی خوش آمدید');
+  const welcomeSubtitle = escapeHtml(welcome.subtitle || '📚 سال تحصیلی ۱۴۰۵-۱۴۰۶ آغاز شد');
   return `<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -265,25 +280,39 @@ function previewPage() {
   <title>پیش‌نمایش فوتر — دبستان دکتر حافظی</title>
   <style>${css}</style>
   <style>
-    body { margin: 0; padding: 0; background: #eef2fa; font-family: 'Lalezar', Tahoma, sans-serif; }
-    .dev-note { max-width: 1400px; margin: 24px auto 0; padding: 16px 20px; border-radius: 14px; background: #fff; box-shadow: var(--shadow); line-height: 2; }
-    .dev-note h1 { font-size: 1.3rem; color: var(--blue-primary, #1e40af); margin: 0 0 8px; }
-    .dev-note code { background: #f1f5fd; padding: 2px 6px; border-radius: 6px; direction: ltr; display: inline-block; }
+    .dev-note { margin: 1.5rem 0 0; padding: 16px 20px; border-radius: 1.5rem; background: #f8fafc; border: 1px solid #e2e8f0; box-shadow: var(--shadow); line-height: 2; }
+    .dev-note h2 { font-size: 1.25rem; color: var(--blue-primary, #1e40af); margin: 0 0 8px; }
+    .dev-note code { background: #e0e7ff; padding: 2px 6px; border-radius: 6px; direction: ltr; display: inline-block; }
     .dev-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
-    .dev-links a { padding: 10px 18px; border-radius: 12px; background: linear-gradient(135deg, #1e40af, #3b82f6); color: #fff; text-decoration: none; }
-    .site-footer { width: 100%; margin-inline-start: 0; margin-bottom: 0; padding-inline-start: clamp(1.1rem, 3vw, 2.5rem); }
+    .dev-links a { padding: 10px 18px; border-radius: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; text-decoration: none; }
   </style>
 </head>
 <body>
-  <div class="dev-note">
-    <h1>پیش‌نمایش فوتر تازهٔ دبستان دکتر حافظی</h1>
-    <p>چهار بخش اصلی فوتر با داده‌های واقعی تماس و خبرهای سایت نمایش داده می‌شود. آمار بازدید زنده است و با هر باز کردن صفحه در <code>/api/visit</code> به‌روزرسانی می‌شود.</p>
-    <p>برای دیدن پنل مدیریت: <code>/panel/</code> — رمز محلی: <code>${PANEL_PASSWORD}</code></p>
-    <div class="dev-links">
-      <a href="/panel/">ورود به پنل مدیریت</a>
-      <a href="/api/visit?details=1">پاسخ خام API آمار بازدید</a>
+  ${header}
+  <main style="padding-bottom: 1rem;">
+    <div class="welcome-banner" id="homeWelcomeBanner">
+      <div class="welcome-content">
+        <div class="welcome-icon" id="homeWelcomeIcon">${welcomeIcon}</div>
+        <div class="welcome-text">
+          <h1 id="homeWelcomeTitle">${welcomeTitle}</h1>
+          <p id="homeWelcomeSubtitle">${welcomeSubtitle}</p>
+        </div>
+        <div class="welcome-decoration">
+          <span class="deco-star">⭐</span>
+          <span class="deco-star">🌟</span>
+          <span class="deco-star">✨</span>
+        </div>
+      </div>
     </div>
-  </div>
+    <div class="dev-note">
+      <h2>پیش‌نمایش هماهنگی بنر بالای سایت، منوی کناری و فوتر جدید</h2>
+      <p>فوتر با همان طیف رنگی بنر بالای سایت، گوشه‌های گرد، عرض غیرسراسری هم‌تراز با محتوای اصلی و بدون تداخل با منوی کناری نمایش داده می‌شود.</p>
+      <div class="dev-links">
+        <a href="/panel/">ورود به پنل مدیریت</a>
+        <a href="/api/visit?details=1">پاسخ خام API آمار بازدید</a>
+      </div>
+    </div>
+  </main>
   ${footer}
 </body>
 </html>`;
