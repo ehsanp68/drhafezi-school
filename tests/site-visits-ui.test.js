@@ -370,3 +370,22 @@ test('panel branding, logout and menus use accessible local vector icons', () =>
   assert.equal((header.match(/<svg /g) || []).length, 10);
   assert.equal((header.match(/aria-hidden="true"/g) || []).length, 10);
 });
+
+test('panel management menu follows the requested top-to-bottom order', () => {
+  const html = read('static/panel/index.html');
+  const menu = html.split('id="mainMenu"')[1].split('<!-- صفحه نخست')[0];
+  const actions = [...menu.matchAll(/onclick="showSection\('([^']+)'\)"/g)].map(match => match[1]);
+  const labels = [...menu.matchAll(/<h3>(.*?)<\/h3>/g)].map(match => match[1]);
+
+  assert.deepEqual(actions, ['news', 'gallery', 'slider', 'homeConfig', 'middle', 'about', 'contactInfo', 'backup']);
+  assert.deepEqual(labels, [
+    'مدیریت اخبار',
+    'مدیریت گالری',
+    'مدیریت اسلایدر صفحه اول',
+    'مدیریت بنر و اخبار فوری',
+    'ویرایش بخش میانی سایت',
+    'ویرایش درباره ما',
+    'ویرایش اطلاعات تماس مدرسه',
+    'پشتیبان‌گیری و خروجی محتوا'
+  ]);
+});
