@@ -102,8 +102,8 @@ test('the school photo is the login wallpaper on mobile only — never on deskto
   const style = html.match(/<style>([\s\S]*?)<\/style>/)?.[1] || '';
   const blocks = mediaBlocks(style);
 
-  // عکس عمودی مدرسه روی صفحهٔ ورود موبایل
-  const wallpaper = blocks.find(b => b.body.includes("url('/images/panel-bg-mobile.jpg')"));
+  // عکس عمودی مدرسه (mobile-bg.jpg) روی صفحهٔ ورود موبایل
+  const wallpaper = blocks.find(b => b.body.includes("url('/images/mobile-bg.jpg')"));
   assert.ok(wallpaper, 'mobile login wallpaper block should exist');
   assert.match(wallpaper.condition, /max-width: 820px/);
   assert.match(wallpaper.condition, /pointer: coarse/);
@@ -120,8 +120,8 @@ test('the school photo is the login wallpaper on mobile only — never on deskto
   // دسکتاپ دست‌نخورده: قاعدهٔ سراسری body خارج از هر @media است و عکس افقی را نگه می‌دارد
   const desktopBody = style.slice(0, style.indexOf('@media')).match(/\n\s*body \{([^}]*)\}/)?.[1] || '';
   assert.match(desktopBody, /url\('\/images\/panel-bg\.jpg'\)/);
-  assert.ok(!desktopBody.includes('panel-bg-mobile'), 'desktop background must not use the mobile photo');
-  assert.ok(!blocks.some(b => b.body.includes("url('/images/panel-bg-mobile.jpg')") && /pointer: fine/.test(b.condition)));
+  assert.ok(!desktopBody.includes('mobile-bg'), 'desktop background must not use the mobile photo');
+  assert.ok(!blocks.some(b => b.body.includes("url('/images/mobile-bg.jpg')") && /pointer: fine/.test(b.condition)));
 
   // گوشی چرخیده (افقی) عکس افقی مدرسه را می‌گیرد، نه برش عمودی را
   const landscape = blocks.find(b => /orientation: landscape/.test(b.condition) && b.body.includes("url('/images/panel-bg.jpg')"));
@@ -149,18 +149,18 @@ test('the login wallpaper media queries pick the right photo per device', () => 
   const desktop = { width: 1440, height: 900, pointer: 'fine' };         // دسکتاپ
   const narrowDesktop = { width: 420, height: 800, pointer: 'fine' };    // پنجرهٔ باریک دسکتاپ
 
-  assert.equal(loginWallpaper(phone), '/images/panel-bg-mobile.jpg');
-  assert.equal(loginWallpaper(smallPhone), '/images/panel-bg-mobile.jpg');
+  assert.equal(loginWallpaper(phone), '/images/mobile-bg.jpg');
+  assert.equal(loginWallpaper(smallPhone), '/images/mobile-bg.jpg');
   assert.equal(loginWallpaper(landscapePhone), '/images/panel-bg.jpg');
   assert.equal(loginWallpaper(desktop), null);
   assert.equal(loginWallpaper(narrowDesktop), null);
 });
 
 test('the mobile wallpaper file is a portrait photo and the desktop one is landscape', () => {
-  const mobile = jpegSize(path.join(__dirname, '../static/images/panel-bg-mobile.jpg'));
+  const mobile = jpegSize(path.join(__dirname, '../static/images/mobile-bg.jpg'));
   const desktop = jpegSize(path.join(__dirname, '../static/images/panel-bg.jpg'));
 
-  assert.ok(mobile, 'panel-bg-mobile.jpg should be a readable JPEG');
+  assert.ok(mobile, 'mobile-bg.jpg should be a readable JPEG');
   assert.ok(desktop, 'panel-bg.jpg should be a readable JPEG');
   assert.ok(mobile.height > mobile.width, `mobile wallpaper must be portrait (got ${mobile.width}x${mobile.height})`);
   assert.ok(desktop.width > desktop.height, `desktop wallpaper must be landscape (got ${desktop.width}x${desktop.height})`);
