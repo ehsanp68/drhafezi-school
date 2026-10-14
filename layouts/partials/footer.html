@@ -5,78 +5,154 @@
 {{ $email := default "" $contact.email }}
 {{ $hours := default "شنبه تا چهارشنبه: ۷:۳۰ الی ۱۴:۰۰\nپنج‌شنبه و جمعه: تعطیل" $contact.hours }}
 
-<footer class="site-footer">
-  <div class="footer-inner">
-    <div class="footer-column">
-      <h3>دسترسی سریع</h3>
-      <ul>
-        <li><a href="/">🏠 صفحه اصلی</a></li>
-        <li><a href="/news/"> اخبار و رویدادها</a></li>
-        <li><a href="/gallery/">️ گالری تصاویر</a></li>
-        <li><a href="/about/">🏫 درباره ما</a></li>
-        <li><a href="/contact/">📞 تماس با ما</a></li>
-      </ul>
-    </div>
-
-    <div class="footer-column footer-contact">
-      <h3>تماس با ما</h3>
-      <p>📍 {{ $address }}</p>
-      <p>📞 <a href="tel:{{ $phoneHref }}" dir="ltr" style="color: inherit; text-decoration: none;">{{ $phone }}</a></p>
-      {{ with $email }}<p>✉️ <a href="mailto:{{ . }}" dir="ltr" style="color: inherit; text-decoration: none;">{{ . }}</a></p>{{ end }}
-      <div class="footer-hours">
-        <p>🕘 ساعات کاری:</p>
-        {{ range $line := split $hours "\n" }}
-          {{ if $line }}<p>{{ $line }}</p>{{ end }}
-        {{ end }}
+<footer class="site-footer" aria-label="پابرگ سایت">
+  <div class="footer-shell">
+    <div class="footer-topline">
+      <div class="footer-brand">
+        <span class="footer-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7 20.5 24 11l17 9.5-17 9-17-9Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M14 25v8.5c5.8 4.6 14.2 4.6 20 0V25M41 21v11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18 39h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="footer-brand-copy">
+          <span class="footer-brand-kicker">رویش دانایی، ساختن فردا</span>
+          <strong class="footer-brand-name">دبستان دکتر حافظی</strong>
+          <span class="footer-brand-description">خانه‌ای برای یادگیری، دوستی و رشد</span>
+        </span>
       </div>
+      <a class="footer-contact-cta" href="/contact/">
+        <span>همیشه آماده گفت‌وگو با شما هستیم</span>
+        <span class="footer-contact-cta-action">ارتباط با مدرسه
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </a>
     </div>
 
-    <div class="footer-column">
-      <h3>آخرین اخبار</h3>
-      <ul>
-        {{- /* ۳ خبر آخر بر اساس تاریخ؛ لینک‌ها از آدرس واقعی هر خبر ساخته می‌شوند */ -}}
-        {{- range first 3 (where site.RegularPages "Section" "news").ByDate.Reverse }}
-        <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
-        {{- else }}
-        <li>هنوز خبری ثبت نشده است</li>
-        {{- end }}
-      </ul>
+    <div class="footer-inner">
+      <section class="footer-column footer-quick" aria-labelledby="footerQuickTitle">
+        <h3 class="footer-heading" id="footerQuickTitle">
+          <span class="footer-heading-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7"/></svg>
+          </span>
+          <span>دسترسی سریع</span>
+        </h3>
+        <ul class="footer-quick-list">
+          <li><a class="footer-quick-link" href="/">
+            <span class="footer-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9 20v-7h6v7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>صفحه اصلی</span><svg class="footer-link-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a></li>
+          <li><a class="footer-quick-link" href="/news/">
+            <span class="footer-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h8m-8 4h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+            <span>اخبار و رویدادها</span><svg class="footer-link-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a></li>
+          <li><a class="footer-quick-link" href="/gallery/">
+            <span class="footer-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="1.7"/><circle cx="8.5" cy="8.5" r="1.5" stroke="currentColor" stroke-width="1.7"/><path d="m4 17 5-5 4 4 3-3 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>گالری تصاویر</span><svg class="footer-link-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a></li>
+          <li><a class="footer-quick-link" href="/about/">
+            <span class="footer-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m3 9 9-5 9 5-9 5-9-5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M6.5 11v5c3 2.6 8 2.6 11 0v-5M21 9v7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>درباره ما</span><svg class="footer-link-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a></li>
+          <li><a class="footer-quick-link" href="/contact/">
+            <span class="footer-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>تماس با ما</span><svg class="footer-link-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a></li>
+        </ul>
+      </section>
+
+      <section class="footer-column footer-contact" aria-labelledby="footerContactTitle">
+        <h3 class="footer-heading" id="footerContactTitle">
+          <span class="footer-heading-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M21 16.5v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 10.2 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.9 3.2 2 2 0 0 1 3.9 1h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L7.8 9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.9 2.6Z" transform="translate(1 0) scale(.92)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>تماس با ما</span>
+        </h3>
+        <div class="footer-contact-list">
+          <div class="footer-contact-item">
+            <span class="footer-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.7"/></svg></span>
+            <span class="footer-contact-copy"><small>نشانی مدرسه</small><strong>{{ $address }}</strong></span>
+          </div>
+          <a class="footer-contact-item" href="tel:{{ $phoneHref }}">
+            <span class="footer-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M21 16.5v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 10.2 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.9 3.2 2 2 0 0 1 3.9 1h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L7.8 9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.9 2.6Z" transform="translate(1 0) scale(.92)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="footer-contact-copy"><small>شماره تماس</small><strong dir="ltr">{{ $phone }}</strong></span>
+          </a>
+          {{ with $email }}
+          <a class="footer-contact-item" href="mailto:{{ . }}">
+            <span class="footer-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="footer-contact-copy"><small>پست الکترونیکی</small><strong dir="ltr">{{ . }}</strong></span>
+          </a>
+          {{ end }}
+        </div>
+        <div class="footer-hours">
+          <div class="footer-hours-title">
+            <span class="footer-contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span>ساعات پاسخ‌گویی</span>
+          </div>
+          <div class="footer-hours-lines">
+            {{ range $line := split $hours "\n" }}
+              {{ if $line }}<p>{{ $line }}</p>{{ end }}
+            {{ end }}
+          </div>
+        </div>
+      </section>
+
+      <section class="footer-column footer-news" aria-labelledby="footerNewsTitle">
+        <h3 class="footer-heading" id="footerNewsTitle">
+          <span class="footer-heading-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v18H7a3 3 0 0 1-3-3V5a.5.5 0 0 1 .5-.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 17a3 3 0 0 1 3-3h13M8 6h8M8 9.5h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          <span>آخرین اخبار</span>
+        </h3>
+        <ul class="footer-news-list">
+          {{- /* سه خبر تازه؛ پیوند هر مورد از نشانی واقعی خبر ساخته می‌شود */ -}}
+          {{- range first 3 (where site.RegularPages "Section" "news").ByDate.Reverse }}
+          <li class="footer-news-item"><a class="footer-news-link" href="{{ .RelPermalink }}">
+            <span class="footer-news-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+            <span class="footer-news-copy"><strong>{{ .Title }}</strong>{{ with .Params.category }}<small>{{ . }}</small>{{ else }}<small>اخبار مدرسه</small>{{ end }}</span>
+            <svg class="footer-news-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a></li>
+          {{- else }}
+          <li class="footer-empty-news">هنوز خبری ثبت نشده است.</li>
+          {{- end }}
+        </ul>
+        <a class="footer-all-news" href="/news/">مشاهده همه خبرها
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </section>
+
+      <section class="footer-column footer-visits" id="siteVisits" aria-labelledby="footerVisitsTitle">
+        <h3 class="footer-heading" id="footerVisitsTitle">
+          <span class="footer-heading-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18M7 14l4-4 3 3 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6h5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span>آمار بازدید</span>
+        </h3>
+        <div class="footer-live-summary">
+          <div class="footer-live-copy">
+            <span class="live-dot is-loading" id="siteVisitDot" aria-hidden="true"></span>
+            <span class="footer-live-caption">آنلاین در سایت</span>
+          </div>
+          <div class="footer-online-count"><strong class="stat-value" id="siteVisitOnline">—</strong><span>نفر</span></div>
+        </div>
+        <div class="footer-stats">
+          <div class="footer-stat-card"><span class="stat-label">بازدید امروز</span><span class="stat-value" id="siteVisitToday">—</span></div>
+          <div class="footer-stat-card"><span class="stat-label">۷ روز اخیر</span><span class="stat-value" id="siteVisitWeek">—</span></div>
+          <div class="footer-stat-card"><span class="stat-label">۳۰ روز اخیر</span><span class="stat-value" id="siteVisitMonth">—</span></div>
+          <div class="footer-stat-card"><span class="stat-label">مجموع بازدید</span><span class="stat-value" id="siteVisitTotal">—</span></div>
+        </div>
+        <p class="footer-visits-updated">
+          <span id="siteVisitUpdated" aria-live="polite">در حال دریافت آمار…</span>
+          <button type="button" id="siteVisitRefresh" class="footer-visits-refresh" title="به‌روزرسانی آمار بازدید" aria-label="به‌روزرسانی آمار بازدید">↻</button>
+        </p>
+      </section>
     </div>
 
-    <div class="footer-column footer-visits" id="siteVisits">
-      <h3>آمار بازدید</h3>
-      <div class="footer-stats">
-        <div class="stat-row">
-          <span class="stat-label">آنلاین در سایت:</span>
-          <span class="stat-value" id="siteVisitOnline">—</span>
-        </div>
-        <div class="stat-row">
-          <span class="stat-label">بازدید امروز:</span>
-          <span class="stat-value" id="siteVisitToday">—</span>
-        </div>
-        <div class="stat-row">
-          <span class="stat-label">۷ روز اخیر:</span>
-          <span class="stat-value" id="siteVisitWeek">—</span>
-        </div>
-        <div class="stat-row">
-          <span class="stat-label">۳۰ روز اخیر:</span>
-          <span class="stat-value" id="siteVisitMonth">—</span>
-        </div>
-        <div class="stat-row">
-          <span class="stat-label">مجموع بازدید:</span>
-          <span class="stat-value" id="siteVisitTotal">—</span>
-        </div>
-      </div>
-      <p class="footer-visits-updated">
-        <span class="live-dot is-loading" id="siteVisitDot" aria-hidden="true"></span>
-        <span id="siteVisitUpdated" aria-live="polite">در حال دریافت آمار…</span>
-        <button type="button" id="siteVisitRefresh" class="footer-visits-refresh" title="به‌روزرسانی آمار بازدید" aria-label="به‌روزرسانی آمار بازدید">↻</button>
-      </p>
+    <div class="footer-bottom">
+      <p>کلیه حقوق این پرتال برای دبستان دکتر حافظی محفوظ است.</p>
+      <span class="footer-bottom-note"><span class="footer-bottom-spark" aria-hidden="true">✦</span> طراحی و توسعه توسط واحد فناوری اطلاعات <span class="footer-bottom-year">۱۴۰۵</span></span>
     </div>
-  </div>
-
-  <div class="footer-bottom">
-    <p>کلیه حقوق این پرتال برای دبستان دکتر حافظی محفوظ است. طراحی شده توسط واحد فناوری اطلاعات (نسخه ۱۴۰۵)</p>
   </div>
 </footer>
 

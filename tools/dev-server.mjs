@@ -207,72 +207,84 @@ function json(data, status = 200) {
   });
 }
 
-/* ───────── پیش‌نمایش فوتر: همان بلوک آمار بازدید سایت ───────── */
+/* ───────── پیش‌نمایش فوتر: رندر همان قالب واقعی سایت ───────── */
 
-function footerVisitsBlock() {
-  const source = fs.readFileSync(path.join(ROOT, 'layouts/partials/footer.html'), 'utf8');
-  const start = source.indexOf('<div class="footer-column footer-visits"');
-  if (start === -1) return '<p>بلوک آمار بازدید پیدا نشد.</p>';
-  const end = source.indexOf('  <div class="footer-bottom">', start);
-  return source.slice(start, end);
+function escapeHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function renderFooterPreview() {
+  let html = fs.readFileSync(path.join(ROOT, 'layouts/partials/footer.html'), 'utf8');
+  const contact = readData('contact.json');
+  const address = contact.address || 'تهران - خیابان آذربایجان - مدرسه دکتر حافظی';
+  const phone = contact.phone || '02166873363';
+  const phoneHref = phone.replace(/[^0-9+]/g, '').replace(/^0/, '+98');
+  const email = contact.email || '';
+  const hours = String(contact.hours || 'شنبه تا چهارشنبه: ۷:۳۰ الی ۱۴:۰۰\nپنج‌شنبه و جمعه: تعطیل')
+    .split(/\r?\n/).filter(Boolean);
+
+  html = html.replace(/^\{\{ \$contact := \.Site\.Data\.contact \}\}[\s\S]*?\n\n/, '');
+  html = html.replace(/\{\{ \$address \}\}/g, escapeHtml(address));
+  html = html.replace(/\{\{ \$phoneHref \}\}/g, escapeHtml(phoneHref));
+  html = html.replace(/\{\{ \$phone \}\}/g, escapeHtml(phone));
+  html = html.replace(/\{\{ with \$email \}\}([\s\S]*?)\{\{ end \}\}/, (_match, block) =>
+    email ? block.replace(/\{\{ \. \}\}/g, escapeHtml(email)) : '');
+  html = html.replace(/\{\{ range \$line := split \$hours "\\n" \}\}\s*\{\{ if \$line \}\}<p>\{\{ \$line \}\}<\/p>\{\{ end \}\}\s*\{\{ end \}\}/,
+    () => hours.map(line => '<p>' + escapeHtml(line) + '</p>').join('\n            '));
+
+  const news = listFolder('content/news').sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3);
+  const newsItems = news.map(item => {
+    const slug = encodeURIComponent(item.file.replace(/\.md$/i, ''));
+    const meta = item.category || 'اخبار مدرسه';
+    return `<li class="footer-news-item"><a class="footer-news-link" href="/news/${slug}/">
+      <span class="footer-news-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+      <span class="footer-news-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(meta)}</small></span>
+      <svg class="footer-news-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a></li>`;
+  }).join('\n');
+  const newsList = newsItems || '<li class="footer-empty-news">هنوز خبری ثبت نشده است.</li>';
+  const listStart = html.indexOf('<ul class="footer-news-list">');
+  const listEnd = html.indexOf('</ul>', listStart) + '</ul>'.length;
+  if (listStart >= 0 && listEnd >= '</ul>'.length) {
+    html = html.slice(0, listStart) + '<ul class="footer-news-list">\n' + newsList + '\n        </ul>' + html.slice(listEnd);
+  }
+
+  return html;
 }
 
 function previewPage() {
   const css = fs.readFileSync(path.join(ROOT, 'assets/css/extended/custom.css'), 'utf8');
+  const footer = renderFooterPreview();
   return `<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>پیش‌نمایش محلی — آمار بازدید زنده</title>
-  <link rel="stylesheet" href="/fonts/iransans.css">
+  <title>پیش‌نمایش فوتر — دبستان دکتر حافظی</title>
   <style>${css}</style>
   <style>
-    body { margin: 0; background: #eef2fa; font-family: 'IRANSans', Tahoma, sans-serif; }
+    body { margin: 0; padding: 0; background: #eef2fa; font-family: 'Lalezar', Tahoma, sans-serif; }
     .dev-note { max-width: 1400px; margin: 24px auto 0; padding: 16px 20px; border-radius: 14px; background: #fff; box-shadow: var(--shadow); line-height: 2; }
     .dev-note h1 { font-size: 1.3rem; color: var(--blue-primary, #1e40af); margin: 0 0 8px; }
     .dev-note code { background: #f1f5fd; padding: 2px 6px; border-radius: 6px; direction: ltr; display: inline-block; }
     .dev-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
     .dev-links a { padding: 10px 18px; border-radius: 12px; background: linear-gradient(135deg, #1e40af, #3b82f6); color: #fff; text-decoration: none; }
-    .site-footer { margin-bottom: 0; }
+    .site-footer { width: 100%; margin-inline-start: 0; margin-bottom: 0; padding-inline-start: clamp(1.1rem, 3vw, 2.5rem); }
   </style>
 </head>
 <body>
   <div class="dev-note">
-    <h1>🎯 پیش‌نمایش محلی «آمار بازدید زنده»</h1>
-    <p>این صفحه بلوک واقعی «آمار بازدید» فوتر سایت است. هر بار بازکردن یا به‌روزرسانی این صفحه، یک بازدید در <code>/api/visit</code> ثبت می‌شود؛
-       عددها هر ۶۰ ثانیه و با دکمه ↻ تازه می‌شوند. «وضعیت ذخیره‌سازی» در پنل نشان می‌دهد اعداد کجا نگه‌داری می‌شوند.</p>
-    <p>برای دیدن کارت‌های «آمار بازدید سایت» در پنل مدیریت: <code>/panel/</code> — رمز محلی: <code>${PANEL_PASSWORD}</code></p>
+    <h1>پیش‌نمایش فوتر تازهٔ دبستان دکتر حافظی</h1>
+    <p>چهار بخش اصلی فوتر با داده‌های واقعی تماس و خبرهای سایت نمایش داده می‌شود. آمار بازدید زنده است و با هر باز کردن صفحه در <code>/api/visit</code> به‌روزرسانی می‌شود.</p>
+    <p>برای دیدن پنل مدیریت: <code>/panel/</code> — رمز محلی: <code>${PANEL_PASSWORD}</code></p>
     <div class="dev-links">
-      <a href="/panel/">🔐 ورود به پنل مدیریت</a>
-      <a href="/api/visit?details=1">📄 پاسخ خام API (بدون رمز ← خطای ۴۰۱)</a>
+      <a href="/panel/">ورود به پنل مدیریت</a>
+      <a href="/api/visit?details=1">پاسخ خام API آمار بازدید</a>
     </div>
   </div>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-column">
-        <h3>دسترسی سریع</h3>
-        <ul>
-          <li><a href="/">🏠 صفحه اصلی</a></li>
-          <li><a href="/news/">📰 اخبار و رویدادها</a></li>
-          <li><a href="/gallery/">🖼️ گالری تصاویر</a></li>
-          <li><a href="/about/">🏫 درباره ما</a></li>
-          <li><a href="/contact/">📞 تماس با ما</a></li>
-        </ul>
-      </div>
-      <div class="footer-column footer-contact">
-        <h3>تماس با ما</h3>
-        <p>📍 تهران، خیابان طوس، مدرسه دکتر حافظی</p>
-        <p>📞 ۰۲۱۶۶۸۷۳۳۶۳</p>
-      </div>
-${footerVisitsBlock()}
-    </div>
-    <div class="footer-bottom">
-      <p>کلیه حقوق این پرتال برای دبستان دکتر حافظی محفوظ است.</p>
-    </div>
-  </footer>
-  <script src="/js/site-visits.js" defer></script>
+  ${footer}
 </body>
 </html>`;
 }
