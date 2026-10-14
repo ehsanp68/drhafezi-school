@@ -254,6 +254,75 @@
           </section>
         </div>
 
+        <!-- فضای ذخیره‌سازی گیت‌هاب: چقدر جا برای عکس‌ها و محتوای سایت مانده است -->
+        <section class="home-live home-storage" id="homeStorage" aria-labelledby="homeStorageTitle">
+          <div class="home-live-head">
+            <div>
+              <span class="home-live-kicker"><span class="home-live-pulse" aria-hidden="true"></span> ظرفیت مخزن</span>
+              <h3 id="homeStorageTitle">فضای ذخیره‌سازی گیت‌هاب</h3>
+            </div>
+            <div class="home-live-actions">
+              <span id="storageUpdated" class="home-live-updated" aria-live="polite">در حال دریافت…</span>
+              <button type="button" id="storageRefresh" class="home-live-refresh" title="به‌روزرسانی فضای ذخیره‌سازی">↻ به‌روزرسانی</button>
+            </div>
+          </div>
+
+          <div class="home-storage-meter">
+            <div class="home-storage-bar" id="storageBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="درصد پر شدن فضای گیت‌هاب">
+              <span class="home-storage-fill" id="storageBarFill"></span>
+            </div>
+            <div class="home-storage-scale">
+              <span id="storagePercent">— پر شده</span>
+              <span id="storageFreeLabel">— خالی مانده</span>
+            </div>
+          </div>
+
+          <div class="home-live-grid">
+            <article class="home-live-card" data-stat="storage-total">
+              <span class="home-live-icon" aria-hidden="true">💾</span>
+              <strong class="home-live-value" id="storageStatTotal">—</strong>
+              <span class="home-live-label">کل فضا (سقف پیشنهادی گیت‌هاب)</span>
+            </article>
+            <article class="home-live-card" data-stat="storage-used">
+              <span class="home-live-icon" aria-hidden="true">📦</span>
+              <strong class="home-live-value" id="storageStatUsed">—</strong>
+              <span class="home-live-label">استفاده‌شده (مخزن با تاریخچه)</span>
+            </article>
+            <article class="home-live-card" data-stat="storage-free">
+              <span class="home-live-icon" aria-hidden="true">✅</span>
+              <strong class="home-live-value" id="storageStatFree">—</strong>
+              <span class="home-live-label">فضای باقی‌مانده</span>
+            </article>
+            <article class="home-live-card" data-stat="storage-uploads">
+              <span class="home-live-icon" aria-hidden="true">🖼️</span>
+              <strong class="home-live-value" id="storageStatUploads">—</strong>
+              <span class="home-live-label">عکس‌های آپلودشده از پنل</span>
+            </article>
+          </div>
+
+          <ul class="home-storage-breakdown">
+            <li>
+              <span class="home-storage-part-label">📝 متن خبرها و محتوای سایت</span>
+              <span class="home-storage-part-value" id="storagePartContent">—</span>
+            </li>
+            <li>
+              <span class="home-storage-part-label">🧩 بقیه فایل‌های سایت (کد، قالب و تصاویر خود سایت)</span>
+              <span class="home-storage-part-value" id="storagePartOther">—</span>
+            </li>
+          </ul>
+
+          <p id="storageWarning" class="home-storage-warning" role="status" hidden></p>
+          <p id="homeStorageError" class="home-live-error" role="status" hidden></p>
+
+          <details class="home-visits-more">
+            <summary>🔍 بزرگ‌ترین فایل‌های مخزن و توضیح این اندازه‌گیری</summary>
+            <div class="home-visits-body">
+              <ul class="home-storage-largest" id="storageLargest"></ul>
+              <p class="home-storage-note" id="storageNote">گیت‌هاب سهمیه قطعی ندارد، اما مخزن‌های بزرگ‌تر از ۱ گیگابایت را توصیه نمی‌کند و فایل بزرگ‌تر از ۱۰۰ مگابایت را نمی‌پذیرد. بنابراین «کل فضا» همان ۱ گیگابایتِ پیشنهادی گیت‌هاب است.</p>
+            </div>
+          </details>
+        </section>
+
         <section class="home-live" aria-labelledby="homeLiveTitle">
           <div class="home-live-head">
             <div>
@@ -2763,6 +2832,7 @@
   <script src="/panel/dashboard-home.js" defer></script>
   <script src="/panel/shamsi-date.js" defer></script>
   <script src="/panel/live-stats.js" defer></script>
+  <script src="/panel/storage-stats.js" defer></script>
   <script src="/panel/visit-stats.js" defer></script>
   <script>
   (function () {

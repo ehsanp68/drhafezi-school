@@ -142,6 +142,60 @@ function countFolder(folder) {
   return listFolder(folder).length;
 }
 
+/* جای GH_TOKEN در حالت محلی: حجم پوشه فعلی سایت را می‌شمارد (تاریخچه گیت شمرده نمی‌شود)
+ * تا بخش «فضای ذخیره‌سازی گیت‌هاب» پنل در پیش‌نمایش محلی هم کار کند. */
+function localRepoStats() {
+  let filesBytes = 0;
+  let uploadsBytes = 0;
+  let contentBytes = 0;
+  let count = 0;
+  const largest = [];
+  const walk = abs => {
+    let entries = [];
+    try { entries = fs.readdirSync(abs, { withFileTypes: true }); } catch (e) { return; }
+    for (const entry of entries) {
+      if (entry.name === '.git' || entry.name === 'node_modules') continue;
+      const full = path.join(abs, entry.name);
+      const rel = path.relative(ROOT, full).split(path.sep).join('/');
+      if (entry.isDirectory()) walk(full);
+      else if (entry.isFile()) {
+        let size = 0;
+        try { size = fs.statSync(full).size; } catch (e) {}
+        count += 1;
+        filesBytes += size;
+        if (rel.startsWith('static/images/uploads/')) uploadsBytes += size;
+        else if (rel.startsWith('content/')) contentBytes += size;
+        largest.push({ path: rel, sizeBytes: size });
+      }
+    }
+  };
+  walk(ROOT);
+  largest.sort((a, b) => b.sizeBytes - a.sizeBytes);
+  const totalBytes = 1024 * 1024 * 1024; // سقف پیشنهادی گیت‌هاب برای یک مخزن
+  return {
+    ok: true,
+    branch: 'local',
+    repoSizeBytes: filesBytes,
+    filesBytes,
+    fileCount: count,
+    uploadsBytes,
+    contentBytes,
+    otherBytes: filesBytes - uploadsBytes - contentBytes,
+    largestFiles: largest.slice(0, 8),
+    treeTruncated: false,
+    local: true,
+    budget: {
+      totalBytes,
+      source: 'github-recommended',
+      strongLimitBytes: 5 * 1024 * 1024 * 1024,
+      maxFileBytes: 100 * 1024 * 1024
+    },
+    usedPercent: Math.round((filesBytes / totalBytes) * 1000) / 10,
+    updatedAt: new Date().toISOString()
+  };
+}
+
+
 function readData(name) {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', name), 'utf8')); } catch (e) { return {}; }
 }
@@ -286,6 +340,12 @@ async function handleApi(request, response, url) {
       gallery: countFolder('content/gallery'),
       updatedAt: new Date().toISOString()
     }));
+  }
+
+  if (route === '/api/storage') {
+    const token = request.headers.get('Authorization');
+    if (token !== 'Bearer ' + PANEL_PASSWORD) return send(json({ error: 'عدم دسترسی' }, 401));
+    return send(json(localRepoStats()));
   }
 
   if (route === '/api/list') {

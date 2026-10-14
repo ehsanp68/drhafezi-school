@@ -280,3 +280,76 @@
   line-height: 1.9;
 }
 .home-visits-note.is-warning { background: #fff7e6; color: #8a5a00; }
+
+/* ── فضای ذخیره‌سازی گیت‌هاب (زیر تقویم) ── */
+.home-storage-meter { margin-bottom: 16px; }
+.home-storage-bar {
+  height: 14px;
+  border-radius: 999px;
+  background: #edf2fb;
+  border: 1px solid #e0e8f6;
+  overflow: hidden;
+}
+.home-storage-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #34d399, #10b981);
+  transition: width .6s ease;
+}
+.home-storage-bar.is-warn .home-storage-fill { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+.home-storage-bar.is-danger .home-storage-fill { background: linear-gradient(90deg, #f87171, #ef4444); }
+.home-storage-scale {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 12px;
+  color: #6b7a96;
+  font-variant-numeric: tabular-nums;
+}
+.home-storage-breakdown {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.home-storage-breakdown li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #edf1fa;
+  background: #f8fafd;
+  font-size: 12.5px;
+  color: #44557a;
+}
+.home-storage-part-value { font-weight: 700; color: #1d3263; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.home-storage-warning { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; font-size: 12.5px; line-height: 1.9; }
+.home-storage-warning[hidden] { display: none; }
+.home-storage-warning.is-warn { background: #fff7ed; color: #b45309; }
+.home-storage-warning.is-danger { background: #fef2f2; color: #b91c1c; }
+.home-storage-largest { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.home-storage-largest li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  direction: ltr;
+  text-align: left;
+  font-size: 12px;
+  color: #44557a;
+  background: #f8fafd;
+  border: 1px solid #edf1fa;
+  border-radius: 9px;
+  padding: 7px 11px;
+}
+.home-storage-file-path { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.home-storage-file-size { white-space: nowrap; font-weight: 700; color: #1d3263; }
+.home-storage-largest-empty { direction: rtl; text-align: right; }
+.home-storage-note { color: #71809b; font-size: 12px; line-height: 1.9; margin: 0; }
