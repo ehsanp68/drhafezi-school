@@ -1,4 +1,4 @@
-// API مدیریت بنر خوش‌آمدگویی، نوار اخبار فوری و اسلایدر صفحه اول - شاخه‌هوشمند (dev/main)
+// API مدیریت بنر خوش‌آمدگویی، نوار اخبار فوری، اسلایدر و بخش میانی صفحه اول - شاخه‌هوشمند (dev/main)
 // GET  عمومی است (خود سایت برای همگام‌سازی آنی صدا می‌زند) و همیشه پیکربندی کامل با
 //      مقدارهای پیش‌فرض برمی‌گرداند.
 // PUT  نیازمند رمز پنل است و «تلفیقی» کار می‌کند: هر کلیدی که در بدنه نیامده باشد،
@@ -13,6 +13,31 @@ const DEFAULT_SLIDER = [
   { image: '/images/slider/slide3.jpg', title: 'محیطی شاد و پویا برای یادگیری', alt: 'اسلاید ۳' },
   { image: '/images/slider/slide4.jpg', title: 'ثبت‌نام سال تحصیلی جدید آغاز شد', alt: 'اسلاید ۴' }
 ];
+
+const DEFAULT_MIDDLE = {
+  "title": "سرمایه انسانی",
+  "subtitle": "کادر آموزشی و اداری مدرسه",
+  "cards": [
+    {
+      "image": "/images/human-resources/teachers.png",
+      "alt": "معلمان",
+      "title": "معلمان برتر",
+      "description": "کادری مجرب و متعهد در خدمت آموزش فرزندان شما"
+    },
+    {
+      "image": "/images/human-resources/students.png",
+      "alt": "دانش‌آموزان",
+      "title": "دانش‌آموزان ممتاز",
+      "description": "پرورش استعدادهای درخشان برای آینده‌ای روشن"
+    },
+    {
+      "image": "/images/human-resources/classroom.png",
+      "alt": "کلاس",
+      "title": "کلاس‌های هوشمند",
+      "description": "تجهیزات آموزشی مدرن و فناوری‌های نوین"
+    }
+  ]
+};
 
 const DEFAULT_HOME = {
   welcome: {
@@ -108,12 +133,43 @@ function normalizeSlider(s) {
   return slides.length ? slides : DEFAULT_SLIDER.map(x => ({ ...x }));
 }
 
+function normalizeMiddle(value) {
+  if (validateMiddle(value)) return JSON.parse(JSON.stringify(DEFAULT_MIDDLE));
+  return {
+    title: value.title.trim(),
+    subtitle: value.subtitle.trim(),
+    cards: value.cards.map(card => ({
+      image: card.image.trim(), alt: card.alt.trim(),
+      title: card.title.trim(), description: card.description.trim()
+    }))
+  };
+}
+
+function validateMiddle(value) {
+  const record = v => v && typeof v === 'object' && !Array.isArray(v);
+  const text = (v, max) => typeof v === 'string' && v.length <= max;
+  if (!record(value) || !text(value.title, 200) || !value.title.trim() ||
+      !text(value.subtitle, 500) || !Array.isArray(value.cards) || value.cards.length !== 3) {
+    return 'بخش میانی باید یک عنوان و دقیقاً سه باکس داشته باشد (عنوان تا ۲۰۰ و زیرعنوان تا ۵۰۰ نویسه)';
+  }
+  for (const card of value.cards) {
+    if (!record(card) || !text(card.title, 200) || !text(card.description, 2000) || !text(card.alt, 200)) {
+      return 'متن باکس نامعتبر است؛ عنوان و متن جایگزین تا ۲۰۰ و توضیحات تا ۲۰۰۰ نویسه مجاز است';
+    }
+    if (!text(card.image, 500) || !/^(\/(?!\/)|https?:\/\/[^/\s])/i.test(card.image.trim()) || /[\s\\]/.test(card.image.trim())) {
+      return 'نشانی تصویر هر باکس باید مسیر داخلی سایت با / یا نشانی معتبر http یا https باشد';
+    }
+  }
+  return null;
+}
+
 function normalizeHome(data) {
   data = (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
   return {
     welcome: normalizeWelcome(data.welcome),
     ticker: normalizeTicker(data.ticker),
-    slider: normalizeSlider(data.slider)
+    slider: normalizeSlider(data.slider),
+    middle: normalizeMiddle(data.middle)
   };
 }
 
@@ -180,7 +236,7 @@ async function saveHomeFile(token, sha, data, branch) {
     'X-GitHub-Api-Version': '2022-11-28'
   };
   const body = {
-    message: 'به‌روزرسانی صفحه اول سایت (بنر، اخبار فوری و اسلایدر)',
+    message: 'به‌روزرسانی صفحه اول سایت (بنر، اخبار فوری، اسلایدر و بخش میانی)',
     content: base64,
     branch
   };
@@ -230,6 +286,10 @@ export async function onRequestPut(context) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return jsonResponse({ error: 'داده ارسالی نامعتبر است' }, 400);
     }
+    if (body.middle !== undefined) {
+      const error = validateMiddle(body.middle);
+      if (error) return jsonResponse({ error }, 400);
+    }
     const branch = getBranch(context);
     const { data: stored, sha } = await getHomeFile(env.GH_TOKEN, branch);
 
@@ -238,6 +298,8 @@ export async function onRequestPut(context) {
     if (body.welcome !== undefined) merged.welcome = normalizeWelcome(body.welcome);
     if (body.ticker !== undefined) merged.ticker = normalizeTicker(body.ticker);
     if (body.slider !== undefined) merged.slider = normalizeSlider(body.slider);
+
+    if (body.middle !== undefined) merged.middle = normalizeMiddle(body.middle);
 
     const problem =
       validateWelcome(merged.welcome) ||
