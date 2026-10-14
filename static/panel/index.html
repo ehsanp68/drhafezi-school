@@ -213,6 +213,36 @@
           <a class="home-site-link" href="/" target="_blank" rel="noopener noreferrer">🌐 مشاهده سایت مدرسه ↗</a>
         </div>
 
+        <!-- تقویم و ساعت در ابتدای صفحه نخست -->
+        <div class="home-widgets">
+          <section class="home-calendar" aria-label="تقویم شمسی">
+            <div class="home-calendar-top">
+              <div>
+                <span class="home-calendar-kicker">تقویم شمسی</span>
+                <h3 id="panelCalendarTitle">در حال بارگذاری...</h3>
+              </div>
+              <div class="home-calendar-controls">
+                <button type="button" id="panelCalendarPrev" aria-label="ماه قبل" title="ماه قبل">›</button>
+                <button type="button" id="panelCalendarToday" class="home-calendar-today-btn">امروز</button>
+                <button type="button" id="panelCalendarNext" aria-label="ماه بعد" title="ماه بعد">‹</button>
+              </div>
+            </div>
+            <table class="home-calendar-table" aria-label="روزهای ماه شمسی">
+              <thead><tr><th scope="col">ش</th><th scope="col">ی</th><th scope="col">د</th><th scope="col">س</th><th scope="col">چ</th><th scope="col">پ</th><th scope="col">ج</th></tr></thead>
+              <tbody id="panelCalendarDays"></tbody>
+            </table>
+            <div class="home-calendar-foot"><span class="home-today-dot" aria-hidden="true"></span> امروز</div>
+          </section>
+          <section class="home-clock" aria-label="ساعت ایران">
+            <div class="home-widget-label"><span class="home-label-icon" aria-hidden="true">◷</span> ساعت به وقت ایران</div>
+            <time id="panelClock" class="home-clock-time" dir="ltr">--:--:--</time>
+            <div class="home-clock-rule"></div>
+            <p class="home-clock-caption">تاریخ امروز</p>
+            <time id="panelToday" class="home-today">در حال بارگذاری...</time>
+            <span class="home-timezone">تهران · ایران</span>
+          </section>
+        </div>
+
         <section class="home-live" aria-labelledby="homeLiveTitle">
           <div class="home-live-head">
             <div>
@@ -295,34 +325,6 @@
           </details>
         </section>
 
-        <div class="home-widgets">
-          <section class="home-clock" aria-label="ساعت ایران">
-            <div class="home-widget-label"><span class="home-label-icon" aria-hidden="true">◷</span> ساعت به وقت ایران</div>
-            <time id="panelClock" class="home-clock-time" dir="ltr">--:--:--</time>
-            <div class="home-clock-rule"></div>
-            <p class="home-clock-caption">تاریخ امروز</p>
-            <time id="panelToday" class="home-today">در حال بارگذاری...</time>
-            <span class="home-timezone">تهران · ایران</span>
-          </section>
-          <section class="home-calendar" aria-label="تقویم شمسی">
-            <div class="home-calendar-top">
-              <div>
-                <span class="home-calendar-kicker">تقویم شمسی</span>
-                <h3 id="panelCalendarTitle">در حال بارگذاری...</h3>
-              </div>
-              <div class="home-calendar-controls">
-                <button type="button" id="panelCalendarPrev" aria-label="ماه قبل" title="ماه قبل">›</button>
-                <button type="button" id="panelCalendarToday" class="home-calendar-today-btn">امروز</button>
-                <button type="button" id="panelCalendarNext" aria-label="ماه بعد" title="ماه بعد">‹</button>
-              </div>
-            </div>
-            <table class="home-calendar-table" aria-label="روزهای ماه شمسی">
-              <thead><tr><th scope="col">ش</th><th scope="col">ی</th><th scope="col">د</th><th scope="col">س</th><th scope="col">چ</th><th scope="col">پ</th><th scope="col">ج</th></tr></thead>
-              <tbody id="panelCalendarDays"></tbody>
-            </table>
-            <div class="home-calendar-foot"><span class="home-today-dot" aria-hidden="true"></span> امروز</div>
-          </section>
-        </div>
         <p class="home-hint">برای مدیریت محتوای سایت، یکی از بخش‌های منو را انتخاب کنید.</p>
       </section>
 
