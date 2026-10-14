@@ -537,6 +537,18 @@
 
         <div id="backupAlert" class="alert" role="status" aria-live="polite"></div>
 
+        <div class="backup-restore-card">
+          <h3>♻️ بازگردانی از فایل پشتیبان</h3>
+          <p>فایل JSON قبلی را انتخاب کنید. ابتدا محتویات آن نمایش داده می‌شود؛ سپس با تأیید شما، اطلاعات همان بخش به سایت برمی‌گردد.</p>
+          <div class="backup-restore-controls">
+            <label for="backupRestoreFile">انتخاب فایل پشتیبان (.json):</label>
+            <input type="file" id="backupRestoreFile" accept=".json,application/json" onchange="handleBackupFileSelected(this)">
+            <button type="button" class="aev2-btn save" id="backupRestoreBtn" onclick="restoreBackup()" disabled>♻️ بازگردانی فایل انتخاب‌شده</button>
+          </div>
+          <div id="backupRestorePreview" class="backup-restore-preview" role="status" aria-live="polite" hidden></div>
+          <div class="backup-restore-warning"><strong>پیش از تأیید:</strong> بازیابی، اطلاعات همان بخش را جایگزین می‌کند؛ در پشتیبان کامل، خبرها و گالری‌ای که در فایل نیستند حذف می‌شوند. این JSON متن و تنظیمات و نشانی تصاویر را نگه می‌دارد، نه خودِ فایل عکس‌ها یا کد سایت.</div>
+        </div>
+
         <div class="backup-grid">
           <article class="backup-card">
             <span class="backup-card-icon" aria-hidden="true">📰</span>
@@ -1320,6 +1332,16 @@
   .backup-dl-btn { font-size:13px !important; padding:9px 16px !important; margin:0 !important; }
   .backup-meta { background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; border-radius:12px; padding:12px 16px; font-size:14px; line-height:2; }
   .backup-meta strong { color:#14532d; }
+  .backup-restore-card { background:#fffaf3; border:1px solid #fed7aa; border-radius:16px; padding:18px; margin:18px 0; box-shadow:0 8px 26px rgba(154,52,18,.06); }
+  .backup-restore-card h3 { color:#9a3412; margin:0 0 8px; font-size:17px; }
+  .backup-restore-card > p { color:#57534e; margin:0 0 14px; line-height:1.9; font-size:13px; }
+  .backup-restore-controls { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .backup-restore-controls label { font-size:13px; font-weight:bold; color:#44403c; }
+  .backup-restore-controls input[type=file] { max-width:100%; font:inherit; }
+  .backup-restore-controls button:disabled { opacity:.5; cursor:not-allowed; transform:none; box-shadow:none; }
+  .backup-restore-preview { white-space:pre-line; background:#fff; border:1px solid #e7e5e4; border-radius:10px; padding:12px 14px; margin-top:14px; color:#292524; font-size:13px; line-height:2; overflow-wrap:anywhere; }
+  .backup-restore-warning { margin-top:14px; color:#9a3412; font-size:12px; line-height:1.9; }
+  .backup-restore-warning strong { color:#7c2d12; }
   </style>
 
   <script>
@@ -2491,6 +2513,162 @@
       el.innerHTML = html;
       el.hidden = false;
     }
+
+    var pendingBackupRestore = null;
+    var BACKUP_UPLOAD_LIMIT = 8 * 1024 * 1024;
+
+    function validateBackupFile(data) {
+      if (!data || typeof data !== 'object' || Array.isArray(data) ||
+          !data.meta || typeof data.meta !== 'object' || data.meta.version !== 1 || !BACKUP_KINDS[data.meta.kind]) {
+        return 'این فایل، نسخه پشتیبان قابل‌شناساییِ همین پنل نیست.';
+      }
+      var kind = data.meta.kind;
+      if ((kind === 'full' || kind === 'news') && !Array.isArray(data.news)) return 'فهرست خبرها در فایل پشتیبان وجود ندارد.';
+      if ((kind === 'full' || kind === 'gallery') && !Array.isArray(data.gallery)) return 'فهرست گالری در فایل پشتیبان وجود ندارد.';
+      if (kind === 'full' || kind === 'settings') {
+        var settings = data.settings;
+        if (!settings || typeof settings !== 'object' || Array.isArray(settings) ||
+            !settings.home || typeof settings.home !== 'object' || Array.isArray(settings.home) ||
+            !settings.home.welcome || typeof settings.home.welcome !== 'object' || Array.isArray(settings.home.welcome) ||
+            !settings.home.ticker || typeof settings.home.ticker !== 'object' || Array.isArray(settings.home.ticker) ||
+            !Array.isArray(settings.home.slider) ||
+            !settings.about || typeof settings.about !== 'object' || Array.isArray(settings.about) ||
+            !settings.about.intro || typeof settings.about.intro !== 'object' || Array.isArray(settings.about.intro) ||
+            !settings.contact || typeof settings.contact !== 'object' || Array.isArray(settings.contact) ||
+            typeof settings.contact.address !== 'string' || typeof settings.contact.phone !== 'string' ||
+            typeof settings.contact.email !== 'string' || typeof settings.contact.hours !== 'string') {
+          return 'تنظیمات فایل کامل نیست؛ خانه، درباره ما و همه فیلدهای تماس باید وجود داشته باشند.';
+        }
+      }
+      if (data.meta.counts !== undefined) {
+        if (!data.meta.counts || typeof data.meta.counts !== 'object' || Array.isArray(data.meta.counts)) return 'شمارنده‌های فایل پشتیبان معتبر نیستند.';
+        if (Array.isArray(data.news) && data.meta.counts.news !== undefined && data.meta.counts.news !== data.news.length) return 'تعداد خبرها با شمارنده فایل یکسان نیست؛ نسخه پشتیبان را دوباره دریافت کنید.';
+        if (Array.isArray(data.gallery) && data.meta.counts.gallery !== undefined && data.meta.counts.gallery !== data.gallery.length) return 'تعداد گالری با شمارنده فایل یکسان نیست؛ نسخه پشتیبان را دوباره دریافت کنید.';
+      }
+      return '';
+    }
+
+    function restorePreviewText(filename, data) {
+      var labels = { full: 'پشتیبان کامل', news: 'فقط اخبار', gallery: 'فقط گالری', settings: 'فقط تنظیمات' };
+      var lines = [
+        'فایل: ' + filename,
+        'نوع: ' + labels[data.meta.kind],
+        'تاریخ تهیه: ' + (data.meta.generatedAtShamsi || data.meta.generatedAt || 'در فایل ثبت نشده')
+      ];
+      if (Array.isArray(data.news)) lines.push('اخبار: ' + faNum(data.news.length) + ' مورد');
+      if (Array.isArray(data.gallery)) lines.push('گالری: ' + faNum(data.gallery.length) + ' مورد');
+      if (data.settings) lines.push('تنظیمات: صفحه خانه، درباره ما و اطلاعات تماس');
+      return lines.join('\n');
+    }
+
+    window.handleBackupFileSelected = function (input) {
+      var file = input && input.files && input.files[0];
+      var button = document.getElementById('backupRestoreBtn');
+      var preview = document.getElementById('backupRestorePreview');
+      pendingBackupRestore = null;
+      if (button) button.disabled = true;
+      if (!file) {
+        if (preview) { preview.textContent = ''; preview.hidden = true; }
+        return Promise.resolve();
+      }
+      if (file.size > BACKUP_UPLOAD_LIMIT) {
+        var tooLarge = 'حجم فایل پشتیبان باید حداکثر ۸ مگابایت باشد.';
+        if (preview) { preview.textContent = tooLarge; preview.hidden = false; }
+        showPanelAlert('backupAlert', '❌ ' + tooLarge, 'error');
+        return Promise.resolve();
+      }
+
+      var read = Promise.resolve().then(function () {
+        if (typeof file.text === 'function') return file.text();
+        return new Promise(function (resolve, reject) {
+          if (typeof FileReader === 'undefined') return reject(new Error('خواندن فایل در این مرورگر پشتیبانی نمی‌شود'));
+          var reader = new FileReader();
+          reader.onload = function () { resolve(reader.result); };
+          reader.onerror = function () { reject(new Error('خواندن فایل ناموفق بود')); };
+          reader.readAsText(file);
+        });
+      });
+
+      return read.then(function (text) {
+        var data;
+        try { data = JSON.parse(text); }
+        catch (e) { throw new Error('محتوای فایل JSON معتبر نیست.'); }
+        var problem = validateBackupFile(data);
+        if (problem) throw new Error(problem);
+        pendingBackupRestore = data;
+        if (preview) {
+          preview.textContent = restorePreviewText(file.name || 'فایل JSON', data);
+          preview.hidden = false;
+        }
+        if (button) button.disabled = false;
+        showPanelAlert('backupAlert', '✅ فایل پشتیبان بررسی شد. موارد بالا را بخوانید و سپس دکمه بازگردانی را بزنید.', 'success');
+        return data;
+      }).catch(function (error) {
+        pendingBackupRestore = null;
+        if (button) button.disabled = true;
+        if (preview) { preview.textContent = error.message; preview.hidden = false; }
+        showPanelAlert('backupAlert', '❌ ' + error.message, 'error');
+        return null;
+      });
+    };
+
+    function restoreConfirmation(kind) {
+      var messages = {
+        full: 'پشتیبان کامل انتخاب شده است. همه خبرها و موارد گالری با نسخه داخل فایل جایگزین می‌شوند (موارد جدیدتر حذف خواهند شد) و هر سه فایل تنظیمات هم بازنویسی می‌شوند.',
+        news: 'همه خبرهای فعلی با خبرهای داخل فایل جایگزین می‌شوند؛ خبرهایی که در فایل نیستند حذف خواهند شد.',
+        gallery: 'همه موارد گالری فعلی با موارد داخل فایل جایگزین می‌شوند؛ مواردی که در فایل نیستند حذف خواهند شد.',
+        settings: 'هر سه فایل تنظیمات خانه، درباره ما و تماس با مقادیر داخل فایل جایگزین می‌شوند.'
+      };
+      return '⚠️ آیا مطمئن هستید؟\n\n' + messages[kind] + '\n\nفایل‌های عکس و کد سایت از این JSON بازیابی نمی‌شوند. ادامه می‌دهید؟';
+    }
+
+    window.restoreBackup = function () {
+      if (!pendingBackupRestore) {
+        showPanelAlert('backupAlert', '❌ ابتدا یک فایل JSON معتبر انتخاب کنید.', 'error');
+        return Promise.resolve(false);
+      }
+      if (typeof window.confirm !== 'function' || !window.confirm(restoreConfirmation(pendingBackupRestore.meta.kind))) {
+        return Promise.resolve(false);
+      }
+
+      var button = document.getElementById('backupRestoreBtn');
+      var kind = pendingBackupRestore.meta.kind;
+      if (button) { button.disabled = true; button.textContent = '⏳ در حال بازگردانی…'; }
+      showPanelAlert('backupAlert', '⏳ در حال ثبت نسخه پشتیبان در مخزن سایت… لطفاً این صفحه را نبندید.', 'info');
+
+      return fetch('/api/restore', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + getPanelToken()
+        },
+        body: JSON.stringify({ mode: 'replace', backup: pendingBackupRestore })
+      }).then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (result) {
+          if (!response.ok || !result.success) throw new Error(result.error || 'سرور نتوانست فایل پشتیبان را بازیابی کند.');
+          var removed = result.deleted || {};
+          var note = '✅ بازیابی انجام شد و در مخزن ثبت شد. سایت پس از انتشار نسخه جدید به‌روز می‌شود.';
+          if ((removed.news || 0) + (removed.gallery || 0) > 0) {
+            note += ' تعداد حذف‌شده‌های خارج از فایل: ' + faNum((removed.news || 0) + (removed.gallery || 0)) + ' مورد.';
+          }
+          pendingBackupRestore = null;
+          var fileInput = document.getElementById('backupRestoreFile');
+          if (fileInput) fileInput.value = '';
+          var preview = document.getElementById('backupRestorePreview');
+          if (preview) { preview.textContent = ''; preview.hidden = true; }
+          showPanelAlert('backupAlert', note, 'success');
+          return window.loadBackupOverview().then(function () { return result; });
+        });
+      }).catch(function (error) {
+        showPanelAlert('backupAlert', '❌ بازیابی انجام نشد: ' + error.message + ' — اتصال، ورود به پنل و تنظیم GH_TOKEN را بررسی کنید.', 'error');
+        return false;
+      }).finally(function () {
+        if (button) {
+          button.disabled = !pendingBackupRestore;
+          button.textContent = '♻️ بازگردانی فایل انتخاب‌شده';
+        }
+      });
+    };
 
     window.downloadBackup = function (kind) {
       kind = BACKUP_KINDS[kind] ? kind : 'full';

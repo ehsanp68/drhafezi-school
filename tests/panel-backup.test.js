@@ -19,8 +19,14 @@ test('admin panel exposes a backup & export section reachable from the menu', ()
   assert.match(html, /id="backupCountGallery"/);
   assert.match(html, /id="backupSettingsStatus"/);
   assert.match(html, /id="backupMeta"/);
+  assert.match(html, /id="backupRestoreFile"/);
+  assert.match(html, /id="backupRestoreBtn"/);
+  assert.match(html, /خودِ فایل عکس‌ها یا کد سایت/);
   assert.match(backupController, /window\.downloadBackup/);
   assert.match(backupController, /window\.loadBackupOverview/);
+  assert.match(backupController, /window\.handleBackupFileSelected/);
+  assert.match(backupController, /window\.restoreBackup/);
+  assert.match(backupController, /\/api\/restore/);
   assert.match(backupController, /drhafezi-backup-/);
 });
 
@@ -102,8 +108,12 @@ function apiFetchMock(responses) {
 
 test('full backup gathers news, gallery and every settings file into one JSON download', async () => {
   const { requests, fetchMock } = apiFetchMock({
-    '/api/list?type=news': { items: [{ file: 'a.md' }, { file: 'b.md' }, { file: 'c.md' }] },
-    '/api/list?type=gallery': { items: [{ file: 'g1.md' }] },
+    '/api/list?type=news': { items: [
+      { file: 'a.md', title: 'خبر', date: '2026-10-01', category: 'مدرسه', image: '', summary: 'خلاصه', grades: '۱،۲', body: 'متن خبر' },
+      { file: 'b.md', title: 'خبر دوم', date: '2026-10-02', category: '', image: '', summary: '', grades: '', body: 'متن دوم' },
+      { file: 'c.md', title: 'خبر سوم', date: '2026-10-03', category: '', image: '', summary: '', grades: '', body: 'متن سوم' }
+    ] },
+    '/api/list?type=gallery': { items: [{ file: 'g1.md', title: 'عکس', image: '/images/g.jpg', summary: 'توضیح', category: 'مدرسه' }] },
     '/api/home': { welcome: { title: 'بنر' }, ticker: { items: ['الف'] }, slider: [{ image: '/s1.jpg' }] },
     '/api/about': { intro: { title: 'درباره ما' } },
     '/api/contact': { address: 'تهران', phone: '021' }
@@ -130,6 +140,7 @@ test('full backup gathers news, gallery and every settings file into one JSON do
   assert.equal(payload.meta.counts.news, 3);
   assert.equal(payload.meta.counts.gallery, 1);
   assert.equal(payload.news.length, 3);
+  assert.equal(payload.news[0].grades, '۱،۲');
   assert.equal(payload.gallery.length, 1);
   assert.equal(payload.settings.home.welcome.title, 'بنر');
   assert.equal(payload.settings.about.intro.title, 'درباره ما');
@@ -186,4 +197,81 @@ test('backup errors are shown instead of downloading a broken file', async () =>
   assert.equal(downloads.length, 0);
   assert.match(elements.backupAlert.textContent, /خطا در تهیه خروجی/);
   assert.equal(elements.backupNewsBtn.disabled, false);
+});
+
+test('a selected JSON backup is parsed and previewed before restoration is enabled', async () => {
+  const { window, elements } = loadPanelController(async () => { throw new Error('unexpected fetch'); });
+  const backup = {
+    meta: { kind: 'full', version: 1, generatedAtShamsi: 'دوشنبه' },
+    news: [{ file: 'a.md' }, { file: 'b.md' }],
+    gallery: [{ file: 'g.md' }],
+    settings: {
+      home: { welcome: {}, ticker: {}, slider: [] },
+      about: { intro: {} },
+      contact: { address: 'تهران', phone: '021', email: '', hours: 'روزهای کاری' }
+    }
+  };
+
+  await window.handleBackupFileSelected({
+    files: [{ name: 'my-backup.json', size: 100, text: async () => JSON.stringify(backup) }]
+  });
+
+  assert.equal(elements.backupRestoreBtn.disabled, false);
+  assert.match(elements.backupRestorePreview.textContent, /my-backup.json/);
+  assert.match(elements.backupRestorePreview.textContent, /اخبار: ۲ مورد/);
+  assert.match(elements.backupRestorePreview.textContent, /گالری: ۱ مورد/);
+  assert.match(elements.backupAlert.textContent, /فایل پشتیبان بررسی شد/);
+});
+
+test('invalid backup files are rejected without enabling the restore button', async () => {
+  const { window, elements } = loadPanelController(async () => { throw new Error('unexpected fetch'); });
+  await window.handleBackupFileSelected({ files: [{ name: 'broken.json', size: 10, text: async () => '{bad json' }] });
+  assert.equal(elements.backupRestoreBtn.disabled, true);
+  assert.match(elements.backupRestorePreview.textContent, /JSON معتبر نیست/);
+  assert.match(elements.backupAlert.textContent, /JSON معتبر نیست/);
+});
+
+test('restoration requires confirmation and sends the selected backup with panel authorization', async () => {
+  const { requests, fetchMock } = apiFetchMock({
+    '/api/restore': { success: true, deleted: { news: 1, gallery: 0 } },
+    '/api/list?type=news': { items: [] },
+    '/api/list?type=gallery': { items: [] },
+    '/api/home': {},
+    '/api/about': {},
+    '/api/contact': {}
+  });
+  const { window, elements } = loadPanelController(fetchMock);
+  const backup = {
+    meta: { kind: 'news', version: 1 },
+    news: [{ file: 'a.md', title: 'خبر', date: '2026-10-01', category: '', image: '', summary: '', body: 'متن' }]
+  };
+  await window.handleBackupFileSelected({ files: [{ name: 'news.json', size: 100, text: async () => JSON.stringify(backup) }] });
+
+  let prompt = '';
+  window.confirm = message => { prompt = message; return true; };
+  await window.restoreBackup();
+
+  const restoreRequest = requests.find(request => request.url === '/api/restore');
+  assert.ok(restoreRequest);
+  assert.equal(restoreRequest.options.method, 'POST');
+  assert.equal(restoreRequest.options.headers.Authorization, 'Bearer panel-secret');
+  assert.equal(JSON.parse(restoreRequest.options.body).mode, 'replace');
+  assert.equal(JSON.parse(restoreRequest.options.body).backup.meta.kind, 'news');
+  assert.match(prompt, /خبرهای فعلی/);
+  assert.equal(elements.backupRestoreBtn.disabled, true);
+  assert.equal(elements.backupRestoreFile.value, '');
+  assert.match(elements.backupAlert.textContent, /بازیابی انجام شد/);
+});
+
+test('canceling the restore confirmation does not contact the server', async () => {
+  const { requests, fetchMock } = apiFetchMock({});
+  const { window, elements } = loadPanelController(fetchMock);
+  const backup = { meta: { kind: 'news', version: 1 }, news: [] };
+  await window.handleBackupFileSelected({ files: [{ name: 'news.json', size: 20, text: async () => JSON.stringify(backup) }] });
+  window.confirm = () => false;
+
+  const result = await window.restoreBackup();
+  assert.equal(result, false);
+  assert.equal(requests.length, 0);
+  assert.equal(elements.backupRestoreBtn.disabled, false);
 });

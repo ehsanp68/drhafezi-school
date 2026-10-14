@@ -37,10 +37,19 @@ export async function onRequestGet(context) {
       cache: 'no-store'
     });
     if (!response.ok) {
-      return new Response(JSON.stringify({ items: [] }), { headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } });
+      return new Response(JSON.stringify({ error: 'دریافت فهرست محتوا از مخزن ناموفق بود (' + response.status + ')' }), {
+        status: response.status,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      });
     }
     const files = await response.json();
-    const mdFiles = files.filter(f => f.name.endsWith('.md') && f.name !== '_index.md');
+    if (!Array.isArray(files)) {
+      return new Response(JSON.stringify({ error: 'پاسخ فهرست محتوا از مخزن معتبر نیست' }), {
+        status: 502,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      });
+    }
+    const mdFiles = files.filter(f => f && typeof f.name === 'string' && f.name.endsWith('.md') && f.name !== '_index.md');
     const items = await Promise.all(mdFiles.map(async (file) => {
       try {
         let text = '';
@@ -61,19 +70,17 @@ export async function onRequestGet(context) {
           text = await fileResp.text();
         }
         const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
-        let meta = {};
-        let body = '';
-        if (match) {
-          match[1].split(/\r?\n/).forEach(line => {
-            const m = line.match(/^([^:]+):\s*(.*)$/);
-            if (m) {
-              const quoted = m[2].trim().match(/^"(.*)"$/);
-              // معکوس کردن escape ای که در نوشتن YAML انجام می‌شود (\" و \\)
-              meta[m[1].trim()] = quoted ? quoted[1].replace(/\\(["\\])/g, '$1') : m[2].trim();
-            }
-          });
-          body = match[2].trim();
-        }
+        if (!match) return null;
+        const meta = {};
+        match[1].split(/\r?\n/).forEach(line => {
+          const m = line.match(/^([^:]+):\s*(.*)$/);
+          if (m) {
+            const quoted = m[2].trim().match(/^"(.*)"$/);
+            // معکوس کردن escape ای که در نوشتن YAML انجام می‌شود (\\" و \\)
+            meta[m[1].trim()] = quoted ? quoted[1].replace(/\\(["\\])/g, '$1') : m[2].trim();
+          }
+        });
+        const body = match[2].trim();
         return {
           file: file.name,
           title: meta.title || file.name,
@@ -81,13 +88,20 @@ export async function onRequestGet(context) {
           category: meta.category || '',
           image: meta.image || '',
           summary: meta.summary || meta.description || '',
+          grades: meta.grades || '',
           body: body
         };
       } catch (e) {
         return null;
       }
     }));
-    return new Response(JSON.stringify({ items: items.filter(i => i !== null) }), { headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } });
+    if (items.some(item => item === null)) {
+      return new Response(JSON.stringify({ error: 'خواندن یکی از فایل‌های محتوا ناموفق بود؛ خروجی ناقص ساخته نشد' }), {
+        status: 502,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      });
+    }
+    return new Response(JSON.stringify({ items }), { headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } });
   } catch (e) {
     return new Response(JSON.stringify({ error: e.message }), { status: 500 });
   }

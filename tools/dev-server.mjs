@@ -132,6 +132,7 @@ function listFolder(folder) {
         category: meta.category || '',
         image: meta.image || '',
         summary: meta.summary || meta.description || '',
+        grades: meta.grades || '',
         body
       };
     });
@@ -292,6 +293,10 @@ async function handleApi(request, response, url) {
     if (token !== 'Bearer ' + PANEL_PASSWORD) return send(json({ error: 'عدم دسترسی' }, 401));
     const type = url.searchParams.get('type') === 'gallery' ? 'gallery' : 'news';
     return send(json({ items: listFolder('content/' + type) }));
+  }
+
+  if (route === '/api/restore') {
+    return send(json({ error: 'بازیابی در پیش‌نمایش محلی غیرفعال است؛ این قابلیت در سایت منتشرشده با دسترسی مخزن گیت‌هاب کار می‌کند.' }, 501));
   }
 
   if (route === '/api/about' || route === '/api/home' || route === '/api/contact') {
