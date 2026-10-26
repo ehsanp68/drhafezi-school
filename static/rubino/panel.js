@@ -830,8 +830,33 @@
   });
 
   // ── شروع ─────────────────────────────────────────────────────────────────
+  async function checkPanelHealth() {
+    try {
+      const res = await fetch(API_BASE + 'health', { headers: { Accept: 'application/json' } });
+      const health = await res.json();
+      state.storeReady = health.storeReady !== false;
+      const hint = $('#loginHint');
+      if (!hint) return;
+      if (health.passwordSource === 'derived') {
+        hint.innerHTML =
+          'رمز فعلی: رمز پنل سایت (<code>PANEL_PASSWORD</code>) به‌علاوهٔ <code>-rubino</code>. ' +
+          'برای رمز مستقل، <code>RUBINO_PANEL_PASSWORD</code> را تنظیم کنید.';
+      } else if (health.passwordSource === 'missing') {
+        hint.innerHTML = '⚠️ هنوز رمزی تنظیم نشده؛ <code>RUBINO_PANEL_PASSWORD</code> را در تنظیمات Cloudflare اضافه کنید.';
+      } else if (health.passwordSource === 'dedicated') {
+        hint.innerHTML = 'رمز از متغیر <code>RUBINO_PANEL_PASSWORD</code> خوانده می‌شود (جدا از رمز پنل سایت).';
+      }
+    } catch {
+      /* بدون اینترنت هم صفحهٔ ورود نمایش داده می‌شود */
+    }
+  }
+
   async function start() {
-    if (!state.token) return showLogin();
+    if (!state.token) {
+      showLogin();
+      checkPanelHealth();
+      return;
+    }
     try {
       state.session = await api('session');
       showApp();

@@ -274,7 +274,7 @@ test('پروتکل: کلید خصوصی PEM قدیمی (PKCS#1) به PKCS#8 تب
 
 test('توکن ورود پنل امضا دارد و تاریخ انقضا را رعایت می‌کند', async () => {
   const { signPanelToken, verifyPanelToken } = await import(path.join(__dirname, '../lib/rubino/panel-store.js'));
-  const env = { PANEL_PASSWORD: 'secret-1', SESSION_SECRET: 'random-salt' };
+  const env = { RUBINO_PANEL_PASSWORD: 'secret-1', SESSION_SECRET: 'random-salt' };
   const token = await signPanelToken(env, 1);
   assert.ok(await verifyPanelToken(env, token));
   assert.equal(await verifyPanelToken(env, token + 'x'), null);
@@ -285,7 +285,7 @@ test('توکن ورود پنل امضا دارد و تاریخ انقضا را �
 test('API: ورود پنل، اتصال حساب، پست، استوری، نظرات و قطع اتصال', async () => {
   const fake = await installFakeRubika();
   const handler = (await apiModule()).onRequest;
-  const env = { PANEL_PASSWORD: 'panel-secret', SESSION_SECRET: 'random-salt', RUBINO_KV: new MemoryKV() };
+  const env = { RUBINO_PANEL_PASSWORD: 'panel-secret', SESSION_SECRET: 'random-salt', RUBINO_KV: new MemoryKV() };
   const base = 'https://drhafezi-school.ir/rubino/api';
 
   try {
@@ -470,7 +470,7 @@ test('API: ورود پنل، اتصال حساب، پست، استوری، نظ�
 
 test('API: بدون KV، پنل راهنمای راه‌اندازی برمی‌گرداند', async () => {
   const handler = (await apiModule()).onRequest;
-  const env = { PANEL_PASSWORD: 'panel-secret', SESSION_SECRET: 'x' };
+  const env = { RUBINO_PANEL_PASSWORD: 'panel-secret', SESSION_SECRET: 'x' };
   const token = await loginToken(handler, env);
 
   const health = await (await handler(makeContext({ url: 'https://drhafezi-school.ir/rubino/api/health', env }))).json();
@@ -493,6 +493,70 @@ test('API: بدون KV، پنل راهنمای راه‌اندازی برمی‌
   assert.equal((await profile.json()).code, 'NO_STORE');
 });
 
+test('رمز پنل روبینو از PANEL_PASSWORD جدا است', async () => {
+  const { resolvePanelPassword, checkPanelPassword, panelPasswordInfo } = await import(
+    path.join(__dirname, '../lib/rubino/panel-store.js')
+  );
+
+  // متغیر مستقل
+  const dedicated = { RUBINO_PANEL_PASSWORD: 'rubino-1234', PANEL_PASSWORD: 'site-secret' };
+  assert.equal(resolvePanelPassword(dedicated).source, 'dedicated');
+  assert.equal(resolvePanelPassword(dedicated).password, 'rubino-1234');
+  assert.equal(checkPanelPassword(dedicated, 'rubino-1234'), true);
+  assert.equal(checkPanelPassword(dedicated, 'site-secret'), false, 'رمز پنل سایت نباید کار کند');
+  assert.equal(checkPanelPassword(dedicated, 'site-secret-rubino'), false);
+
+  // بدون متغیر مستقل: PANEL_PASSWORD + -rubino
+  const derived = { PANEL_PASSWORD: 'hafezi1405@#@' };
+  assert.equal(resolvePanelPassword(derived).source, 'derived');
+  assert.equal(resolvePanelPassword(derived).password, 'hafezi1405@#@-rubino');
+  assert.equal(checkPanelPassword(derived, 'hafezi1405@#@-rubino'), true);
+  assert.equal(checkPanelPassword(derived, 'hafezi1405@#@'), false, 'رمز خام پنل سایت نباید کار کند');
+  assert.equal(panelPasswordInfo(derived).ready, true);
+
+  // هیچ رمزی نیست
+  const empty = {};
+  assert.equal(resolvePanelPassword(empty).source, 'missing');
+  assert.equal(panelPasswordInfo(empty).ready, false);
+  assert.equal(checkPanelPassword(empty, ''), false);
+});
+
+test('API: رمز پنل روبینو با رمز پنل سایت قاطی نمی‌شود', async () => {
+  const handler = (await apiModule()).onRequest;
+  const env = { PANEL_PASSWORD: 'site-secret', SESSION_SECRET: 'x', RUBINO_KV: new MemoryKV() };
+  const url = 'https://drhafezi-school.ir/rubino/api/login';
+
+  // رمز خام پنل سایت رد می‌شود
+  const raw = await handler(makeContext({ url, method: 'POST', body: { password: 'site-secret' }, env }));
+  assert.equal(raw.status, 401);
+
+  // رمز مستقل تنظیم‌شده هم بر رمز مشتق‌شده اولویت دارد
+  const dedicated = await handler(makeContext({
+    url,
+    method: 'POST',
+    body: { password: 'site-secret-rubino' },
+    env: { ...env, RUBINO_PANEL_PASSWORD: 'rubino-secret' },
+  }));
+  assert.equal(dedicated.status, 401);
+
+  const okDedicated = await handler(makeContext({
+    url,
+    method: 'POST',
+    body: { password: 'rubino-secret' },
+    env: { ...env, RUBINO_PANEL_PASSWORD: 'rubino-secret' },
+  }));
+  assert.equal(okDedicated.status, 200);
+
+  // «رمز پنل سایت + -rubino» زمانی کار می‌کند که متغیر مستقل نباشد
+  const okDerived = await handler(makeContext({ url, method: 'POST', body: { password: 'site-secret-rubino' }, env }));
+  assert.equal(okDerived.status, 200);
+
+  // وضعیت رمز در health اعلام می‌شود
+  const health = await (await handler(makeContext({ url: 'https://drhafezi-school.ir/rubino/api/health', env }))).json();
+  assert.equal(health.passwordSource, 'derived');
+  assert.equal(health.hasPassword, true);
+});
+
 test('API: بدون رمز پنل، ورود بسته است', async () => {
   const handler = (await apiModule()).onRequest;
   const res = await handler(makeContext({
@@ -510,7 +574,7 @@ test('API: خطای شبکهٔ روبیکا پیام روشن می‌دهد', as
     throw new TypeError('fetch failed');
   };
   const handler = (await apiModule()).onRequest;
-  const env = { PANEL_PASSWORD: 'panel-secret', SESSION_SECRET: 'x', RUBINO_KV: new MemoryKV() };
+  const env = { RUBINO_PANEL_PASSWORD: 'panel-secret', SESSION_SECRET: 'x', RUBINO_KV: new MemoryKV() };
   try {
     const token = await loginToken(handler, env);
     const res = await handler(makeContext({

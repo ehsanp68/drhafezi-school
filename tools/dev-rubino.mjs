@@ -39,8 +39,14 @@ class MemoryKV {
   }
 }
 
+// رمز پنل روبینو جدا از رمز پنل سایت است؛ اگر RUBINO_PANEL_PASSWORD نباشد،
+// همان قاعدهٔ تولید: PANEL_PASSWORD + '-rubino'
+const PANEL_PASSWORD_INPUT =
+  process.env.RUBINO_PANEL_PASSWORD ||
+  (process.env.PANEL_PASSWORD ? process.env.PANEL_PASSWORD + '-rubino' : 'demo1234');
+
 const env = {
-  PANEL_PASSWORD: process.env.PANEL_PASSWORD || 'demo1234',
+  RUBINO_PANEL_PASSWORD: PANEL_PASSWORD_INPUT,
   SESSION_SECRET: process.env.SESSION_SECRET || 'local-dev-secret',
   RUBINO_KV: new MemoryKV(),
 };
@@ -139,12 +145,22 @@ const mockState = {
 };
 
 async function mockApi(req, res, route, body) {
-  const { signPanelToken, verifyPanelToken, checkPanelPassword } = await import(
+  const { signPanelToken, verifyPanelToken, checkPanelPassword, panelPasswordInfo } = await import(
     path.join(ROOT, 'lib/rubino/panel-store.js')
   );
   const json = (data, status) => sendJson(res, data, status);
 
-  if (route === 'health') return json({ ok: true, hasPassword: true, storeReady: true, maxUploadMB: 60 });
+  if (route === 'health') {
+    const password = panelPasswordInfo(env);
+    return json({
+      ok: true,
+      hasPassword: password.ready,
+      passwordSource: password.source,
+      passwordHint: password.hint,
+      storeReady: true,
+      maxUploadMB: 60,
+    });
+  }
 
   if (route === 'login') {
     if (!checkPanelPassword(env, body && body.password)) return json({ error: 'رمز پنل اشتباه است.' }, 401);
@@ -298,6 +314,6 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`\n✅ پنل روبینو: http://localhost:${PORT}/rubino/`);
-  console.log(`🔑 رمز پنل: ${env.PANEL_PASSWORD}`);
+  console.log(`🔑 رمز پنل روبینو: ${env.RUBINO_PANEL_PASSWORD}`);
   if (MOCK) console.log('🧪 حالت نمایشی: هیچ درخواستی به روبینو ارسال نمی‌شود.');
 });

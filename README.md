@@ -144,9 +144,17 @@ APIها با **Cloudflare Pages Functions** کار می‌کنند. **نیازی
    - Variable name: **`RUBINO_KV`**
    - KV namespace: همان فضای ساخته‌شده
 3. **دو متغیر** در همان صفحه (**Variables and Secrets**):
-   - `PANEL_PASSWORD` = رمز ورود پنل روبینو (اگر قبلاً برای پنل سایت ساخته‌اید، می‌توانید همان را بگذارید)
+   - **`RUBINO_PANEL_PASSWORD`** = رمز مستقل ورود پنل روبینو
+     (مثلاً `hafezi1405@#@-rubino` — **جدا از `PANEL_PASSWORD` پنل سایت**)
    - `SESSION_SECRET` = یک رشتهٔ تصادفی بلند (برای امضای نشست ورود پنل)
-4. **Redeploy** پروژه. سپس <https://drhafezi-school.ir/rubino/> را باز کنید و با `PANEL_PASSWORD` وارد شوید.
+4. **Redeploy** پروژه. سپس <https://drhafezi-school.ir/rubino/> را باز کنید و با
+   `RUBINO_PANEL_PASSWORD` وارد شوید.
+
+> **رمز پنل روبینو با رمز پنل سایت قاطی نمی‌شود.** اگر `RUBINO_PANEL_PASSWORD` را تعریف نکنید،
+> برای شروع سریع پنل رمز **`PANEL_PASSWORD` + `-rubino`** را می‌پذیرد (یعنی رمز پنل مدیریت سایت
+> به‌علاوهٔ پسوند `-rubino`؛ مثلاً `hafezi1405@#@-rubino`). رمز خام `PANEL_PASSWORD` هرگز برای
+> پنل روبینو قبول نمی‌شود. صفحهٔ ورود خودِ پنل همیشه می‌گوید رمز از کدام منبع خوانده می‌شود
+> (`/rubino/api/health` → `passwordSource`: `dedicated` / `derived` / `missing`).
 5. در پنل → **اتصال حساب** → شمارهٔ موبایل روبیکای مدرسه → کد پیامکی → تأیید. تمام؛
    نشست حساب در KV ذخیره می‌شود و از این به بعد فقط وارد پنل می‌شوید.
 
@@ -180,17 +188,18 @@ RUBINO_MOCK=1 node tools/dev-rubino.mjs   # حالت نمایشی با داده�
 ### امنیت
 
 - نشست حساب (auth + کلید خصوصی) **هرگز در گیت‌هاب ذخیره نمی‌شود**؛ در KV پروژهٔ Cloudflare می‌ماند.
-- ورود پنل با `PANEL_PASSWORD` و توکن امضاشده (HMAC-SHA256، ۱۲ ساعت) است.
+- ورود پنل روبینو با رمز مستقل `RUBINO_PANEL_PASSWORD` (یا `PANEL_PASSWORD + -rubino`) و توکن
+  امضاشده (HMAC-SHA256، ۱۲ ساعت) است؛ رمز پنل سایت به‌تنهایی برای این پنل کار نمی‌کند.
 - صفحه `noindex` است و در `sitemap.xml` هم نمی‌آید.
 - برای قطع دسترسی: در پنل «قطع اتصال حساب» و در اپ روبیکا از دستگاه‌های دیگر خارج شوید؛
-  سپس `SESSION_SECRET` را عوض کنید.
+  سپس `SESSION_SECRET` و/یا `RUBINO_PANEL_PASSWORD` را عوض کنید (توکن‌های قبلی باطل می‌شوند).
 
 ### APIهای پنل (زیر `/rubino/api`)
 
 | متد | مسیر | کار |
 | --- | --- | --- |
 | POST | `/login` | ورود با رمز پنل → توکن |
-| GET | `/health` | آمادگی پنل (KV و رمز) |
+| GET | `/health` | آمادگی پنل (KV، رمز و منبع آن) |
 | GET | `/session` | وضعیت اتصال حساب |
 | POST | `/connect/send-code` · `/connect/verify` | ورود با شمارهٔ موبایل |
 | POST | `/connect/session` | اتصال با auth و کلید خصوصی |

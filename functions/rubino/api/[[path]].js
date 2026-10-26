@@ -17,7 +17,7 @@
 //   POST   /rubino/api/like              لایک/برداشتن لایک
 // ─────────────────────────────────────────────────────────────────────────────
 import * as panel from '../../../lib/rubino/panel.js';
-import { checkPanelPassword, signPanelToken, storeReady } from '../../../lib/rubino/panel-store.js';
+import { checkPanelPassword, panelPasswordInfo, signPanelToken, storeReady } from '../../../lib/rubino/panel-store.js';
 
 const MAX_UPLOAD_BYTES = 60 * 1024 * 1024; // سقف امن برای حافظهٔ Workers
 
@@ -37,21 +37,25 @@ export async function onRequest(context) {
   try {
     // ── مسیرهای عمومی ──
     if (route === 'health' && method === 'GET') {
+      const password = panelPasswordInfo(env);
       return panel.json({
         ok: true,
-        hasPassword: Boolean(env.PANEL_PASSWORD),
+        hasPassword: password.ready,
+        passwordSource: password.source,
+        passwordHint: password.hint,
         storeReady: storeReady(env),
         maxUploadMB: MAX_UPLOAD_BYTES / 1024 / 1024,
       });
     }
 
     if (route === 'login' && method === 'POST') {
-      if (!env.PANEL_PASSWORD) {
-        throw new panel.PanelError(503, 'رمز پنل (PANEL_PASSWORD) روی سرور تنظیم نشده است.');
+      const passwordInfo = panelPasswordInfo(env);
+      if (!passwordInfo.ready) {
+        throw new panel.PanelError(503, 'رمز پنل روبینو تنظیم نشده است؛ RUBINO_PANEL_PASSWORD را در تنظیمات Cloudflare اضافه کنید.');
       }
       const body = await panel.readJson(request);
       if (!checkPanelPassword(env, body.password)) {
-        throw new panel.PanelError(401, 'رمز پنل اشتباه است.');
+        throw new panel.PanelError(401, 'رمز پنل روبینو اشتباه است.');
       }
       const token = await signPanelToken(env, 12);
       return panel.json({ token, expiresInHours: 12, storeReady: storeReady(env) });
