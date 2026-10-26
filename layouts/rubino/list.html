@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#150f2e">
+  <title>{{ .Title }} — دبستان دکتر حافظی</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📸</text></svg>">
+  <link rel="stylesheet" href="/fonts/iransans.css">
+  <link rel="stylesheet" href="/rubino/panel.css">
+</head>
+<body>
+  <!-- ══════════ صفحهٔ ورود ══════════ -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-logo">📸</div>
+        <div>
+          <h1>پنل مدیریت روبینو</h1>
+          <p>دبستان پسرانه دکتر حافظی</p>
+        </div>
+      </div>
+      <form id="loginForm" autocomplete="on">
+        <label for="loginPassword">رمز پنل</label>
+        <div class="field-row">
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="رمز پنل را وارد کنید" required>
+          <button type="submit" class="btn btn-primary">ورود</button>
+        </div>
+        <p class="hint" id="loginHint">رمز پنل روبینو در متغیر <code>RUBINO_PANEL_PASSWORD</code> تنظیم می‌شود (جدا از رمز پنل سایت).</p>
+        <p id="loginError" class="error-text" hidden></p>
+      </form>
+    </div>
+    <p class="login-foot">
+      <a href="/">بازگشت به سایت مدرسه</a>
+    </p>
+  </div>
+
+  <!-- ══════════ پنل ══════════ -->
+  <div id="app" class="app" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <div class="brand-logo small">📸</div>
+        <div class="sidebar-title">
+          <strong>روبینو</strong>
+          <span>دبستان دکتر حافظی</span>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-view="dashboard"><span>🏠</span> داشبورد</button>
+        <button class="nav-item" data-view="compose"><span>🖼️</span> پست جدید</button>
+        <button class="nav-item" data-view="story"><span>⚡</span> استوری جدید</button>
+        <button class="nav-item" data-view="posts"><span>🗂️</span> پست‌های من</button>
+        <button class="nav-item" data-view="comments"><span>💬</span> نظرات</button>
+        <button class="nav-item" data-view="profile"><span>👤</span> صفحهٔ من</button>
+        <button class="nav-item" data-view="connect"><span>🔗</span> اتصال حساب</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="conn-badge" id="connBadge">در حال بررسی…</div>
+        <a class="btn btn-ghost small" href="/">← سایت مدرسه</a>
+        <button class="btn btn-ghost small" id="logoutBtn">خروج از پنل</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn" id="menuBtn" aria-label="منو">☰</button>
+        <h2 id="viewTitle">داشبورد</h2>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="refreshBtn" title="تازه‌سازی">↻</button>
+        </div>
+      </header>
+
+      <div id="setupBanner" class="banner" hidden>
+        <span id="setupBannerText">⚠️ فضای ذخیره‌سازی امن وصل نیست.</span>
+        <button class="btn btn-primary small" data-goto="connect">راهنمای راه‌اندازی</button>
+      </div>
+
+      <div id="notConnectedBanner" class="banner" hidden>
+        <span>⚠️ هنوز به حساب روبینوی خود وصل نشده‌اید.</span>
+        <button class="btn btn-primary small" data-goto="connect">اتصال حساب</button>
+      </div>
+
+      <!-- ── داشبورد ── -->
+      <section class="view" data-view="dashboard">
+        <div class="grid-2">
+          <div class="card profile-card">
+            <div class="avatar" id="dashAvatar">ح</div>
+            <div class="profile-meta">
+              <h3 id="dashName">—</h3>
+              <p id="dashUsername" class="muted">—</p>
+              <p id="dashBio" class="muted small"></p>
+            </div>
+            <div class="stats">
+              <div><strong id="statPosts">—</strong><span>پست</span></div>
+              <div><strong id="statFollowers">—</strong><span>دنبال‌کننده</span></div>
+              <div><strong id="statFollowing">—</strong><span>دنبال‌شده</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>کارهای سریع</h3>
+            <div class="quick-grid">
+              <button class="quick" data-goto="compose"><span>🖼️</span> پست جدید</button>
+              <button class="quick" data-goto="story"><span>⚡</span> استوری</button>
+              <button class="quick" data-goto="comments"><span>💬</span> پاسخ به نظرات</button>
+              <button class="quick" data-goto="profile"><span>✏️</span> ویرایش صفحه</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>استوری‌های فعال</h3>
+            <span class="muted small" id="storiesCount"></span>
+          </div>
+          <div id="dashStories" class="stories-strip"><p class="muted small">در حال بارگذاری…</p></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>آخرین پست‌ها</h3>
+            <button class="btn btn-ghost small" data-goto="posts">همهٔ پست‌ها</button>
+          </div>
+          <div id="dashPosts" class="mini-list"><p class="muted small">در حال بارگذاری…</p></div>
+        </div>
+      </section>
+
+      <!-- ── پست جدید ── -->
+      <section class="view" data-view="compose" hidden>
+        <div class="grid-compose">
+          <div class="card">
+            <h3>ساخت پست جدید</h3>
+            <div id="postDrop" class="dropzone" tabindex="0" role="button">
+              <input type="file" id="postFile" accept="image/*,video/*" hidden>
+              <div class="drop-inner">
+                <span class="drop-icon">⬆️</span>
+                <strong>فایل را اینجا رها کنید یا کلیک کنید</strong>
+                <span class="muted small">عکس: JPG / PNG / WebP — ویدیو: MP4 / MOV — حداکثر ۶۰ مگابایت</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label for="postCaption">کپشن</label>
+                <span class="muted small"><span id="captionCount">۰</span> / ۲۲۰۰</span>
+              </div>
+              <textarea id="postCaption" rows="6" maxlength="2200" placeholder="متن پست… (می‌توانید از هشتگ و ایموجی استفاده کنید)"></textarea>
+              <div class="chip-row">
+                <button class="chip" data-insert="📚">📚 آموزشی</button>
+                <button class="chip" data-insert="🏆">🏆 افتخارات</button>
+                <button class="chip" data-insert="📢 اطلاعیه مهم">📢 اطلاعیه</button>
+                <button class="chip" data-insert="#دبستان_دکتر_حافظی">#هشتگ مدرسه</button>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" id="publishPostBtn">انتشار در روبینو</button>
+              <button class="btn btn-ghost" id="clearPostBtn">پاک کردن</button>
+            </div>
+            <p class="hint" id="postStatus"></p>
+          </div>
+
+          <div class="card preview-card">
+            <h3>پیش‌نمایش</h3>
+            <div class="phone-frame">
+              <div class="phone-head">
+                <div class="phone-avatar" id="previewAvatar">ح</div>
+                <div><strong id="previewName">صفحهٔ شما</strong><span class="muted small" id="previewUser"></span></div>
+              </div>
+              <div class="phone-media" id="postPreview">تصویری انتخاب نشده</div>
+              <div class="phone-caption" id="captionPreview"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── استوری ── -->
+      <section class="view" data-view="story" hidden>
+        <div class="grid-compose">
+          <div class="card">
+            <h3>ساخت استوری</h3>
+            <div id="storyDrop" class="dropzone" tabindex="0" role="button">
+              <input type="file" id="storyFile" accept="image/*,video/*" hidden>
+              <div class="drop-inner">
+                <span class="drop-icon">⚡</span>
+                <strong>عکس یا ویدیوی استوری را انتخاب کنید</strong>
+                <span class="muted small">نسبت پیشنهادی ۹:۱۶ (عمودی)</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="storyDuration">مدت نمایش (برای ویدیو)</label>
+              <select id="storyDuration">
+                <option value="5">۵ ثانیه</option>
+                <option value="10">۱۰ ثانیه</option>
+                <option value="15" selected>۱۵ ثانیه</option>
+                <option value="30">۳۰ ثانیه</option>
+                <option value="60">۶۰ ثانیه</option>
+              </select>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" id="publishStoryBtn">انتشار استوری</button>
+              <button class="btn btn-ghost" id="clearStoryBtn">پاک کردن</button>
+            </div>
+            <p class="hint" id="storyStatus"></p>
+          </div>
+
+          <div class="card preview-card">
+            <h3>پیش‌نمایش استوری</h3>
+            <div class="story-frame" id="storyPreview">استوری انتخاب نشده</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── پست‌های من ── -->
+      <section class="view" data-view="posts" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h3>پست‌های صفحه</h3>
+            <button class="btn btn-ghost small" id="reloadPostsBtn">↻ به‌روزرسانی</button>
+          </div>
+          <div id="postsList" class="posts-list"><p class="muted small">در حال بارگذاری…</p></div>
+        </div>
+      </section>
+
+      <!-- ── نظرات ── -->
+      <section class="view" data-view="comments" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h3>نظرات</h3>
+            <select id="commentPostSelect" class="select-inline"></select>
+          </div>
+          <div id="commentsList" class="comments-list"><p class="muted small">یک پست را انتخاب کنید.</p></div>
+          <div class="reply-row">
+            <textarea id="replyText" rows="2" placeholder="پاسخ شما به این پست…"></textarea>
+            <button class="btn btn-primary" id="sendReplyBtn">ارسال</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── صفحهٔ من ── -->
+      <section class="view" data-view="profile" hidden>
+        <div class="card">
+          <h3>اطلاعات صفحه</h3>
+          <div class="form-group">
+            <label for="pName">نام صفحه</label>
+            <input id="pName" type="text" placeholder="مثلاً دبستان پسرانه دکتر حافظی">
+          </div>
+          <div class="form-group">
+            <label for="pUser">نام کاربری</label>
+            <input id="pUser" type="text" dir="ltr" disabled>
+            <p class="hint">نام کاربری از طریق اپ روبینو تغییر می‌کند.</p>
+          </div>
+          <div class="form-group">
+            <label for="pEmail">ایمیل</label>
+            <input id="pEmail" type="email" dir="ltr" placeholder="info@drhafezi-school.ir">
+          </div>
+          <div class="form-group">
+            <label for="pBio">بایو (توضیح کوتاه)</label>
+            <textarea id="pBio" rows="3" maxlength="200"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="saveProfileBtn">ذخیرهٔ تغییرات</button>
+          </div>
+          <p class="hint" id="profileStatus"></p>
+        </div>
+
+        <div class="card">
+          <h3>صفحه‌های این حساب</h3>
+          <div id="profileList" class="profile-list"></div>
+        </div>
+      </section>
+
+      <!-- ── اتصال حساب ── -->
+      <section class="view" data-view="connect" hidden>
+        <div class="card" id="setupCard" hidden>
+          <h3>⚙️ راه‌اندازی یک‌بارهٔ پنل</h3>
+          <p class="muted small">پنل روی Cloudflare Pages اجرا می‌شود و برای نگهداری امن نشست حساب روبینو به یک فضای KV نیاز دارد:</p>
+          <ol class="setup-steps">
+            <li>داشبورد Cloudflare → <strong>Storage &amp; Databases → KV</strong> → <em>Create namespace</em> (نام مثلاً <code>drhafezi-rubino</code>).</li>
+            <li><strong>Workers &amp; Pages</strong> → پروژهٔ <code>drhafezi-school</code> → <strong>Settings → Functions → KV namespace bindings</strong> → <em>Add binding</em>:<br>
+              Variable name: <code>RUBINO_KV</code> — KV namespace: همان فضای ساخته‌شده.</li>
+            <li>در همان صفحه <strong>Variables and Secrets</strong>:
+              <code>RUBINO_PANEL_PASSWORD</code> (رمز مستقل پنل روبینو) و <code>SESSION_SECRET</code> (یک رشتهٔ تصادفی بلند) را اضافه کنید.
+              <br><span class="muted small">اگر <code>RUBINO_PANEL_PASSWORD</code> را نگذارید، پنل رمز <code>PANEL_PASSWORD</code> + <code>-rubino</code> را می‌پذیرد
+              (یعنی رمز پنل سایت به‌علاوهٔ پسوند rubino) تا با رمز پنل مدیریت سایت یکی نباشد.</span></li>
+            <li><strong>Redeploy</strong> کنید و صفحه را دوباره باز کنید.</li>
+          </ol>
+          <div id="setupStatus" class="setup-status"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>اتصال با شمارهٔ موبایل</h3>
+            <p class="muted small">شمارهٔ موبایلی که با آن در روبیکا ثبت‌نام کرده‌اید را وارد کنید؛ کد ورود پیامک می‌شود.</p>
+            <div id="connectStep1">
+              <div class="form-group">
+                <label for="phoneInput">شمارهٔ موبایل</label>
+                <input id="phoneInput" type="tel" dir="ltr" placeholder="09123456789">
+              </div>
+              <div class="form-group" id="passKeyWrap" hidden>
+                <label for="passKeyInput">رمز دومرحله‌ای</label>
+                <input id="passKeyInput" type="password" dir="ltr">
+                <p class="hint" id="passKeyHint"></p>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" id="sendCodeBtn">ارسال کد</button>
+              </div>
+            </div>
+            <div id="connectStep2" hidden>
+              <div class="form-group">
+                <label for="codeInput">کد پیامک‌شده</label>
+                <input id="codeInput" type="text" inputmode="numeric" dir="ltr" maxlength="6" placeholder="------" class="code-input">
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" id="verifyCodeBtn">تأیید و اتصال</button>
+                <button class="btn btn-ghost" id="backToPhoneBtn">تغییر شماره</button>
+              </div>
+            </div>
+            <p class="hint" id="connectStatus"></p>
+          </div>
+
+          <div class="card">
+            <h3>وضعیت اتصال</h3>
+            <div id="connectState" class="connect-state">در حال بررسی…</div>
+            <button class="btn btn-danger" id="disconnectBtn" hidden>قطع اتصال حساب</button>
+            <hr>
+            <details>
+              <summary class="muted small">راه جایگزین: اتصال با نشست آماده (auth)</summary>
+              <div class="form-group">
+                <label for="authInput">auth (۳۲ کاراکتر)</label>
+                <input id="authInput" dir="ltr" type="text" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+              </div>
+              <div class="form-group">
+                <label for="privateInput">کلید خصوصی RSA</label>
+                <textarea id="privateInput" dir="ltr" rows="6" placeholder="-----BEGIN RSA PRIVATE KEY-----"></textarea>
+              </div>
+              <button class="btn btn-ghost" id="sessionConnectBtn">اتصال با این نشست</button>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle">نظرات</h3>
+        <button class="icon-btn" id="modalClose">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/rubino/panel.js" defer></script>
+</body>
+</html>
