@@ -1,0 +1,5 @@
+{
+  "type": "module",
+  "private": true,
+  "description": "کد مشترک پنل روبینو (ESM) — برای Cloudflare Pages Functions"
+}
