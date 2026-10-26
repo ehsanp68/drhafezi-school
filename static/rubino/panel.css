@@ -23,6 +23,13 @@
 
 * { box-sizing: border-box; }
 
+/* ── احترام به صفت hidden ──────────────────────────────────────────────────
+   قاعدهٔ `[hidden]` خودِ مرورگر پایین‌تر از قاعده‌های نویسنده است؛ بنابراین
+   `display: grid` روی `.app`، `.modal` و `display: flex` روی `.banner` آن را
+   خنثی می‌کردند و پنجرهٔ «نظرات» و کل پنل در همان بار اول روی صفحهٔ ورود
+   دیده می‌شدند. با `!important` صفت hidden همیشه برنده است. */
+[hidden] { display: none !important; }
+
 html, body {
   margin: 0;
   padding: 0;
