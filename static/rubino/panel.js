@@ -4,11 +4,8 @@
 (() => {
   'use strict';
 
-  const API_BASE = (() => {
-    const p = window.location.pathname;
-    const base = p.endsWith('/') ? p : p + '/';
-    return base.replace(/\/+$/, '/') + 'api/';
-  })();
+  // آدرس APIها: همان مسیر /rubino/api روی Cloudflare Pages (Functions)
+  const API_BASE = '/rubino/api/';
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -19,14 +16,15 @@
     profile: null,
     posts: [],
     stories: [],
-    mock: false,
+    storeReady: true,
     post: { file: null, url: null },
     story: { file: null, url: null },
     login: { tmp: null, phone: '', phoneCodeHash: '' },
   };
 
   // ── ابزارهای عمومی ────────────────────────────────────────────────────────
-  function toast(message, type = '') {
+  function toast(message, type = '', extra = '') {
+    if (extra) message += '\n' + extra;
     const el = document.createElement('div');
     el.className = `toast ${type}`;
     el.textContent = message;
@@ -36,6 +34,17 @@
       el.style.transition = 'opacity .3s';
       setTimeout(() => el.remove(), 320);
     }, 5200);
+  }
+
+  function toastError(err) {
+    let msg = (err && err.message) || 'خطای نامشخص';
+    if (err && err.networkBlocked) {
+      msg += '\nراهنما: سرورهای روبیکا معمولاً فقط IP ایران را می‌پذیرند. اگر پنل روی Cloudflare است، این محدودیت از سمت روبیکا اعمال می‌شود.';
+    }
+    if (err && err.code === 'NO_STORE') {
+      msg += '\nراهنما: بخش «اتصال حساب» → کارت «راه‌اندازی یک‌بارهٔ پنل».';
+    }
+    toast(msg, 'err');
   }
 
   const faNum = (n) => {
@@ -106,6 +115,7 @@
       const err = new Error(data.error || `خطای سرور (${res.status})`);
       err.code = data.code;
       err.hint = data.hint;
+      err.networkBlocked = Boolean(data.networkBlocked);
       throw err;
     }
     return data;
@@ -167,7 +177,7 @@
       const data = await api('login', { method: 'POST', body: { password }, auth: false });
       state.token = data.token;
       localStorage.setItem('rubinoPanelToken', data.token);
-      state.mock = data.mock;
+      state.storeReady = data.storeReady !== false;
       $('#loginPassword').value = '';
       showApp();
       await bootPanel();
@@ -218,11 +228,11 @@
   async function refreshSession() {
     try {
       state.session = await api('session');
-      state.mock = state.session.mock;
+      state.storeReady = state.session.storeReady !== false;
       renderConnection(state.session);
       return state.session;
     } catch (err) {
-      toast(err.message, 'err');
+      toastError(err);
       return null;
     }
   }
@@ -239,7 +249,13 @@
       badge.className = 'conn-badge off';
       banner.hidden = false;
     }
-    $('#mockTag').hidden = !(session && session.mock);
+    const setupBanner = $('#setupBanner');
+    setupBanner.hidden = state.storeReady !== false;
+    if (!state.storeReady) {
+      $('#setupBannerText').textContent = '⚠️ فضای ذخیره‌سازی امن (KV) وصل نیست؛ اتصال به روبینو کار نمی‌کند.';
+    }
+    const setupCard = $('#setupCard');
+    if (setupCard) setupCard.hidden = state.storeReady !== false;
   }
 
   async function bootPanel() {
@@ -259,7 +275,7 @@
       state.profile = profile;
       renderProfileSummary(profile);
     } catch (err) {
-      toast(err.message, 'err');
+      toastError(err);
     }
     loadDashboardPosts();
     loadDashboardStories();
@@ -351,7 +367,7 @@
       const isImage = file.type.startsWith('image/');
       const isVideo = file.type.startsWith('video/');
       if (!isImage && !isVideo) return toast('فقط عکس یا ویدیو قابل ارسال است.', 'err');
-      if (file.size > 80 * 1024 * 1024) return toast('حجم فایل بیش از ۸۰ مگابایت است.', 'err');
+      if (file.size > 60 * 1024 * 1024) return toast('حجم فایل بیش از ۶۰ مگابایت است.', 'err');
       if (state[target].url) URL.revokeObjectURL(state[target].url);
       state[target].file = file;
       state[target].url = URL.createObjectURL(file);
@@ -411,7 +427,7 @@
     $('#postPreview').textContent = 'تصویری انتخاب نشده';
     $('#postFile').value = '';
     $('#postDrop').querySelector('.drop-inner').innerHTML =
-      '<span class="drop-icon">⬆️</span><strong>فایل را اینجا رها کنید یا کلیک کنید</strong><span class="muted small">عکس: JPG / PNG / WebP — ویدیو: MP4 / MOV — حداکثر ۸۰ مگابایت</span>';
+      '<span class="drop-icon">⬆️</span><strong>فایل را اینجا رها کنید یا کلیک کنید</strong><span class="muted small">عکس: JPG / PNG / WebP — ویدیو: MP4 / MOV — حداکثر ۶۰ مگابایت</span>';
     $('#postStatus').textContent = '';
   });
 
@@ -440,7 +456,7 @@
       $('#clearPostBtn').click();
     } catch (err) {
       status.textContent = '';
-      toast(err.message, 'err');
+      toastError(err);
     } finally {
       btn.disabled = false;
       btn.textContent = 'انتشار در روبینو';
@@ -480,7 +496,7 @@
       $('#clearStoryBtn').click();
     } catch (err) {
       status.textContent = '';
-      toast(err.message, 'err');
+      toastError(err);
     } finally {
       btn.disabled = false;
       btn.textContent = 'انتشار استوری';
@@ -591,7 +607,7 @@
       toast('پاسخ ارسال شد.', 'ok');
       loadComments(sel.value, sel.selectedOptions[0]?.dataset.profile);
     } catch (err) {
-      toast(err.message, 'err');
+      toastError(err);
     }
   });
 
@@ -624,7 +640,7 @@
       $('#pBio').value = profile?.bio || '';
       renderProfileSummary(profile);
     } catch (err) {
-      toast(err.message, 'err');
+      toastError(err);
     }
     renderProfileList();
   }
@@ -646,7 +662,7 @@
       $('#profileStatus').textContent = 'تغییرات ذخیره شد ✅';
       toast('اطلاعات صفحه به‌روزرسانی شد.', 'ok');
     } catch (err) {
-      toast(err.message, 'err');
+      toastError(err);
     } finally {
       btn.disabled = false;
     }
@@ -678,7 +694,7 @@
           toast('صفحهٔ فعال تغییر کرد.', 'ok');
           loadProfile();
         } catch (err) {
-          toast(err.message, 'err');
+          toastError(err);
         }
       });
     });
@@ -687,6 +703,21 @@
   // ── اتصال حساب ───────────────────────────────────────────────────────────
   async function loadConnectState() {
     const box = $('#connectState');
+    try {
+      const health = await api('health');
+      state.storeReady = Boolean(health.storeReady);
+      const status = $('#setupStatus');
+      if (status) {
+        status.className = 'setup-status ' + (health.storeReady ? 'ok' : 'bad');
+        status.textContent = health.storeReady
+          ? '✅ ذخیره‌سازی امن (RUBINO_KV) وصل است؛ ادامهٔ کار درست است.'
+          : '❌ پیوند RUBINO_KV پیدا نشد. تا وقتی این پیوند ساخته نشود، اتصال حساب ممکن نیست.';
+      }
+      if ($('#setupCard')) $('#setupCard').hidden = Boolean(health.storeReady);
+      $('#setupBanner').hidden = Boolean(health.storeReady);
+    } catch (err) {
+      toastError(err);
+    }
     await refreshSession();
     const s = state.session;
     if (!s?.connected) {
@@ -699,7 +730,7 @@
       <div class="row"><span>شماره</span><span dir="ltr">${escapeHtml(s.phone || '—')}</span></div>
       <div class="row"><span>صفحهٔ فعال</span><span>${escapeHtml(s.accountName || '—')}</span></div>
       <div class="row"><span>تاریخ اتصال</span><span>${s.connectedAt ? faDate(new Date(s.connectedAt).getTime()) : '—'}</span></div>
-      ${s.mock ? '<div class="row"><span>حالت</span><span>🧪 نمایشی (بدون ارسال واقعی)</span></div>' : ''}`;
+      <div class="row"><span>ذخیره‌سازی امن</span><span>${state.storeReady === false ? '❌ وصل نیست' : '✅ KV'}</span></div>`;
     $('#disconnectBtn').hidden = false;
   }
 
@@ -727,7 +758,7 @@
         status.textContent = 'این حساب رمز دومرحله‌ای دارد؛ رمز را وارد و دوباره «ارسال کد» را بزنید.';
       } else {
         status.textContent = '';
-        toast(err.message, 'err');
+        toastError(err);
       }
     } finally {
       btn.disabled = false;
@@ -757,7 +788,7 @@
       await loadDashboard();
     } catch (err) {
       status.textContent = '';
-      toast(err.message, 'err');
+      toastError(err);
     } finally {
       btn.disabled = false;
     }
@@ -781,7 +812,7 @@
       await loadConnectState();
       await loadDashboard();
     } catch (err) {
-      toast(err.message, 'err');
+      toastError(err);
     }
   });
 
@@ -794,7 +825,7 @@
       toast('اتصال قطع شد.');
       loadConnectState();
     } catch (err) {
-      toast(err.message, 'err');
+      toastError(err);
     }
   });
 

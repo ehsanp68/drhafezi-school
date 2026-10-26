@@ -1,5 +1,6 @@
 /* ───────────────────────────────────────────────────────────────────────────
    پنل روبینو — دبستان دکتر حافظی (RTL)
+   ساخته‌شده با Hugo: layouts/rubino/list.html + /rubino/api/*
    ─────────────────────────────────────────────────────────────────────────── */
 :root {
   --bg-1: #0f0a24;
@@ -17,7 +18,7 @@
   --danger: #f87171;
   --radius: 18px;
   --shadow: 0 18px 45px rgba(5, 2, 20, 0.45);
-  --font: Vazirmatn, "IRANSans", Tahoma, "Segoe UI", system-ui, sans-serif;
+  --font: 'IRANSans', Tahoma, 'Segoe UI', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -404,6 +405,7 @@ details summary { cursor: pointer; margin-bottom: 12px; }
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
   animation: toastIn 0.22s ease;
+  white-space: pre-line;
 }
 .toast.ok { border-color: rgba(52, 211, 153, 0.45); }
 .toast.err { border-color: rgba(248, 113, 113, 0.5); }
@@ -437,3 +439,14 @@ details summary { cursor: pointer; margin-bottom: 12px; }
   .toasts { inset-inline: 14px; }
   .toast { width: 100%; }
 }
+
+/* ── کارت راه‌اندازی KV ── */
+.setup-steps { margin: 10px 0 0; padding-inline-start: 20px; font-size: 13px; line-height: 2.1; color: var(--muted); }
+.setup-steps code { direction: ltr; display: inline-block; }
+.setup-status { margin-top: 12px; font-size: 13px; }
+.setup-status.ok { color: #a7f3d0; }
+.setup-status.bad { color: #fecaca; }
+.sidebar-foot a.btn { text-align: center; text-decoration: none; display: block; }
+.login-foot a { color: var(--muted); text-decoration: none; font-size: 13px; }
+.login-foot a:hover { color: var(--text); }
+.hint a { color: var(--accent-2); }
