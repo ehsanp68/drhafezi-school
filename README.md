@@ -107,6 +107,29 @@ curl -H 'Authorization: Bearer <PANEL_PASSWORD>' \
 
 ---
 
+## 📸 پنل روبینو (`/rubino`)
+
+پنل جدا و تحت وب برای مدیریت صفحهٔ روبینوی مدرسه از روی کامپیوتر: انتشار **پست** و **استوری**،
+نمایش پست‌ها، خواندن و پاسخ به **نظرات**، ویرایش **پروفایل صفحه** و انتخاب صفحهٔ فعال.
+
+این پنل یک برنامهٔ **Node.js** مستقل در پوشهٔ `rubino-panel/` است (نه Cloudflare Pages)، چون
+ارتباط با روبینو باید از یک سرور با IP ایران انجام شود. نمایش آن زیر نشانی
+`drhafezi-school.ir/rubino` با پراکسی `functions/rubino/[[path]].js` انجام می‌شود که درخواست‌ها را
+به متغیر محیطی `RUBINO_PANEL_URL` می‌فرستد.
+
+```bash
+cd rubino-panel
+npm install
+cp .env.example .env     # رمز PANEL_PASSWORD را عوض کنید
+npm start                # http://localhost:8787/rubino/
+npm run demo             # حالت نمایشی بدون اتصال واقعی (رمز: demo1234)
+```
+
+راهنمای کامل راه‌اندازی، اتصال حساب روبینو، استقرار روی VPS/داکر/تانل، امنیت و عیب‌یابی:
+**[`rubino-panel/README.md`](rubino-panel/README.md)**
+
+---
+
 ## 🔐 پنل مدیریت
 
 - آدرس پنل: `/panel/`

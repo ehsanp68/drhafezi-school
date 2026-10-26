@@ -1,7 +1,19 @@
-public/
-resources/
+# ── Hugo ──
+/public/
+/resources/
 .hugo_build.lock
+
+# ── سیستم‌عامل ──
 .DS_Store
 Thumbs.db
 .vscode/
+
+# ── Node ──
 node_modules/
+npm-debug.log*
+
+# ── پنل روبینو ──
+# نشست حساب روبینو (auth و کلید خصوصی) هرگز نباید در گیت ذخیره شود
+rubino-panel/data/
+rubino-panel/.env
+rubino-panel/.env.local
