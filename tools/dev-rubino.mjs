@@ -49,6 +49,14 @@ const env = {
   RUBINO_PANEL_PASSWORD: PANEL_PASSWORD_INPUT,
   SESSION_SECRET: process.env.SESSION_SECRET || 'local-dev-secret',
   RUBINO_KV: new MemoryKV(),
+  // مسیر جایگزین و تنظیمات تلاش روی DCها هم از محیط خوانده می‌شوند تا بتوان
+  // رفتار واقعی تولید را محلی آزمایش کرد (مثلاً با tools/rubino-relay.mjs).
+  RUBINO_UPSTREAM_URL: process.env.RUBINO_UPSTREAM_URL || '',
+  RUBINO_UPSTREAM_TOKEN: process.env.RUBINO_UPSTREAM_TOKEN || '',
+  RUBINO_UPSTREAM_MODE: process.env.RUBINO_UPSTREAM_MODE || 'fallback',
+  RUBINO_DC_TIMEOUT_MS: process.env.RUBINO_DC_TIMEOUT_MS || '',
+  RUBINO_DC_ATTEMPTS: process.env.RUBINO_DC_ATTEMPTS || '',
+  RUBINO_DC_BUDGET_MS: process.env.RUBINO_DC_BUDGET_MS || '',
 };
 
 const MIME = {
@@ -161,6 +169,7 @@ async function mockApi(req, res, route, body) {
       sessionEncryption: 'AES-GCM',
       sessionSecretConfigured: true,
       maxUploadMB: 60,
+      transport: { mode: env.RUBINO_UPSTREAM_URL ? 'fallback' : 'direct', direct: true, relay: { configured: Boolean(env.RUBINO_UPSTREAM_URL), ready: false, mode: 'fallback', host: null, reason: 'url-missing' } },
     });
   }
 
@@ -183,6 +192,29 @@ async function mockApi(req, res, route, body) {
     accountName: mockState.profile.name,
   });
 
+  if (route === 'diagnostics') {
+    return json({
+      ok: true,
+      generatedAt: new Date().toISOString(),
+      scope: 'quick',
+      verdict: 'ok',
+      networkBlocked: false,
+      message: '🧪 حالت نمایشی: نتیجهٔ واقعی شبکه ارزیابی نشده است.',
+      recommendations: ['برای بررسی واقعی، بدون RUBINO_MOCK اجرا کنید.'],
+      transport: { mode: 'direct', direct: true, relay: { configured: false, ready: false, mode: 'fallback', host: null, reason: 'url-missing' } },
+      egress: null,
+      settings: { attemptTimeoutMs: 8000, maxAttempts: 3, totalBudgetMs: 22000, probeTimeoutMs: 4000 },
+      discovery: { ok: true, usedFallback: false, discoveredAt: new Date().toISOString(), urls: ['https://messengerg2c3.iranlms.ir/'], sources: [] },
+      dataCenters: [
+        { target: 'dc', kind: 'data-center', host: 'messengerg2c3.iranlms.ir', url: 'https://messengerg2c3.iranlms.ir/', via: 'direct', ok: true, reachable: true, protocol: true, networkBlocked: false, httpStatus: 200, latencyMs: 180, statusDet: 'INVALID_INPUT', statusText: 'پاسخ داد (INVALID_INPUT)', error: null },
+      ],
+      rubino: [
+        { target: 'rubino', kind: 'rubino', host: 'rubino1.iranlms.ir', url: 'https://rubino1.iranlms.ir/', via: 'direct', ok: true, reachable: true, protocol: true, networkBlocked: false, httpStatus: 200, latencyMs: 210, statusDet: 'INVALID_AUTH', statusText: 'پاسخ داد (INVALID_AUTH)', error: null },
+      ],
+      counts: { directDataCenters: 1, relayDataCenters: 0, directRubino: 1, relayRubino: 0, probedDataCenters: 1, probedRubino: 1 },
+      memory: { lastGoodDc: null, discoveredAt: null, cachedUrls: [], usedFallback: false },
+    });
+  }
   if (route === 'session') return json(mockState.connected ? connectedSession() : { connected: false, storeReady: true });
   if (route === 'connect/send-code') return json({ ok: true, challengeId: 'mock-challenge', phone: '989120000000', expiresInSeconds: 600 });
   if (route === 'connect/verify' || route === 'connect/session') {

@@ -1,5 +1,5 @@
 # نمونهٔ متغیرهای پنل روبینو برای اجرای محلی — مقادیر واقعی را هرگز commit نکنید.
-# در تولید (Cloudflare) همین سه مورد را در
+# در تولید (Cloudflare) همین موارد را در
 # Workers & Pages → drhafezi-school → Settings تعریف کنید:
 #   1) پیوند KV با نام RUBINO_KV  (Settings → Functions → KV namespace bindings)
 #   2) متغیر RUBINO_PANEL_PASSWORD  (رمز مستقل ورود پنل روبینو)
@@ -12,3 +12,16 @@
 
 RUBINO_PANEL_PASSWORD=
 SESSION_SECRET=
+
+# ── اختیاری: تلاش روی چند مرکز داده (DC) ────────────────────────────────────
+# اگر خالی بمانند، پیش‌فرض‌های امن استفاده می‌شوند.
+RUBINO_DC_TIMEOUT_MS=8000
+RUBINO_DC_ATTEMPTS=3
+RUBINO_DC_BUDGET_MS=22000
+
+# ── اختیاری: مسیر جایگزین امن از سرور ایرانی مدرسه ───────────────────────────
+# فقط اگر «بررسی تشخیصی شبکه» نتیجهٔ blocked داد لازم است.
+# سرور رله: RELAY_TOKEN='...' node tools/rubino-relay.mjs   (tools/rubino-relay.mjs)
+# RUBINO_UPSTREAM_URL=https://relay.drhafezi-school.ir/relay
+# RUBINO_UPSTREAM_TOKEN=
+# RUBINO_UPSTREAM_MODE=fallback

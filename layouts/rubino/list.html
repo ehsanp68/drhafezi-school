@@ -345,6 +345,24 @@
             </details>
           </div>
         </div>
+
+        <div class="card" id="diagnosticsCard">
+          <div class="card-head">
+            <h3>🩺 بررسی تشخیصی شبکهٔ روبیکا</h3>
+            <div class="diag-actions">
+              <button class="btn btn-ghost small" id="runDiagnosticsBtn">اجرای بررسی</button>
+              <button class="btn btn-ghost small" id="runDiagnosticsFullBtn" title="بررسی همهٔ میزبان‌ها">بررسی کامل</button>
+            </div>
+          </div>
+          <p class="muted small">
+            این بررسی از سرور پنل (Cloudflare) چند درخواست آزمایشی بی‌خطر به مراکز دادهٔ روبیکا و میزبان‌های روبینو می‌فرستد و
+            نشان می‌دهد کدام DC پاسخ می‌دهد، پاسخ چه وضعیتی دارد و آیا <code>networkBlocked</code> است یا نه.
+            هیچ شماره، کد ورود، نشست (<code>auth</code>) یا فایلی در این بررسی فرستاده نمی‌شود.
+          </p>
+          <div id="diagnosticsResult" class="diag-result">
+            <p class="muted small">هنوز بررسی نشده است. دکمهٔ «اجرای بررسی» را بزنید.</p>
+          </div>
+        </div>
       </section>
     </main>
   </div>

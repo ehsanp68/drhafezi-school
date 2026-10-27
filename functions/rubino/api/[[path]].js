@@ -4,6 +4,7 @@
 //   POST   /rubino/api/login             ورود با رمز پنل
 //   GET    /rubino/api/health            بررسی آمادگی پنل (KV، رمز)
 //   GET    /rubino/api/session           وضعیت اتصال حساب روبینو
+//   GET    /rubino/api/diagnostics       بررسی تشخیصی مسیر شبکه تا روبیکا/روبینو
 //   POST   /rubino/api/connect/send-code ارسال کد ورود روبیکا
 //   POST   /rubino/api/connect/verify    تأیید کد و ذخیرهٔ نشست
 //   POST   /rubino/api/connect/session   اتصال با auth و کلید خصوصی
@@ -17,6 +18,9 @@
 //   POST   /rubino/api/like              لایک/برداشتن لایک
 // ─────────────────────────────────────────────────────────────────────────────
 import * as panel from '../../../lib/rubino/panel.js';
+import { runDiagnostics } from '../../../lib/rubino/diagnostics.js';
+import { dcSettings } from '../../../lib/rubino/protocol.js';
+import { transportInfo } from '../../../lib/rubino/transport.js';
 import { checkPanelPassword, panelPasswordInfo, sessionEncryptionReady, sessionSecretStrength, signPanelToken, storeReady } from '../../../lib/rubino/panel-store.js';
 
 const MAX_UPLOAD_BYTES = 60 * 1024 * 1024; // سقف امن برای حافظهٔ Workers
@@ -40,6 +44,7 @@ export async function onRequest(context) {
       const password = panelPasswordInfo(env);
       const kvReady = storeReady(env);
       const secretReady = sessionEncryptionReady(env);
+      const dc = dcSettings(env);
       return panel.json({
         ok: true,
         ready: password.ready && kvReady && secretReady,
@@ -51,6 +56,12 @@ export async function onRequest(context) {
         sessionSecretConfigured: secretReady,
         sessionSecretStrength: sessionSecretStrength(env),
         maxUploadMB: MAX_UPLOAD_BYTES / 1024 / 1024,
+        transport: transportInfo(env),
+        dc: {
+          attemptTimeoutMs: dc.attemptTimeoutMs,
+          maxAttempts: dc.maxAttempts,
+          totalBudgetMs: dc.totalBudgetMs,
+        },
       });
     }
 
@@ -69,6 +80,15 @@ export async function onRequest(context) {
 
     // ── از اینجا به بعد ورود پنل لازم است ──
     await panel.requirePanel(request, env);
+
+    // بررسی تشخیصی به KV و SESSION_SECRET نیاز ندارد؛ همان‌جا که پنل هنوز
+    // راه‌اندازی نشده هم باید بشود مسیر شبکه را سنجید.
+    if (route === 'diagnostics' && method === 'GET') {
+      const url = new URL(request.url);
+      const scope = url.searchParams.get('scope') === 'full' ? 'full' : 'quick';
+      const result = await runDiagnostics(env, { cf: request.cf || null, scope });
+      return panel.json(result);
+    }
 
     if (!storeReady(env) && route !== 'session') {
       throw new panel.PanelError(503, 'فضای ذخیره‌سازی امن (KV با نام RUBINO_KV) روی Cloudflare وصل نیست.', {
