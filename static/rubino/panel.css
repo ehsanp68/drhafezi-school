@@ -502,3 +502,8 @@ details summary { cursor: pointer; margin-bottom: 12px; }
   .diag-row { grid-template-columns: 1fr 1fr; }
   .diag-host { grid-column: 1 / -1; }
 }
+.diag-verdict.compact { padding: 10px 13px; font-size: 12.5px; margin-bottom: 10px; }
+.diag-next { color: #fde68a; margin: 0 0 10px; line-height: 1.9; }
+.diag-more { margin-top: 10px; }
+#networkCard .diag-row { font-size: 12px; }
+.banner-danger { border-color: rgba(248, 113, 113, 0.55) !important; background: rgba(248, 113, 113, 0.12) !important; color: #fecaca; }

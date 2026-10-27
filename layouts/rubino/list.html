@@ -80,6 +80,11 @@
         <button class="btn btn-primary small" data-goto="connect">اتصال حساب</button>
       </div>
 
+      <div id="networkBanner" class="banner banner-danger" hidden>
+        <span id="networkBannerText">⛔ خروجی سرور پنل به روبیکا بسته است.</span>
+        <button class="btn btn-primary small" data-goto="connect">بررسی شبکه و مسیر جایگزین</button>
+      </div>
+
       <!-- ── داشبورد ── -->
       <section class="view" data-view="dashboard">
         <div class="grid-2">
@@ -105,6 +110,23 @@
               <button class="quick" data-goto="comments"><span>💬</span> پاسخ به نظرات</button>
               <button class="quick" data-goto="profile"><span>✏️</span> ویرایش صفحه</button>
             </div>
+          </div>
+        </div>
+
+        <div class="card" id="networkCard">
+          <div class="card-head">
+            <h3>🩺 وضعیت شبکهٔ روبیکا</h3>
+            <div class="diag-actions">
+              <button class="btn btn-ghost small" id="dashDiagnosticsBtn">بررسی دوباره</button>
+              <button class="btn btn-ghost small" data-goto="connect">جزئیات و بررسی کامل</button>
+            </div>
+          </div>
+          <p class="muted small">
+            این کارت هنگام باز شدن پنل، مسیر خروجی Cloudflare تا مراکز دادهٔ روبیکا و میزبان‌های روبینو را خودکار بررسی می‌کند
+            (حداکثر هر ۵ دقیقه یک‌بار). در صورت خطای شبکه هم خودکار تازه می‌شود.
+          </p>
+          <div id="dashNetwork" class="diag-result">
+            <p class="muted small"><span class="spinner"></span> در حال بررسی مسیر شبکه…</p>
           </div>
         </div>
 
