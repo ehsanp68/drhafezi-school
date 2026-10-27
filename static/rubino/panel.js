@@ -17,9 +17,10 @@
     posts: [],
     stories: [],
     storeReady: true,
-    post: { file: null, url: null },
-    story: { file: null, url: null },
-    login: { tmp: null, phone: '', phoneCodeHash: '' },
+    sessionEncryptionReady: true,
+    post: { file: null, url: null, thumbnail: null, width: null, height: null, duration: null },
+    story: { file: null, url: null, thumbnail: null, width: null, height: null, duration: null },
+    login: { challengeId: null, phone: '' },
   };
 
   // ── ابزارهای عمومی ────────────────────────────────────────────────────────
@@ -39,10 +40,16 @@
   function toastError(err) {
     let msg = (err && err.message) || 'خطای نامشخص';
     if (err && err.networkBlocked) {
-      msg += '\nراهنما: سرورهای روبیکا معمولاً فقط IP ایران را می‌پذیرند. اگر پنل روی Cloudflare است، این محدودیت از سمت روبیکا اعمال می‌شود.';
+      msg += '\nاین خطا پیش از تأیید شماره و کد رخ داده است؛ مسیر شبکهٔ سرور پنل تا روبیکا را بررسی کنید. اگر دسترسی خروجی Cloudflare مسدود باشد، باید API پنل روی سروری با دسترسی مجاز اجرا شود.';
     }
     if (err && err.code === 'NO_STORE') {
       msg += '\nراهنما: بخش «اتصال حساب» → کارت «راه‌اندازی یک‌بارهٔ پنل».';
+    }
+    if (err && err.code === 'SESSION_STORE') {
+      msg += '\nنشست در KV رمزگذاری می‌شود؛ SESSION_SECRET را بررسی کنید. اگر این رمز تغییر کرده، طبق پیام سرور نشست قبلی را پاک و دوباره وصل کنید.';
+    }
+    if (err && err.code === 'SESSION_SECRET_MISSING') {
+      msg += '\nدر تنظیمات Cloudflare → Workers & Pages → drhafezi-school → Settings → Variables and Secrets، یک SESSION_SECRET تصادفی و بلند اضافه و Redeploy کنید.';
     }
     toast(msg, 'err');
   }
@@ -88,6 +95,67 @@
     return String(str ?? '').replace(/[&<>"']/g, (c) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
     }[c]));
+  }
+
+  function normalizeDigits(value) {
+    return String(value ?? '').replace(/[\u06f0-\u06f9\u0660-\u0669]/g, (digit) => {
+      const code = digit.charCodeAt(0);
+      return String(code >= 0x06f0 && code <= 0x06f9 ? code - 0x06f0 : code - 0x0660);
+    });
+  }
+
+  async function extractVideoPreview(file) {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.preload = 'metadata';
+    video.muted = true;
+    video.playsInline = true;
+    video.src = url;
+    try {
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error('خواندن اطلاعات ویدیو بیش از حد طول کشید.')), 12000);
+        video.addEventListener('loadeddata', () => { clearTimeout(timeout); resolve(); }, { once: true });
+        video.addEventListener('error', () => { clearTimeout(timeout); reject(new Error('مرورگر نتوانست ویدیو را برای ساخت تصویر پیش‌نمایش باز کند.')); }, { once: true });
+      });
+      const width = video.videoWidth || 1080;
+      const height = video.videoHeight || 1920;
+      const scale = Math.min(1, 720 / Math.max(width, height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('ساخت تصویر پیش‌نمایش ویدیو در این مرورگر پشتیبانی نمی‌شود.');
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86));
+      if (!blob) throw new Error('ساخت تصویر پیش‌نمایش ویدیو ناموفق بود.');
+      return {
+        thumbnail: new File([blob], 'video-thumbnail.jpg', { type: 'image/jpeg' }),
+        width,
+        height,
+        duration: Number.isFinite(video.duration) ? Math.round(video.duration * 1000) / 1000 : null,
+      };
+    } finally {
+      video.removeAttribute('src');
+      video.load();
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function isVideoFile(file) {
+    return Boolean(file && (file.type.startsWith('video/') || /\.(mp4|mov|m4v|webm|mkv|avi|3gp)$/i.test(file.name)));
+  }
+
+  function isImageFile(file) {
+    return Boolean(file && (file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name)));
+  }
+
+  async function prepareVideo(target) {
+    const item = state[target];
+    if (!item.file || !isVideoFile(item.file)) return item;
+    if (item.thumbnail) return item;
+    const metadata = await extractVideoPreview(item.file);
+    Object.assign(item, metadata);
+    return item;
   }
 
   async function api(path, { method = 'GET', body, form, auth = true } = {}) {
@@ -141,7 +209,10 @@
           return reject(new Error('نشست پنل منقضی شد؛ دوباره وارد شوید.'));
         }
         if (xhr.status >= 200 && xhr.status < 300) return resolve(data);
-        reject(new Error(data.error || `خطای سرور (${xhr.status})`));
+        const err = new Error(data.error || `خطای سرور (${xhr.status})`);
+        err.code = data.code;
+        err.networkBlocked = Boolean(data.networkBlocked);
+        reject(err);
       };
       xhr.onerror = () => reject(new Error('ارتباط با پنل قطع شد.'));
       xhr.send(formData);
@@ -228,7 +299,7 @@
   async function refreshSession() {
     try {
       state.session = await api('session');
-      state.storeReady = state.session.storeReady !== false;
+      if (typeof state.session.storeReady === 'boolean') state.storeReady = state.session.storeReady;
       renderConnection(state.session);
       return state.session;
     } catch (err) {
@@ -249,13 +320,16 @@
       badge.className = 'conn-badge off';
       banner.hidden = false;
     }
+    const secureStorageReady = state.storeReady && state.sessionEncryptionReady;
     const setupBanner = $('#setupBanner');
-    setupBanner.hidden = state.storeReady !== false;
+    setupBanner.hidden = secureStorageReady;
     if (!state.storeReady) {
-      $('#setupBannerText').textContent = '⚠️ فضای ذخیره‌سازی امن (KV) وصل نیست؛ اتصال به روبینو کار نمی‌کند.';
+      $('#setupBannerText').textContent = '⚠️ فضای ذخیره‌سازی امن (RUBINO_KV) وصل نیست.';
+    } else if (!state.sessionEncryptionReady) {
+      $('#setupBannerText').textContent = '⚠️ برای ذخیرهٔ امن نشست، SESSION_SECRET را تنظیم کنید.';
     }
     const setupCard = $('#setupCard');
-    if (setupCard) setupCard.hidden = state.storeReady !== false;
+    if (setupCard) setupCard.hidden = secureStorageReady;
   }
 
   async function bootPanel() {
@@ -364,12 +438,16 @@
     });
 
     function setFile(file) {
-      const isImage = file.type.startsWith('image/');
-      const isVideo = file.type.startsWith('video/');
+      const isImage = isImageFile(file);
+      const isVideo = isVideoFile(file);
       if (!isImage && !isVideo) return toast('فقط عکس یا ویدیو قابل ارسال است.', 'err');
       if (file.size > 60 * 1024 * 1024) return toast('حجم فایل بیش از ۶۰ مگابایت است.', 'err');
       if (state[target].url) URL.revokeObjectURL(state[target].url);
       state[target].file = file;
+      state[target].thumbnail = null;
+      state[target].width = null;
+      state[target].height = null;
+      state[target].duration = null;
       state[target].url = URL.createObjectURL(file);
       const tag = isVideo
         ? `<video src="${state[target].url}" controls playsinline></video>`
@@ -419,6 +497,10 @@
 
   $('#clearPostBtn').addEventListener('click', () => {
     state.post.file = null;
+    state.post.thumbnail = null;
+    state.post.width = null;
+    state.post.height = null;
+    state.post.duration = null;
     if (state.post.url) URL.revokeObjectURL(state.post.url);
     state.post.url = null;
     $('#postCaption').value = '';
@@ -443,8 +525,15 @@
 
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span> در حال ارسال…';
-    status.textContent = 'آپلود فایل به روبینو در حال انجام است…';
+    status.textContent = 'در حال آماده‌سازی و آپلود فایل…';
     try {
+      if (isVideoFile(state.post.file)) {
+        const media = await prepareVideo('post');
+        if (media.thumbnail) form.append('thumbnail', media.thumbnail, media.thumbnail.name);
+        if (media.width) form.append('width', String(media.width));
+        if (media.height) form.append('height', String(media.height));
+        if (media.duration) form.append('duration', String(media.duration));
+      }
       const data = await withProgressUpload('posts', form, (pct) => {
         status.textContent = `آپلود: ${faNum(pct)}٪`;
       });
@@ -466,6 +555,10 @@
   // ── استوری ───────────────────────────────────────────────────────────────
   $('#clearStoryBtn').addEventListener('click', () => {
     state.story.file = null;
+    state.story.thumbnail = null;
+    state.story.width = null;
+    state.story.height = null;
+    state.story.duration = null;
     if (state.story.url) URL.revokeObjectURL(state.story.url);
     state.story.url = null;
     $('#storyFile').value = '';
@@ -487,7 +580,14 @@
 
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span> در حال ارسال…';
+    status.textContent = 'در حال آماده‌سازی و آپلود استوری…';
     try {
+      if (isVideoFile(state.story.file)) {
+        const media = await prepareVideo('story');
+        if (media.thumbnail) form.append('thumbnail', media.thumbnail, media.thumbnail.name);
+        if (media.width) form.append('width', String(media.width));
+        if (media.height) form.append('height', String(media.height));
+      }
       await withProgressUpload('stories', form, (pct) => {
         status.textContent = `آپلود: ${faNum(pct)}٪`;
       });
@@ -706,15 +806,19 @@
     try {
       const health = await api('health');
       state.storeReady = Boolean(health.storeReady);
+      state.sessionEncryptionReady = Boolean(health.sessionSecretConfigured);
+      const configReady = Boolean(state.storeReady && state.sessionEncryptionReady);
       const status = $('#setupStatus');
       if (status) {
-        status.className = 'setup-status ' + (health.storeReady ? 'ok' : 'bad');
-        status.textContent = health.storeReady
-          ? '✅ ذخیره‌سازی امن (RUBINO_KV) وصل است؛ ادامهٔ کار درست است.'
-          : '❌ پیوند RUBINO_KV پیدا نشد. تا وقتی این پیوند ساخته نشود، اتصال حساب ممکن نیست.';
+        status.className = 'setup-status ' + (configReady ? 'ok' : health.storeReady ? 'warn' : 'bad');
+        status.textContent = !health.storeReady
+          ? '❌ پیوند RUBINO_KV پیدا نشد؛ تا زمان اتصال KV امکان اتصال حساب نیست.'
+          : !health.sessionSecretConfigured
+            ? '⚠️ KV وصل است، اما SESSION_SECRET تنظیم نشده؛ برای رمزگذاری نشست حساب، آن را در Cloudflare تعریف و Redeploy کنید.'
+            : '✅ ذخیره‌سازی امن (RUBINO_KV) و رمزنگاری نشست آماده است.';
       }
-      if ($('#setupCard')) $('#setupCard').hidden = Boolean(health.storeReady);
-      $('#setupBanner').hidden = Boolean(health.storeReady);
+      if ($('#setupCard')) $('#setupCard').hidden = configReady;
+      $('#setupBanner').hidden = configReady;
     } catch (err) {
       toastError(err);
     }
@@ -723,21 +827,41 @@
     if (!s?.connected) {
       box.innerHTML = '<p class="muted small">حساب روبینو وصل نیست.</p>';
       $('#disconnectBtn').hidden = true;
+      $('#refreshProfilesBtn').hidden = true;
       return;
     }
     box.innerHTML = `
       <div class="row"><span>وضعیت</span><span>✅ متصل</span></div>
       <div class="row"><span>شماره</span><span dir="ltr">${escapeHtml(s.phone || '—')}</span></div>
-      <div class="row"><span>صفحهٔ فعال</span><span>${escapeHtml(s.accountName || '—')}</span></div>
+      <div class="row"><span>صفحهٔ فعال</span><span>${escapeHtml(s.accountName || 'صفحه پیدا نشده')}</span></div>
       <div class="row"><span>تاریخ اتصال</span><span>${s.connectedAt ? faDate(new Date(s.connectedAt).getTime()) : '—'}</span></div>
-      <div class="row"><span>ذخیره‌سازی امن</span><span>${state.storeReady === false ? '❌ وصل نیست' : '✅ KV'}</span></div>`;
+      <div class="row"><span>ذخیره‌سازی امن</span><span>${state.storeReady && state.sessionEncryptionReady ? '✅ KV رمزگذاری‌شده' : '⚠️ تنظیمات ناقص'}</span></div>
+      ${s.warning ? `<p class="error-text">${escapeHtml(s.warning)}</p>` : ''}`;
     $('#disconnectBtn').hidden = false;
+    $('#refreshProfilesBtn').hidden = false;
   }
+
+  $('#refreshProfilesBtn').addEventListener('click', async () => {
+    const button = $('#refreshProfilesBtn');
+    button.disabled = true;
+    try {
+      const result = await api('profiles');
+      state.session = result.session;
+      renderConnection(result.session);
+      renderProfileList();
+      toast(result.profiles.length ? 'صفحه‌های روبینو به‌روزرسانی شد.' : 'صفحه‌ای پیدا نشد؛ روبینو را در اپ بررسی کنید.', result.profiles.length ? 'ok' : 'err');
+      await loadDashboard();
+    } catch (err) {
+      toastError(err);
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   $('#sendCodeBtn').addEventListener('click', async () => {
     const btn = $('#sendCodeBtn');
     const status = $('#connectStatus');
-    const phone = $('#phoneInput').value.trim();
+    const phone = normalizeDigits($('#phoneInput').value).trim();
     if (!phone) return toast('شمارهٔ موبایل را وارد کنید.', 'err');
     btn.disabled = true;
     status.textContent = 'در حال ارسال کد…';
@@ -746,10 +870,10 @@
         method: 'POST',
         body: { phone, passKey: $('#passKeyInput').value.trim() || null },
       });
-      state.login = { tmp: data.tmp, phone: data.phone, phoneCodeHash: data.phoneCodeHash };
+      state.login = { challengeId: data.challengeId, phone: data.phone };
       $('#connectStep1').hidden = true;
       $('#connectStep2').hidden = false;
-      status.textContent = 'کد پیامک‌شده را وارد کنید.';
+      status.textContent = 'کد ارسال‌شده در پیامک یا اعلان ورود روبیکا را وارد کنید. این درخواست تا ۱۰ دقیقه معتبر است.';
       $('#codeInput').focus();
     } catch (err) {
       if (err.code === 'NEED_PASS_KEY') {
@@ -768,22 +892,23 @@
   $('#verifyCodeBtn').addEventListener('click', async () => {
     const btn = $('#verifyCodeBtn');
     const status = $('#connectStatus');
-    const code = $('#codeInput').value.trim();
-    if (!code) return toast('کد ورود را وارد کنید.', 'err');
+    const code = normalizeDigits($('#codeInput').value).replace(/\D/g, '');
+    if (!/^\d{4,6}$/.test(code)) return toast('کد ورود باید ۴ تا ۶ رقم باشد.', 'err');
     btn.disabled = true;
     status.textContent = 'در حال تأیید و ساخت نشست…';
     try {
       const { session } = await api('connect/verify', {
         method: 'POST',
-        body: { ...state.login, code },
+        body: { challengeId: state.login.challengeId, code },
       });
       state.session = session;
       renderConnection(session);
-      status.textContent = 'اتصال با موفقیت انجام شد ✅';
-      toast('حساب روبینو وصل شد.', 'ok');
+      status.textContent = session.warning || 'اتصال با موفقیت انجام شد ✅';
+      toast(session.warning || 'حساب روبینو وصل شد.', session.warning ? 'err' : 'ok');
       $('#connectStep1').hidden = false;
       $('#connectStep2').hidden = true;
       $('#codeInput').value = '';
+      state.login = { challengeId: null, phone: '' };
       await loadConnectState();
       await loadDashboard();
     } catch (err) {
@@ -798,14 +923,16 @@
     $('#connectStep1').hidden = false;
     $('#connectStep2').hidden = true;
     $('#connectStatus').textContent = '';
+    $('#codeInput').value = '';
+    state.login = { challengeId: null, phone: '' };
   });
 
   $('#sessionConnectBtn').addEventListener('click', async () => {
     const auth = $('#authInput').value.trim();
     const privateKey = $('#privateInput').value.trim();
-    if (!auth || !privateKey) return toast('auth و کلید خصوصی را وارد کنید.', 'err');
+    if (!auth) return toast('auth را وارد کنید.', 'err');
     try {
-      const { session } = await api('connect/session', { method: 'POST', body: { auth, privateKey } });
+      const { session } = await api('connect/session', { method: 'POST', body: { auth, privateKey: privateKey || null } });
       state.session = session;
       renderConnection(session);
       toast('حساب با نشست آماده وصل شد.', 'ok');
@@ -835,6 +962,7 @@
       const res = await fetch(API_BASE + 'health', { headers: { Accept: 'application/json' } });
       const health = await res.json();
       state.storeReady = health.storeReady !== false;
+      state.sessionEncryptionReady = Boolean(health.sessionSecretConfigured);
       const hint = $('#loginHint');
       if (!hint) return;
       if (health.passwordSource === 'derived') {
@@ -846,15 +974,18 @@
       } else if (health.passwordSource === 'dedicated') {
         hint.innerHTML = 'رمز از متغیر <code>RUBINO_PANEL_PASSWORD</code> خوانده می‌شود (جدا از رمز پنل سایت).';
       }
+      if (!health.sessionSecretConfigured) {
+        hint.innerHTML += '<br><span class="error-text">پیش از اتصال حساب، متغیر <code>SESSION_SECRET</code> را در Cloudflare تعریف کنید.</span>';
+      }
     } catch {
       /* بدون اینترنت هم صفحهٔ ورود نمایش داده می‌شود */
     }
   }
 
   async function start() {
+    await checkPanelHealth();
     if (!state.token) {
       showLogin();
-      checkPanelHealth();
       return;
     }
     try {

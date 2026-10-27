@@ -276,14 +276,14 @@
       <section class="view" data-view="connect" hidden>
         <div class="card" id="setupCard" hidden>
           <h3>⚙️ راه‌اندازی یک‌بارهٔ پنل</h3>
-          <p class="muted small">پنل روی Cloudflare Pages اجرا می‌شود و برای نگهداری امن نشست حساب روبینو به یک فضای KV نیاز دارد:</p>
+          <p class="muted small">پنل روی Cloudflare Pages اجرا می‌شود. برای نگهداری نشست رمزگذاری‌شدهٔ حساب روبینو، KV و SESSION_SECRET لازم‌اند:</p>
           <ol class="setup-steps">
             <li>داشبورد Cloudflare → <strong>Storage &amp; Databases → KV</strong> → <em>Create namespace</em> (نام مثلاً <code>drhafezi-rubino</code>).</li>
             <li><strong>Workers &amp; Pages</strong> → پروژهٔ <code>drhafezi-school</code> → <strong>Settings → Functions → KV namespace bindings</strong> → <em>Add binding</em>:<br>
               Variable name: <code>RUBINO_KV</code> — KV namespace: همان فضای ساخته‌شده.</li>
             <li>در همان صفحه <strong>Variables and Secrets</strong>:
-              <code>RUBINO_PANEL_PASSWORD</code> (رمز مستقل پنل روبینو) و <code>SESSION_SECRET</code> (یک رشتهٔ تصادفی بلند) را اضافه کنید.
-              <br><span class="muted small">اگر <code>RUBINO_PANEL_PASSWORD</code> را نگذارید، پنل رمز <code>PANEL_PASSWORD</code> + <code>-rubino</code> را می‌پذیرد
+              <code>RUBINO_PANEL_PASSWORD</code> (رمز مستقل پنل روبینو) و <code>SESSION_SECRET</code> (یک رشتهٔ تصادفی بلند و ثابت) را اضافه کنید.
+              <br><span class="muted small">SESSION_SECRET کلید رمزنگاری نشست حساب است؛ بعد از اتصال آن را تغییر ندهید. اگر <code>RUBINO_PANEL_PASSWORD</code> را نگذارید، پنل رمز <code>PANEL_PASSWORD</code> + <code>-rubino</code> را می‌پذیرد
               (یعنی رمز پنل سایت به‌علاوهٔ پسوند rubino) تا با رمز پنل مدیریت سایت یکی نباشد.</span></li>
             <li><strong>Redeploy</strong> کنید و صفحه را دوباره باز کنید.</li>
           </ol>
@@ -293,11 +293,12 @@
         <div class="grid-2">
           <div class="card">
             <h3>اتصال با شمارهٔ موبایل</h3>
-            <p class="muted small">شمارهٔ موبایلی که با آن در روبیکا ثبت‌نام کرده‌اید را وارد کنید؛ کد ورود پیامک می‌شود.</p>
+            <p class="muted small">شماره‌ای را وارد کنید که حساب روبیکا/روبینوی شما با آن ساخته شده است. کد ممکن است با پیامک یا اعلان داخل روبیکا برسد؛ ارقام فارسی و لاتین پذیرفته می‌شوند.</p>
             <div id="connectStep1">
               <div class="form-group">
-                <label for="phoneInput">شمارهٔ موبایل</label>
-                <input id="phoneInput" type="tel" dir="ltr" placeholder="09123456789">
+                <label for="phoneInput">شمارهٔ موبایل ایران</label>
+                <input id="phoneInput" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="09123456789 یا +989123456789">
+                <p class="hint">شماره را با 09 یا +98 وارد کنید. کد ورود و نشست حساب فقط برای همین پنل استفاده می‌شود.</p>
               </div>
               <div class="form-group" id="passKeyWrap" hidden>
                 <label for="passKeyInput">رمز دومرحله‌ای</label>
@@ -310,8 +311,8 @@
             </div>
             <div id="connectStep2" hidden>
               <div class="form-group">
-                <label for="codeInput">کد پیامک‌شده</label>
-                <input id="codeInput" type="text" inputmode="numeric" dir="ltr" maxlength="6" placeholder="------" class="code-input">
+                <label for="codeInput">کد ورود</label>
+                <input id="codeInput" type="text" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="6" placeholder="------" class="code-input">
               </div>
               <div class="form-actions">
                 <button class="btn btn-primary" id="verifyCodeBtn">تأیید و اتصال</button>
@@ -324,19 +325,23 @@
           <div class="card">
             <h3>وضعیت اتصال</h3>
             <div id="connectState" class="connect-state">در حال بررسی…</div>
-            <button class="btn btn-danger" id="disconnectBtn" hidden>قطع اتصال حساب</button>
+            <div class="form-actions">
+              <button class="btn btn-ghost" id="refreshProfilesBtn" hidden>تازه‌سازی صفحه‌ها</button>
+              <button class="btn btn-danger" id="disconnectBtn" hidden>قطع اتصال حساب</button>
+            </div>
             <hr>
             <details>
-              <summary class="muted small">راه جایگزین: اتصال با نشست آماده (auth)</summary>
+              <summary class="muted small">راه پیشرفته: اتصال با نشست آماده (auth)</summary>
+              <p class="hint">فقط اگر از قبل نشست معتبر دارید استفاده کنید؛ auth دسترسی کامل به حساب می‌دهد و نباید در اختیار دیگران قرار گیرد.</p>
               <div class="form-group">
                 <label for="authInput">auth (۳۲ کاراکتر)</label>
-                <input id="authInput" dir="ltr" type="text" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                <input id="authInput" dir="ltr" type="text" autocomplete="off" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
               </div>
               <div class="form-group">
-                <label for="privateInput">کلید خصوصی RSA</label>
-                <textarea id="privateInput" dir="ltr" rows="6" placeholder="-----BEGIN RSA PRIVATE KEY-----"></textarea>
+                <label for="privateInput">کلید خصوصی RSA (اختیاری)</label>
+                <textarea id="privateInput" dir="ltr" rows="6" autocomplete="off" placeholder="-----BEGIN RSA PRIVATE KEY-----"></textarea>
               </div>
-              <button class="btn btn-ghost" id="sessionConnectBtn">اتصال با این نشست</button>
+              <button class="btn btn-ghost" id="sessionConnectBtn">بررسی و اتصال</button>
             </details>
           </div>
         </div>

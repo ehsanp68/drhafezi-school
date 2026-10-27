@@ -17,7 +17,7 @@
 //   POST   /rubino/api/like              لایک/برداشتن لایک
 // ─────────────────────────────────────────────────────────────────────────────
 import * as panel from '../../../lib/rubino/panel.js';
-import { checkPanelPassword, panelPasswordInfo, signPanelToken, storeReady } from '../../../lib/rubino/panel-store.js';
+import { checkPanelPassword, panelPasswordInfo, sessionEncryptionReady, signPanelToken, storeReady } from '../../../lib/rubino/panel-store.js';
 
 const MAX_UPLOAD_BYTES = 60 * 1024 * 1024; // سقف امن برای حافظهٔ Workers
 
@@ -44,6 +44,8 @@ export async function onRequest(context) {
         passwordSource: password.source,
         passwordHint: password.hint,
         storeReady: storeReady(env),
+        sessionEncryption: 'AES-GCM',
+        sessionSecretConfigured: sessionEncryptionReady(env),
         maxUploadMB: MAX_UPLOAD_BYTES / 1024 / 1024,
       });
     }
@@ -67,6 +69,15 @@ export async function onRequest(context) {
     if (!storeReady(env) && route !== 'session') {
       throw new panel.PanelError(503, 'فضای ذخیره‌سازی امن (KV با نام RUBINO_KV) روی Cloudflare وصل نیست.', {
         code: 'NO_STORE',
+      });
+    }
+
+    if (
+      !sessionEncryptionReady(env) &&
+      ['connect/send-code', 'connect/verify', 'connect/session', 'profiles', 'profiles/select', 'profile', 'posts', 'stories', 'comments', 'like'].includes(route)
+    ) {
+      throw new panel.PanelError(503, 'برای نگهداری رمزگذاری‌شدهٔ نشست حساب، ابتدا SESSION_SECRET را در Cloudflare تعریف و دوباره انتشار دهید.', {
+        code: 'SESSION_SECRET_MISSING',
       });
     }
 
@@ -117,8 +128,8 @@ export async function onRequest(context) {
     }
 
     if (route === 'posts' && method === 'POST') {
-      const { file, caption } = await readUpload(request);
-      return panel.json({ ok: true, post: await panel.createPost(env, { file, caption }) });
+      const upload = await readUpload(request);
+      return panel.json({ ok: true, post: await panel.createPost(env, upload) });
     }
 
     if (route === 'stories' && method === 'GET') {
@@ -126,8 +137,8 @@ export async function onRequest(context) {
     }
 
     if (route === 'stories' && method === 'POST') {
-      const { file, duration } = await readUpload(request);
-      return panel.json({ ok: true, story: await panel.createStory(env, { file, duration }) });
+      const upload = await readUpload(request);
+      return panel.json({ ok: true, story: await panel.createStory(env, upload) });
     }
 
     if (route === 'comments' && method === 'GET') {
@@ -163,7 +174,7 @@ async function readUpload(request) {
     throw new panel.PanelError(400, 'فایل باید به‌صورت multipart/form-data ارسال شود.');
   }
   const declared = Number(request.headers.get('content-length') || 0);
-  if (declared && declared > MAX_UPLOAD_BYTES + 1024 * 1024) {
+  if (declared && declared > MAX_UPLOAD_BYTES + 6 * 1024 * 1024) {
     throw new panel.PanelError(413, 'حجم فایل بیشتر از ۶۰ مگابایت است.');
   }
   let form;
@@ -175,9 +186,16 @@ async function readUpload(request) {
   const file = form.get('file');
   if (!file || typeof file === 'string') throw new panel.PanelError(400, 'فایلی انتخاب نشده است.');
   if (file.size > MAX_UPLOAD_BYTES) throw new panel.PanelError(413, 'حجم فایل بیشتر از ۶۰ مگابایت است.');
+  const thumbnail = form.get('thumbnail');
+  if (thumbnail && typeof thumbnail !== 'string' && thumbnail.size > 5 * 1024 * 1024) {
+    throw new panel.PanelError(413, 'حجم تصویر پیش‌نمایش ویدیو بیشتر از ۵ مگابایت است.');
+  }
   return {
     file,
+    thumbnail: thumbnail && typeof thumbnail !== 'string' ? thumbnail : null,
     caption: form.get('caption'),
     duration: form.get('duration'),
+    width: form.get('width'),
+    height: form.get('height'),
   };
 }

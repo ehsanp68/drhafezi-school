@@ -452,6 +452,7 @@ details summary { cursor: pointer; margin-bottom: 12px; }
 .setup-steps code { direction: ltr; display: inline-block; }
 .setup-status { margin-top: 12px; font-size: 13px; }
 .setup-status.ok { color: #a7f3d0; }
+.setup-status.warn { color: #fde68a; }
 .setup-status.bad { color: #fecaca; }
 .sidebar-foot a.btn { text-align: center; text-decoration: none; display: block; }
 .login-foot a { color: var(--muted); text-decoration: none; font-size: 13px; }

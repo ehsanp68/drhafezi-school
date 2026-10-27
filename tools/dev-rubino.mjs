@@ -158,6 +158,8 @@ async function mockApi(req, res, route, body) {
       passwordSource: password.source,
       passwordHint: password.hint,
       storeReady: true,
+      sessionEncryption: 'AES-GCM',
+      sessionSecretConfigured: true,
       maxUploadMB: 60,
     });
   }
@@ -182,7 +184,7 @@ async function mockApi(req, res, route, body) {
   });
 
   if (route === 'session') return json(mockState.connected ? connectedSession() : { connected: false, storeReady: true });
-  if (route === 'connect/send-code') return json({ ok: true, tmp: 'mock-tmp', phone: '989120000000', phoneCodeHash: 'mock-hash' });
+  if (route === 'connect/send-code') return json({ ok: true, challengeId: 'mock-challenge', phone: '989120000000', expiresInSeconds: 600 });
   if (route === 'connect/verify' || route === 'connect/session') {
     mockState.connected = true;
     return json({ ok: true, session: connectedSession() });

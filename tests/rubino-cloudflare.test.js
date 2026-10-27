@@ -11,8 +11,8 @@ const apiModule = () => import(path.join(__dirname, '../functions/rubino/api/[[p
 
 const DC_URL = 'https://getdcmess.iranlms.ir';
 const API_URL = 'https://messengerg2c3.iranlms.ir/';
-const RUBINO_URL = 'https://rubino12.iranlms.ir/';
-const UPLOAD_URL = 'https://upload.test/UploadFile.ashx';
+const isRubinoUrl = (url) => /^https:\/\/rubino(?:[1-9]|10)\.iranlms\.ir\/$/.test(url);
+const UPLOAD_URL = 'https://upload.iranlms.ir/UploadFile.ashx';
 
 class MemoryKV {
   constructor() {
@@ -40,7 +40,7 @@ function jsonResponse(obj, status = 200) {
  * سرور تقلبی روبیکا/روبینو. همهٔ درخواست‌ها ثبت می‌شوند تا بتوان بررسی کرد
  * که کلاینت دقیقاً همان چیزی را می‌فرستد که پروتکل می‌خواهد.
  */
-async function installFakeRubika() {
+async function installFakeRubika({ uploadUrl = UPLOAD_URL } = {}) {
   const { aesDecrypt, aesEncrypt, changeAuthType, fromBase64, toBase64, utf8 } = await lib('crypto.js');
   const calls = [];
   const state = {
@@ -58,20 +58,20 @@ async function installFakeRubika() {
     } catch {
       body = {};
     }
-    calls.push({ url: target, body, headers: init.headers || {} });
+    calls.push({ url: target, method: init.method || 'GET', body, headers: init.headers || {} });
 
     // ── فهرست سرورها ──
     if (target.startsWith(DC_URL)) {
-      return jsonResponse({ status: 'OK', data: { default_api_urls: { a: API_URL } } });
+      return jsonResponse({ status: 'OK', data: { API: { '1': API_URL }, default_api: '1', default_apis: ['1'] } });
     }
 
     // ── آپلود فایل ──
-    if (target === UPLOAD_URL) {
+    if (target === uploadUrl) {
       return jsonResponse({ status: 'OK', data: { hash_file_receive: 'hash-receive-1' } });
     }
 
     // ── متدهای روبینو (بدون رمزنگاری) ──
-    if (target === RUBINO_URL) {
+    if (isRubinoUrl(target)) {
       const { method, data } = body;
       const ok = (payload) => jsonResponse({ status: 'OK', data: payload });
       if (method === 'getProfileList') {
@@ -85,7 +85,7 @@ async function installFakeRubika() {
       if (method === 'getMyProfileInfo') {
         return ok({ profile: { id: data.profile_id, name: 'دبستان دکتر حافظی', bio: 'مدرسه', email: 'info@x.ir', follower_count: 1840, post_count: 2 } });
       }
-      if (method === 'getProfilePosts') {
+      if (method === 'getRecentFollowingPosts') {
         return ok({
           posts: [
             { post_id: 'post-2', profile_id: 'pr-1', caption: 'پست دوم', post_type: 'Video', created_time: 1700000000, like_count: 5, comment_count: 2, view_count: 40 },
@@ -93,7 +93,7 @@ async function installFakeRubika() {
           ],
         });
       }
-      if (method === 'getProfileStories') {
+      if (method === 'getProfilesStories') {
         return ok({ stories: [{ story_id: 'st-1', story_type: 'Picture', created_time: 1700000100, view_count: 22, duration: 15 }] });
       }
       if (method === 'getComments') {
@@ -109,7 +109,7 @@ async function installFakeRubika() {
         return ok({ ok: true });
       }
       if (method === 'requestUploadFile') {
-        return ok({ file_id: 'file-1', hash_file_request: 'hash-request-1', server_url: UPLOAD_URL });
+        return ok({ file_id: 'file-1', hash_file_request: 'hash-request-1', server_url: uploadUrl });
       }
       if (method === 'addPost') {
         const post = {
@@ -221,6 +221,27 @@ test('پروتکل: changeAuthType همان الگوریتم رسمی روبیک
   assert.equal(changeAuthType(changeAuthType(sample)), sample);
 });
 
+test('پروتکل: شماره‌های ایران با ارقام فارسی/عربی و قالب بین‌المللی درست نرمال می‌شوند', async () => {
+  const { normalizePhone } = await lib('protocol.js');
+  assert.equal(normalizePhone('۰۹۱۲۳۴۵۶۷۸۹'), '989123456789');
+  assert.equal(normalizePhone('٠٩١٢٣٤٥٦٧٨٩'), '989123456789');
+  assert.equal(normalizePhone('+98 912-345-6789'), '989123456789');
+  assert.equal(normalizePhone('0098 (912) 345 6789'), '989123456789');
+  assert.throws(() => normalizePhone('12345'), /شمارهٔ موبایل/);
+});
+
+test('پروتکل: کشف DC پاسخ جدید و قدیمی را می‌خواند و فقط HTTPS امن را می‌پذیرد', async () => {
+  const { parseDataCenterUrls } = await lib('protocol.js');
+  assert.deepEqual(
+    parseDataCenterUrls({ data: { API: { a: API_URL, b: 'http://bad.iranlms.ir/' }, default_api: 'a', default_apis: ['a'] } }),
+    [API_URL]
+  );
+  assert.deepEqual(
+    parseDataCenterUrls({ data: { default_api_urls: { a: API_URL, b: 'https://messengerg2c4.iranlms.ir/' } } }),
+    [API_URL, 'https://messengerg2c4.iranlms.ir/']
+  );
+});
+
 test('پروتکل: AES-256-CBC و امضای RSA مثل نسخهٔ رسمی کار می‌کنند', async () => {
   const { aesDecrypt, aesEncrypt, changeAuthType, generateLoginKeyPair, rsaSign, fromBase64 } = await lib('crypto.js');
   const auth = 'Zx8Kq2Lm4Np7Rt1Vw3Yb6Cd9Ef5Gh0Jk';
@@ -282,6 +303,37 @@ test('توکن ورود پنل امضا دارد و تاریخ انقضا را �
   assert.equal(await verifyPanelToken(env, ''), null);
 });
 
+test('ذخیره‌سازی نشست: رمزنگاری AES-GCM، رمزگشایی و مهاجرت نشست قدیمی', async () => {
+  const { saveSession, readSession } = await import(path.join(__dirname, '../lib/rubino/panel-store.js'));
+  const env = { SESSION_SECRET: 'session-test-secret', RUBINO_PANEL_PASSWORD: 'panel-test', RUBINO_KV: new MemoryKV() };
+  const session = { auth: 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6', privatePkcs8: 'private-key', phone: '989123456789' };
+  await saveSession(env, session);
+  const stored = env.RUBINO_KV.map.get('rubino:session');
+  assert.match(stored, /^rubino:encrypted:v1:/);
+  assert.equal(stored.includes(session.auth), false);
+  assert.equal((await readSession(env)).auth, session.auth);
+  await assert.rejects(() => readSession({ ...env, SESSION_SECRET: 'wrong-secret' }), /SESSION_SECRET/);
+
+  const legacyEnv = { ...env, RUBINO_KV: new MemoryKV() };
+  legacyEnv.RUBINO_KV.map.set('rubino:session', JSON.stringify(session));
+  assert.equal((await readSession(legacyEnv)).auth, session.auth);
+  assert.match(legacyEnv.RUBINO_KV.map.get('rubino:session'), /^rubino:encrypted:v1:/, 'نشست قدیمی باید خودکار رمز شود');
+});
+
+test('Rubino upload refuses to forward auth headers to untrusted server URLs', async () => {
+  const fake = await installFakeRubika({ uploadUrl: 'https://evil.example/UploadFile.ashx' });
+  try {
+    const { uploadMedia } = await lib('rubino-api.js');
+    await assert.rejects(
+      () => uploadMedia({ auth: fake.state.auth, profileId: 'pr-1', bytes: new Uint8Array([1]), fileName: 'photo.jpg' }),
+      /نشانی امن/
+    );
+    assert.equal(fake.calls.some((call) => call.url.includes('evil.example')), false);
+  } finally {
+    fake.restore();
+  }
+});
+
 test('API: ورود پنل، اتصال حساب، پست، استوری، نظرات و قطع اتصال', async () => {
   const fake = await installFakeRubika();
   const handler = (await apiModule()).onRequest;
@@ -323,14 +375,20 @@ test('API: ورود پنل، اتصال حساب، پست، استوری، نظ�
     const sendData = await sendCode.json();
     assert.equal(sendCode.status, 200);
     assert.equal(sendData.phone, '989123456789');
-    assert.equal(sendData.phoneCodeHash, 'code-hash-1');
+    assert.match(sendData.challengeId, /^[a-z0-9]{40}$/);
+    assert.equal(sendData.expiresInSeconds, 600);
+    assert.equal('tmp' in sendData, false, 'نشست موقت نباید به مرورگر فرستاده شود');
+    assert.equal('phoneCodeHash' in sendData, false, 'هش کد ورود نباید به مرورگر فرستاده شود');
+    const pendingRecord = env.RUBINO_KV.map.get(`rubino:pending:${sendData.challengeId}`);
+    assert.match(pendingRecord, /^rubino:encrypted:v1:/, 'اطلاعات موقت ورود باید در KV رمز شود');
+    assert.equal(pendingRecord.includes('code-hash-1'), false);
 
-    // تأیید کد (کل جریان رمزنگاری: AES + RSA-OAEP + امضا)
+    // تأیید کد: شناسهٔ opaque به جای tmp/hash فرستاده می‌شود؛ سرور challenge رمز‌شده را از KV می‌خواند.
     const verify = await handler(makeContext({
       url: `${base}/connect/verify`,
       method: 'POST',
       headers: auth,
-      body: { phone: '09123456789', code: '12345', phoneCodeHash: sendData.phoneCodeHash, tmp: sendData.tmp },
+      body: { challengeId: sendData.challengeId, code: '12345' },
       env,
     }));
     const verifyData = await verify.json();
@@ -338,7 +396,20 @@ test('API: ورود پنل، اتصال حساب، پست، استوری، نظ�
     assert.equal(verifyData.session.connected, true);
     assert.equal(verifyData.session.profileId, 'pr-1');
     assert.equal(verifyData.session.profiles.length, 2);
-    assert.equal(env.RUBINO_KV.map.get('rubino:session') !== undefined, true, 'نشست باید در KV ذخیره شود');
+    const sessionRecord = env.RUBINO_KV.map.get('rubino:session');
+    assert.equal(sessionRecord !== undefined, true, 'نشست باید در KV ذخیره شود');
+    assert.match(sessionRecord, /^rubino:encrypted:v1:/, 'نشست حساب باید در KV رمز شود');
+    assert.equal(sessionRecord.includes(fake.state.auth), false, 'auth خام نباید در KV دیده شود');
+    assert.equal(env.RUBINO_KV.map.has(`rubino:pending:${sendData.challengeId}`), false, 'challenge پس از ورود باید پاک شود');
+
+    const { aesDecrypt, changeAuthType } = await lib('crypto.js');
+    const secureRequest = fake.calls.find((call) => call.url === API_URL && call.body.api_version === '6' && call.body.auth);
+    assert.ok(secureRequest, 'ثبت دستگاه باید درخواست امضاشدهٔ PWA بفرستد');
+    assert.equal(secureRequest.body.auth, changeAuthType(fake.state.auth), 'فیلد auth بیرونی باید از نوع رمز‌شده باشد');
+    const securePayload = JSON.parse(await aesDecrypt(fake.state.auth, secureRequest.body.data_enc));
+    assert.equal(securePayload.method, 'registerDevice', 'کلید AES باید از auth خام مشتق شود');
+    assert.equal(securePayload.client.package, 'm.rubika.ir');
+    assert.equal(fake.calls.find((call) => call.url === DC_URL + '/').method, 'GET', 'DC از endpoint فعلی خوانده شود');
 
     // پروفایل
     const profile = await (await handler(makeContext({ url: `${base}/profile`, headers: auth, env }))).json();
@@ -381,11 +452,33 @@ test('API: ورود پنل، اتصال حساب، پست، استوری، نظ�
     // بررسی اینکه آپلود با ابعاد درست و نوع درست رفته است
     const uploadCall = fake.calls.find((c) => c.url === UPLOAD_URL);
     assert.ok(uploadCall, 'فایل باید به سرور آپلود روبینو برود');
-    const addPostCall = fake.calls.find((c) => c.url === RUBINO_URL && c.body.method === 'addPost');
+    const addPostCall = fake.calls.find((c) => isRubinoUrl(c.url) && c.body.method === 'addPost');
     assert.equal(addPostCall.body.data.width, '1080');
     assert.equal(addPostCall.body.data.height, '1350');
     assert.equal(addPostCall.body.data.post_type, 'Picture');
     assert.equal(addPostCall.body.data.profile_id, 'pr-1');
+    assert.equal(addPostCall.body.data.is_multi_file, false);
+
+    // ویدیو باید تصویر پیش‌نمایش جداگانه و فیلدهای snapshot/duration داشته باشد.
+    const videoForm = new FormData();
+    videoForm.append('file', new Blob([Buffer.from('fake-video')], { type: 'video/mp4' }), 'clip.mp4');
+    videoForm.append('thumbnail', new Blob([pngBuffer(640, 360)], { type: 'image/jpeg' }), 'clip-thumbnail.jpg');
+    videoForm.append('width', '1920');
+    videoForm.append('height', '1080');
+    videoForm.append('duration', '8.5');
+    const videoPost = await handler(makeContext({
+      url: `${base}/posts`, method: 'POST', headers: auth, formData: videoForm, env,
+    }));
+    assert.equal(videoPost.status, 200);
+    const videoAddPost = fake.calls.filter((call) => isRubinoUrl(call.url) && call.body.method === 'addPost').at(-1);
+    assert.equal(videoAddPost.body.data.post_type, 'Video');
+    assert.equal(videoAddPost.body.data.snapshot_file_id, 'file-1');
+    assert.equal(videoAddPost.body.data.snapshot_hash_file_receive, 'hash-receive-1');
+    assert.equal(videoAddPost.body.data.duration, '8.5');
+    assert.equal(videoAddPost.body.data.width, '1920');
+    assert.equal(videoAddPost.body.data.height, '1080');
+    const videoUploadRequests = fake.calls.filter((call) => isRubinoUrl(call.url) && call.body.method === 'requestUploadFile');
+    assert.equal(videoUploadRequests.at(-1).body.data.file_type, 'Picture', 'thumbnail باید جداگانه به‌صورت Picture آپلود شود');
 
     // استوری
     const storyForm = new FormData();
@@ -399,9 +492,23 @@ test('API: ورود پنل، اتصال حساب، پست، استوری، نظ�
       env,
     }));
     assert.equal(story.status, 200);
-    const addStoryCall = fake.calls.find((c) => c.url === RUBINO_URL && c.body.method === 'addStory');
+    const addStoryCall = fake.calls.find((c) => isRubinoUrl(c.url) && c.body.method === 'addStory');
     assert.equal(addStoryCall.body.data.duration, '30');
     assert.equal(addStoryCall.body.data.height, '1920');
+
+    const storyVideoForm = new FormData();
+    storyVideoForm.append('file', new Blob([Buffer.from('fake-story-video')], { type: 'video/mp4' }), 'story.mp4');
+    storyVideoForm.append('thumbnail', new Blob([pngBuffer(360, 640)], { type: 'image/jpeg' }), 'story-thumbnail.jpg');
+    storyVideoForm.append('duration', '10');
+    storyVideoForm.append('width', '360');
+    storyVideoForm.append('height', '640');
+    const videoStory = await handler(makeContext({
+      url: `${base}/stories`, method: 'POST', headers: auth, formData: storyVideoForm, env,
+    }));
+    assert.equal(videoStory.status, 200);
+    const videoAddStory = fake.calls.filter((call) => isRubinoUrl(call.url) && call.body.method === 'addStory').at(-1);
+    assert.equal(videoAddStory.body.data.story_type, 'Video');
+    assert.equal(videoAddStory.body.data.snapshot_file_id, 'file-1');
 
     // استوری‌ها
     const stories = await (await handler(makeContext({ url: `${base}/stories`, headers: auth, env }))).json();
@@ -425,7 +532,7 @@ test('API: ورود پنل، اتصال حساب، پست، استوری، نظ�
       env,
     }));
     assert.equal(reply.status, 200);
-    const addCommentCall = fake.calls.find((c) => c.url === RUBINO_URL && c.body.method === 'addComment');
+    const addCommentCall = fake.calls.find((c) => isRubinoUrl(c.url) && c.body.method === 'addComment');
     assert.equal(addCommentCall.body.data.content, 'ممنون از نظر شما');
 
     // لایک
@@ -491,6 +598,31 @@ test('API: بدون KV، پنل راهنمای راه‌اندازی برمی‌
   }));
   assert.equal(profile.status, 503);
   assert.equal((await profile.json()).code, 'NO_STORE');
+});
+
+test('API: تا زمان تنظیم SESSION_SECRET کد ورود ارسال نمی‌شود', async () => {
+  const handler = (await apiModule()).onRequest;
+  const env = { RUBINO_PANEL_PASSWORD: 'panel-secret', RUBINO_KV: new MemoryKV() };
+  const token = await loginToken(handler, env);
+  const res = await handler(makeContext({
+    url: 'https://drhafezi-school.ir/rubino/api/connect/send-code',
+    method: 'POST',
+    headers: authHeaders(token),
+    body: { phone: '09123456789' },
+    env,
+  }));
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).code, 'SESSION_SECRET_MISSING');
+
+  env.RUBINO_KV.map.set('rubino:session', JSON.stringify({ auth: 'Zx8Kq2Lm4Np7Rt1Vw3Yb6Cd9Ef5Gh0Jk', profileId: 'pr-1' }));
+  const publish = await handler(makeContext({
+    url: 'https://drhafezi-school.ir/rubino/api/posts',
+    method: 'GET',
+    headers: authHeaders(token),
+    env,
+  }));
+  assert.equal(publish.status, 503);
+  assert.equal((await publish.json()).code, 'SESSION_SECRET_MISSING', 'legacy plaintext نشست نباید برای API حساب استفاده شود');
 });
 
 test('رمز پنل روبینو از PANEL_PASSWORD جدا است', async () => {
@@ -566,6 +698,47 @@ test('API: بدون رمز پنل، ورود بسته است', async () => {
     env: {},
   }));
   assert.equal(res.status, 503);
+});
+
+test('Rubino response handling preserves HTTP/network failures and API status details', async () => {
+  const originalFetch = global.fetch;
+  const { rubinoCall } = await lib('rubino-api.js');
+  try {
+    global.fetch = async () => new Response('upstream unavailable', { status: 502 });
+    await assert.rejects(
+      () => rubinoCall('auth', 'getProfileList'),
+      (err) => err.status === 502 && err.network === true && /مرکز داده/.test(err.message)
+    );
+
+    global.fetch = async () => new Response(JSON.stringify({ status: 'OK', data: { posts: [] } }), { status: 502 });
+    await assert.rejects(
+      () => rubinoCall('auth', 'getProfileList'),
+      (err) => err.status === 502 && err.network === true
+    );
+
+    global.fetch = async () => new Response(JSON.stringify({ status: 'ERROR', status_det: 'TOO_REQUESTS' }), { status: 429 });
+    await assert.rejects(
+      () => rubinoCall('auth', 'getProfileList'),
+      (err) => err.status === 429 && err.network === false && err.statusDet === 'TOO_REQUESTS' && /محدود/.test(err.message)
+    );
+
+    global.fetch = async () => new Response('not json', { status: 502 });
+    await assert.rejects(
+      () => rubinoCall('auth', 'getProfileList'),
+      (err) => err.network === true && err.status === 502
+    );
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
+test('panel preserves upstream Rubino 4xx status while mapping transport failures to 502', async () => {
+  const { errorResponse } = await lib('panel.js');
+  const { RubikaError } = await lib('protocol.js');
+  const rateLimited = errorResponse(new RubikaError('rate limited', { status: 429, statusDet: 'TOO_REQUESTS' }));
+  assert.equal(rateLimited.status, 429);
+  const unreachable = errorResponse(new RubikaError('unreachable', { network: true }));
+  assert.equal(unreachable.status, 502);
 });
 
 test('API: خطای شبکهٔ روبیکا پیام روشن می‌دهد', async () => {
