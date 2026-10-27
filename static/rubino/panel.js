@@ -21,6 +21,10 @@
     post: { file: null, url: null, thumbnail: null, width: null, height: null, duration: null },
     story: { file: null, url: null, thumbnail: null, width: null, height: null, duration: null },
     login: { challengeId: null, phone: '' },
+    transport: null,
+    diagnostics: null,
+    networkCheck: null,
+    networkRunning: false,
   };
 
   // ── ابزارهای عمومی ────────────────────────────────────────────────────────
@@ -39,8 +43,14 @@
 
   function toastError(err) {
     let msg = (err && err.message) || 'خطای نامشخص';
+    if (err && Array.isArray(err.attempts) && err.attempts.length) {
+      msg += '\n' + err.attempts
+        .map((attempt) => `${attempt.host || 'DC'}: ${attempt.ok ? 'پاسخ داد' : attempt.summary || attempt.error || 'خطا'}`)
+        .join(' · ');
+    }
     if (err && err.networkBlocked) {
-      msg += '\nاین خطا پیش از تأیید شماره و کد رخ داده است؛ مسیر شبکهٔ سرور پنل تا روبیکا را بررسی کنید. اگر دسترسی خروجی Cloudflare مسدود باشد، باید API پنل روی سروری با دسترسی مجاز اجرا شود.';
+      msg += '\nاین خطا پیش از تأیید شماره و کد رخ داده است؛ مسیر شبکهٔ سرور پنل تا روبیکا را بررسی کنید. کارت «وضعیت شبکهٔ روبیکا» در داشبورد و «بررسی تشخیصی شبکه» در اتصال حساب، دوباره امتحان می‌شوند.';
+      refreshNetworkCardSoon();
     }
     if (err && err.code === 'NO_STORE') {
       msg += '\nراهنما: بخش «اتصال حساب» → کارت «راه‌اندازی یک‌بارهٔ پنل».';
@@ -184,6 +194,8 @@
       err.code = data.code;
       err.hint = data.hint;
       err.networkBlocked = Boolean(data.networkBlocked);
+      err.attempts = Array.isArray(data.attempts) ? data.attempts : null;
+      err.diagnostics = data.diagnostics || null;
       throw err;
     }
     return data;
@@ -212,6 +224,7 @@
         const err = new Error(data.error || `خطای سرور (${xhr.status})`);
         err.code = data.code;
         err.networkBlocked = Boolean(data.networkBlocked);
+        err.attempts = Array.isArray(data.attempts) ? data.attempts : null;
         reject(err);
       };
       xhr.onerror = () => reject(new Error('ارتباط با پنل قطع شد.'));
@@ -339,6 +352,9 @@
 
   // ── داشبورد ───────────────────────────────────────────────────────────────
   async function loadDashboard() {
+    // وضعیت شبکه حتی وقتی حساب وصل نیست هم بررسی می‌شود؛ چون همین حالت
+    // معمولاً یعنی مسیر خروجی Cloudflare بسته است.
+    loadNetworkStatus();
     if (!state.session?.connected) {
       $('#dashName').textContent = 'حساب روبینو وصل نیست';
       $('#dashUsername').textContent = 'از بخش «اتصال حساب» وصل شوید';
@@ -800,6 +816,179 @@
     });
   }
 
+  // ── بررسی تشخیصی شبکه ────────────────────────────────────────────────────
+  const PROBE_VIA = { direct: 'مستقیم', relay: 'مسیر جایگزین' };
+
+  function diagBadge(probe) {
+    if (probe.ok) return '<span class="diag-badge ok">✅ پاسخ داد</span>';
+    if (probe.networkBlocked) return '<span class="diag-badge bad">⛔ بی‌پاسخ / مسدود</span>';
+    return '<span class="diag-badge warn">⚠️ پاسخ نامعتبر</span>';
+  }
+
+  function diagRow(probe) {
+    return `<div class="diag-row">
+      <span class="diag-host" dir="ltr">${escapeHtml(probe.host || probe.label || probe.url || '')}</span>
+      ${diagBadge(probe)}
+      <span class="diag-meta">${escapeHtml(probe.statusText || '')}</span>
+      <span class="diag-meta">${probe.httpStatus ? 'HTTP ' + escapeHtml(String(probe.httpStatus)) : '—'}</span>
+      <span class="diag-meta">${probe.latencyMs ? faNum(probe.latencyMs) + ' ms' : '—'}</span>
+      <span class="diag-meta">${PROBE_VIA[probe.via] || escapeHtml(probe.via || '—')}</span>
+    </div>`;
+  }
+
+  function diagGroup(title, probes) {
+    if (!probes || !probes.length) return '';
+    return `<h4 class="diag-title">${title}</h4><div class="diag-list">${probes.map(diagRow).join('')}</div>`;
+  }
+
+  function transportText(transport) {
+    return transport.mode === 'relay'
+      ? 'فقط مسیر جایگزین'
+      : transport.mode === 'fallback'
+        ? 'مستقیم، سپس مسیر جایگزین'
+        : 'مستقیم (Cloudflare)';
+  }
+
+  /**
+   * نمایش گزارش تشخیصی در هر ظرفی (داشبورد یا صفحهٔ اتصال حساب).
+   * compact فقط چکیده و ردیف DCها را نشان می‌دهد تا داشبورد شلوغ نشود.
+   */
+  function renderDiagnostics(data, box = $('#diagnosticsResult'), { compact = false } = {}) {
+    if (!box || !data) return;
+    const verdictClass = data.verdict === 'ok' ? 'ok' : data.verdict === 'relay' ? 'warn' : 'bad';
+    const verdictIcon = data.verdict === 'ok' ? '✅' : data.verdict === 'relay' ? '🔁' : '⛔';
+    const transport = data.transport || {};
+    const relay = transport.relay || {};
+    const egress = data.egress || {};
+    const tally = data.counts || {};
+    const relayState = relay.ready
+      ? '✅ آماده — ' + escapeHtml(relay.host || '')
+      : relay.configured
+        ? '⚠️ تنظیم ناقص'
+        : 'تنظیم نشده';
+    const facts = compact
+      ? `
+      <div class="diag-facts">
+        <div><span>مسیر خروج پنل</span><strong>${transportText(transport)}</strong></div>
+        <div><span>مراکز دادهٔ روبیکا</span><strong>${faNum(tally.directDataCenters || 0)} مستقیم · ${faNum(tally.relayDataCenters || 0)} جایگزین</strong></div>
+        <div><span>میزبان‌های روبینو</span><strong>${faNum(tally.directRubino || 0)} مستقیم · ${faNum(tally.relayRubino || 0)} جایگزین</strong></div>
+        <div><span>مدت بررسی</span><strong>${faNum(Math.round((data.durationMs || 0) / 100) / 10)} ثانیه</strong></div>
+      </div>`
+      : `
+      <div class="diag-facts">
+        <div><span>مسیر خروج پنل</span><strong>${transportText(transport)}</strong></div>
+        <div><span>مسیر جایگزین (سرور مدرسه)</span><strong>${relayState}</strong></div>
+        <div><span>مراکز دادهٔ روبیکا</span><strong>${faNum(tally.directDataCenters || 0)} مستقیم · ${faNum(tally.relayDataCenters || 0)} جایگزین</strong></div>
+        <div><span>میزبان‌های روبینو</span><strong>${faNum(tally.directRubino || 0)} مستقیم · ${faNum(tally.relayRubino || 0)} جایگزین</strong></div>
+        ${egress.colo ? `<div><span>خروجی Cloudflare</span><strong dir="ltr">${escapeHtml([egress.colo, egress.country].filter(Boolean).join(' · '))}</strong></div>` : ''}
+        <div><span>مدت بررسی</span><strong>${faNum(Math.round((data.durationMs || 0) / 100) / 10)} ثانیه</strong></div>
+      </div>`;
+    box.innerHTML = `
+      <div class="diag-verdict ${verdictClass}${compact ? ' compact' : ''}">
+        <strong>${verdictIcon} ${escapeHtml(data.message || '')}</strong>
+      </div>
+      ${facts}
+      ${compact && data.verdict !== 'ok' && (data.recommendations || []).length ? `<p class="small diag-next">👉 قدم بعدی: ${escapeHtml(data.recommendations[0])}</p>` : ''}
+      ${compact ? '' : diagGroup('کشف نشانی مراکز داده', data.discovery?.sources || [])}
+      ${diagGroup(compact ? 'مراکز دادهٔ روبیکا' : 'مراکز دادهٔ روبیکا (api_version ۶)', (data.dataCenters || []).slice(0, compact ? 3 : 20))}
+      ${compact ? '' : diagGroup('میزبان‌های روبینو (api_version ۰)', data.rubino || [])}
+      ${compact ? '' : (data.recommendations || []).length ? `<h4 class="diag-title">قدم‌های بعدی</h4><ul class="diag-reco">${data.recommendations.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}
+      ${compact ? '<p class="muted small diag-more">برای گزارش کامل (کشف DC، همهٔ میزبان‌های روبینو و قدم‌های اصلاح) دکمهٔ «جزئیات و بررسی کامل» را بزنید.</p>' : ''}
+    `;
+  }
+
+  /** بررسی خودکار/دستی وضعیت شبکه با کش ۵ دقیقه‌ای. */
+  async function loadNetworkStatus({ force = false } = {}) {
+    const box = $('#dashNetwork');
+    if (!box) return null;
+    const cached = state.networkCheck;
+    if (!force && cached?.data && Date.now() - cached.at < 5 * 60 * 1000) {
+      renderDiagnostics(cached.data, box, { compact: true });
+      return cached.data;
+    }
+    if (state.networkRunning) return null;
+    state.networkRunning = true;
+    box.innerHTML = '<p class="muted small"><span class="spinner"></span> در حال بررسی مسیر شبکه… (تا ۲۰ ثانیه)</p>';
+    try {
+      const data = await api('diagnostics?scope=quick');
+      state.diagnostics = data;
+      state.networkCheck = { at: Date.now(), data };
+      renderDiagnostics(data, box, { compact: true });
+      renderNetworkBanner(data);
+      return data;
+    } catch (err) {
+      box.innerHTML = `<p class="error-text">${escapeHtml(err.message || 'بررسی مسیر شبکه ناموفق بود.')}</p>`;
+      return null;
+    } finally {
+      state.networkRunning = false;
+    }
+  }
+
+  async function runDiagnostics(scope = 'quick', { box = $('#diagnosticsResult'), compact = false } = {}) {
+    const buttons = $$('#runDiagnosticsBtn, #runDiagnosticsFullBtn');
+    buttons.forEach((button) => { button.disabled = true; });
+    const target = box || $('#diagnosticsResult');
+    if (target) {
+      target.innerHTML = '<p class="muted small"><span class="spinner"></span> در حال بررسی مسیرهای شبکه… ممکن است تا ۲۰ ثانیه طول بکشد.</p>';
+    }
+    try {
+      const data = await api('diagnostics?scope=' + scope);
+      state.diagnostics = data;
+      if (scope !== 'full') state.networkCheck = { at: Date.now(), data };
+      renderDiagnostics(data, target, { compact });
+      renderNetworkBanner(data);
+      if (data.verdict === 'ok') toast('مسیر مستقیم Cloudflare به روبیکا باز است.', 'ok');
+      else if (data.verdict === 'relay') toast('مسیر مستقیم بسته است، اما مسیر جایگزین پاسخ می‌دهد.');
+      else toast('خروجی Cloudflare به روبیکا بسته است؛ قدم‌های مسیر جایگزین را ببینید.', 'err');
+      return data;
+    } catch (err) {
+      if (target) target.innerHTML = `<p class="error-text">${escapeHtml(err.message || 'بررسی ناموفق بود.')}</p>`;
+      return null;
+    } finally {
+      buttons.forEach((button) => { button.disabled = false; });
+    }
+  }
+
+  $('#runDiagnosticsBtn').addEventListener('click', () => runDiagnostics('quick'));
+  $('#runDiagnosticsFullBtn').addEventListener('click', () => runDiagnostics('full'));
+  $('#dashDiagnosticsBtn').addEventListener('click', () => loadNetworkStatus({ force: true }));
+
+  /** بنر هشدار در بالای همهٔ صفحه‌ها وقتی مسیر شبکه بسته است. */
+  function renderNetworkBanner(data) {
+    const banner = $('#networkBanner');
+    if (!banner) return;
+    const blocked = Boolean(data && (data.verdict === 'blocked' || data.networkBlocked));
+    banner.hidden = !blocked;
+    if (blocked) {
+      const text = $('#networkBannerText');
+      const relay = data.transport?.relay;
+      const relayHint = relay && relay.ready
+        ? 'مسیر جایگزین تنظیم شده اما پاسخ نداد؛ وضعیت سرور رله را بررسی کنید.'
+        : 'مسیر جایگزین از سرور مدرسه تنظیم نشده است.';
+      if (text) text.textContent = '⛔ خروجی سرور پنل به روبیکا بسته است. ' + relayHint;
+    }
+  }
+
+  /** بعد از خطای شبکه، کارت داشبورد بدون کندکردن پاسخ UI تازه می‌شود. */
+  function refreshNetworkCardSoon() {
+    if (state.networkRunning) return;
+    const cached = state.networkCheck;
+    if (cached && Date.now() - cached.at < 60 * 1000) return;
+    setTimeout(() => { loadNetworkStatus({ force: true }); }, 0);
+  }
+
+  function transportLabel() {
+    const transport = state.transport;
+    if (!transport) return 'نامشخص';
+    if (transport.mode === 'relay') return '🔁 فقط مسیر جایگزین (سرور مدرسه)';
+    if (transport.mode === 'fallback') {
+      return transport.relay && transport.relay.ready
+        ? '🔁 مستقیم، در صورت خطا مسیر جایگزین'
+        : '⚠️ فقط مستقیم (مسیر جایگزین تنظیم نشده)';
+    }
+    return 'مستقیم (Cloudflare)';
+  }
+
   // ── اتصال حساب ───────────────────────────────────────────────────────────
   async function loadConnectState() {
     const box = $('#connectState');
@@ -807,6 +996,7 @@
       const health = await api('health');
       state.storeReady = Boolean(health.storeReady);
       state.sessionEncryptionReady = Boolean(health.sessionSecretConfigured);
+      state.transport = health.transport || null;
       const configReady = Boolean(state.storeReady && state.sessionEncryptionReady);
       const weakSecret = health.sessionSecretConfigured && health.sessionSecretStrength === 'weak';
       const status = $('#setupStatus');
@@ -828,7 +1018,9 @@
     await refreshSession();
     const s = state.session;
     if (!s?.connected) {
-      box.innerHTML = '<p class="muted small">حساب روبینو وصل نیست.</p>';
+      box.innerHTML = `
+        <p class="muted small">حساب روبینو وصل نیست.</p>
+        <div class="row"><span>مسیر خروج</span><span>${transportLabel()}</span></div>`;
       $('#disconnectBtn').hidden = true;
       $('#refreshProfilesBtn').hidden = true;
       return;
@@ -839,6 +1031,7 @@
       <div class="row"><span>صفحهٔ فعال</span><span>${escapeHtml(s.accountName || 'صفحه پیدا نشده')}</span></div>
       <div class="row"><span>تاریخ اتصال</span><span>${s.connectedAt ? faDate(new Date(s.connectedAt).getTime()) : '—'}</span></div>
       <div class="row"><span>ذخیره‌سازی امن</span><span>${state.storeReady && state.sessionEncryptionReady ? '✅ KV رمزگذاری‌شده' : '⚠️ تنظیمات ناقص'}</span></div>
+      <div class="row"><span>مسیر خروج</span><span>${transportLabel()}</span></div>
       ${s.warning ? `<p class="error-text">${escapeHtml(s.warning)}</p>` : ''}`;
     $('#disconnectBtn').hidden = false;
     $('#refreshProfilesBtn').hidden = false;
