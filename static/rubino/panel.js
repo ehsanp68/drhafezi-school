@@ -48,7 +48,10 @@
         .map((attempt) => `${attempt.host || 'DC'}: ${attempt.ok ? 'پاسخ داد' : attempt.summary || attempt.error || 'خطا'}`)
         .join(' · ');
     }
-    if (err && err.networkBlocked) {
+    if (err && err.platformTimeout) {
+      msg += '\nراهنما: اتصال حساب → «بررسی تشخیصی شبکه»؛ اگر نتیجه blocked بود، مسیر جایگزین امن از سرور مدرسه (RUBINO_UPSTREAM_URL) را تنظیم کنید.';
+      refreshNetworkCardSoon();
+    } else if (err && err.networkBlocked) {
       msg += '\nاین خطا پیش از تأیید شماره و کد رخ داده است؛ مسیر شبکهٔ سرور پنل تا روبیکا را بررسی کنید. کارت «وضعیت شبکهٔ روبیکا» در داشبورد و «بررسی تشخیصی شبکه» در اتصال حساب، دوباره امتحان می‌شوند.';
       refreshNetworkCardSoon();
     }
@@ -168,6 +171,11 @@
     return item;
   }
 
+  // سکوی Cloudflare درخواست‌های طولانی (~۳۰ ثانیه) را با صفحهٔ خطای HTML و
+  // وضعیت ۵۰۲ می‌بندد؛ چند ثانیه زودتر خود ما درخواست را قطع می‌کنیم تا پیام
+  // راهنمای فارسی نشان داده شود، نه یک انتظار بی‌پایان.
+  const API_TIMEOUT_MS = 29000;
+
   async function api(path, { method = 'GET', body, form, auth = true } = {}) {
     const headers = {};
     if (auth && state.token) headers.Authorization = `Bearer ${state.token}`;
@@ -178,7 +186,24 @@
       headers['Content-Type'] = 'application/json';
       payload = JSON.stringify(body);
     }
-    const res = await fetch(API_BASE + path, { method, headers, body: payload });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+    let res;
+    try {
+      res = await fetch(API_BASE + path, { method, headers, body: payload, signal: controller.signal });
+    } catch (networkErr) {
+      clearTimeout(timer);
+      const aborted = networkErr && networkErr.name === 'AbortError';
+      const err = new Error(
+        aborted
+          ? 'پاسخ سرور پنل در مهلت ۲۹ ثانیه نرسید. اگر ارتباط سرور با روبیکا کند یا مسدود باشد این اتفاق می‌افتد؛ در «اتصال حساب» → «بررسی تشخیصی شبکه» وضعیت را ببینید و در صورت blocked بودن مسیر جایگزین سرور مدرسه را تنظیم کنید.'
+          : 'ارتباط با سرور پنل برقرار نشد (قطعی شبکه یا خطای ۵۰۲ سکوی Cloudflare). کمی بعد دوباره تلاش کنید؛ اگر تکرار شد، «بررسی تشخیصی شبکه» را بزنید.'
+      );
+      err.platformTimeout = true;
+      err.networkBlocked = true;
+      throw err;
+    }
+    clearTimeout(timer);
     let data = {};
     try {
       data = await res.json();
@@ -190,6 +215,16 @@
       throw new Error('نشست پنل منقضی شد؛ دوباره وارد شوید.');
     }
     if (!res.ok) {
+      // پاسخ‌های ۵xx بدون بدنهٔ JSON معمولاً صفحهٔ خطای خود سکوی Cloudflareاند
+      // (مثلاً پایان مهلت اجرای Function)، نه پیام فارسی خود پنل.
+      if (!data.error && res.status >= 500) {
+        const err = new Error(
+          `سرور پنل پاسخ معتبر نداد (خطای ${res.status} از سکوی Cloudflare). این خطا معمولاً با طولانی‌شدن ارتباط با روبیکا رخ می‌دهد؛ چند ثانیه بعد دوباره تلاش کنید و اگر تکرار شد، در «اتصال حساب» «بررسی تشخیصی شبکه» را اجرا کنید.`
+        );
+        err.platformTimeout = true;
+        err.networkBlocked = true;
+        throw err;
+      }
       const err = new Error(data.error || `خطای سرور (${res.status})`);
       err.code = data.code;
       err.hint = data.hint;
