@@ -1,0 +1,14 @@
+# نمونهٔ متغیرهای پنل روبینو برای اجرای محلی — مقادیر واقعی را هرگز commit نکنید.
+# در تولید (Cloudflare) همین سه مورد را در
+# Workers & Pages → drhafezi-school → Settings تعریف کنید:
+#   1) پیوند KV با نام RUBINO_KV  (Settings → Functions → KV namespace bindings)
+#   2) متغیر RUBINO_PANEL_PASSWORD  (رمز مستقل ورود پنل روبینو)
+#   3) متغیر SESSION_SECRET         (حداقل ۳۲ نویسهٔ تصادفی؛ مثلاً: openssl rand -base64 48)
+# پس از هر تغییر در این متغیرها روی Cloudflare یک‌بار Redeploy لازم است.
+
+# اجرای محلی:
+#   cp .dev.vars.example .dev.vars   # مقادیر زیر را عوض کنید
+#   set -a; . ./.dev.vars; set +a; node tools/dev-rubino.mjs
+
+RUBINO_PANEL_PASSWORD=
+SESSION_SECRET=

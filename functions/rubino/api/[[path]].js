@@ -17,7 +17,7 @@
 //   POST   /rubino/api/like              لایک/برداشتن لایک
 // ─────────────────────────────────────────────────────────────────────────────
 import * as panel from '../../../lib/rubino/panel.js';
-import { checkPanelPassword, panelPasswordInfo, sessionEncryptionReady, signPanelToken, storeReady } from '../../../lib/rubino/panel-store.js';
+import { checkPanelPassword, panelPasswordInfo, sessionEncryptionReady, sessionSecretStrength, signPanelToken, storeReady } from '../../../lib/rubino/panel-store.js';
 
 const MAX_UPLOAD_BYTES = 60 * 1024 * 1024; // سقف امن برای حافظهٔ Workers
 
@@ -38,14 +38,18 @@ export async function onRequest(context) {
     // ── مسیرهای عمومی ──
     if (route === 'health' && method === 'GET') {
       const password = panelPasswordInfo(env);
+      const kvReady = storeReady(env);
+      const secretReady = sessionEncryptionReady(env);
       return panel.json({
         ok: true,
+        ready: password.ready && kvReady && secretReady,
         hasPassword: password.ready,
         passwordSource: password.source,
         passwordHint: password.hint,
-        storeReady: storeReady(env),
-        sessionEncryption: 'AES-GCM',
-        sessionSecretConfigured: sessionEncryptionReady(env),
+        storeReady: kvReady,
+        sessionEncryption: 'AES-GCM (PBKDF2)',
+        sessionSecretConfigured: secretReady,
+        sessionSecretStrength: sessionSecretStrength(env),
         maxUploadMB: MAX_UPLOAD_BYTES / 1024 / 1024,
       });
     }

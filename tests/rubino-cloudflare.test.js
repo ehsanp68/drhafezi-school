@@ -309,7 +309,7 @@ test('ذخیره‌سازی نشست: رمزنگاری AES-GCM، رمزگشای�
   const session = { auth: 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6', privatePkcs8: 'private-key', phone: '989123456789' };
   await saveSession(env, session);
   const stored = env.RUBINO_KV.map.get('rubino:session');
-  assert.match(stored, /^rubino:encrypted:v1:/);
+  assert.match(stored, /^rubino:encrypted:v2:/, 'نوشتن باید با کلید PBKDF2 (v2) باشد');
   assert.equal(stored.includes(session.auth), false);
   assert.equal((await readSession(env)).auth, session.auth);
   await assert.rejects(() => readSession({ ...env, SESSION_SECRET: 'wrong-secret' }), /SESSION_SECRET/);
@@ -317,7 +317,56 @@ test('ذخیره‌سازی نشست: رمزنگاری AES-GCM، رمزگشای�
   const legacyEnv = { ...env, RUBINO_KV: new MemoryKV() };
   legacyEnv.RUBINO_KV.map.set('rubino:session', JSON.stringify(session));
   assert.equal((await readSession(legacyEnv)).auth, session.auth);
-  assert.match(legacyEnv.RUBINO_KV.map.get('rubino:session'), /^rubino:encrypted:v1:/, 'نشست قدیمی باید خودکار رمز شود');
+  assert.match(legacyEnv.RUBINO_KV.map.get('rubino:session'), /^rubino:encrypted:v2:/, 'نشست قدیمی باید خودکار رمز شود');
+});
+
+test('مهاجرت پوشش v1 (کلید SHA-256 خام) به v2 (PBKDF2) بدون قفل‌شدن نشست', async () => {
+  const { readSession } = await import(path.join(__dirname, '../lib/rubino/panel-store.js'));
+  const { toBase64, utf8 } = await lib('crypto.js');
+  const env = { SESSION_SECRET: 'session-test-secret', RUBINO_PANEL_PASSWORD: 'panel-test', RUBINO_KV: new MemoryKV() };
+  const session = { auth: 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6', privatePkcs8: 'private-key', phone: '989123456789' };
+
+  // پوشش v1 را دقیقاً با الگوریتم منتشرشدهٔ قبلی بازسازی می‌کنیم:
+  const digest = await crypto.subtle.digest('SHA-256', utf8(`drhafezi-rubino-storage|${env.SESSION_SECRET}`));
+  const legacyKey = await crypto.subtle.importKey('raw', digest, { name: 'AES-GCM' }, false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encrypted = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv, additionalData: utf8('drhafezi-rubino-kv-v1') },
+    legacyKey,
+    utf8(JSON.stringify(session))
+  );
+  env.RUBINO_KV.map.set('rubino:session', `rubino:encrypted:v1:${toBase64(iv)}.${toBase64(encrypted)}`);
+
+  assert.equal((await readSession(env)).auth, session.auth);
+  assert.match(env.RUBINO_KV.map.get('rubino:session'), /^rubino:encrypted:v2:/, 'v1 باید در خواندن به v2 برسد');
+  assert.equal((await readSession(env)).auth, session.auth, 'پس از مهاجرت هم باید خوانده شود');
+  await assert.rejects(() => readSession({ ...env, SESSION_SECRET: 'wrong-secret' }), /SESSION_SECRET/);
+});
+
+test('قدرت SESSION_SECRET: دسته‌بندی missing/weak/ok بدون افشای مقدار', async () => {
+  const { sessionSecretStrength } = await import(path.join(__dirname, '../lib/rubino/panel-store.js'));
+  assert.equal(sessionSecretStrength({}), 'missing');
+  assert.equal(sessionSecretStrength({ SESSION_SECRET: '' }), 'missing');
+  assert.equal(sessionSecretStrength({ SESSION_SECRET: 'hafezi1405' }), 'weak');
+  assert.equal(sessionSecretStrength({ SESSION_SECRET: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }), 'weak', 'تکراری بلند هم ضعیف است');
+  assert.equal(sessionSecretStrength({ SESSION_SECRET: 'Ab3$kL9!xQw7@zP2' }), 'ok');
+  assert.equal(sessionSecretStrength({ SESSION_SECRET: 'x9Kf2mQp7Zr4Ld8sWa1Bc5Hv3Nt6Yu0J' }), 'ok');
+});
+
+test('توکن قدیمی (کلید بدون PBKDF2) دیگر پذیرفته نمی‌شود؛ توکن تازه کار می‌کند', async () => {
+  const { signPanelToken, verifyPanelToken } = await import(path.join(__dirname, '../lib/rubino/panel-store.js'));
+  const { hmacBase64, toBase64, utf8 } = await lib('crypto.js');
+  const env = { RUBINO_PANEL_PASSWORD: 'secret-1', SESSION_SECRET: 'random-salt' };
+
+  // توکن با الگوریتم قدیمی: HMAC با کلید خام «rubino-panel|<secret>|drhafezi»
+  const body = toBase64(utf8(JSON.stringify({ scope: 'panel', exp: Date.now() + 3600_000 })))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const legacyMac = (await hmacBase64('rubino-panel|random-salt|drhafezi', body))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  assert.equal(await verifyPanelToken(env, `${body}.${legacyMac}`), null, 'امضای قدیمی نباید معتبر باشد');
+
+  const token = await signPanelToken(env, 1);
+  assert.ok(await verifyPanelToken(env, token));
 });
 
 test('Rubino upload refuses to forward auth headers to untrusted server URLs', async () => {
@@ -359,6 +408,9 @@ test('API: ورود پنل، اتصال حساب، پست، استوری، نظ�
     const health = await (await handler(makeContext({ url: `${base}/health`, env }))).json();
     assert.equal(health.storeReady, true);
     assert.equal(health.hasPassword, true);
+    assert.equal(health.sessionSecretConfigured, true, 'SESSION_SECRET اعمال‌شده باید در health دیده شود');
+    assert.equal(health.sessionSecretStrength, 'weak', '«random-salt» کوتاه است و باید هشدار بگیرد (نه قفل)');
+    assert.equal(health.ready, true);
 
     // هنوز به روبینو وصل نیست
     const s0 = await (await handler(makeContext({ url: `${base}/session`, headers: auth, env }))).json();
@@ -380,7 +432,7 @@ test('API: ورود پنل، اتصال حساب، پست، استوری، نظ�
     assert.equal('tmp' in sendData, false, 'نشست موقت نباید به مرورگر فرستاده شود');
     assert.equal('phoneCodeHash' in sendData, false, 'هش کد ورود نباید به مرورگر فرستاده شود');
     const pendingRecord = env.RUBINO_KV.map.get(`rubino:pending:${sendData.challengeId}`);
-    assert.match(pendingRecord, /^rubino:encrypted:v1:/, 'اطلاعات موقت ورود باید در KV رمز شود');
+    assert.match(pendingRecord, /^rubino:encrypted:v2:/, 'اطلاعات موقت ورود باید در KV رمز شود');
     assert.equal(pendingRecord.includes('code-hash-1'), false);
 
     // تأیید کد: شناسهٔ opaque به جای tmp/hash فرستاده می‌شود؛ سرور challenge رمز‌شده را از KV می‌خواند.
@@ -398,7 +450,7 @@ test('API: ورود پنل، اتصال حساب، پست، استوری، نظ�
     assert.equal(verifyData.session.profiles.length, 2);
     const sessionRecord = env.RUBINO_KV.map.get('rubino:session');
     assert.equal(sessionRecord !== undefined, true, 'نشست باید در KV ذخیره شود');
-    assert.match(sessionRecord, /^rubino:encrypted:v1:/, 'نشست حساب باید در KV رمز شود');
+    assert.match(sessionRecord, /^rubino:encrypted:v2:/, 'نشست حساب باید در KV رمز شود');
     assert.equal(sessionRecord.includes(fake.state.auth), false, 'auth خام نباید در KV دیده شود');
     assert.equal(env.RUBINO_KV.map.has(`rubino:pending:${sendData.challengeId}`), false, 'challenge پس از ورود باید پاک شود');
 

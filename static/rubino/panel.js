@@ -808,14 +808,17 @@
       state.storeReady = Boolean(health.storeReady);
       state.sessionEncryptionReady = Boolean(health.sessionSecretConfigured);
       const configReady = Boolean(state.storeReady && state.sessionEncryptionReady);
+      const weakSecret = health.sessionSecretConfigured && health.sessionSecretStrength === 'weak';
       const status = $('#setupStatus');
       if (status) {
-        status.className = 'setup-status ' + (configReady ? 'ok' : health.storeReady ? 'warn' : 'bad');
+        status.className = 'setup-status ' + (configReady && !weakSecret ? 'ok' : health.storeReady ? 'warn' : 'bad');
         status.textContent = !health.storeReady
           ? '❌ پیوند RUBINO_KV پیدا نشد؛ تا زمان اتصال KV امکان اتصال حساب نیست.'
           : !health.sessionSecretConfigured
             ? '⚠️ KV وصل است، اما SESSION_SECRET تنظیم نشده؛ برای رمزگذاری نشست حساب، آن را در Cloudflare تعریف و Redeploy کنید.'
-            : '✅ ذخیره‌سازی امن (RUBINO_KV) و رمزنگاری نشست آماده است.';
+            : weakSecret
+              ? '⚠️ SESSION_SECRET اعمال شده، اما کوتاه یا ساده است. نشست با PBKDF2 محافظت می‌شود، ولی برای امنیت کامل در Cloudflare یک رشتهٔ تصادفی حداقل ۳۲ نویسه‌ای بگذارید، Redeploy کنید و حساب را دوباره وصل کنید.'
+              : '✅ ذخیره‌سازی امن (RUBINO_KV) و رمزنگاری نشست آماده است.';
       }
       if ($('#setupCard')) $('#setupCard').hidden = configReady;
       $('#setupBanner').hidden = configReady;
