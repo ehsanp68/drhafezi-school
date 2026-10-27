@@ -61,6 +61,7 @@ export async function onRequest(context) {
           attemptTimeoutMs: dc.attemptTimeoutMs,
           maxAttempts: dc.maxAttempts,
           totalBudgetMs: dc.totalBudgetMs,
+          hardDeadlineMs: dc.hardDeadlineMs,
         },
       });
     }

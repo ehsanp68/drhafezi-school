@@ -57,6 +57,7 @@ const env = {
   RUBINO_DC_TIMEOUT_MS: process.env.RUBINO_DC_TIMEOUT_MS || '',
   RUBINO_DC_ATTEMPTS: process.env.RUBINO_DC_ATTEMPTS || '',
   RUBINO_DC_BUDGET_MS: process.env.RUBINO_DC_BUDGET_MS || '',
+  RUBINO_HARD_DEADLINE_MS: process.env.RUBINO_HARD_DEADLINE_MS || '',
 };
 
 const MIME = {
