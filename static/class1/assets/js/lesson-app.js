@@ -93,6 +93,110 @@ function highlightLessonSigns(text, lesson) {
   return html.join("");
 }
 
+let lessonWordPlayer = null;
+let lessonWordPlayRequest = 0;
+let lessonWordStopTimer = null;
+let lessonWordStopHandler = null;
+
+function stopLessonWordAudio() {
+  lessonWordPlayRequest += 1;
+  if (lessonWordStopTimer) clearTimeout(lessonWordStopTimer);
+  lessonWordStopTimer = null;
+  if (lessonWordPlayer) {
+    lessonWordPlayer.onloadedmetadata = null;
+    lessonWordPlayer.onerror = null;
+    lessonWordPlayer.pause();
+    if (lessonWordStopHandler) lessonWordPlayer.removeEventListener("timeupdate", lessonWordStopHandler);
+  }
+  lessonWordStopHandler = null;
+}
+
+function playLessonAudioRange(src, start, end, fallbackText, rate = 0.72) {
+  if (!src || typeof Audio === "undefined") return speak(fallbackText, rate);
+
+  stopLessonWordAudio();
+  const request = ++lessonWordPlayRequest;
+  const player = lessonWordPlayer || (lessonWordPlayer = new Audio());
+  const sourceUrl = new URL(src, document.baseURI).href;
+
+  if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
+  player.preload = "auto";
+
+  const fallback = () => {
+    if (request !== lessonWordPlayRequest) return;
+    stopLessonWordAudio();
+    speak(fallbackText, rate);
+  };
+
+  const startPlayback = () => {
+    if (request !== lessonWordPlayRequest) return;
+    player.onloadedmetadata = null;
+
+    const duration = player.duration;
+    const rangeEnd = Math.min(end, duration);
+    if (!Number.isFinite(duration) || rangeEnd <= start) {
+      fallback();
+      return;
+    }
+
+    try {
+      player.currentTime = Math.max(0, Math.min(start, duration - 0.02));
+    } catch (error) {
+      fallback();
+      return;
+    }
+
+    const finishIfReady = () => {
+      if (request !== lessonWordPlayRequest || player.currentTime < rangeEnd) return;
+      player.pause();
+      player.onerror = null;
+      if (lessonWordStopTimer) clearTimeout(lessonWordStopTimer);
+      lessonWordStopTimer = null;
+      if (lessonWordStopHandler) player.removeEventListener("timeupdate", lessonWordStopHandler);
+      lessonWordStopHandler = null;
+    };
+    lessonWordStopHandler = finishIfReady;
+    player.addEventListener("timeupdate", finishIfReady);
+
+    const monitorPlayback = () => {
+      if (request !== lessonWordPlayRequest) return;
+      finishIfReady();
+      if (request === lessonWordPlayRequest && !player.paused) {
+        lessonWordStopTimer = setTimeout(monitorPlayback, 60);
+      }
+    };
+
+    const playback = player.play();
+    if (playback && typeof playback.then === "function") playback.then(monitorPlayback).catch(fallback);
+    else monitorPlayback();
+  };
+
+  const sourceChanged = player.src !== sourceUrl;
+  if (sourceChanged) player.src = sourceUrl;
+  if (!sourceChanged && player.readyState >= 1) {
+    startPlayback();
+  } else {
+    player.onloadedmetadata = startPlayback;
+    player.onerror = fallback;
+    if (sourceChanged) player.load();
+  }
+}
+
+function playLessonWord(lessonNumber, wordIndex, fallbackText) {
+  const lessonAudio = typeof LESSON_WORD_AUDIO === "undefined" ? null : LESSON_WORD_AUDIO[lessonNumber];
+  const segment = lessonAudio?.segments?.[wordIndex];
+  if (!lessonAudio || !segment) return speak(fallbackText, 0.72);
+  return playLessonAudioRange(lessonAudio.src, segment[0], segment[1], fallbackText, 0.72);
+}
+
+function playAllLessonWords(lessonNumber, words) {
+  const lessonAudio = typeof LESSON_WORD_AUDIO === "undefined" ? null : LESSON_WORD_AUDIO[lessonNumber];
+  const first = lessonAudio?.segments?.[0];
+  const last = lessonAudio?.segments?.[lessonAudio.segments.length - 1];
+  if (!lessonAudio || !first || !last) return speak(words.join("، "), 0.75);
+  return playLessonAudioRange(lessonAudio.src, first[0], last[1], words.join("، "), 0.75);
+}
+
 /* ---------- صفحه‌ی انتخاب بخش‌ها ---------- */
 function initLessonsPage() {
   LESSON_PARTS.forEach((part) => {
@@ -231,7 +335,8 @@ function initLessonPage() {
     wordsWrap.addEventListener("click", (e) => {
       const chip = e.target.closest(".word-chip");
       if (!chip) return;
-      speak(chip.dataset.say, 0.72);
+      const wordIndex = Array.from(wordsWrap.querySelectorAll(".word-chip")).indexOf(chip);
+      playLessonWord(n, wordIndex, chip.dataset.say);
       chip.animate(
         [{ transform: "scale(1)" }, { transform: "scale(1.07)" }, { transform: "scale(1)" }],
         { duration: 300, easing: "ease-out" }
@@ -241,7 +346,7 @@ function initLessonPage() {
 
   const speakAll = $("#speakAllWords");
   if (speakAll) {
-    speakAll.addEventListener("click", () => speak(lesson.words.join("، "), 0.75));
+    speakAll.addEventListener("click", () => playAllLessonWords(n, lesson.words));
   }
 
   /* جمله‌سازی */

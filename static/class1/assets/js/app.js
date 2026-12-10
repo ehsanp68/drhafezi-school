@@ -123,6 +123,7 @@ if ("speechSynthesis" in window) {
 }
 
 function speak(text, rate = 0.85) {
+  if (typeof stopLessonWordAudio === "function") stopLessonWordAudio();
   if (!("speechSynthesis" in window)) {
     toast("مرورگر شما از خواندن صوتی پشتیبانی نمی‌کند.");
     return false;

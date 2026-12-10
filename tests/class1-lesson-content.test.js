@@ -6,7 +6,8 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'static/class1/assets/js/lessons.js'), 'utf8');
 const { LESSONS } = new Function(`${source}\nreturn { LESSONS };`)();
-const readingMarkPattern = /[\u064B-\u0650\u0652\u0670]/;
+const nonShaddaMarkPattern = /[\u064B-\u0650\u0652-\u065F\u0670]/;
+const shaddaPattern = /\u0651/;
 
 function lessonTextEntries(lesson) {
   return [
@@ -28,26 +29,37 @@ test('lesson sentence practice has at least six sentences wherever the taught si
   }
 });
 
-test('lesson content keeps only sparse, useful reading marks', () => {
+test('lesson words and reading text keep shadda only where it supports decoding', () => {
   const entries = LESSONS.flatMap(lessonTextEntries);
-  let markedEntries = 0;
+  let shaddaEntries = 0;
 
   for (const lesson of LESSONS) {
     for (const value of lessonTextEntries(lesson)) {
       assert.doesNotMatch(value, /[أإ]/, `lesson ${lesson.n} should use plain alef: ${value}`);
-      if (readingMarkPattern.test(value)) markedEntries += 1;
+      assert.doesNotMatch(
+        value,
+        nonShaddaMarkPattern,
+        `lesson ${lesson.n} should omit unnecessary vowel marks: ${value}`
+      );
+      if (shaddaPattern.test(value)) shaddaEntries += 1;
     }
   }
 
-  assert.ok(markedEntries > 0, 'some marks should remain where they support decoding');
+  assert.ok(shaddaEntries > 0, 'necessary shadda marks should remain');
   assert.ok(
-    markedEntries < entries.length / 3,
-    `marks should be selective; ${markedEntries} of ${entries.length} entries still have short-vowel marks`
+    shaddaEntries < entries.length / 3,
+    `shadda should be selective; ${shaddaEntries} of ${entries.length} entries use it`
   );
 
-  for (const [lessonNumber, word] of [[2, 'بَد'], [8, 'سُوسَن'], [9, 'کِتاب'], [12, 'قَلَم']]) {
+  for (const [lessonNumber, word] of [[16, 'بچّه'], [16, 'دقّت'], [18, 'معلّم'], [17, 'ذرّه']]) {
     const lesson = LESSONS.find(item => item.n === lessonNumber);
-    assert.ok(lesson.words.includes(word), `lesson ${lessonNumber} should retain the word ${word}`);
-    assert.match(word, readingMarkPattern, `${word} should keep its useful pronunciation cue`);
+    assert.ok(lesson.words.includes(word), `lesson ${lessonNumber} should retain ${word}`);
+    assert.match(word, shaddaPattern, `${word} should keep its useful shadda`);
   }
+});
+
+test('vowel notation remains in lesson titles where it names a taught sign', () => {
+  assert.match(LESSONS.find(lesson => lesson.n === 2).title, /اَ/);
+  assert.match(LESSONS.find(lesson => lesson.n === 7).title, /اِ/);
+  assert.match(LESSONS.find(lesson => lesson.n === 8).title, /اُ/);
 });

@@ -49,7 +49,7 @@ test('lesson 3 highlights every new م and س in its words and sentences', () =>
   const actualCount = (highlightedText(html).match(/[مس]/g) || []).length;
 
   assert.equal(actualCount, expectedCount);
-  assert.match(html, /<span class="lesson-sign-highlight">سَ<\/span>/);
+  assert.match(html, /<span class="lesson-sign-highlight">س<\/span>/);
   assert.match(html, /<span class="lesson-sign-highlight">م<\/span>/);
   assert.doesNotMatch(html, /<span class="lesson-sign-highlight">د<\/span>/);
   assert.match(highlight(3, 'درس ۳ — م ـ س'), /<span class="lesson-sign-highlight">م<\/span> ـ <span class="lesson-sign-highlight">س<\/span>/);
