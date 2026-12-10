@@ -98,7 +98,7 @@ test('local word audio is present and has one valid, ordered clip range per less
     const audio = audioIndex[lessonNumber];
     assert.ok(audio, `lesson ${lessonNumber} should have a local audio entry`);
     assert.equal(audio.segments.length, lesson.words.length, `lesson ${lessonNumber} should map every word`);
-    assert.match(audio.src, /^assets\/audio\/(?:words-\d{2}-\d{2}\.mp3|lesson-03-words\.wav)$/);
+    assert.match(audio.src, /^assets\/audio\/(?:words-\d{2}-\d{2}\.mp3|lesson-(?:03|04)-words\.wav)$/);
 
     const audioPath = path.join(root, 'static/class1', audio.src);
     const bytes = fs.readFileSync(audioPath);
@@ -159,39 +159,80 @@ test('lesson 3 audio labels and isolated waveform slots match the displayed word
   }
 });
 
-test('each lesson 3 word click plays only the matching dedicated clip after its seek completes', () => {
-  const lessonNumber = 3;
-  const lesson = LESSONS.find(item => item.n === lessonNumber);
-  const audio = audioIndex[lessonNumber];
+test('lesson 4 audio labels and isolated waveform slots match the displayed word order', () => {
+  const lesson = LESSONS.find(item => item.n === 4);
+  const audio = audioIndex[4];
+  const wav = fs.readFileSync(path.join(root, 'static/class1', audio.src));
+  const dataStart = wav.indexOf(Buffer.from('data')) + 8;
+  const sampleRate = wav.readUInt32LE(24);
+  const sampleCount = wav.readUInt32LE(dataStart - 4) / 2;
 
-  assert.equal(audio.src, 'assets/audio/lesson-03-words.wav');
+  assert.equal(audio.src, 'assets/audio/lesson-04-words.wav');
+  assert.deepEqual(audio.wordLabels, lesson.words);
   assert.equal(audio.segments.length, lesson.words.length);
+  assert.ok(dataStart >= 44);
+  assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
 
-  lesson.words.forEach((word, wordIndex) => {
-    const { context, audioPlayers } = createLessonAudioContext();
-    const [start, end] = audio.segments[wordIndex];
-    vm.runInContext(`playLessonWord(${lessonNumber}, ${wordIndex}, ${JSON.stringify(word)})`, context);
-
-    assert.equal(audioPlayers.length, 1);
-    const player = audioPlayers[0];
-    assert.equal(player.src, `https://school.example/class1/${audio.src}`);
-    assert.equal(player.currentTime, start, `word ${wordIndex} should seek to its own clip start`);
-    assert.ok(end > start, `word ${wordIndex} should have its own non-empty clip`);
-
-    if (start > 0.02) {
-      assert.equal(player.playCount, 0, `word ${wordIndex} must wait for the browser seek`);
-      assert.equal(player.seeking, true);
-      player.seeking = false;
-      player.dispatch('seeked');
+  for (const [index, word] of lesson.words.entries()) {
+    const [start, end] = audio.segments[index];
+    const startFrame = Math.floor(start * sampleRate);
+    const endFrame = Math.ceil(end * sampleRate);
+    let squareSum = 0;
+    let samples = 0;
+    for (let frame = startFrame; frame < endFrame; frame += 1) {
+      const value = wav.readInt16LE(dataStart + frame * 2);
+      squareSum += value * value;
+      samples += 1;
     }
+    assert.ok(Math.sqrt(squareSum / samples) > 100, `lesson 4 word ${index + 1} (${word}) should contain speech`);
+    assert.ok(endFrame <= sampleCount, `lesson 4 word ${index + 1} should stay inside the WAV file`);
 
-    assert.equal(player.playCount, 1, `clicking ${word} should start exactly one clip`);
-    assert.equal(player.paused, false);
-    player.currentTime = end;
-    player.seeking = false;
-    player.dispatch('timeupdate');
-    assert.equal(player.paused, true, `playback of ${word} should stop before the next word`);
-  });
+    const nextSegment = audio.segments[index + 1];
+    if (nextSegment) {
+      const gapEnd = Math.floor(nextSegment[0] * sampleRate);
+      for (let frame = endFrame; frame < gapEnd; frame += 1) {
+        assert.equal(wav.readInt16LE(dataStart + frame * 2), 0, `lesson 4 word ${index + 1} should be isolated`);
+      }
+    }
+  }
+});
+
+test('every lesson 3 and 4 word click plays only its matching clip after its seek completes', () => {
+  for (const lessonNumber of [3, 4]) {
+    const lesson = LESSONS.find(item => item.n === lessonNumber);
+    const audio = audioIndex[lessonNumber];
+    const expectedSource = `assets/audio/lesson-${String(lessonNumber).padStart(2, '0')}-words.wav`;
+
+    assert.equal(audio.src, expectedSource);
+    assert.deepEqual(audio.wordLabels, lesson.words);
+    assert.equal(audio.segments.length, lesson.words.length);
+
+    lesson.words.forEach((word, wordIndex) => {
+      const { context, audioPlayers } = createLessonAudioContext();
+      const [start, end] = audio.segments[wordIndex];
+      vm.runInContext(`playLessonWord(${lessonNumber}, ${wordIndex}, ${JSON.stringify(word)})`, context);
+
+      assert.equal(audioPlayers.length, 1);
+      const player = audioPlayers[0];
+      assert.equal(player.src, `https://school.example/class1/${audio.src}`);
+      assert.equal(player.currentTime, start, `${word} should seek to its own clip start`);
+      assert.ok(end > start, `${word} should have its own non-empty clip`);
+
+      if (start > 0.02) {
+        assert.equal(player.playCount, 0, `${word} must wait for the browser seek`);
+        assert.equal(player.seeking, true);
+        player.seeking = false;
+        player.dispatch('seeked');
+      }
+
+      assert.equal(player.playCount, 1, `clicking ${word} should start exactly one clip`);
+      assert.equal(player.paused, false);
+      player.currentTime = end;
+      player.seeking = false;
+      player.dispatch('timeupdate');
+      assert.equal(player.paused, true, `playback of ${word} should stop before the next word`);
+    });
+  }
 });
 
 test('lesson word buttons pass their explicit word index to playback', () => {
@@ -199,17 +240,20 @@ test('lesson word buttons pass their explicit word index to playback', () => {
   assert.match(lessonAppSource, /Number\(chip\.dataset\.wordIndex\)/);
 });
 
-test('the read-all button can play the lesson word recording from its first to last word', () => {
-  const { context, audioPlayers } = createLessonAudioContext();
-  const lessonNumber = 3;
-  const audio = audioIndex[lessonNumber];
+test('the read-all button plays lesson 3 and 4 recordings from the first through last word', () => {
+  for (const lessonNumber of [3, 4]) {
+    const { context, audioPlayers } = createLessonAudioContext();
+    const lesson = LESSONS.find(item => item.n === lessonNumber);
+    const audio = audioIndex[lessonNumber];
 
-  vm.runInContext(`playAllLessonWords(${lessonNumber}, ['بادام', 'سبد', 'آدم'])`, context);
+    vm.runInContext(`playAllLessonWords(${lessonNumber}, ${JSON.stringify(lesson.words)})`, context);
 
-  assert.equal(audioPlayers.length, 1);
-  assert.equal(audioPlayers[0].currentTime, audio.segments[0][0]);
-  assert.equal(audioPlayers[0].playCount, 1);
-  audioPlayers[0].currentTime = audio.segments.at(-1)[1];
-  audioPlayers[0].dispatch('timeupdate');
-  assert.equal(audioPlayers[0].paused, true);
+    assert.equal(audioPlayers.length, 1);
+    assert.equal(audioPlayers[0].src, `https://school.example/class1/${audio.src}`);
+    assert.equal(audioPlayers[0].currentTime, audio.segments[0][0]);
+    assert.equal(audioPlayers[0].playCount, 1);
+    audioPlayers[0].currentTime = audio.segments.at(-1)[1];
+    audioPlayers[0].dispatch('timeupdate');
+    assert.equal(audioPlayers[0].paused, true);
+  }
 });
