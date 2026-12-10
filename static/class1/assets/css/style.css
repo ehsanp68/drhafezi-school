@@ -203,7 +203,7 @@ ul { padding-inline-start: 1.2em; }
   cursor: pointer;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1024px) {
   .nav-toggle { display: grid; place-items: center; }
   .nav {
     position: absolute;
