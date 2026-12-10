@@ -1170,6 +1170,7 @@ tbody tr:hover td { background: #fdfbf7; }
 }
 .word-chip:hover { transform: translateY(-2px); border-color: var(--brand); }
 .word-chip:active { transform: scale(0.97); }
+.lesson-sign-highlight { color: #c62828; font-weight: 900; }
 
 .lesson-sentence {
   display: flex;
