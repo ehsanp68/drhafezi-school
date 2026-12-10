@@ -110,11 +110,12 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.match(html, /id="startWordBuilder"[^>]*aria-expanded="false"[^>]*aria-controls="wordBuilderGame"/);
   assert.match(html, /بازی کلمه‌سازی/);
   assert.match(html, /id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"/);
-  assert.match(html, /assets\/js\/lesson-app\.js\?v=word-builder-2/);
-  assert.match(html, /assets\/css\/style\.css\?v=word-builder-2/);
+  assert.match(html, /assets\/js\/lesson-app\.js\?v=word-builder-3/);
+  assert.match(html, /assets\/css\/style\.css\?v=word-builder-3/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
   assert.match(stylesheet, /\.word-builder-launch\s*\{/);
   assert.match(stylesheet, /\.word-builder-game\s*\{/);
+  assert.match(stylesheet, /\.word-builder-built-word\s*\{/);
 });
 
 test('clicking sounds builds each word, supports retry and completes the lesson game', () => {
@@ -130,17 +131,19 @@ test('clicking sounds builds each word, supports retry and completes the lesson 
   clickSound(1);
   assert.deepEqual(spokenSounds, ['ا']);
   assert.match(gamePanel.innerHTML, /ترتیب صداها درست نیست/);
-  assert.equal((gamePanel.innerHTML.match(/class="word-builder-piece"/g) || []).length, 1);
+  assert.equal(gamePanel.innerHTML.match(/<span class="word-builder-built-word"[^>]*>(.*?)<\/span>/)?.[1], 'ا');
+  assert.doesNotMatch(gamePanel.innerHTML, /word-builder-piece/);
   assert.equal(timers.length, 1);
   timers.shift()();
   assert.match(gamePanel.innerHTML, /روی صداها به ترتیب بزن/);
-  assert.equal((gamePanel.innerHTML.match(/class="word-builder-piece"/g) || []).length, 0);
+  assert.doesNotMatch(gamePanel.innerHTML, /class="word-builder-built-word"/);
 
   lesson.words.forEach((word, wordIndex) => {
     const sounds = soundsFor(context, word);
     sounds.forEach((_, soundIndex) => clickSound(soundIndex));
     assert.match(gamePanel.innerHTML, /آفرین! کلمه را درست ساختی/);
-    assert.equal((gamePanel.innerHTML.match(/class="word-builder-piece"/g) || []).length, sounds.length);
+    assert.equal(gamePanel.innerHTML.match(/<span class="word-builder-built-word"[^>]*>(.*?)<\/span>/)?.[1], word);
+    assert.doesNotMatch(gamePanel.innerHTML, /word-builder-piece/);
 
     clickAction('next');
     if (wordIndex < lesson.words.length - 1) {
@@ -166,6 +169,7 @@ test('the game can build every displayed word in all 22 lessons', () => {
       const sounds = soundsFor(context, word);
       sounds.forEach((_, soundIndex) => clickSound(soundIndex));
       assert.match(gamePanel.innerHTML, /آفرین! کلمه را درست ساختی/);
+      assert.equal(gamePanel.innerHTML.match(/<span class="word-builder-built-word"[^>]*>(.*?)<\/span>/)?.[1], word);
       clickAction('next');
       if (wordIndex < lesson.words.length - 1) {
         assert.match(gamePanel.innerHTML, new RegExp(`کلمه‌ی ${wordIndex + 2} از ${lesson.words.length}`));

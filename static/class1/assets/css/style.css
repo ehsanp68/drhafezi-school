@@ -1296,25 +1296,29 @@ tbody tr:hover td { background: #fdfbf7; }
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.85);
 }
-.word-builder-piece,
+.word-builder-built-word {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 8px;
+  color: #087e72;
+  font-family: var(--font-round);
+  font-size: clamp(1.55rem, 4vw, 2rem);
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
 .word-builder-slot {
   display: grid;
   width: 46px;
   height: 48px;
+  flex: 0 0 auto;
   place-items: center;
-  border-radius: 14px;
-  font: 800 1.45rem/1 var(--font-round);
-}
-.word-builder-piece {
-  border: 1px solid #b8e5dc;
-  color: #087e72;
-  background: #e9fbf6;
-  box-shadow: 0 3px 0 #c5eee4;
-}
-.word-builder-slot {
   border: 2px dashed #d8d7e6;
+  border-radius: 14px;
   color: #a5a8bc;
   background: #fafaff;
+  font: 800 1.45rem/1 var(--font-round);
 }
 .word-builder-sounds {
   display: flex;
@@ -1441,7 +1445,7 @@ tbody tr:hover td { background: #fdfbf7; }
   .word-builder-launch__hint { display: none; }
   .word-builder-game { padding: 15px; border-radius: 20px; }
   .word-builder-sound { min-width: 48px; height: 52px; }
-  .word-builder-piece, .word-builder-slot { width: 40px; height: 44px; }
+  .word-builder-slot { width: 40px; height: 44px; }
   .word-builder-controls button { flex: 1 1 125px; }
   .lesson-text p { font-size: 1.25rem; padding: 12px; }
 }

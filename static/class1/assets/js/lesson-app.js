@@ -176,9 +176,9 @@ function initWordBuilder(lesson) {
     const remaining = Math.max(0, sounds.length - selectedSoundIndexes.length);
     const progressValue = wordIndex + 1;
     const progressPercent = Math.round((progressValue / lesson.words.length) * 100);
-    const resultPieces = selectedSoundIndexes
-      .map((index) => `<span class="word-builder-piece">${escapeHtml(sounds[index].label)}</span>`)
-      .join("");
+    const builtWord = assembled
+      ? `<span class="word-builder-built-word" lang="fa" dir="rtl">${escapeHtml(assembled)}</span>`
+      : "";
     const emptySlots = Array.from({ length: remaining }, () => '<span class="word-builder-slot" aria-hidden="true">·</span>').join("");
     const feedbackMessage = feedback || (complete
       ? "آفرین! کلمه را درست ساختی 🎉"
@@ -199,8 +199,8 @@ function initWordBuilder(lesson) {
         </div>
       </div>
       <p class="word-builder-prompt">${complete ? "کلمه ساخته شد! برای ادامه، کلمه‌ی بعدی را بزن." : "هر صدا را به ترتیب انتخاب کن تا کلمه ساخته شود."}</p>
-      <div class="word-builder-result" dir="rtl" aria-label="صداهای انتخاب‌شده">
-        ${resultPieces}${emptySlots}
+      <div class="word-builder-result" dir="rtl" aria-label="کلمه‌ی در حال ساخت" aria-live="polite">
+        ${builtWord}${emptySlots}
       </div>
       <div class="word-builder-sounds" dir="rtl" aria-label="صداهای کلمه">
         ${sounds.map((sound, index) => {
