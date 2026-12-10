@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>متن‌های کوتاه | روان‌خوانی کلاس اول</title>
+  <meta name="description" content="روان‌خوانی متن‌های کوتاه فارسی با تایمر، محاسبه‌ی سرعت خواندن و درصد دقت برای کلاس اول.">
+  <meta name="theme-color" content="#0fb5a6">
+  <link rel="icon" href="assets/media/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="passages">
+  <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">📖</span>
+        <span class="brand-text">روان‌خوانی کلاس اول <small>دبستان دکتر حافظی</small></span>
+      </a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="نمایش منو">☰</button>
+      <nav class="nav" id="siteNav" aria-label="ناوبری اصلی">
+        <ul>
+          <li><a href="index.html">خانه</a></li>
+          <li><a href="letters.html">نشانه‌ها</a></li>
+          <li><a href="words.html">کلمه‌ها</a></li>
+          <li><a href="sentences.html">جمله‌ها</a></li>
+          <li><a href="passages.html">متن‌ها</a></li>
+          <li><a href="progress.html">کارنامه</a></li>
+          <li><a href="about.html">درباره</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="page-title">
+        <span class="icon-bubble" aria-hidden="true">⏱️</span>
+        <h1 style="margin:0">متن‌های کوتاه</h1>
+      </div>
+      <p class="page-lead">
+        دکمه‌ی «شروع خواندن» را بزنید و متن را بلند بخوانید. در پایان، سرعت
+        (کلمه در دقیقه) و درصد دقت محاسبه و در کارنامه ذخیره می‌شود.
+      </p>
+
+      <div class="passage-layout">
+        <aside>
+          <h2 style="font-size:1rem;color:var(--muted)">انتخاب متن</h2>
+          <div class="passage-picker" id="passagePicker"></div>
+        </aside>
+
+        <section class="passage-box" id="passageBox">
+          <div class="passage-title">
+            <h2 id="passageTitle" style="margin:0">🐈 گربه‌ی من</h2>
+            <div class="btn-row" style="gap:8px">
+              <span class="badge" id="passageLevel">ساده</span>
+              <span class="badge" id="passageWords">۳۲ کلمه</span>
+              <span class="btn-row" style="gap:6px" role="group" aria-label="اندازه‌ی متن">
+                <button class="icon-btn" type="button" data-font="sm" aria-label="متن کوچک‌تر" aria-pressed="false">ا</button>
+                <button class="icon-btn" type="button" data-font="lg" aria-label="متن بزرگ‌تر" aria-pressed="false">آ</button>
+              </span>
+            </div>
+          </div>
+
+          <p class="passage-text" id="passageText"></p>
+
+          <div class="btn-row">
+            <button class="btn btn--ghost" type="button" id="speakPassage">🔊 نمونه‌خوانی</button>
+            <a class="btn btn--ghost" href="progress.html">📒 کارنامه</a>
+          </div>
+
+          <div class="timer-panel">
+            <div class="timer-display" id="timerDisplay" aria-live="off">۰۰:۰۰</div>
+            <button class="btn btn--primary" type="button" id="startStop">▶ شروع خواندن</button>
+            <div class="spacer" style="flex:1"></div>
+            <span style="font-size:.85rem;color:var(--muted)">اشتباه‌ها:</span>
+            <div class="err-control">
+              <button type="button" id="errorMinus" aria-label="کم کردن اشتباه">−</button>
+              <b id="errorCount">۰</b>
+              <button type="button" id="errorPlus" aria-label="افزودن اشتباه">+</button>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-box"><span>سرعت خواندن</span><b id="statSpeed">—</b></div>
+            <div class="stat-box"><span>دقت</span><b id="statAccuracy">—</b></div>
+            <div class="stat-box"><span>زمان خواندن</span><b id="statTime">۰۰:۰۰</b></div>
+          </div>
+
+          <p id="lastResult" hidden style="margin:14px 0 0;font-size:.92rem;color:var(--muted)"></p>
+        </section>
+      </div>
+
+      <div class="card" style="margin-top:22px">
+        <h2 style="font-size:1.1rem">چطور نتیجه‌ی بهتری بگیریم؟</h2>
+        <ul style="margin:0;color:var(--ink-soft)">
+          <li>هر متن را <strong>دو بار</strong> بخوانید؛ بار دوم معمولاً روان‌تر است.</li>
+          <li>اشتباه‌ها را با دکمه‌ی + بشمارید تا درصد دقت واقعی باشد.</li>
+          <li>هدف کلاس اول در پایان سال: حدود ۴۰ تا ۶۰ کلمه در دقیقه با دقت بالا.</li>
+          <li>اگر کودک خسته شد، تمرین را قطع کنید؛ خواندن باید لذت‌بخش بماند.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p style="margin:0">بخش روان‌خوانی کلاس اول — دبستان دکتر حافظی</p>
+      <div class="footer-links">
+        <a href="progress.html">کارنامه</a>
+        <a href="about.html">درباره</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
