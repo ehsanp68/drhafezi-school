@@ -263,6 +263,30 @@ const LESSON_WORD_AUDIO = {
   },
   "6": {
     "src": "assets/audio/words-05-06.mp3",
+    "wordOverrides": {
+      "0": { "word": "زبان", "src": "assets/audio/lesson-06/word-01.wav" },
+      "1": { "word": "زیبا", "src": "assets/audio/lesson-06/word-02.wav" },
+      "2": { "word": "یار", "src": "assets/audio/lesson-06/word-03.wav" },
+      "3": { "word": "زور", "src": "assets/audio/lesson-06/word-04.wav" },
+      "4": { "word": "سیب", "src": "assets/audio/lesson-06/word-05.wav" },
+      "5": { "word": "دنیا", "src": "assets/audio/lesson-06/word-06.wav" },
+      "6": { "word": "زیارت", "src": "assets/audio/lesson-06/word-07.wav" },
+      "7": { "word": "روز", "src": "assets/audio/lesson-06/word-08.wav" },
+      "8": { "word": "زرد", "src": "assets/audio/lesson-06/word-09.wav" },
+      "9": { "word": "زود", "src": "assets/audio/lesson-06/word-10.wav" },
+      "10": { "word": "زمان", "src": "assets/audio/lesson-06/word-11.wav" },
+      "11": { "word": "ایران", "src": "assets/audio/lesson-06/word-12.wav" },
+      "12": { "word": "زیر", "src": "assets/audio/lesson-06/word-13.wav" },
+      "13": { "word": "زیاد", "src": "assets/audio/lesson-06/word-14.wav" },
+      "14": { "word": "آزاد", "src": "assets/audio/lesson-06/word-15.wav" },
+      "15": { "word": "راز", "src": "assets/audio/lesson-06/word-16.wav" },
+      "16": { "word": "ریز", "src": "assets/audio/lesson-06/word-17.wav" },
+      "17": { "word": "روزی", "src": "assets/audio/lesson-06/word-18.wav" },
+      "18": { "word": "یاس", "src": "assets/audio/lesson-06/word-19.wav" },
+      "19": { "word": "آواز", "src": "assets/audio/lesson-06/word-20.wav" },
+      "20": { "word": "سیر", "src": "assets/audio/lesson-06/word-21.wav" },
+      "21": { "word": "یزد", "src": "assets/audio/lesson-06/word-22.wav" }
+    },
     "segments": [
       [
         16.36,
@@ -356,6 +380,31 @@ const LESSON_WORD_AUDIO = {
   },
   "7": {
     "src": "assets/audio/words-07-08.mp3",
+    "wordOverrides": {
+      "0": { "word": "ماه", "src": "assets/audio/lesson-07/word-01.wav" },
+      "1": { "word": "شهر", "src": "assets/audio/lesson-07/word-02.wav" },
+      "2": { "word": "شام", "src": "assets/audio/lesson-07/word-03.wav" },
+      "3": { "word": "شب", "src": "assets/audio/lesson-07/word-04.wav" },
+      "4": { "word": "ناهار", "src": "assets/audio/lesson-07/word-05.wav" },
+      "5": { "word": "شیرین", "src": "assets/audio/lesson-07/word-06.wav" },
+      "6": { "word": "مهربان", "src": "assets/audio/lesson-07/word-07.wav" },
+      "7": { "word": "هشت", "src": "assets/audio/lesson-07/word-08.wav" },
+      "8": { "word": "شاه", "src": "assets/audio/lesson-07/word-09.wav" },
+      "9": { "word": "شانه", "src": "assets/audio/lesson-07/word-10.wav" },
+      "10": { "word": "شنا", "src": "assets/audio/lesson-07/word-11.wav" },
+      "11": { "word": "شیر", "src": "assets/audio/lesson-07/word-12.wav" },
+      "12": { "word": "هوا", "src": "assets/audio/lesson-07/word-13.wav" },
+      "13": { "word": "هسته", "src": "assets/audio/lesson-07/word-14.wav" },
+      "14": { "word": "شربت", "src": "assets/audio/lesson-07/word-15.wav" },
+      "15": { "word": "شاد", "src": "assets/audio/lesson-07/word-16.wav" },
+      "16": { "word": "مهر", "src": "assets/audio/lesson-07/word-17.wav" },
+      "17": { "word": "اشاره", "src": "assets/audio/lesson-07/word-18.wav" },
+      "18": { "word": "مدرسه", "src": "assets/audio/lesson-07/word-19.wav" },
+      "19": { "word": "شیشه", "src": "assets/audio/lesson-07/word-20.wav" },
+      "20": { "word": "هوش", "src": "assets/audio/lesson-07/word-21.wav" },
+      "21": { "word": "شادی", "src": "assets/audio/lesson-07/word-22.wav" },
+      "22": { "word": "نوش", "src": "assets/audio/lesson-07/word-23.wav" }
+    },
     "segments": [
       [
         0,
