@@ -35,69 +35,19 @@
   </header>
 
   <main id="main">
-    <div class="container">
-      <nav class="breadcrumbs" aria-label="مسیر صفحه">
-        <a href="index.html">خانه</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">نشانه‌ها و درس‌ها</span>
-      </nav>
-
-      <section class="lessons-intro" aria-labelledby="pageTitle">
-        <div class="lessons-intro__icon" aria-hidden="true">اَ</div>
-        <div class="lessons-intro__copy">
-          <span class="eyebrow">مسیر یادگیری فارسی اول</span>
-          <h1 id="pageTitle">نشانه‌ها و درس‌ها</h1>
-          <p>یکی از دو بخش را انتخاب کنید. در هر درس، نشانه‌های تازه را می‌شناسید، کلمه‌های همان درس را می‌خوانید و جمله‌سازی را تمرین می‌کنید.</p>
-        </div>
-      </section>
-
-      <div class="stars-bar" aria-label="پیشرفت کلی درس‌ها">
-        <span class="label">⭐ پیشرفت شما</span>
-        <span class="label" id="starsCount">۰ از ۲۲ درس</span>
-        <div class="progress-track" role="progressbar" aria-label="درصد درس‌های خوانده‌شده" aria-valuemin="0" aria-valuemax="22" aria-valuenow="0">
-          <div class="progress-bar" id="starsBar"></div>
-        </div>
-        <a class="btn btn--sm" href="progress.html">📒 کارنامه</a>
+    <div class="container lesson-chooser">
+      <div class="lesson-chooser__grid" aria-label="انتخاب بخش نشانه‌ها">
+        <a class="lesson-choice lesson-choice--one" id="sectionLink-p1" href="section.html?part=p1" aria-label="نشانه‌ها بخش اول">
+          <span class="lesson-choice__number" aria-hidden="true">۱</span>
+          <span class="lesson-choice__title">نشانه‌ها بخش اول</span>
+          <span class="lesson-choice__arrow" aria-hidden="true">←</span>
+        </a>
+        <a class="lesson-choice lesson-choice--two" id="sectionLink-p2" href="section.html?part=p2" aria-label="نشانه‌ها بخش دوم">
+          <span class="lesson-choice__number" aria-hidden="true">۲</span>
+          <span class="lesson-choice__title">نشانه‌ها بخش دوم</span>
+          <span class="lesson-choice__arrow" aria-hidden="true">←</span>
+        </a>
       </div>
-
-      <section class="signs-sections" aria-labelledby="sectionsTitle">
-        <div class="section-head signs-sections__head">
-          <div>
-            <span class="eyebrow">۲ بخش · ۲۲ درس</span>
-            <h2 id="sectionsTitle">از کدام بخش شروع می‌کنیم؟</h2>
-          </div>
-          <p>هر کاشی، فهرست درس‌های همان بخش را باز می‌کند.</p>
-        </div>
-
-        <div class="signs-section-tiles">
-          <a class="signs-section-tile signs-section-tile--one" id="sectionLink-p1" href="section.html?part=p1">
-            <span class="signs-section-tile__number" aria-hidden="true">۱</span>
-            <span class="signs-section-tile__content">
-              <span class="signs-section-tile__range">درس ۱ تا ۱۵</span>
-              <strong>نشانه‌ها بخش ۱</strong>
-              <span class="signs-section-tile__subtitle">از «آب» تا «ژ ـ خوا»</span>
-              <span class="signs-section-tile__progress" id="p1Progress">۱۵ درس برای تمرین</span>
-            </span>
-            <span class="signs-section-tile__arrow" aria-hidden="true">←</span>
-          </a>
-
-          <a class="signs-section-tile signs-section-tile--two" id="sectionLink-p2" href="section.html?part=p2">
-            <span class="signs-section-tile__number" aria-hidden="true">۲</span>
-            <span class="signs-section-tile__content">
-              <span class="signs-section-tile__range">درس ۱۶ تا ۲۲</span>
-              <strong>نشانه‌ها بخش ۲</strong>
-              <span class="signs-section-tile__subtitle">از «تشدید» تا «ظ»</span>
-              <span class="signs-section-tile__progress" id="p2Progress">۷ درس برای تمرین</span>
-            </span>
-            <span class="signs-section-tile__arrow" aria-hidden="true">←</span>
-          </a>
-        </div>
-      </section>
-
-      <aside class="lessons-tip">
-        <span class="lessons-tip__icon" aria-hidden="true">💡</span>
-        <p><strong>یادگیری قدم‌به‌قدم:</strong> هر درس را باز کنید تا نشانه‌ها، کلمه‌های مخصوص همان درس و جمله‌های تمرینی را کنار هم ببینید.</p>
-      </aside>
     </div>
   </main>
 

@@ -35,51 +35,15 @@
   </header>
 
   <main id="main">
-    <div class="container">
-      <nav class="breadcrumbs" aria-label="مسیر صفحه">
-        <a href="index.html">خانه</a>
-        <span aria-hidden="true">/</span>
-        <a href="lessons.html">نشانه‌ها و درس‌ها</a>
-        <span aria-hidden="true">/</span>
-        <span id="sectionBreadcrumb" aria-current="page">فهرست درس‌ها</span>
-      </nav>
-
-      <section class="sign-section-hero" aria-labelledby="sectionTitle">
-        <a class="sign-section-back" href="lessons.html"><span aria-hidden="true">→</span> بازگشت به انتخاب بخش‌ها</a>
-        <div class="sign-section-hero__main">
-          <div class="sign-section-hero__number" id="sectionNumber" aria-hidden="true">۱</div>
-          <div class="sign-section-hero__copy">
-            <span class="eyebrow" id="sectionRange">درس‌های ۱ تا ۱۵</span>
-            <h1 id="sectionTitle">نشانه‌ها بخش ۱</h1>
-            <p id="sectionDescription">فهرست نشانه‌ها و درس‌های این بخش</p>
-          </div>
-        </div>
-        <div class="sign-section-progress">
-          <div class="sign-section-progress__labels">
-            <span>پیشرفت این بخش</span>
-            <strong id="sectionProgress">۰ از ۱۵ درس</strong>
-          </div>
-          <div class="progress-track" role="progressbar" aria-label="پیشرفت این بخش" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0">
-            <div class="progress-bar" id="sectionProgressBar"></div>
-          </div>
-        </div>
-      </section>
-
-      <div class="section-lessons-heading">
-        <div>
-          <span class="eyebrow">فهرست یادگیری</span>
-          <h2>درس‌های این بخش</h2>
-        </div>
-        <p>روی هر درس بزنید تا نشانه‌ها، کلمه‌ها و جمله‌سازی همان درس را ببینید.</p>
-      </div>
-
-      <div class="section-lessons-grid" id="sectionLessons" aria-live="polite"></div>
-
+    <div class="container syllabus-section-page">
+      <a class="syllabus-back" href="lessons.html"><span aria-hidden="true">→</span> بازگشت</a>
+      <h1 class="syllabus-section-title" id="sectionTitle">نشانه‌ها بخش اول</h1>
+      <div class="syllabus-lesson-list" id="sectionLessons" aria-live="polite"></div>
       <p class="section-empty" id="sectionEmpty" hidden>
-        این بخش پیدا نشد. <a href="lessons.html">برگشت به انتخاب بخش‌ها</a>
+        این بخش پیدا نشد. <a href="lessons.html">بازگشت به انتخاب بخش‌ها</a>
       </p>
       <noscript>
-        <p class="placeholder-note">برای نمایش فهرست درس‌ها، جاوااسکریپت مرورگر باید روشن باشد.</p>
+        <p class="placeholder-note">برای نمایش فهرست، جاوااسکریپت مرورگر باید روشن باشد.</p>
       </noscript>
     </div>
   </main>
