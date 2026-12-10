@@ -110,6 +110,9 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.match(html, /id="startWordBuilder"[^>]*aria-expanded="false"[^>]*aria-controls="wordBuilderGame"/);
   assert.match(html, /بازی کلمه‌سازی/);
   assert.match(html, /id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"/);
+  assert.match(html, /assets\/js\/lesson-app\.js\?v=word-builder-2/);
+  assert.match(html, /assets\/css\/style\.css\?v=word-builder-2/);
+  assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
   assert.match(stylesheet, /\.word-builder-launch\s*\{/);
   assert.match(stylesheet, /\.word-builder-game\s*\{/);
 });
