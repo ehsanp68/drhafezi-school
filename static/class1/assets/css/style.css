@@ -1170,6 +1170,217 @@ tbody tr:hover td { background: #fdfbf7; }
 }
 .word-chip:hover { transform: translateY(-2px); border-color: var(--brand); }
 .word-chip:active { transform: scale(0.97); }
+
+.lesson-word-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.word-builder-launch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 6px 14px 6px 9px;
+  overflow: hidden;
+  border: 1px solid #5543ca;
+  border-radius: 15px;
+  color: #fff;
+  background: linear-gradient(120deg, #7b61ff 0%, #624be7 55%, #0fb5a6 100%);
+  box-shadow: 0 4px 0 -1px #4937b9, 0 9px 18px rgba(91, 71, 202, 0.2);
+  font: 800 0.92rem var(--font);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+.word-builder-launch:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 -1px #4937b9, 0 13px 22px rgba(91, 71, 202, 0.24);
+  filter: saturate(1.08);
+}
+.word-builder-launch:active { transform: translateY(2px); box-shadow: 0 1px 0 #4937b9; }
+.word-builder-launch[aria-expanded="true"] { background: linear-gradient(120deg, #5844d0 0%, #0a8f84 100%); }
+.word-builder-launch__icon {
+  display: inline-grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 1rem;
+}
+.word-builder-launch__hint {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.word-builder-game {
+  margin-top: 16px;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid #d9d3ff;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 95% 0%, rgba(123, 97, 255, 0.11), transparent 36%),
+    radial-gradient(circle at 4% 100%, rgba(15, 181, 166, 0.1), transparent 34%),
+    linear-gradient(145deg, #fff, #f9f7ff 58%, #f3fffc);
+  box-shadow: 0 12px 30px -18px rgba(74, 50, 204, 0.5);
+}
+.word-builder-head,
+.word-builder-progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.word-builder-kicker {
+  margin: 0 0 2px;
+  color: #6652d6;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.word-builder-head h3,
+.word-builder-finish h3 { margin: 0; font-size: 1.15rem; }
+.word-builder-close {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #e3def9;
+  border-radius: 13px;
+  color: var(--ink-soft);
+  background: #fff;
+  font: 700 1.5rem/1 var(--font);
+  cursor: pointer;
+}
+.word-builder-prompt {
+  margin: 14px 0 10px;
+  color: var(--ink-soft);
+  font-size: 0.93rem;
+  text-align: center;
+}
+.word-builder-progress-row {
+  margin-top: 13px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.word-builder-progress {
+  width: min(180px, 38%);
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8e4fb;
+}
+.word-builder-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7b61ff, #24c7b5);
+  transition: width 0.25s ease;
+}
+.word-builder-result {
+  display: flex;
+  min-height: 72px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px dashed #b9dcd6;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.85);
+}
+.word-builder-piece,
+.word-builder-slot {
+  display: grid;
+  width: 46px;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  font: 800 1.45rem/1 var(--font-round);
+}
+.word-builder-piece {
+  border: 1px solid #b8e5dc;
+  color: #087e72;
+  background: #e9fbf6;
+  box-shadow: 0 3px 0 #c5eee4;
+}
+.word-builder-slot {
+  border: 2px dashed #d8d7e6;
+  color: #a5a8bc;
+  background: #fafaff;
+}
+.word-builder-sounds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin: 14px 0 8px;
+}
+.word-builder-sound {
+  display: grid;
+  min-width: 52px;
+  height: 56px;
+  place-items: center;
+  padding: 0 10px;
+  border: 1px solid #d5cdfc;
+  border-radius: 16px;
+  color: #4a32cc;
+  background: #fff;
+  box-shadow: 0 4px 0 -1px #dcd5fc, 0 5px 12px rgba(79, 59, 172, 0.08);
+  font: 800 1.5rem/1 var(--font-round);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+.word-builder-sound:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #f4f0ff;
+  box-shadow: 0 6px 0 -1px #c9bffc, 0 9px 14px rgba(79, 59, 172, 0.13);
+}
+.word-builder-sound:active:not(:disabled) { transform: translateY(2px); }
+.word-builder-sound.is-used,
+.word-builder-sound:disabled {
+  border-style: dashed;
+  color: #0a8f84;
+  background: #e3f8f5;
+  box-shadow: none;
+  cursor: default;
+  opacity: 0.66;
+}
+.word-builder-feedback {
+  min-height: 1.6em;
+  margin: 4px 0 12px;
+  color: var(--brand-deep);
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-align: center;
+}
+.word-builder-feedback.is-error { color: #c62828; }
+.word-builder-feedback.is-success { color: #087e72; }
+.word-builder-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.word-builder-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.46;
+  transform: none;
+  box-shadow: none;
+}
+.word-builder-finish { padding: 12px 0 2px; text-align: center; }
+.word-builder-finish__icon { display: block; margin-bottom: 8px; font-size: 2.8rem; }
+.word-builder-finish__note { margin: 8px 0 18px; color: var(--muted); }
+.word-builder-finish .word-builder-controls { margin-top: 18px; }
+
 .lesson-sign-highlight { color: #c62828; font-weight: 900; }
 
 .lesson-sentence {
@@ -1225,6 +1436,13 @@ tbody tr:hover td { background: #fdfbf7; }
   .lesson-hero .big-num { width: 58px; height: 58px; font-size: 1.5rem; border-radius: 18px; }
   .lesson-hero .actions { margin-inline-start: 0; }
   .word-chip { font-size: 1.25rem; }
+  .lesson-word-tools { width: 100%; }
+  .word-builder-launch { flex: 1; }
+  .word-builder-launch__hint { display: none; }
+  .word-builder-game { padding: 15px; border-radius: 20px; }
+  .word-builder-sound { min-width: 48px; height: 52px; }
+  .word-builder-piece, .word-builder-slot { width: 40px; height: 44px; }
+  .word-builder-controls button { flex: 1 1 125px; }
   .lesson-text p { font-size: 1.25rem; padding: 12px; }
 }
 

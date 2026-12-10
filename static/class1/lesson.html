@@ -65,9 +65,17 @@
       <section class="lesson-block" aria-labelledby="wordsTitle">
         <div class="lesson-block-head">
           <h2 id="wordsTitle">🃏 کلمه‌ها</h2>
-          <button class="btn btn--sm" type="button" id="speakAllWords">🔊 همه را بخوان</button>
+          <div class="lesson-word-tools">
+            <button class="btn btn--sm" type="button" id="speakAllWords">🔊 همه را بخوان</button>
+            <button class="word-builder-launch" type="button" id="startWordBuilder" aria-expanded="false" aria-controls="wordBuilderGame">
+              <span class="word-builder-launch__icon" aria-hidden="true">🎮</span>
+              <span>بازی کلمه‌سازی</span>
+              <span class="word-builder-launch__hint" aria-hidden="true">بزن بریم!</span>
+            </button>
+          </div>
         </div>
         <div class="word-grid" id="lessonWords"></div>
+        <div class="word-builder-game" id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"></div>
       </section>
 
       <section class="lesson-block" aria-labelledby="sentencesTitle">
