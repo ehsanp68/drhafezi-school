@@ -29,6 +29,70 @@ function isSentenceDone(n, i) {
   return !!(appState.lessonSentences || {})[sentenceKey(n, i)];
 }
 
+const LESSON_ARABIC_BASE_PATTERN = /^[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]$/u;
+const LESSON_ARABIC_MARK_PATTERN = /^[\u064B-\u065F\u0670]$/u;
+
+function splitLessonClusters(text) {
+  const clusters = [];
+  for (const character of Array.from(String(text))) {
+    if (LESSON_ARABIC_MARK_PATTERN.test(character) && clusters.length > 0) {
+      const previousCluster = clusters[clusters.length - 1];
+      const previousBase = Array.from(previousCluster)[0];
+      if (LESSON_ARABIC_BASE_PATTERN.test(previousBase)) {
+        clusters[clusters.length - 1] += character;
+        continue;
+      }
+    }
+    clusters.push(character);
+  }
+  return clusters;
+}
+
+function lessonSignMatchesAt(clusters, start, pattern) {
+  if (pattern.length === 1 && LESSON_ARABIC_MARK_PATTERN.test(pattern[0])) {
+    return !!clusters[start]?.includes(pattern[0]);
+  }
+  if (start + pattern.length > clusters.length) return false;
+
+  for (let offset = 0; offset < pattern.length; offset += 1) {
+    const expected = pattern[offset];
+    const actual = clusters[start + offset];
+    const expectedBase = Array.from(expected)[0];
+    if (!LESSON_ARABIC_BASE_PATTERN.test(expectedBase)) {
+      if (actual !== expected) return false;
+      continue;
+    }
+
+    const actualBase = Array.from(actual)[0];
+    if (actualBase !== expectedBase) return false;
+    if (Array.from(expected).length > 1 && !actual.startsWith(expected)) return false;
+  }
+  return true;
+}
+
+function highlightLessonSigns(text, lesson) {
+  const clusters = splitLessonClusters(text);
+  const signPatterns = (lesson.letters || [])
+    .map((letter) => splitLessonClusters(letter.g))
+    .filter((pattern) => pattern.length > 0)
+    .sort((first, second) => second.length - first.length);
+  const html = [];
+
+  for (let index = 0; index < clusters.length;) {
+    const match = signPatterns.find((pattern) => lessonSignMatchesAt(clusters, index, pattern));
+    if (match) {
+      const matchedText = clusters.slice(index, index + match.length).join("");
+      html.push(`<span class="lesson-sign-highlight">${escapeHtml(matchedText)}</span>`);
+      index += match.length;
+    } else {
+      html.push(escapeHtml(clusters[index]));
+      index += 1;
+    }
+  }
+
+  return html.join("");
+}
+
 /* ---------- صفحه‌ی انتخاب بخش‌ها ---------- */
 function initLessonsPage() {
   LESSON_PARTS.forEach((part) => {
@@ -111,12 +175,12 @@ function initLessonPage() {
   if (numEl) numEl.textContent = faNum(n);
 
   const titleEl = $("#lessonTitle");
-  if (titleEl) titleEl.textContent = `درس ${faNum(n)} — ${lesson.title}`;
+  if (titleEl) titleEl.innerHTML = highlightLessonSigns(`درس ${faNum(n)} — ${lesson.title}`, lesson);
 
   const metaEl = $("#lessonMeta");
   if (metaEl) {
-    const lettersText = lesson.letters.map((x) => `«${x.g}»`).join("، ");
-    metaEl.textContent = `نشانه‌های تازه: ${lettersText} · ${faNum(lesson.words.length)} کلمه · ${faNum(lesson.sentences.length)} تمرین جمله‌سازی`;
+    const lettersText = lesson.letters.map((x) => `«${highlightLessonSigns(x.g, lesson)}»`).join("، ");
+    metaEl.innerHTML = `نشانه‌های تازه: ${lettersText} · ${escapeHtml(faNum(lesson.words.length))} کلمه · ${escapeHtml(faNum(lesson.sentences.length))} تمرین جمله‌سازی`;
   }
 
   /* دکمه‌ی «خواندم» */
@@ -148,8 +212,8 @@ function initLessonPage() {
   if (lettersWrap) {
     lettersWrap.innerHTML = lesson.letters.map((x) => `
       <button class="letter-tile ${x.g === selectedSign ? "is-selected" : ""}" type="button" data-say="${escapeHtml(x.g + "، " + x.ex)}" aria-pressed="${x.g === selectedSign}">
-        <b>${escapeHtml(x.g)}</b>
-        <small>مثل «${escapeHtml(x.ex)}»</small>
+        <b>${highlightLessonSigns(x.g, lesson)}</b>
+        <small>مثل «${highlightLessonSigns(x.ex, lesson)}»</small>
       </button>`).join("");
 
     lettersWrap.addEventListener("click", (e) => {
@@ -162,7 +226,7 @@ function initLessonPage() {
   const wordsWrap = $("#lessonWords");
   if (wordsWrap) {
     wordsWrap.innerHTML = lesson.words.map((w) => `
-      <button class="word-chip" type="button" data-say="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join("");
+      <button class="word-chip" type="button" data-say="${escapeHtml(w)}">${highlightLessonSigns(w, lesson)}</button>`).join("");
 
     wordsWrap.addEventListener("click", (e) => {
       const chip = e.target.closest(".word-chip");
@@ -191,7 +255,7 @@ function initLessonPage() {
       return `
         <div class="lesson-sentence ${done ? "is-done" : ""}" data-i="${i}">
           <button class="icon-btn" type="button" data-act="speak" aria-label="بلند بخوان">🔊</button>
-          <span class="txt">${escapeHtml(s)}</span>
+          <span class="txt">${highlightLessonSigns(s, lesson)}</span>
           <button class="icon-btn ${done ? "is-on" : ""}" type="button" data-act="done"
                   aria-pressed="${done}" aria-label="خواندم">✓</button>
         </div>`;
@@ -231,7 +295,7 @@ function initLessonPage() {
   if (textBlock && textEl) {
     if (lesson.text) {
       textBlock.hidden = false;
-      textEl.textContent = lesson.text;
+      textEl.innerHTML = highlightLessonSigns(lesson.text, lesson);
       const speakText = $("#speakText");
       if (speakText) speakText.addEventListener("click", () => speak(lesson.text, 0.78));
     } else {
