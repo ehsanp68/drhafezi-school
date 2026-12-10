@@ -59,6 +59,8 @@ function defaultState() {
   return {
     records: [],          // نتیجه‌ی تمرین متن‌ها
     sentencesDone: {},    // جمله‌های خوانده‌شده
+    lessonsDone: {},      // درس‌های خوانده‌شده‌ی کتاب
+    lessonSentences: {},  // جمله‌های خوانده‌شده در صفحه‌ی هر درس
     wordSet: "easy",
     autoSpeak: true,
     fontScale: "md"
@@ -596,12 +598,18 @@ function initProgress() {
   const kpiBest = $("#kpiBest");
   const kpiAcc = $("#kpiAcc");
   const kpiTime = $("#kpiTime");
+  const kpiLessons = $("#kpiLessons");
   const reset = $("#resetProgress");
   const better = $("#progressMessage");
 
   function render() {
     const records = appState.records || [];
     kpiCount.textContent = faNum(records.length);
+    if (kpiLessons) {
+      const doneLessons = Object.keys(appState.lessonsDone || {}).length;
+      kpiLessons.innerHTML = `${faNum(doneLessons)} <small style="font-size:.7rem;color:var(--muted)">از ۲۲ درس</small>`;
+    }
+
     if (records.length) {
       const best = Math.max(...records.map((r) => r.wpm));
       const avgAcc = Math.round(records.reduce((s, r) => s + r.accuracy, 0) / records.length);
@@ -690,10 +698,15 @@ function boot() {
   const cntWords = $("#countWords");
   const cntPassages = $("#countPassages");
   if (cntLetters && typeof LETTERS !== "undefined") cntLetters.textContent = faNum(LETTERS.length);
-  if (cntWords && typeof WORD_SETS !== "undefined") {
-    cntWords.textContent = faNum(WORD_SETS.reduce((s, x) => s + x.words.length, 0));
+  if (cntWords && typeof LESSONS !== "undefined") {
+    cntWords.textContent = faNum(LESSONS.reduce((s, x) => s + x.words.length, 0));
   }
   if (cntPassages && typeof PASSAGES !== "undefined") cntPassages.textContent = faNum(PASSAGES.length);
+
+  const cntLessons = $("#countLessons");
+  const cntNegareh = $("#countNegareh");
+  if (cntLessons && typeof LESSONS !== "undefined") cntLessons.textContent = faNum(LESSONS.length);
+  if (cntNegareh && typeof NEGAREH !== "undefined") cntNegareh.textContent = faNum(NEGAREH.length);
 
   /* نکته‌های صفحه‌ی اصلی */
   const tipsGrid = $("#tipsGrid");
