@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>درس‌های کتاب فارسی | روان‌خوانی کلاس اول</title>
-  <meta name="description" content="درس‌به‌درس کتاب فارسی اول دبستان: ۱۰ نگاره و ۲۲ درس، با کلمه‌ها و جمله‌هایی که فقط از نشانه‌های همان درس ساخته شده‌اند.">
+  <title>نشانه‌ها و درس‌ها | روان‌خوانی کلاس اول</title>
+  <meta name="description" content="دو بخش نشانه‌های فارسی اول دبستان را انتخاب کنید و درس‌ها، کلمه‌ها و تمرین جمله‌سازی را دنبال کنید.">
   <meta name="theme-color" content="#0fb5a6">
   <link rel="icon" href="assets/media/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -36,45 +36,68 @@
 
   <main id="main">
     <div class="container">
-      <div class="page-title">
-        <span class="icon-bubble" aria-hidden="true">📚</span>
-        <h1 style="margin:0">درس‌های کتاب فارسی</h1>
-      </div>
-      <p class="page-lead">
-        مسیر یادگیری را همان‌طور که در کتاب فارسی اول دبستان آمده دنبال کنید:
-        اول ۱۰ نگاره، بعد درس ۱ تا ۲۲. کلمه‌ها و جمله‌های هر درس فقط از
-        نشانه‌هایی ساخته شده‌اند که تا همان درس آموزش داده می‌شوند.
-      </p>
+      <nav class="breadcrumbs" aria-label="مسیر صفحه">
+        <a href="index.html">خانه</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">نشانه‌ها و درس‌ها</span>
+      </nav>
 
-      <div class="stars-bar">
-        <span class="label">⭐ پیشرفت شما:</span>
+      <section class="lessons-intro" aria-labelledby="pageTitle">
+        <div class="lessons-intro__icon" aria-hidden="true">اَ</div>
+        <div class="lessons-intro__copy">
+          <span class="eyebrow">مسیر یادگیری فارسی اول</span>
+          <h1 id="pageTitle">نشانه‌ها و درس‌ها</h1>
+          <p>یکی از دو بخش را انتخاب کنید. در هر درس، نشانه‌های تازه را می‌شناسید، کلمه‌های همان درس را می‌خوانید و جمله‌سازی را تمرین می‌کنید.</p>
+        </div>
+      </section>
+
+      <div class="stars-bar" aria-label="پیشرفت کلی درس‌ها">
+        <span class="label">⭐ پیشرفت شما</span>
         <span class="label" id="starsCount">۰ از ۲۲ درس</span>
-        <div class="progress-track"><div class="progress-bar" id="starsBar"></div></div>
+        <div class="progress-track" role="progressbar" aria-label="درصد درس‌های خوانده‌شده" aria-valuemin="0" aria-valuemax="22" aria-valuenow="0">
+          <div class="progress-bar" id="starsBar"></div>
+        </div>
         <a class="btn btn--sm" href="progress.html">📒 کارنامه</a>
       </div>
 
-      <!-- بخش ۱: نگاره‌ها -->
-      <section aria-labelledby="negarehTitle">
-        <div class="part-head">
-          <h2 id="negarehTitle">بخش ۱ — نگاره‌ها</h2>
-          <p>در کلاس، «ببین و بگو» و «بشنو و بگو»</p>
+      <section class="signs-sections" aria-labelledby="sectionsTitle">
+        <div class="section-head signs-sections__head">
+          <div>
+            <span class="eyebrow">۲ بخش · ۲۲ درس</span>
+            <h2 id="sectionsTitle">از کدام بخش شروع می‌کنیم؟</h2>
+          </div>
+          <p>هر کاشی، فهرست درس‌های همان بخش را باز می‌کند.</p>
         </div>
-        <div class="negareh-grid" id="negarehGrid"></div>
+
+        <div class="signs-section-tiles">
+          <a class="signs-section-tile signs-section-tile--one" id="sectionLink-p1" href="section.html?part=p1">
+            <span class="signs-section-tile__number" aria-hidden="true">۱</span>
+            <span class="signs-section-tile__content">
+              <span class="signs-section-tile__range">درس ۱ تا ۱۵</span>
+              <strong>نشانه‌ها بخش ۱</strong>
+              <span class="signs-section-tile__subtitle">از «آب» تا «ژ ـ خوا»</span>
+              <span class="signs-section-tile__progress" id="p1Progress">۱۵ درس برای تمرین</span>
+            </span>
+            <span class="signs-section-tile__arrow" aria-hidden="true">←</span>
+          </a>
+
+          <a class="signs-section-tile signs-section-tile--two" id="sectionLink-p2" href="section.html?part=p2">
+            <span class="signs-section-tile__number" aria-hidden="true">۲</span>
+            <span class="signs-section-tile__content">
+              <span class="signs-section-tile__range">درس ۱۶ تا ۲۲</span>
+              <strong>نشانه‌ها بخش ۲</strong>
+              <span class="signs-section-tile__subtitle">از «تشدید» تا «ظ»</span>
+              <span class="signs-section-tile__progress" id="p2Progress">۷ درس برای تمرین</span>
+            </span>
+            <span class="signs-section-tile__arrow" aria-hidden="true">←</span>
+          </a>
+        </div>
       </section>
 
-      <!-- بخش ۲ و ۳: درس‌ها -->
-      <div id="lessonParts"></div>
-
-      <div class="card" style="margin-top:26px;background:linear-gradient(160deg,#fff,#f4fcf9)">
-        <h2 style="font-size:1.05rem">این محتوا چطور ساخته شده؟</h2>
-        <p style="margin:0;color:var(--ink-soft);font-size:.94rem">
-          عنوان و ترتیب درس‌ها مطابق کتاب فارسی اول است. در هر درس، کلمه‌ها و
-          جمله‌ها تنها از نشانه‌هایی ساخته شده‌اند که تا همان درس تدریس شده‌اند؛
-          مثلاً در درس ۶ (ای ـ ز) هیچ کلمه‌ای با «ه» یا «ش» نمی‌بینید، چون این
-          نشانه‌ها در درس ۷ می‌آیند. به همین دلیل تعداد کلمه‌های درس‌های اول کم
-          است و هرچه جلوتر می‌رویم بیشتر می‌شود.
-        </p>
-      </div>
+      <aside class="lessons-tip">
+        <span class="lessons-tip__icon" aria-hidden="true">💡</span>
+        <p><strong>یادگیری قدم‌به‌قدم:</strong> هر درس را باز کنید تا نشانه‌ها، کلمه‌های مخصوص همان درس و جمله‌های تمرینی را کنار هم ببینید.</p>
+      </aside>
     </div>
   </main>
 
