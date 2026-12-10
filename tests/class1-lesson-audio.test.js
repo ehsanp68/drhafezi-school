@@ -119,6 +119,13 @@ test('local word audio is present and has one valid, ordered clip range per less
       assert.ok(segment[1] > segment[0], `lesson ${lessonNumber} word ${index} must have a positive duration`);
       previousEnd = segment[1];
     }
+
+    for (const [wordIndex, override] of Object.entries(audio.wordOverrides || {})) {
+      assert.equal(override.word, lesson.words[Number(wordIndex)], `lesson ${lessonNumber} override must name the displayed word`);
+      const overrideBytes = fs.readFileSync(path.join(root, 'static/class1', override.src));
+      assert.equal(overrideBytes.toString('ascii', 0, 4), 'RIFF');
+      assert.equal(overrideBytes.toString('ascii', 8, 12), 'WAVE');
+    }
   }
 });
 
@@ -194,6 +201,47 @@ test('lesson 4 audio labels and isolated waveform slots match the displayed word
         assert.equal(wav.readInt16LE(dataStart + frame * 2), 0, `lesson 4 word ${index + 1} should be isolated`);
       }
     }
+  }
+});
+
+test('lesson 5 overrides only بار، دار، درمان with dedicated single-word recordings', () => {
+  const lesson = LESSONS.find(item => item.n === 5);
+  const audio = audioIndex[5];
+  const overrides = audio.wordOverrides;
+  const expectedWords = ['بار', 'دار', 'درمان'];
+
+  assert.deepEqual(Object.keys(overrides), ['16', '17', '18']);
+  assert.deepEqual(Object.values(overrides).map(override => override.word), expectedWords);
+
+  for (const [wordIndex, override] of Object.entries(overrides)) {
+    assert.equal(lesson.words[Number(wordIndex)], override.word);
+    const wav = fs.readFileSync(path.join(root, 'static/class1', override.src));
+    const dataStart = wav.indexOf(Buffer.from('data')) + 8;
+    const sampleRate = wav.readUInt32LE(24);
+    const frameCount = wav.readUInt32LE(dataStart - 4) / 2;
+    let squareSum = 0;
+    for (let frame = 0; frame < frameCount; frame += 1) {
+      const sample = wav.readInt16LE(dataStart + frame * 2);
+      squareSum += sample * sample;
+    }
+    assert.ok(frameCount / sampleRate > 0.25, `${override.word} should have a clear standalone recording`);
+    assert.ok(Math.sqrt(squareSum / frameCount) > 100, `${override.word} recording should contain audible speech`);
+  }
+});
+
+test('clicking lesson 5 بار، دار، درمان starts the matching standalone file at the beginning', () => {
+  const audio = audioIndex[5];
+
+  for (const [wordIndex, override] of Object.entries(audio.wordOverrides)) {
+    const { context, audioPlayers } = createLessonAudioContext();
+    vm.runInContext(`playLessonWord(5, ${wordIndex}, ${JSON.stringify(override.word)})`, context);
+
+    assert.equal(audioPlayers.length, 1);
+    assert.equal(audioPlayers[0].src, `https://school.example/class1/${override.src}`);
+    assert.equal(audioPlayers[0].currentTime, 0);
+    assert.equal(audioPlayers[0].playCount, 1);
+    assert.equal(audioPlayers[0].paused, false);
+    assert.equal(audioPlayers[0].listeners.get('seeked')?.size || 0, 0, `${override.word} must not seek through the combined lesson file`);
   }
 });
 

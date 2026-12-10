@@ -177,6 +177,11 @@ const LESSON_WORD_AUDIO = {
   },
   "5": {
     "src": "assets/audio/words-05-06.mp3",
+    "wordOverrides": {
+      "16": { "word": "بار", "src": "assets/audio/lesson-05/word-17.wav" },
+      "17": { "word": "دار", "src": "assets/audio/lesson-05/word-18.wav" },
+      "18": { "word": "درمان", "src": "assets/audio/lesson-05/word-19.wav" }
+    },
     "segments": [
       [
         0,
