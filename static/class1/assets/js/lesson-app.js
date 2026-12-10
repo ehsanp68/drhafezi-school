@@ -187,9 +187,6 @@ function playLessonAudioRange(src, start, end, fallbackText, rate = 0.72) {
       return;
     }
 
-    if (!player.seeking && Math.abs(player.currentTime - startTime) <= 0.02) {
-      beginSegmentPlayback();
-    }
   };
 
   const sourceChanged = player.src !== sourceUrl;

@@ -33,7 +33,7 @@ class MockAudio {
   }
 
   set currentTime(value) {
-    if (Math.abs(value - this._currentTime) > 0.02) this.seeking = true;
+    // Browsers can expose the target currentTime before the asynchronous seek is complete.
     this._currentTime = value;
   }
 
@@ -219,9 +219,8 @@ test('every lesson 3 and 4 word click plays only its matching clip after its see
       assert.ok(end > start, `${word} should have its own non-empty clip`);
 
       if (start > 0.02) {
-        assert.equal(player.playCount, 0, `${word} must wait for the browser seek`);
-        assert.equal(player.seeking, true);
-        player.seeking = false;
+        assert.equal(player.playCount, 0, `${word} must wait for the browser seek event`);
+        assert.equal(player.seeking, false, `${word} must not play just because currentTime reports the target`);
         player.dispatch('seeked');
       }
 
