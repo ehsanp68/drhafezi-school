@@ -97,6 +97,7 @@ let lessonWordPlayer = null;
 let lessonWordPlayRequest = 0;
 let lessonWordStopTimer = null;
 let lessonWordStopHandler = null;
+let lessonWordSeekHandler = null;
 
 function stopLessonWordAudio() {
   lessonWordPlayRequest += 1;
@@ -105,10 +106,12 @@ function stopLessonWordAudio() {
   if (lessonWordPlayer) {
     lessonWordPlayer.onloadedmetadata = null;
     lessonWordPlayer.onerror = null;
-    lessonWordPlayer.pause();
+    if (lessonWordSeekHandler) lessonWordPlayer.removeEventListener("seeked", lessonWordSeekHandler);
     if (lessonWordStopHandler) lessonWordPlayer.removeEventListener("timeupdate", lessonWordStopHandler);
+    lessonWordPlayer.pause();
   }
   lessonWordStopHandler = null;
+  lessonWordSeekHandler = null;
 }
 
 function playLessonAudioRange(src, start, end, fallbackText, rate = 0.72) {
@@ -139,36 +142,54 @@ function playLessonAudioRange(src, start, end, fallbackText, rate = 0.72) {
       return;
     }
 
+    const startTime = Math.max(0, Math.min(start, duration - 0.02));
+    const beginSegmentPlayback = () => {
+      if (request !== lessonWordPlayRequest) return;
+      if (lessonWordSeekHandler) player.removeEventListener("seeked", lessonWordSeekHandler);
+      lessonWordSeekHandler = null;
+
+      const finishIfReady = () => {
+        if (request !== lessonWordPlayRequest || player.currentTime < rangeEnd) return;
+        player.pause();
+        player.onerror = null;
+        if (lessonWordStopTimer) clearTimeout(lessonWordStopTimer);
+        lessonWordStopTimer = null;
+        if (lessonWordStopHandler) player.removeEventListener("timeupdate", lessonWordStopHandler);
+        lessonWordStopHandler = null;
+      };
+      lessonWordStopHandler = finishIfReady;
+      player.addEventListener("timeupdate", finishIfReady);
+
+      const monitorPlayback = () => {
+        if (request !== lessonWordPlayRequest) return;
+        finishIfReady();
+        if (request === lessonWordPlayRequest && !player.paused) {
+          lessonWordStopTimer = setTimeout(monitorPlayback, 60);
+        }
+      };
+
+      const playback = player.play();
+      if (playback && typeof playback.then === "function") playback.then(monitorPlayback).catch(fallback);
+      else monitorPlayback();
+    };
+
+    if (Math.abs(player.currentTime - startTime) <= 0.02) {
+      beginSegmentPlayback();
+      return;
+    }
+
+    lessonWordSeekHandler = beginSegmentPlayback;
+    player.addEventListener("seeked", lessonWordSeekHandler, { once: true });
     try {
-      player.currentTime = Math.max(0, Math.min(start, duration - 0.02));
+      player.currentTime = startTime;
     } catch (error) {
       fallback();
       return;
     }
 
-    const finishIfReady = () => {
-      if (request !== lessonWordPlayRequest || player.currentTime < rangeEnd) return;
-      player.pause();
-      player.onerror = null;
-      if (lessonWordStopTimer) clearTimeout(lessonWordStopTimer);
-      lessonWordStopTimer = null;
-      if (lessonWordStopHandler) player.removeEventListener("timeupdate", lessonWordStopHandler);
-      lessonWordStopHandler = null;
-    };
-    lessonWordStopHandler = finishIfReady;
-    player.addEventListener("timeupdate", finishIfReady);
-
-    const monitorPlayback = () => {
-      if (request !== lessonWordPlayRequest) return;
-      finishIfReady();
-      if (request === lessonWordPlayRequest && !player.paused) {
-        lessonWordStopTimer = setTimeout(monitorPlayback, 60);
-      }
-    };
-
-    const playback = player.play();
-    if (playback && typeof playback.then === "function") playback.then(monitorPlayback).catch(fallback);
-    else monitorPlayback();
+    if (!player.seeking && Math.abs(player.currentTime - startTime) <= 0.02) {
+      beginSegmentPlayback();
+    }
   };
 
   const sourceChanged = player.src !== sourceUrl;
@@ -329,13 +350,13 @@ function initLessonPage() {
   /* کلمه‌ها */
   const wordsWrap = $("#lessonWords");
   if (wordsWrap) {
-    wordsWrap.innerHTML = lesson.words.map((w) => `
-      <button class="word-chip" type="button" data-say="${escapeHtml(w)}">${highlightLessonSigns(w, lesson)}</button>`).join("");
+    wordsWrap.innerHTML = lesson.words.map((w, i) => `
+      <button class="word-chip" type="button" data-word-index="${i}" data-say="${escapeHtml(w)}">${highlightLessonSigns(w, lesson)}</button>`).join("");
 
     wordsWrap.addEventListener("click", (e) => {
       const chip = e.target.closest(".word-chip");
       if (!chip) return;
-      const wordIndex = Array.from(wordsWrap.querySelectorAll(".word-chip")).indexOf(chip);
+      const wordIndex = Number(chip.dataset.wordIndex);
       playLessonWord(n, wordIndex, chip.dataset.say);
       chip.animate(
         [{ transform: "scale(1)" }, { transform: "scale(1.07)" }, { transform: "scale(1)" }],

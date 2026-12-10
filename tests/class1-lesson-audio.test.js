@@ -18,13 +18,23 @@ class MockAudio {
     this.src = '';
     this.duration = 120;
     this.readyState = 0;
-    this.currentTime = 0;
+    this._currentTime = 0;
+    this.seeking = false;
     this.paused = true;
     this.playCount = 0;
     this.pauseCount = 0;
     this.listeners = new Map();
     this.onloadedmetadata = null;
     this.onerror = null;
+  }
+
+  get currentTime() {
+    return this._currentTime;
+  }
+
+  set currentTime(value) {
+    if (Math.abs(value - this._currentTime) > 0.02) this.seeking = true;
+    this._currentTime = value;
   }
 
   load() {
@@ -88,13 +98,18 @@ test('local word audio is present and has one valid, ordered clip range per less
     const audio = audioIndex[lessonNumber];
     assert.ok(audio, `lesson ${lessonNumber} should have a local audio entry`);
     assert.equal(audio.segments.length, lesson.words.length, `lesson ${lessonNumber} should map every word`);
-    assert.match(audio.src, /^assets\/audio\/words-\d{2}-\d{2}\.mp3$/);
+    assert.match(audio.src, /^assets\/audio\/(?:words-\d{2}-\d{2}\.mp3|lesson-03-words\.wav)$/);
 
     const audioPath = path.join(root, 'static/class1', audio.src);
     const bytes = fs.readFileSync(audioPath);
     assert.ok(bytes.length > 1000, `lesson ${lessonNumber} audio file should not be empty`);
-    assert.equal(bytes[0], 0xff, `lesson ${lessonNumber} file should begin with an MP3 frame`);
-    assert.equal(bytes[1] & 0xe0, 0xe0, `lesson ${lessonNumber} file should contain an MP3 frame`);
+    if (audio.src.endsWith('.mp3')) {
+      assert.equal(bytes[0], 0xff, `lesson ${lessonNumber} file should begin with an MP3 frame`);
+      assert.equal(bytes[1] & 0xe0, 0xe0, `lesson ${lessonNumber} file should contain an MP3 frame`);
+    } else {
+      assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', `lesson ${lessonNumber} file should have a WAV header`);
+      assert.equal(bytes.toString('ascii', 8, 12), 'WAVE', `lesson ${lessonNumber} file should be a WAV file`);
+    }
 
     let previousEnd = 0;
     for (const [index, segment] of audio.segments.entries()) {
@@ -107,24 +122,81 @@ test('local word audio is present and has one valid, ordered clip range per less
   }
 });
 
-test('playing a lesson word seeks to its recorded local Persian-audio clip', () => {
-  const { context, audioPlayers } = createLessonAudioContext();
+test('lesson 3 audio labels and isolated waveform slots match the displayed word order', () => {
+  const lesson = LESSONS.find(item => item.n === 3);
+  const audio = audioIndex[3];
+  const wav = fs.readFileSync(path.join(root, 'static/class1', audio.src));
+  const dataStart = wav.indexOf(Buffer.from('data')) + 8;
+  const sampleRate = wav.readUInt32LE(24);
+  const sampleCount = wav.readUInt32LE(dataStart - 4) / 2;
+
+  assert.deepEqual(audio.wordLabels, lesson.words);
+  assert.ok(dataStart >= 44, 'lesson 3 WAV should include a valid PCM data chunk');
+  assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
+
+  for (const [index, word] of lesson.words.entries()) {
+    const [start, end] = audio.segments[index];
+    const startFrame = Math.floor(start * sampleRate);
+    const endFrame = Math.ceil(end * sampleRate);
+    let squareSum = 0;
+    let samples = 0;
+    for (let frame = startFrame; frame < endFrame; frame += 1) {
+      const value = wav.readInt16LE(dataStart + frame * 2);
+      squareSum += value * value;
+      samples += 1;
+    }
+    assert.ok(Math.sqrt(squareSum / samples) > 100, `lesson 3 word ${index + 1} (${word}) should contain audible speech`);
+    assert.ok(endFrame <= sampleCount, `lesson 3 word ${index + 1} must stay inside the WAV file`);
+
+    const nextSegment = audio.segments[index + 1];
+    if (nextSegment) {
+      const gapStart = endFrame;
+      const gapEnd = Math.floor(nextSegment[0] * sampleRate);
+      for (let frame = gapStart; frame < gapEnd; frame += 1) {
+        assert.equal(wav.readInt16LE(dataStart + frame * 2), 0, `word ${index + 1} audio must be isolated from the next word`);
+      }
+    }
+  }
+});
+
+test('each lesson 3 word click plays only the matching dedicated clip after its seek completes', () => {
   const lessonNumber = 3;
-  const wordIndex = 2;
-  const [start, end] = audioIndex[lessonNumber].segments[wordIndex];
+  const lesson = LESSONS.find(item => item.n === lessonNumber);
+  const audio = audioIndex[lessonNumber];
 
-  vm.runInContext(`playLessonWord(${lessonNumber}, ${wordIndex}, 'آدم')`, context);
+  assert.equal(audio.src, 'assets/audio/lesson-03-words.wav');
+  assert.equal(audio.segments.length, lesson.words.length);
 
-  assert.equal(audioPlayers.length, 1);
-  const player = audioPlayers[0];
-  assert.equal(player.src, `https://school.example/class1/${audioIndex[lessonNumber].src}`);
-  assert.equal(player.currentTime, start);
-  assert.equal(player.playCount, 1);
-  assert.equal(player.paused, false);
+  lesson.words.forEach((word, wordIndex) => {
+    const { context, audioPlayers } = createLessonAudioContext();
+    const [start, end] = audio.segments[wordIndex];
+    vm.runInContext(`playLessonWord(${lessonNumber}, ${wordIndex}, ${JSON.stringify(word)})`, context);
 
-  player.currentTime = end;
-  player.dispatch('timeupdate');
-  assert.equal(player.paused, true, 'playback should stop at the end of the selected word');
+    assert.equal(audioPlayers.length, 1);
+    const player = audioPlayers[0];
+    assert.equal(player.src, `https://school.example/class1/${audio.src}`);
+    assert.equal(player.currentTime, start, `word ${wordIndex} should seek to its own clip start`);
+    assert.ok(end > start, `word ${wordIndex} should have its own non-empty clip`);
+
+    if (start > 0.02) {
+      assert.equal(player.playCount, 0, `word ${wordIndex} must wait for the browser seek`);
+      assert.equal(player.seeking, true);
+      player.seeking = false;
+      player.dispatch('seeked');
+    }
+
+    assert.equal(player.playCount, 1, `clicking ${word} should start exactly one clip`);
+    assert.equal(player.paused, false);
+    player.currentTime = end;
+    player.seeking = false;
+    player.dispatch('timeupdate');
+    assert.equal(player.paused, true, `playback of ${word} should stop before the next word`);
+  });
+});
+
+test('lesson word buttons pass their explicit word index to playback', () => {
+  assert.match(lessonAppSource, /data-word-index="\$\{i\}"/);
+  assert.match(lessonAppSource, /Number\(chip\.dataset\.wordIndex\)/);
 });
 
 test('the read-all button can play the lesson word recording from its first to last word', () => {
