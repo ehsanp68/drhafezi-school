@@ -1,0 +1,174 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const lessonsSource = fs.readFileSync(path.join(root, 'static/class1/assets/js/lessons.js'), 'utf8');
+const lessonAppSource = fs.readFileSync(path.join(root, 'static/class1/assets/js/lesson-app.js'), 'utf8');
+const lessons = new Function(`${lessonsSource}\nreturn LESSONS;`)();
+
+function makeGameHarness() {
+  const timers = [];
+  const spokenSounds = [];
+  const startButton = {
+    attributes: {},
+    handlers: {},
+    addEventListener(name, handler) { this.handlers[name] = handler; },
+    setAttribute(name, value) { this.attributes[name] = value; },
+    focus() {}
+  };
+  const gamePanel = {
+    hidden: true,
+    innerHTML: '',
+    handlers: {},
+    addEventListener(name, handler) { this.handlers[name] = handler; },
+    querySelector() { return null; },
+    scrollIntoView() {}
+  };
+
+  const context = vm.createContext({
+    document: {
+      readyState: 'loading',
+      addEventListener() {},
+      querySelector(selector) {
+        if (selector === '#startWordBuilder') return startButton;
+        if (selector === '#wordBuilderGame') return gamePanel;
+        return null;
+      }
+    },
+    setTimeout(callback) {
+      timers.push(callback);
+      return timers.length;
+    },
+    clearTimeout() {},
+    speak(value) { spokenSounds.push(value); },
+    escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[character]));
+    },
+    faNum(value) { return String(value); }
+  });
+  vm.runInContext(lessonsSource, context, { filename: 'lessons.js' });
+  vm.runInContext(lessonAppSource, context, { filename: 'lesson-app.js' });
+
+  function clickSound(index) {
+    const button = { dataset: { soundIndex: String(index) }, disabled: false };
+    gamePanel.handlers.click({
+      target: {
+        closest(selector) {
+          return selector === '[data-sound-index]' ? button : null;
+        }
+      }
+    });
+  }
+
+  function clickAction(action) {
+    const button = { dataset: { builderAction: action }, disabled: false };
+    gamePanel.handlers.click({
+      target: {
+        closest(selector) {
+          return selector === '[data-builder-action]' ? button : null;
+        }
+      }
+    });
+  }
+
+  return { context, gamePanel, startButton, timers, spokenSounds, clickSound, clickAction };
+}
+
+function soundsFor(context, word) {
+  context.wordToSplit = word;
+  return JSON.parse(vm.runInContext('JSON.stringify(splitWordIntoSounds(wordToSplit))', context));
+}
+
+test('word sound splitting preserves every lesson word and its combining marks', () => {
+  const { context } = makeGameHarness();
+
+  for (const lesson of lessons) {
+    for (const word of lesson.words) {
+      const sounds = soundsFor(context, word);
+      assert.ok(sounds.length > 0, `${word} should have at least one sound tile`);
+      assert.equal(sounds.map(sound => sound.value).join(''), word, `${word} must rebuild exactly`);
+      assert.ok(sounds.every(sound => sound.label.length > 0), `${word} should not show empty sound tiles`);
+    }
+  }
+
+  assert.deepEqual(soundsFor(context, 'بادام').map(sound => sound.label), ['ب', 'ا', 'د', 'ا', 'م']);
+  assert.deepEqual(soundsFor(context, 'خواهر').map(sound => sound.label), ['خوا', 'ه', 'ر']);
+  assert.deepEqual(soundsFor(context, 'بچّه').map(sound => sound.label), ['ب', 'چّ', 'ه']);
+  assert.equal(soundsFor(context, 'سایه‌دار').map(sound => sound.value).join(''), 'سایه‌دار');
+  assert.ok(!soundsFor(context, 'سایه‌دار').some(sound => sound.label.includes('\u200c')));
+});
+
+test('word-builder button and panel are available in every lesson page', () => {
+  const html = fs.readFileSync(path.join(root, 'static/class1/lesson.html'), 'utf8');
+  const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
+
+  assert.match(html, /id="startWordBuilder"[^>]*aria-expanded="false"[^>]*aria-controls="wordBuilderGame"/);
+  assert.match(html, /بازی کلمه‌سازی/);
+  assert.match(html, /id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"/);
+  assert.match(stylesheet, /\.word-builder-launch\s*\{/);
+  assert.match(stylesheet, /\.word-builder-game\s*\{/);
+});
+
+test('clicking sounds builds each word, supports retry and completes the lesson game', () => {
+  const { context, gamePanel, startButton, timers, spokenSounds, clickSound, clickAction } = makeGameHarness();
+  const lesson = lessons.find(item => item.n === 3);
+  vm.runInContext('initWordBuilder(LESSONS.find(lesson => lesson.n === 3))', context);
+
+  startButton.handlers.click();
+  assert.equal(gamePanel.hidden, false);
+  assert.equal(startButton.attributes['aria-expanded'], 'true');
+  assert.match(gamePanel.innerHTML, /روی صداها به ترتیب بزن/);
+
+  clickSound(1);
+  assert.deepEqual(spokenSounds, ['ا']);
+  assert.match(gamePanel.innerHTML, /ترتیب صداها درست نیست/);
+  assert.equal((gamePanel.innerHTML.match(/class="word-builder-piece"/g) || []).length, 1);
+  assert.equal(timers.length, 1);
+  timers.shift()();
+  assert.match(gamePanel.innerHTML, /روی صداها به ترتیب بزن/);
+  assert.equal((gamePanel.innerHTML.match(/class="word-builder-piece"/g) || []).length, 0);
+
+  lesson.words.forEach((word, wordIndex) => {
+    const sounds = soundsFor(context, word);
+    sounds.forEach((_, soundIndex) => clickSound(soundIndex));
+    assert.match(gamePanel.innerHTML, /آفرین! کلمه را درست ساختی/);
+    assert.equal((gamePanel.innerHTML.match(/class="word-builder-piece"/g) || []).length, sounds.length);
+
+    clickAction('next');
+    if (wordIndex < lesson.words.length - 1) {
+      assert.match(gamePanel.innerHTML, new RegExp(`کلمه‌ی ${wordIndex + 2} از ${lesson.words.length}`));
+    }
+  });
+
+  assert.match(gamePanel.innerHTML, /آفرین! همه‌ی کلمه‌ها را ساختی/);
+  clickAction('restart');
+  assert.match(gamePanel.innerHTML, /کلمه‌ی 1 از 7/);
+  clickAction('close');
+  assert.equal(gamePanel.hidden, true);
+  assert.equal(startButton.attributes['aria-expanded'], 'false');
+});
+
+test('the game can build every displayed word in all 22 lessons', () => {
+  for (const lesson of lessons) {
+    const { context, gamePanel, startButton, clickSound, clickAction } = makeGameHarness();
+    vm.runInContext(`initWordBuilder(LESSONS.find(lesson => lesson.n === ${lesson.n}))`, context);
+    startButton.handlers.click();
+
+    for (const [wordIndex, word] of lesson.words.entries()) {
+      const sounds = soundsFor(context, word);
+      sounds.forEach((_, soundIndex) => clickSound(soundIndex));
+      assert.match(gamePanel.innerHTML, /آفرین! کلمه را درست ساختی/);
+      clickAction('next');
+      if (wordIndex < lesson.words.length - 1) {
+        assert.match(gamePanel.innerHTML, new RegExp(`کلمه‌ی ${wordIndex + 2} از ${lesson.words.length}`));
+      }
+    }
+
+    assert.match(gamePanel.innerHTML, /آفرین! همه‌ی کلمه‌ها را ساختی/);
+  }
+});

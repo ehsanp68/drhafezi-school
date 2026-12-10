@@ -93,6 +93,237 @@ function highlightLessonSigns(text, lesson) {
   return html.join("");
 }
 
+const WORD_BUILDER_MARK_PATTERN = /^\p{M}$/u;
+const WORD_BUILDER_JOINER_PATTERN = /[\u200c\u200d]/g;
+const WORD_BUILDER_MULTI_CHAR_SOUNDS = ["خوا"];
+
+function splitWordIntoSounds(word) {
+  const clusters = [];
+  for (const character of Array.from(String(word))) {
+    if (WORD_BUILDER_MARK_PATTERN.test(character) && clusters.length > 0) {
+      clusters[clusters.length - 1] += character;
+      continue;
+    }
+    if ((character === "\u200c" || character === "\u200d") && clusters.length > 0) {
+      clusters[clusters.length - 1] += character;
+      continue;
+    }
+    clusters.push(character);
+  }
+
+  const sounds = [];
+  for (let index = 0; index < clusters.length;) {
+    const matchingSign = WORD_BUILDER_MULTI_CHAR_SOUNDS.find((sign) => {
+      const signLength = Array.from(sign).length;
+      const candidate = clusters
+        .slice(index, index + signLength)
+        .join("")
+        .replace(WORD_BUILDER_JOINER_PATTERN, "");
+      return candidate === sign;
+    });
+    const soundLength = matchingSign ? Array.from(matchingSign).length : 1;
+    const value = clusters.slice(index, index + soundLength).join("");
+    sounds.push({ value, label: value.replace(WORD_BUILDER_JOINER_PATTERN, "") });
+    index += soundLength;
+  }
+
+  return sounds;
+}
+
+function initWordBuilder(lesson) {
+  const launchButton = document.querySelector("#startWordBuilder");
+  const gamePanel = document.querySelector("#wordBuilderGame");
+  if (!launchButton || !gamePanel || !lesson?.words?.length) return;
+
+  let wordIndex = 0;
+  let selectedSoundIndexes = [];
+  let feedback = "";
+  let feedbackType = "";
+  let finished = false;
+  let errorResetTimer = null;
+
+  const clearErrorResetTimer = () => {
+    if (errorResetTimer !== null) clearTimeout(errorResetTimer);
+    errorResetTimer = null;
+  };
+
+  const focusPanelControl = (selector) => {
+    const control = gamePanel.querySelector(selector);
+    if (control && typeof control.focus === "function") control.focus({ preventScroll: true });
+  };
+
+  const render = (focusSelector = "") => {
+    if (finished) {
+      gamePanel.innerHTML = `
+        <div class="word-builder-finish" dir="rtl">
+          <span class="word-builder-finish__icon" aria-hidden="true">🏆</span>
+          <p class="word-builder-kicker">پایان بازی</p>
+          <h3 id="wordBuilderTitle">آفرین! همه‌ی کلمه‌ها را ساختی</h3>
+          <p class="word-builder-finish__note">${escapeHtml(faNum(lesson.words.length))} کلمه را با موفقیت کامل کردی. عالی بود! ✨</p>
+          <div class="word-builder-controls">
+            <button class="btn btn--primary" type="button" data-builder-action="restart">🔄 دوباره بازی</button>
+            <button class="btn btn--sm" type="button" data-builder-action="close">بستن بازی</button>
+          </div>
+        </div>`;
+      if (focusSelector) focusPanelControl(focusSelector);
+      return;
+    }
+
+    const word = lesson.words[wordIndex];
+    const sounds = splitWordIntoSounds(word);
+    const assembled = selectedSoundIndexes.map((index) => sounds[index].value).join("");
+    const complete = selectedSoundIndexes.length === sounds.length && assembled === word;
+    const remaining = Math.max(0, sounds.length - selectedSoundIndexes.length);
+    const progressValue = wordIndex + 1;
+    const progressPercent = Math.round((progressValue / lesson.words.length) * 100);
+    const resultPieces = selectedSoundIndexes
+      .map((index) => `<span class="word-builder-piece">${escapeHtml(sounds[index].label)}</span>`)
+      .join("");
+    const emptySlots = Array.from({ length: remaining }, () => '<span class="word-builder-slot" aria-hidden="true">·</span>').join("");
+    const feedbackMessage = feedback || (complete
+      ? "آفرین! کلمه را درست ساختی 🎉"
+      : `روی صداها به ترتیب بزن تا کلمه ساخته شود${selectedSoundIndexes.length ? `؛ ${escapeHtml(faNum(remaining))} صدای دیگر مانده` : ""}.`);
+
+    gamePanel.innerHTML = `
+      <div class="word-builder-head" dir="rtl">
+        <div>
+          <p class="word-builder-kicker">🧩 بازی کلمه‌سازی</p>
+          <h3 id="wordBuilderTitle">صداها را کنار هم بگذار</h3>
+        </div>
+        <button class="word-builder-close" type="button" data-builder-action="close" aria-label="بستن بازی">×</button>
+      </div>
+      <div class="word-builder-progress-row" dir="rtl">
+        <span>کلمه‌ی ${escapeHtml(faNum(progressValue))} از ${escapeHtml(faNum(lesson.words.length))}</span>
+        <div class="word-builder-progress" role="progressbar" aria-label="پیشرفت بازی کلمه‌سازی" aria-valuemin="0" aria-valuemax="${lesson.words.length}" aria-valuenow="${progressValue}">
+          <span style="width:${progressPercent}%"></span>
+        </div>
+      </div>
+      <p class="word-builder-prompt">${complete ? "کلمه ساخته شد! برای ادامه، کلمه‌ی بعدی را بزن." : "هر صدا را به ترتیب انتخاب کن تا کلمه ساخته شود."}</p>
+      <div class="word-builder-result" dir="rtl" aria-label="صداهای انتخاب‌شده">
+        ${resultPieces}${emptySlots}
+      </div>
+      <div class="word-builder-sounds" dir="rtl" aria-label="صداهای کلمه">
+        ${sounds.map((sound, index) => {
+          const isSelected = selectedSoundIndexes.includes(index);
+          const isDisabled = isSelected || complete || feedbackType === "error";
+          return `<button class="word-builder-sound ${isSelected ? "is-used" : ""}" type="button" data-sound-index="${index}" aria-label="صدای ${escapeHtml(sound.label)}" aria-pressed="${isSelected}" ${isDisabled ? "disabled" : ""}>${escapeHtml(sound.label)}</button>`;
+        }).join("")}
+      </div>
+      <p class="word-builder-feedback ${feedbackType ? `is-${feedbackType}` : ""}" role="status" aria-live="polite">${feedbackMessage}</p>
+      <div class="word-builder-controls" dir="rtl">
+        <button class="btn btn--sm" type="button" data-builder-action="listen">🔊 شنیدن کلمه</button>
+        <button class="btn btn--sm btn--ghost" type="button" data-builder-action="reset" ${selectedSoundIndexes.length ? "" : "disabled"}>↶ دوباره بچین</button>
+        <button class="btn btn--sm btn--primary" type="button" data-builder-action="next" ${complete ? "" : "disabled"}>${wordIndex === lesson.words.length - 1 ? "پایان بازی 🎉" : "کلمه‌ی بعدی ←"}</button>
+      </div>`;
+    if (focusSelector) focusPanelControl(focusSelector);
+  };
+
+  const closeGame = () => {
+    clearErrorResetTimer();
+    gamePanel.hidden = true;
+    launchButton.setAttribute("aria-expanded", "false");
+    launchButton.focus();
+  };
+
+  launchButton.addEventListener("click", () => {
+    if (!gamePanel.hidden) {
+      closeGame();
+      return;
+    }
+    gamePanel.hidden = false;
+    launchButton.setAttribute("aria-expanded", "true");
+    render('[data-sound-index="0"]');
+    if (typeof gamePanel.scrollIntoView === "function") {
+      gamePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  });
+
+  gamePanel.addEventListener("click", (event) => {
+    const soundButton = event.target.closest("[data-sound-index]");
+    if (soundButton && !soundButton.disabled) {
+      const soundIndex = Number(soundButton.dataset.soundIndex);
+      const word = lesson.words[wordIndex];
+      const sounds = splitWordIntoSounds(word);
+      if (!Number.isInteger(soundIndex) || !sounds[soundIndex] || selectedSoundIndexes.includes(soundIndex)) return;
+
+      clearErrorResetTimer();
+      selectedSoundIndexes.push(soundIndex);
+      speak(sounds[soundIndex].label, 0.72);
+      const assembled = selectedSoundIndexes.map((index) => sounds[index].value).join("");
+      if (!word.startsWith(assembled)) {
+        feedback = "ترتیب صداها درست نیست؛ دوباره تلاش کن!";
+        feedbackType = "error";
+        render('[data-builder-action="reset"]');
+        errorResetTimer = setTimeout(() => {
+          selectedSoundIndexes = [];
+          feedback = "";
+          feedbackType = "";
+          errorResetTimer = null;
+          render('[data-sound-index="0"]');
+        }, 900);
+        return;
+      }
+
+      const complete = selectedSoundIndexes.length === sounds.length && assembled === word;
+      feedbackType = complete ? "success" : "";
+      feedback = complete
+        ? "آفرین! کلمه را درست ساختی 🎉"
+        : `آفرین! ${escapeHtml(faNum(sounds.length - selectedSoundIndexes.length))} صدای دیگر مانده.`;
+      const nextUnusedIndex = sounds.findIndex((_, index) => !selectedSoundIndexes.includes(index));
+      render(complete ? '[data-builder-action="next"]' : `[data-sound-index="${nextUnusedIndex}"]`);
+      return;
+    }
+
+    const actionButton = event.target.closest("[data-builder-action]");
+    if (!actionButton || actionButton.disabled) return;
+    const action = actionButton.dataset.builderAction;
+
+    if (action === "close") {
+      closeGame();
+      return;
+    }
+    if (action === "listen") {
+      playLessonWord(lesson.n, wordIndex, lesson.words[wordIndex]);
+      return;
+    }
+    if (action === "reset") {
+      clearErrorResetTimer();
+      selectedSoundIndexes = [];
+      feedback = "";
+      feedbackType = "";
+      render('[data-sound-index="0"]');
+      return;
+    }
+    if (action === "restart") {
+      clearErrorResetTimer();
+      wordIndex = 0;
+      selectedSoundIndexes = [];
+      feedback = "";
+      feedbackType = "";
+      finished = false;
+      render('[data-sound-index="0"]');
+      return;
+    }
+    if (action === "next") {
+      const word = lesson.words[wordIndex];
+      const sounds = splitWordIntoSounds(word);
+      const assembled = selectedSoundIndexes.map((index) => sounds[index].value).join("");
+      if (selectedSoundIndexes.length !== sounds.length || assembled !== word) return;
+      clearErrorResetTimer();
+      if (wordIndex === lesson.words.length - 1) {
+        finished = true;
+        render('[data-builder-action="restart"]');
+        return;
+      }
+      wordIndex += 1;
+      selectedSoundIndexes = [];
+      feedback = "";
+      feedbackType = "";
+      render('[data-sound-index="0"]');
+    }
+  });
+}
+
 let lessonWordPlayer = null;
 let lessonWordPlayRequest = 0;
 let lessonWordStopTimer = null;
@@ -391,6 +622,8 @@ function initLessonPage() {
       );
     });
   }
+
+  initWordBuilder(lesson);
 
   const speakAll = $("#speakAllWords");
   if (speakAll) {
