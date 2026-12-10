@@ -31,33 +31,13 @@ function isSentenceDone(n, i) {
 
 /* ---------- صفحه‌ی انتخاب بخش‌ها ---------- */
 function initLessonsPage() {
-  if (typeof LESSONS === "undefined") return;
-
-  const done = LESSONS.filter((lesson) => isLessonDone(lesson.n)).length;
-  const count = $("#starsCount");
-  const bar = $("#starsBar");
-  const progress = bar?.closest(".progress-track");
-
-  if (count) count.textContent = `${faNum(done)} از ${faNum(TOTAL_LESSONS)} درس`;
-  if (bar) bar.style.width = `${(done / TOTAL_LESSONS) * 100}%`;
-  if (progress) progress.setAttribute("aria-valuenow", String(done));
-
   LESSON_PARTS.forEach((part) => {
-    const lessons = LESSONS.filter((lesson) => lesson.part === part.id);
-    const partDone = lessons.filter((lesson) => isLessonDone(lesson.n)).length;
-    const progressLabel = $(`#${part.id}Progress`);
-    const tile = $(`#sectionLink-${part.id}`);
-
-    if (progressLabel) {
-      progressLabel.textContent = `${faNum(partDone)} از ${faNum(lessons.length)} درس خوانده شده`;
-    }
-    if (tile) {
-      tile.setAttribute("aria-label", `${part.title}، ${part.hint}، ${faNum(partDone)} درس خوانده شده از ${faNum(lessons.length)}؛ باز کردن فهرست درس‌ها`);
-    }
+    const button = $(`#sectionLink-${part.id}`);
+    if (button) button.setAttribute("aria-label", part.title);
   });
 }
 
-/* ---------- فهرست درس‌های یک بخش ---------- */
+/* ---------- فهرست درس‌ها و دکمه‌های نشانه‌ها ---------- */
 function initSectionPage() {
   const list = $("#sectionLessons");
   if (!list || typeof LESSONS === "undefined") return;
@@ -65,6 +45,7 @@ function initSectionPage() {
   const partId = new URLSearchParams(location.search).get("part") || "p1";
   const part = LESSON_PARTS.find((item) => item.id === partId);
   const empty = $("#sectionEmpty");
+  const title = $("#sectionTitle");
 
   if (!part) {
     list.hidden = true;
@@ -72,67 +53,47 @@ function initSectionPage() {
     return;
   }
 
-  const lessons = LESSONS.filter((lesson) => lesson.part === part.id);
-  const done = lessons.filter((lesson) => isLessonDone(lesson.n)).length;
-  const title = $("#sectionTitle");
-  const number = $("#sectionNumber");
-  const range = $("#sectionRange");
-  const description = $("#sectionDescription");
-  const breadcrumb = $("#sectionBreadcrumb");
-  const progress = $("#sectionProgress");
-  const progressBar = $("#sectionProgressBar");
-  const progressTrack = progressBar?.closest(".progress-track");
+  const lessons = LESSONS
+    .filter((lesson) => lesson.part === part.id)
+    .sort((first, second) => first.n - second.n);
 
   document.title = `${part.title} | روان‌خوانی کلاس اول`;
   if (title) title.textContent = part.title;
-  if (number) number.textContent = faNum(part.number);
-  if (range) range.textContent = `درس‌های ${part.range}`;
-  if (description) description.textContent = `نشانه‌های تازه و درس‌های ${part.hint}؛ کلمه‌ها و جمله‌سازی هر درس را جداگانه تمرین کنید.`;
-  if (breadcrumb) breadcrumb.textContent = part.title;
-  if (progress) progress.textContent = `${faNum(done)} از ${faNum(lessons.length)} درس`;
-  if (progressBar) progressBar.style.width = `${(done / lessons.length) * 100}%`;
-  if (progressTrack) {
-    progressTrack.setAttribute("aria-valuemax", String(lessons.length));
-    progressTrack.setAttribute("aria-valuenow", String(done));
-  }
 
   list.innerHTML = lessons.map((lesson) => {
-    const completed = isLessonDone(lesson.n);
-    const words = lesson.words.slice(0, 4).map((word) => `<span class="section-word-chip">${escapeHtml(word)}</span>`).join("");
-    const sampleSentence = lesson.sentences[0] || "";
+    const lessonUrl = `lesson.html?n=${lesson.n}&amp;part=${part.id}`;
+    const signButtons = lesson.letters.map((letter) => {
+      const sign = encodeURIComponent(letter.g);
+      const signLabel = `نشانه ${letter.g}، درس ${faNum(lesson.n)}؛ ${lesson.title}`;
+      return `
+        <a class="syllabus-sign-button" href="${lessonUrl}&amp;sign=${sign}#lettersBlock" aria-label="${escapeHtml(signLabel)}">
+          <span>${escapeHtml(letter.g)}</span>
+        </a>`;
+    }).join("");
 
     return `
-      <a class="section-lesson-card ${completed ? "is-done" : ""}" href="lesson.html?n=${lesson.n}&amp;part=${part.id}">
-        <div class="section-lesson-card__top">
-          <span class="section-lesson-card__number">درس ${faNum(lesson.n)}</span>
-          <span class="section-lesson-card__star" aria-label="${completed ? "این درس خوانده شده" : "این درس هنوز خوانده نشده"}">${completed ? "⭐" : "☆"}</span>
-        </div>
-        <h3>${escapeHtml(lesson.title)}</h3>
-        <div class="section-lesson-card__signs">
-          <span class="section-lesson-card__label">نشانه‌های این درس</span>
-          <span class="letter-chips">${lesson.letters.map((letter) => `<span class="letter-chip">${escapeHtml(letter.g)}</span>`).join("")}</span>
-        </div>
-        <div class="section-lesson-card__examples">
-          <div>
-            <span class="section-lesson-card__label">کلمه‌های درس</span>
-            <div class="section-word-preview">${words}</div>
+      <article class="syllabus-lesson-card">
+        <div class="syllabus-lesson-card__heading">
+          <div class="syllabus-lesson-card__title-wrap">
+            <span class="syllabus-lesson-card__number">درس ${faNum(lesson.n)}</span>
+            <h2>${escapeHtml(lesson.title)}</h2>
           </div>
-          <div>
-            <span class="section-lesson-card__label">نمونه‌ی جمله‌سازی</span>
-            <p class="section-lesson-card__sentence">${escapeHtml(sampleSentence)}</p>
-          </div>
+          <a class="syllabus-lesson-card__open" href="${lessonUrl}">
+            کلمه‌ها و جمله‌سازی <span aria-hidden="true">←</span>
+          </a>
         </div>
-        <div class="section-lesson-card__bottom">
-          <span>${faNum(lesson.words.length)} کلمه · ${faNum(lesson.sentences.length)} جمله</span>
-          <span class="section-lesson-card__action">رفتن به درس <span aria-hidden="true">←</span></span>
+        <div class="syllabus-sign-list" aria-label="نشانه‌های درس ${faNum(lesson.n)}">
+          ${signButtons}
         </div>
-      </a>`;
+      </article>`;
   }).join("");
 }
 
 /* ---------- صفحه‌ی یک درس ---------- */
 function initLessonPage() {
-  const lesson = lessonByN(new URLSearchParams(location.search).get("n") || 1) || LESSONS[0];
+  const params = new URLSearchParams(location.search);
+  const lesson = lessonByN(params.get("n") || 1) || LESSONS[0];
+  const selectedSign = params.get("sign");
   const n = lesson.n;
   const part = LESSON_PARTS.find((item) => item.id === lesson.part) || LESSON_PARTS[0];
 
@@ -186,7 +147,7 @@ function initLessonPage() {
   const lettersWrap = $("#lessonLetters");
   if (lettersWrap) {
     lettersWrap.innerHTML = lesson.letters.map((x) => `
-      <button class="letter-tile" type="button" data-say="${escapeHtml(x.g + "، " + x.ex)}">
+      <button class="letter-tile ${x.g === selectedSign ? "is-selected" : ""}" type="button" data-say="${escapeHtml(x.g + "، " + x.ex)}" aria-pressed="${x.g === selectedSign}">
         <b>${escapeHtml(x.g)}</b>
         <small>مثل «${escapeHtml(x.ex)}»</small>
       </button>`).join("");
