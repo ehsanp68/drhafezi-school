@@ -245,6 +245,58 @@ test('clicking lesson 5 بار، دار، درمان starts the matching standal
   }
 });
 
+test('lessons 6 and 7 have one audible standalone recording for every displayed word', () => {
+  for (const lessonNumber of [6, 7]) {
+    const lesson = LESSONS.find(item => item.n === lessonNumber);
+    const overrides = audioIndex[lessonNumber].wordOverrides;
+    assert.deepEqual(Object.keys(overrides), lesson.words.map((_, index) => String(index)));
+
+    lesson.words.forEach((word, wordIndex) => {
+      const override = overrides[wordIndex];
+      assert.equal(override.word, word);
+      assert.equal(
+        override.src,
+        `assets/audio/lesson-${String(lessonNumber).padStart(2, '0')}/word-${String(wordIndex + 1).padStart(2, '0')}.wav`
+      );
+
+      const wav = fs.readFileSync(path.join(root, 'static/class1', override.src));
+      const dataChunk = wav.indexOf(Buffer.from('data'));
+      assert.ok(dataChunk >= 36, `${word} should have a valid WAV data chunk`);
+      const sampleRate = wav.readUInt32LE(24);
+      const frameCount = wav.readUInt32LE(dataChunk + 4) / 2;
+      let squareSum = 0;
+      for (let frame = 0; frame < frameCount; frame += 1) {
+        const sample = wav.readInt16LE(dataChunk + 8 + frame * 2);
+        squareSum += sample * sample;
+      }
+      assert.ok(frameCount / sampleRate > 0.25, `${word} should have a clear one-word recording`);
+      assert.ok(frameCount / sampleRate < 2, `${word} should not include multiple words`);
+      assert.ok(Math.sqrt(squareSum / frameCount) > 100, `${word} recording should contain audible speech`);
+    });
+  }
+});
+
+test('clicking every lesson 6 and 7 word plays only its matching standalone file', () => {
+  for (const lessonNumber of [6, 7]) {
+    const lesson = LESSONS.find(item => item.n === lessonNumber);
+    const overrides = audioIndex[lessonNumber].wordOverrides;
+
+    lesson.words.forEach((word, wordIndex) => {
+      const override = overrides[wordIndex];
+      const { context, audioPlayers } = createLessonAudioContext();
+      vm.runInContext(`playLessonWord(${lessonNumber}, ${wordIndex}, ${JSON.stringify(word)})`, context);
+
+      assert.equal(audioPlayers.length, 1, `clicking ${word} should use one audio player`);
+      const player = audioPlayers[0];
+      assert.equal(player.src, `https://school.example/class1/${override.src}`);
+      assert.equal(player.currentTime, 0, `${word} should start at the beginning of its own file`);
+      assert.equal(player.playCount, 1, `clicking ${word} should start its own recording once`);
+      assert.equal(player.paused, false);
+      assert.equal(player.listeners.get('seeked')?.size || 0, 0, `${word} must not seek through a shared lesson recording`);
+    });
+  }
+});
+
 test('every lesson 3 and 4 word click plays only its matching clip after its seek completes', () => {
   for (const lessonNumber of [3, 4]) {
     const lesson = LESSONS.find(item => item.n === lessonNumber);
