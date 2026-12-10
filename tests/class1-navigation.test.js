@@ -20,6 +20,7 @@ test('every class-one page has a top-menu entry for reading-fluency practice', (
       1,
       `${page} should have one reading-practice menu entry`
     );
+    assert.doesNotMatch(menu, /href="letters\.html"/, `${page} should not list signs in the top menu`);
   }
 });
 
