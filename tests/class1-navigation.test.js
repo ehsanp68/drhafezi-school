@@ -24,6 +24,20 @@ test('every class-one page has a top-menu entry for reading-fluency practice', (
   }
 });
 
+test('homepage displays the total number of lesson words and loads lesson data before app initialization', () => {
+  const html = readPage('index.html');
+  const lessonsScript = 'assets/js/lessons.js?v=home-lesson-word-count-1';
+  const appScript = 'assets/js/app.js';
+  const lessonSource = fs.readFileSync(path.join(class1, 'assets/js/lessons.js'), 'utf8');
+  const { LESSONS } = new Function(`${lessonSource}\nreturn { LESSONS };`)();
+  const totalWords = LESSONS.reduce((sum, lesson) => sum + lesson.words.length, 0);
+
+  assert.equal(totalWords, 405);
+  assert.ok(html.includes('<b id="countWords">۴۰۵</b> کلمه'));
+  assert.ok(html.includes(lessonsScript), 'the homepage should load lesson word data');
+  assert.ok(html.indexOf(lessonsScript) < html.indexOf(appScript), 'lesson data should load before app.js counts words');
+});
+
 test('the homepage routes reading practice only through its top menu and keeps the lesson-one start button', () => {
   const html = readPage('index.html');
   const menu = menuFrom(html);
