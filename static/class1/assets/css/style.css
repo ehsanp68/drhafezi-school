@@ -1907,18 +1907,47 @@ tbody tr:hover td { background: #fdfbf7; }
 .syllabus-lesson-card__open {
   flex: 0 0 auto;
   display: inline-flex;
+  min-height: 64px;
   align-items: center;
-  gap: 7px;
-  padding: 8px 13px;
-  border: 1px solid #bce6df;
+  justify-content: center;
+  gap: 11px;
+  padding: 12px 18px;
+  border: 1px solid #07584f;
+  border-radius: 17px;
+  background: linear-gradient(135deg, #087e72 0%, #087e72 62%, #076b61 100%);
+  box-shadow: 0 5px 0 #07584f, 0 10px 20px -15px rgba(8, 126, 114, .72);
+  color: #fff;
+  font-family: var(--font-round);
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.syllabus-lesson-card__open span {
+  display: grid;
+  width: 37px;
+  height: 37px;
+  flex: 0 0 37px;
+  place-items: center;
+  border: 1px solid rgba(8, 126, 114, .16);
   border-radius: 13px;
-  background: #f0fbf8;
-  color: var(--brand-deep);
-  font-size: .82rem;
-  font-weight: 800;
+  background: #fff;
+  color: #087e72;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.syllabus-lesson-card__open:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #076f65 0%, #076f65 62%, #065f56 100%);
+  box-shadow: 0 7px 0 #07584f, 0 13px 22px -15px rgba(8, 126, 114, .75);
+  color: #fff;
   text-decoration: none;
 }
-.syllabus-lesson-card__open:hover { background: var(--brand-tint); text-decoration: none; }
+.syllabus-lesson-card__open:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #07584f;
+}
 .syllabus-sign-list {
   display: flex;
   flex-wrap: wrap;
@@ -1976,4 +2005,9 @@ tbody tr:hover td { background: #fdfbf7; }
   .syllabus-lesson-card__open { align-self: stretch; justify-content: center; }
   .syllabus-sign-list { gap: 8px; margin-top: 14px; }
   .syllabus-sign-button { width: 62px; min-height: 66px; border-radius: 15px; font-size: 1.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .syllabus-lesson-card__open { transition: none; }
+  .syllabus-lesson-card__open:hover,
+  .syllabus-lesson-card__open:active { transform: none; }
 }
