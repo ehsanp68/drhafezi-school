@@ -49,7 +49,10 @@ const LESSONS = [
   },
   {
     n: 3, part: "p1", title: "م ـ س",
-    letters: [{ g: "م", ex: "بادام" }, { g: "س", ex: "سبد" }],
+    letters: [
+      { g: "م", ex: "بادام", image: "assets/media/lesson-03-meem-forms.jpeg", imageAlt: "شکل‌های نشانه م" },
+      { g: "س", ex: "سبد", image: "assets/media/lesson-03-seen-forms.jpg", imageAlt: "شکل‌های نشانه س" }
+    ],
     words: ["بادام", "سبد", "آدم", "اسم", "سام", "ماما"],
     sentences: ["باد آمد.", "بابا بادام داد.", "ماما آب داد.", "آدم آمد.", "ماما بادام داد."]
   },

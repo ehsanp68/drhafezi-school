@@ -35,6 +35,24 @@ test('lesson 1 uses the supplied alif image and the requested example words', ()
   assert.match(stylesheet, /\.letter-tile-image\s*\{/);
 });
 
+test('lesson 3 uses the supplied images for both م and س forms without text labels', () => {
+  const lesson = LESSONS.find(item => item.n === 3);
+  const [meem, seen] = lesson.letters;
+
+  assert.deepEqual(lesson.letters.map(({ g, ex }) => [g, ex]), [['م', 'بادام'], ['س', 'سبد']]);
+  assert.equal(meem.image, 'assets/media/lesson-03-meem-forms.jpeg');
+  assert.equal(meem.imageAlt, 'شکل‌های نشانه م');
+  assert.equal(seen.image, 'assets/media/lesson-03-seen-forms.jpg');
+  assert.equal(seen.imageAlt, 'شکل‌های نشانه س');
+  assert.doesNotMatch(`${meem.imageAlt} ${seen.imageAlt}`, /آخر|غیر آخر/);
+
+  for (const letter of [meem, seen]) {
+    const imagePath = path.join(root, 'static/class1', letter.image);
+    assert.ok(fs.existsSync(imagePath), `${letter.g} form illustration should be available`);
+    assert.ok(fs.statSync(imagePath).size > 1000, `${letter.g} form illustration should contain the uploaded image`);
+  }
+});
+
 test('lesson sentence practice has at least six sentences wherever the taught signs allow it', () => {
   assert.equal(LESSONS.length, 22);
   for (const lesson of LESSONS) {
