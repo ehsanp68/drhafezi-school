@@ -95,41 +95,69 @@ function createLessonAudioContext() {
   return { context, audioPlayers, speechCalls };
 }
 
-test('local word audio is present and has one valid, ordered clip range per lesson word', () => {
-  assert.equal(Object.keys(audioIndex).length, 22);
+test('local word audio covers every lesson word except silent lesson 2', () => {
+  assert.equal(Object.keys(audioIndex).length, 21);
+  assert.equal(audioIndex[2], undefined, 'lesson 2 should have no word-audio mapping');
 
   for (let lessonNumber = 1; lessonNumber <= 22; lessonNumber += 1) {
     const lesson = LESSONS.find(item => item.n === lessonNumber);
     const audio = audioIndex[lessonNumber];
+    if (lessonNumber === 2) continue;
+    const overrides = audio?.wordOverrides || {};
+    const hasSegments = Array.isArray(audio?.segments);
     assert.ok(audio, `lesson ${lessonNumber} should have a local audio entry`);
-    assert.equal(audio.segments.length, lesson.words.length, `lesson ${lessonNumber} should map every word`);
-    assert.match(audio.src, /^assets\/audio\/(?:words-\d{2}-\d{2}\.mp3|lesson-(?:03|04)-words\.wav)$/);
+    assert.ok(hasSegments || Object.keys(overrides).length > 0, `lesson ${lessonNumber} must map each word to audio`);
 
-    const audioPath = path.join(root, 'static/class1', audio.src);
-    const bytes = fs.readFileSync(audioPath);
-    assert.ok(bytes.length > 1000, `lesson ${lessonNumber} audio file should not be empty`);
-    if (audio.src.endsWith('.mp3')) {
-      assert.equal(bytes[0], 0xff, `lesson ${lessonNumber} file should begin with an MP3 frame`);
-      assert.equal(bytes[1] & 0xe0, 0xe0, `lesson ${lessonNumber} file should contain an MP3 frame`);
-    } else {
-      assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', `lesson ${lessonNumber} file should have a WAV header`);
-      assert.equal(bytes.toString('ascii', 8, 12), 'WAVE', `lesson ${lessonNumber} file should be a WAV file`);
+    if (audio.src) {
+      assert.match(audio.src, /^assets\/audio\/(?:words-\d{2}-\d{2}\.mp3|lesson-(?:03|04)-words\.wav)$/);
+      const bytes = fs.readFileSync(path.join(root, 'static/class1', audio.src));
+      assert.ok(bytes.length > 1000, `lesson ${lessonNumber} audio file should not be empty`);
+      if (audio.src.endsWith('.mp3')) {
+        assert.equal(bytes[0], 0xff, `lesson ${lessonNumber} file should begin with an MP3 frame`);
+        assert.equal(bytes[1] & 0xe0, 0xe0, `lesson ${lessonNumber} file should contain an MP3 frame`);
+      } else {
+        assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', `lesson ${lessonNumber} file should have a WAV header`);
+        assert.equal(bytes.toString('ascii', 8, 12), 'WAVE', `lesson ${lessonNumber} file should be a WAV file`);
+      }
     }
 
-    let previousEnd = 0;
-    for (const [index, segment] of audio.segments.entries()) {
-      assert.equal(segment.length, 2);
-      assert.ok(Number.isFinite(segment[0]) && Number.isFinite(segment[1]));
-      assert.ok(segment[0] >= previousEnd, `lesson ${lessonNumber} word ${index} must not overlap the preceding clip`);
-      assert.ok(segment[1] > segment[0], `lesson ${lessonNumber} word ${index} must have a positive duration`);
-      previousEnd = segment[1];
+    if (hasSegments) {
+      assert.equal(audio.segments.length, lesson.words.length, `lesson ${lessonNumber} should map every word`);
+      let previousEnd = 0;
+      for (const [index, segment] of audio.segments.entries()) {
+        assert.equal(segment.length, 2);
+        assert.ok(Number.isFinite(segment[0]) && Number.isFinite(segment[1]));
+        assert.ok(segment[0] >= previousEnd, `lesson ${lessonNumber} word ${index} must not overlap the preceding clip`);
+        assert.ok(segment[1] > segment[0], `lesson ${lessonNumber} word ${index} must have a positive duration`);
+        previousEnd = segment[1];
+      }
     }
 
-    for (const [wordIndex, override] of Object.entries(audio.wordOverrides || {})) {
-      assert.equal(override.word, lesson.words[Number(wordIndex)], `lesson ${lessonNumber} override must name the displayed word`);
-      const overrideBytes = fs.readFileSync(path.join(root, 'static/class1', override.src));
-      assert.equal(overrideBytes.toString('ascii', 0, 4), 'RIFF');
-      assert.equal(overrideBytes.toString('ascii', 8, 12), 'WAVE');
+    for (let wordIndex = 0; wordIndex < lesson.words.length; wordIndex += 1) {
+      const override = overrides[wordIndex];
+      const segment = audio.segments?.[wordIndex];
+      assert.ok(segment || override?.src, `lesson ${lessonNumber} word ${wordIndex} must have audio`);
+      if (!override) continue;
+
+      assert.equal(override.word, lesson.words[wordIndex], `lesson ${lessonNumber} override must name the displayed word`);
+      const overridePath = override.src.split('?')[0];
+      const overrideBytes = fs.readFileSync(path.join(root, 'static/class1', overridePath));
+      assert.ok(overrideBytes.length > 1000, `lesson ${lessonNumber} override should not be empty`);
+      if (overridePath.endsWith('.mp3')) {
+        let frameOffset = 0;
+        if (overrideBytes.toString('ascii', 0, 3) === 'ID3') {
+          const tagSize = ((overrideBytes[6] & 0x7f) << 21)
+            | ((overrideBytes[7] & 0x7f) << 14)
+            | ((overrideBytes[8] & 0x7f) << 7)
+            | (overrideBytes[9] & 0x7f);
+          frameOffset = 10 + tagSize;
+        }
+        assert.equal(overrideBytes[frameOffset], 0xff);
+        assert.equal(overrideBytes[frameOffset + 1] & 0xe0, 0xe0);
+      } else {
+        assert.equal(overrideBytes.toString('ascii', 0, 4), 'RIFF');
+        assert.equal(overrideBytes.toString('ascii', 8, 12), 'WAVE');
+      }
     }
   }
 });
@@ -165,6 +193,26 @@ test('lesson 2 keeps audio for remaining sentence prompts and removes the final 
     assert.equal(clip.src, `assets/audio/lesson-02/sentence-${String(index + 1).padStart(2, '0')}.mp3`);
     assert.ok(fs.readFileSync(path.join(root, 'static/class1', clip.src)).length > 1000, `${clip.text} should have an audio file`);
   });
+});
+
+test('lesson 2 word playback is completely silent with no recording or speech fallback', () => {
+  const lesson = LESSONS.find(item => item.n === 2);
+  assert.equal(audioIndex[2], undefined);
+  for (let wordIndex = 1; wordIndex <= lesson.words.length; wordIndex += 1) {
+    const audioPath = path.join(assets, 'audio', 'lesson-02', `word-${String(wordIndex).padStart(2, '0')}.mp3`);
+    assert.equal(fs.existsSync(audioPath), false, `lesson 2 word ${wordIndex} recording should be removed`);
+  }
+
+  for (const [wordIndex, word] of lesson.words.entries()) {
+    const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+    vm.runInContext(`playLessonWord(2, ${wordIndex}, ${JSON.stringify(word)})`, context);
+    assert.deepEqual(audioPlayers, [], `${word} should not start a recorded clip`);
+    assert.deepEqual(speechCalls, [], `${word} should not use synthesized speech`);
+  }
+
+  assert.ok(lessonAppSource.includes('wordAudioNote.hidden = !isLessonWordAudioEnabled(n)'));
+  assert.ok(lessonAppSource.includes('<span class="word-chip word-chip--static">'));
+  assert.match(lessonAppSource, /if \(!isLessonWordAudioEnabled\(lessonNumber\)\)/);
 });
 
 test('lesson 2 sentence buttons play their dedicated recordings and use speech as a fallback', () => {
@@ -207,9 +255,11 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
   assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-sentence-list-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-word-audio-off-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-19'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-practice-audio-6'));
-  assert.ok(lessonHtml.includes('assets/css/style.css?v=word-builder-4'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-02-word-audio-off-1'));
+  assert.ok(lessonHtml.includes('assets/css/style.css?v=lesson-02-word-audio-off-1'));
+  assert.ok(lessonHtml.includes('id="wordAudioNote"'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
   assert.ok(!lessonHtml.includes('روی هر نشانه بزنید تا صدا را بشنوید'));
   assert.ok(lessonAppSource.includes('<div class="letter-tile'));
