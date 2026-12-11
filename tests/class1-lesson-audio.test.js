@@ -472,8 +472,8 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-words-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-word-additions-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-dini-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-dini-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-01-alef-image-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=lesson-01-alef-image-1'));
@@ -675,12 +675,12 @@ test('clicking every lesson 5 word starts only its matching standalone file', ()
 test('lessons 6 and 7 have one audible standalone recording for every displayed word', () => {
   const lessonSix = LESSONS.find(item => item.n === 6);
   const lessonSixAudio = audioIndex[6];
-  const lessonSixSourceFiles = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26];
+  const lessonSixSourceFiles = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 27];
   assert.equal(lessonSixAudio.src, undefined, 'lesson 6 should not retain the shared audio containing removed words');
   assert.equal(lessonSixAudio.segments, undefined, 'lesson 6 should use only its standalone word clips');
   assert.deepEqual(Object.keys(lessonSixAudio.wordOverrides), lessonSix.words.map((_, index) => String(index)));
-  assert.ok(!Object.values(lessonSixAudio.wordOverrides).some(override => ['روز', 'یاس', 'روزی', 'سیر', 'یزد'].includes(override.word)));
-  for (const filename of ['word-08.wav', 'word-18.wav', 'word-19.wav', 'word-21.wav', 'word-22.wav']) {
+  assert.ok(!Object.values(lessonSixAudio.wordOverrides).some(override => ['روز', 'یاس', 'روزی', 'سیر', 'یزد', 'تینا'].includes(override.word)));
+  for (const filename of ['word-08.wav', 'word-18.wav', 'word-19.wav', 'word-21.wav', 'word-22.wav', 'word-26.wav']) {
     assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-06', filename)), false, `${filename} should be removed`);
   }
 

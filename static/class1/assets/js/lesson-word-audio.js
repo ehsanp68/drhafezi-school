@@ -122,7 +122,7 @@ const LESSON_WORD_AUDIO = {
       "17": { "word": "سیمین", "src": "assets/audio/lesson-06/word-23.wav" },
       "18": { "word": "ساری", "src": "assets/audio/lesson-06/word-24.wav" },
       "19": { "word": "آستین", "src": "assets/audio/lesson-06/word-25.wav" },
-      "20": { "word": "تینا", "src": "assets/audio/lesson-06/word-26.wav" }
+      "20": { "word": "دینی", "src": "assets/audio/lesson-06/word-27.wav" }
     }
   },
   "7": {
