@@ -150,7 +150,7 @@ test('lesson 1 has a local audio clip for every taught sign and sentence', () =>
       : index === 2
         ? 'بِ مِثْل بابا.'
         : `${letter.g}، مثل ${letter.ex}.`;
-    const audioVersion = index === 1 ? '?v=3' : index === 2 ? '?v=12' : '';
+    const audioVersion = index === 1 ? '?v=3' : index === 2 ? '?v=13' : '';
     const expectedSrc = `assets/audio/lesson-01/sign-${String(index + 1).padStart(2, '0')}.mp3${audioVersion}`;
     assert.equal(clip.text, expectedText);
     assert.equal(clip.src, expectedSrc);
@@ -205,7 +205,7 @@ test('lessons without local sign or sentence clips retain the browser speech fal
 test('lesson page routes sign and sentence audio controls through their lesson and item indexes', () => {
   const lessonHtml = fs.readFileSync(path.join(root, 'static/class1/lesson.html'), 'utf8');
   assert.match(lessonHtml, /assets\/js\/lessons\.js\?v=lesson-01-alef-sound-1/);
-  assert.match(lessonHtml, /assets\/js\/lesson-practice-audio\.js\?v=lesson-practice-audio-14/);
+  assert.match(lessonHtml, /assets\/js\/lesson-practice-audio\.js\?v=lesson-practice-audio-15/);
   assert.match(lessonAppSource, /data-sign-index="\$\{index\}"/);
   assert.match(lessonAppSource, /playLessonSign\(n, Number\(tile\.dataset\.signIndex\), tile\.dataset\.say\)/);
   assert.match(lessonAppSource, /playLessonSentence\(n, i, lesson\.sentences\[i\]\)/);
