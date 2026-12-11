@@ -82,6 +82,18 @@ test('lesson 5 uses the supplied image for ن and keeps its example', () => {
   assert.ok(fs.statSync(imagePath).size > 1000, 'the illustration should contain the supplied image');
 });
 
+test('lesson 6 uses the supplied image for ی and keeps its example', () => {
+  const lesson = LESSONS.find(item => item.n === 6);
+  const yeh = lesson.letters.find(letter => letter.g === 'ی');
+  const imagePath = path.join(root, 'static/class1', yeh.image);
+
+  assert.equal(yeh.ex, 'سیب');
+  assert.equal(yeh.image, 'assets/media/lesson-06-yeh-forms.jpg');
+  assert.equal(yeh.imageAlt, 'شکل‌های نشانه ی');
+  assert.ok(fs.existsSync(imagePath), 'the ی form illustration should be available');
+  assert.ok(fs.statSync(imagePath).size > 1000, 'the illustration should contain the supplied image');
+});
+
 test('lesson sentence practice has at least six sentences wherever the taught signs allow it', () => {
   assert.equal(LESSONS.length, 22);
   for (const lesson of LESSONS) {
