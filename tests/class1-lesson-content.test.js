@@ -42,12 +42,12 @@ test('lesson 3 uses the supplied images for both م and س forms without text la
   assert.deepEqual(lesson.letters.map(({ g, ex }) => [g, ex]), [['م', 'بادام'], ['س', 'سبد']]);
   assert.equal(meem.image, 'assets/media/lesson-03-meem-forms.jpeg');
   assert.equal(meem.imageAlt, 'شکل‌های نشانه م');
-  assert.equal(seen.image, 'assets/media/lesson-03-seen-forms.jpg');
+  assert.equal(seen.image, 'assets/media/lesson-03-seen-forms.jpg?v=lesson-03-seen-forms-2');
   assert.equal(seen.imageAlt, 'شکل‌های نشانه س');
   assert.doesNotMatch(`${meem.imageAlt} ${seen.imageAlt}`, /آخر|غیر آخر/);
 
   for (const letter of [meem, seen]) {
-    const imagePath = path.join(root, 'static/class1', letter.image);
+    const imagePath = path.join(root, 'static/class1', letter.image.split('?')[0]);
     assert.ok(fs.existsSync(imagePath), `${letter.g} form illustration should be available`);
     assert.ok(fs.statSync(imagePath).size > 1000, `${letter.g} form illustration should contain the uploaded image`);
   }
