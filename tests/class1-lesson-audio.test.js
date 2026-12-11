@@ -368,8 +368,8 @@ test('lesson 6 sentence buttons play all six dedicated recordings', () => {
   const audio = practiceAudioIndex[6];
   const expectedSources = [
     'assets/audio/lesson-06/sentence-01.mp3',
-    'assets/audio/lesson-06/sentence-02.mp3',
-    'assets/audio/lesson-06/sentence-03.mp3',
+    'assets/audio/lesson-06/sentence-02.mp3?v=lesson-06-est-separated-2',
+    'assets/audio/lesson-06/sentence-03.mp3?v=lesson-06-est-separated-2',
     'assets/audio/lesson-06/sentence-04.mp3',
     'assets/audio/lesson-06/sentence-05.mp3',
     'assets/audio/lesson-06/sentence-06.mp3'
@@ -388,7 +388,7 @@ test('lesson 6 sentence buttons play all six dedicated recordings', () => {
 
   audio.sentences.forEach((clip, index) => {
     assert.equal(clip.text, lesson.sentences[index]);
-    assert.ok(fs.readFileSync(path.join(root, 'static/class1', clip.src)).length > 1000, `${clip.text} should have a local audio file`);
+    assert.ok(fs.readFileSync(path.join(root, 'static/class1', clip.src.split('?')[0])).length > 1000, `${clip.text} should have a local audio file`);
     const { context, audioPlayers, speechCalls } = createLessonAudioContext();
     vm.runInContext(`playLessonSentence(6, ${index}, ${JSON.stringify(clip.text)})`, context);
     assert.equal(audioPlayers.length, 1);
@@ -413,7 +413,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
 
   assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-content-2'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-word-removal-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-28'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=word-builder-no-audio-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=word-builder-4'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
