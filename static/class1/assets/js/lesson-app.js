@@ -483,7 +483,7 @@ function initLessonsPage() {
   });
 }
 
-/* ---------- فهرست درس‌ها و دکمه‌های نشانه‌ها ---------- */
+/* ---------- فهرست درس‌ها و نشانه‌های هر درس ---------- */
 function initSectionPage() {
   const list = $("#sectionLessons");
   if (!list || typeof LESSONS === "undefined") return;
@@ -508,14 +508,8 @@ function initSectionPage() {
 
   list.innerHTML = lessons.map((lesson) => {
     const lessonUrl = `lesson.html?n=${lesson.n}&amp;part=${part.id}`;
-    const signButtons = lesson.letters.map((letter) => {
-      const sign = encodeURIComponent(letter.g);
-      const signLabel = `نشانه ${letter.g}، درس ${faNum(lesson.n)}؛ ${lesson.title}`;
-      return `
-        <a class="syllabus-sign-button" href="${lessonUrl}&amp;sign=${sign}#lettersBlock" aria-label="${escapeHtml(signLabel)}">
-          <span>${escapeHtml(letter.g)}</span>
-        </a>`;
-    }).join("");
+    const signTiles = lesson.letters.map((letter) => `
+      <span class="syllabus-sign-chip">${escapeHtml(letter.g)}</span>`).join("");
 
     return `
       <article class="syllabus-lesson-card">
@@ -525,11 +519,11 @@ function initSectionPage() {
             <h2>${escapeHtml(lesson.title)}</h2>
           </div>
           <a class="syllabus-lesson-card__open" href="${lessonUrl}">
-            کلمه‌ها و جمله‌سازی <span aria-hidden="true">←</span>
+            ورود به درس <span aria-hidden="true">←</span>
           </a>
         </div>
-        <div class="syllabus-sign-list" aria-label="نشانه‌های درس ${faNum(lesson.n)}">
-          ${signButtons}
+        <div class="syllabus-sign-list" role="group" aria-label="نشانه‌های درس ${faNum(lesson.n)}">
+          ${signTiles}
         </div>
       </article>`;
   }).join("");
