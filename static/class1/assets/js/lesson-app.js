@@ -599,7 +599,6 @@ function initLessonPage() {
       return `
         <div class="letter-tile ${x.g === selectedSign ? "is-selected" : ""}">
           ${signDisplay}
-          <small>مثل «${highlightLessonSigns(x.ex, lesson)}»</small>
         </div>`;
     }).join("");
   }
