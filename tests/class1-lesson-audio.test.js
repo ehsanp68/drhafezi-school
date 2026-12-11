@@ -208,7 +208,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
 
   assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-sentence-list-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-19'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-practice-audio-5'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-practice-audio-6'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=word-builder-4'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
   assert.ok(!lessonHtml.includes('روی هر نشانه بزنید تا صدا را بشنوید'));
@@ -432,22 +432,4 @@ test('every lesson 3 and 4 word click plays only its matching clip after its see
 test('lesson word buttons pass their explicit word index to playback', () => {
   assert.match(lessonAppSource, /data-word-index="\$\{i\}"/);
   assert.match(lessonAppSource, /Number\(chip\.dataset\.wordIndex\)/);
-});
-
-test('the read-all button plays lesson 3 and 4 recordings from the first through last word', () => {
-  for (const lessonNumber of [3, 4]) {
-    const { context, audioPlayers } = createLessonAudioContext();
-    const lesson = LESSONS.find(item => item.n === lessonNumber);
-    const audio = audioIndex[lessonNumber];
-
-    vm.runInContext(`playAllLessonWords(${lessonNumber}, ${JSON.stringify(lesson.words)})`, context);
-
-    assert.equal(audioPlayers.length, 1);
-    assert.equal(audioPlayers[0].src, `https://school.example/class1/${audio.src}`);
-    assert.equal(audioPlayers[0].currentTime, audio.segments[0][0]);
-    assert.equal(audioPlayers[0].playCount, 1);
-    audioPlayers[0].currentTime = audio.segments.at(-1)[1];
-    audioPlayers[0].dispatch('timeupdate');
-    assert.equal(audioPlayers[0].paused, true);
-  }
 });
