@@ -483,10 +483,6 @@ function playLessonPracticeAudio(lessonNumber, kind, itemIndex, fallbackText, ra
   return playLessonAudioFile(clip.src, clip.text || fallbackText, rate);
 }
 
-function playLessonSign(lessonNumber, signIndex, fallbackText) {
-  return playLessonPracticeAudio(lessonNumber, "signs", signIndex, fallbackText, 0.72);
-}
-
 function playLessonSentence(lessonNumber, sentenceIndex, fallbackText) {
   return playLessonPracticeAudio(lessonNumber, "sentences", sentenceIndex, fallbackText, 0.78);
 }
@@ -608,16 +604,11 @@ function initLessonPage() {
   /* نشانه‌ها */
   const lettersWrap = $("#lessonLetters");
   if (lettersWrap) {
-    lettersWrap.innerHTML = lesson.letters.map((x, index) => `
-      <button class="letter-tile ${x.g === selectedSign ? "is-selected" : ""}" type="button" data-sign-index="${index}" data-say="${escapeHtml(x.g + "، " + x.ex)}" aria-pressed="${x.g === selectedSign}">
+    lettersWrap.innerHTML = lesson.letters.map((x) => `
+      <div class="letter-tile ${x.g === selectedSign ? "is-selected" : ""}">
         <b>${highlightLessonSigns(x.g, lesson)}</b>
         <small>مثل «${highlightLessonSigns(x.ex, lesson)}»</small>
-      </button>`).join("");
-
-    lettersWrap.addEventListener("click", (e) => {
-      const tile = e.target.closest(".letter-tile");
-      if (tile) playLessonSign(n, Number(tile.dataset.signIndex), tile.dataset.say);
-    });
+      </div>`).join("");
   }
 
   /* کلمه‌ها */
