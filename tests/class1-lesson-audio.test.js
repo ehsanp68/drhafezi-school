@@ -376,7 +376,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-content-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-content-2'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-word-removal-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-27'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=word-builder-no-audio-1'));

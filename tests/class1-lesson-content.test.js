@@ -72,8 +72,8 @@ test('lesson 6 lists all four Persian ی forms in its title and removes only the
   const lesson = LESSONS.find(item => item.n === 6);
   const expectedWords = ['زبان', 'زیبا', 'یار', 'زور', 'سیب', 'دنیا', 'زیارت', 'زرد', 'زود', 'زمان', 'ایران', 'زیر', 'زیاد', 'آزاد', 'راز', 'ریز', 'روزی', 'آواز', 'سیر', 'یزد'];
 
-  assert.equal(lesson.title, 'ی، یـ، ـیـ، ـی ـ ز');
-  for (const form of ['ی', 'یـ', 'ـیـ', 'ـی']) {
+  assert.equal(lesson.title, 'ای، یـ، ـیـ، ـی ـ ز');
+  for (const form of ['ای', 'یـ', 'ـیـ', 'ـی']) {
     assert.ok(lesson.title.includes(form), `lesson 6 title should include the ی form ${form}`);
   }
   assert.deepEqual(lesson.words, expectedWords);
