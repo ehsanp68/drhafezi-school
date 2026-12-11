@@ -24,6 +24,25 @@ test('every class-one page has a top-menu entry for reading-fluency practice', (
   }
 });
 
+test('class-one mobile navigation is always visible in the sticky top header', () => {
+  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
+  const mobileStart = stylesheet.indexOf('@media (max-width: 1024px) {');
+  const mobileEnd = stylesheet.indexOf('\n}', mobileStart);
+  const mobileStyles = stylesheet.slice(mobileStart, mobileEnd);
+  const pages = fs.readdirSync(class1).filter(name => name.endsWith('.html'));
+
+  assert.notEqual(mobileStart, -1, 'the mobile navigation rules should exist');
+  assert.ok(mobileEnd > mobileStart, 'mobile navigation rules should be closed');
+  assert.match(stylesheet, /\.site-header\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;/s);
+  assert.match(mobileStyles, /\.nav-toggle\s*\{\s*display:\s*none;/);
+  assert.match(mobileStyles, /\.nav\s*\{[^}]*position:\s*static;[^}]*display:\s*block;/s);
+  assert.match(mobileStyles, /\.nav\s*\{[^}]*flex:\s*1 0 100%;/s);
+  assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
+  for (const page of pages) {
+    assert.match(readPage(page), /href="assets\/css\/style\.css\?v=class1-mobile-nav-1"/, `${page} should load the refreshed mobile navigation styles`);
+  }
+});
+
 test('homepage displays the total number of lesson words and loads lesson data before app initialization', () => {
   const html = readPage('index.html');
   const lessonsScript = 'assets/js/lessons.js?v=home-lesson-word-count-1';

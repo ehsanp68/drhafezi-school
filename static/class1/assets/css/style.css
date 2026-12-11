@@ -204,22 +204,23 @@ ul { padding-inline-start: 1.2em; }
 }
 
 @media (max-width: 1024px) {
-  .nav-toggle { display: grid; place-items: center; }
+  .header-inner { flex-wrap: wrap; gap: 8px 12px; }
+  .nav-toggle { display: none; }
   .nav {
-    position: absolute;
-    inset-inline: 12px;
-    top: calc(100% - 6px);
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 10px;
-    display: none;
+    position: static;
+    flex: 1 0 100%;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    display: block;
     margin: 0;
   }
   .nav.open { display: block; }
-  .nav ul { flex-wrap: wrap; gap: 6px; }
-  .nav a { padding: 9px 14px; background: var(--bg-soft); }
+  .nav ul { flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .nav a { padding: 7px 10px; background: var(--bg-soft); font-size: 0.88rem; }
 }
 
 /* ---------- ۵) اجزای عمومی ---------- */
