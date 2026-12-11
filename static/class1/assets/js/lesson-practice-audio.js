@@ -44,8 +44,8 @@ const LESSON_PRACTICE_AUDIO = {
   "6": {
     sentences: [
       { text: "سیب را دیدم.", src: "assets/audio/lesson-06/sentence-01.mp3" },
-      { text: "باران زیبا است.", src: "assets/audio/lesson-06/sentence-02.mp3" },
-      { text: "ایران زیبا است.", src: "assets/audio/lesson-06/sentence-03.mp3" },
+      { text: "باران زیبا است.", src: "assets/audio/lesson-06/sentence-02.mp3?v=lesson-06-est-separated-2" },
+      { text: "ایران زیبا است.", src: "assets/audio/lesson-06/sentence-03.mp3?v=lesson-06-est-separated-2" },
       { text: "ما سیب داریم.", src: "assets/audio/lesson-06/sentence-04.mp3" },
       { text: "زیبا سیب دارد.", src: "assets/audio/lesson-06/sentence-05.mp3" },
       { text: "من سیب دارم.", src: "assets/audio/lesson-06/sentence-06.mp3" }
