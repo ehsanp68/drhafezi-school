@@ -20,5 +20,15 @@ const LESSON_PRACTICE_AUDIO = {
       { text: "آدم آمد.", src: "assets/audio/lesson-03/sentence-05.mp3" },
       { text: "ماما بادام داد.", src: "assets/audio/lesson-03/sentence-06.mp3" }
     ]
+  },
+  "4": {
+    sentences: [
+      { text: "او با تو است.", src: "assets/audio/lesson-04/sentence-01.mp3" },
+      { text: "بابا توت داد.", src: "assets/audio/lesson-04/sentence-02.mp3" },
+      { text: "او آب داد.", src: "assets/audio/lesson-04/sentence-03.mp3" },
+      { text: "او با ما است.", src: "assets/audio/lesson-04/sentence-04.mp3" },
+      { text: "او دوست ما است.", src: "assets/audio/lesson-04/sentence-05.mp3" },
+      { text: "بابا با تو است.", src: "assets/audio/lesson-04/sentence-06.mp3" }
+    ]
   }
 };
