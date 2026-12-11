@@ -62,33 +62,20 @@ const LESSON_WORD_AUDIO = {
     ]
   },
   "4": {
-    "src": "assets/audio/lesson-04-words.wav?v=lesson-04-removed-words-1",
-    "wordLabels": [
-      "تاب",
-      "توت",
-      "تو",
-      "مو",
-      "ماست",
-      "دست",
-      "دوست",
-      "دود",
-      "است",
-      "سود",
-      "بست"
-    ],
-    "segments": [
-      [0, 0.58],
-      [0.83, 1.42],
-      [1.67, 2.2],
-      [2.45, 3.02],
-      [3.27, 4.03],
-      [4.28, 4.81],
-      [5.06, 5.57],
-      [5.82, 6.47],
-      [6.72, 7.21],
-      [7.46, 7.92],
-      [8.17, 8.71]
-    ]
+    "wordOverrides": {
+      "0": { "word": "تاب", "src": "assets/audio/lesson-04/word-01.wav" },
+      "1": { "word": "توت", "src": "assets/audio/lesson-04/word-02.wav" },
+      "2": { "word": "تو", "src": "assets/audio/lesson-04/word-03.wav" },
+      "3": { "word": "مو", "src": "assets/audio/lesson-04/word-04.wav" },
+      "4": { "word": "ماست", "src": "assets/audio/lesson-04/word-05.wav" },
+      "5": { "word": "دست", "src": "assets/audio/lesson-04/word-06.wav" },
+      "6": { "word": "دوست", "src": "assets/audio/lesson-04/word-07.wav" },
+      "7": { "word": "دود", "src": "assets/audio/lesson-04/word-08.wav" },
+      "8": { "word": "است", "src": "assets/audio/lesson-04/word-09.wav" },
+      "9": { "word": "سود", "src": "assets/audio/lesson-04/word-10.wav" },
+      "10": { "word": "بست", "src": "assets/audio/lesson-04/word-11.wav" },
+      "11": { "word": "بود", "src": "assets/audio/lesson-04/word-12.wav" }
+    }
   },
   "5": {
     "src": "assets/audio/words-05-06.mp3",

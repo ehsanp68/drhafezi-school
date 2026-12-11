@@ -27,8 +27,8 @@ const LESSON_PRACTICE_AUDIO = {
       { text: "بابا توت داد.", src: "assets/audio/lesson-04/sentence-02.mp3" },
       { text: "او آب داد.", src: "assets/audio/lesson-04/sentence-03.mp3" },
       { text: "او با ما است.", src: "assets/audio/lesson-04/sentence-04.mp3" },
-      { text: "او دوست ما است.", src: "assets/audio/lesson-04/sentence-05.mp3" },
-      { text: "بابا با تو است.", src: "assets/audio/lesson-04/sentence-06.mp3" }
+      { text: "او دوست ما بود.", src: "assets/audio/lesson-04/sentence-05.mp3?v=lesson-04-bud-sentences-1" },
+      { text: "بابا با تو بود.", src: "assets/audio/lesson-04/sentence-06.mp3?v=lesson-04-bud-sentences-1" }
     ]
   }
 };
