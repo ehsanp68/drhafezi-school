@@ -60,7 +60,7 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav\s*\{[^}]*flex:\s*1 0 100%;/s);
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
-    assert.match(readPage(page), /href="assets\/css\/style\.css\?v=class1-syllabus-action-1"/, `${page} should load the refreshed navigation styles`);
+    assert.match(readPage(page), /href="assets\/css\/style\.css\?v=class1-lesson-cards-redesign-1"/, `${page} should load the refreshed navigation styles`);
   }
 });
 
@@ -156,14 +156,51 @@ test('the homepage welcomes students and directs them to the signs list', () => 
   assert.doesNotMatch(hero, /class="hero-art__badge/);
 });
 
-test('lesson cards use a larger green words-and-sentences action button', () => {
+test('lesson cards have one entry link and display their signs without making them clickable', () => {
   const lessonApp = fs.readFileSync(path.join(class1, 'assets/js/lesson-app.js'), 'utf8');
+  const sectionPage = lessonApp.match(/function initSectionPage\(\) \{[\s\S]*?\n\}/)?.[0];
+  const cardMarkup = sectionPage?.match(/<article class="syllabus-lesson-card">([\s\S]*?)<\/article>/)?.[1];
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
 
-  assert.match(lessonApp, /class="syllabus-lesson-card__open" href="\$\{lessonUrl\}">\s*کلمه‌ها و جمله‌سازی <span aria-hidden="true">←<\/span>/);
-  assert.match(stylesheet, /\.syllabus-lesson-card__open\s*\{[^}]*min-height:\s*64px;[^}]*background:\s*linear-gradient\(135deg,\s*#087e72[^}]*font-size:\s*1\.05rem;[^}]*font-weight:\s*900;/s);
-  assert.match(stylesheet, /\.syllabus-lesson-card__open span\s*\{[^}]*width:\s*37px;[^}]*height:\s*37px;[^}]*background:\s*#fff;/s);
+  assert.ok(sectionPage, 'the section page should generate its lesson cards');
+  assert.ok(cardMarkup, 'each lesson card should have a single template');
+  assert.equal((cardMarkup.match(/<a\b/g) || []).length, 1, 'the lesson-entry button should be the card’s only link');
+  assert.match(cardMarkup, /class="syllabus-lesson-card__open" href="\$\{lessonUrl\}">\s*ورود به درس <span aria-hidden="true">←<\/span>/);
+  assert.match(sectionPage, /class="syllabus-sign-chip">\$\{escapeHtml\(letter\.g\)\}/);
+  assert.match(cardMarkup, /class="syllabus-sign-list" role="group" aria-label="نشانه‌های درس/);
+  assert.doesNotMatch(sectionPage, /syllabus-sign-button|&amp;sign=|<a class="syllabus-sign/);
+  assert.match(stylesheet, /\.syllabus-lesson-card__open\s*\{[^}]*min-height:\s*52px;[^}]*background:\s*linear-gradient\(135deg,\s*#087e72[^}]*font-size:\s*1rem;[^}]*font-weight:\s*900;/s);
+  assert.match(stylesheet, /\.syllabus-lesson-card__open span\s*\{[^}]*width:\s*30px;[^}]*height:\s*30px;[^}]*background:\s*#fff;/s);
   assert.match(stylesheet, /\.syllabus-lesson-card__open:focus-visible/);
-  assert.match(stylesheet, /@media\s*\(max-width:\s*520px\)\s*\{[\s\S]*?\.syllabus-lesson-card__open\s*\{\s*align-self:\s*stretch;\s*justify-content:\s*center;/);
+  assert.match(stylesheet, /\.syllabus-sign-chip\s*\{[^}]*cursor:\s*default;/s);
+  assert.doesNotMatch(stylesheet, /\.syllabus-sign-button/);
+  assert.match(stylesheet, /@media\s*\(max-width:\s*520px\)\s*\{[\s\S]*?\.syllabus-lesson-card__open\s*\{\s*min-height:\s*48px;/);
+  assert.match(stylesheet, /@media\s*\(max-width:\s*370px\)\s*\{[\s\S]*?\.syllabus-lesson-card__heading\s*\{\s*align-items:\s*flex-start;\s*flex-direction:\s*column;/);
   assert.match(stylesheet, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*\.syllabus-lesson-card__open\s*\{\s*transition:\s*none;/);
+
+  const list = { innerHTML: '', hidden: false };
+  const title = { textContent: '' };
+  const elements = { '#sectionLessons': list, '#sectionEmpty': { hidden: true }, '#sectionTitle': title };
+  const runSectionPage = new Function(
+    '$', 'LESSONS', 'LESSON_PARTS', 'location', 'document', 'faNum', 'escapeHtml',
+    `${sectionPage}\ninitSectionPage();`
+  );
+  const escapeHtml = text => String(text).replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+  runSectionPage(
+    selector => elements[selector] || null,
+    [{ n: 1, part: 'p1', title: 'آب', letters: [{ g: 'آ' }, { g: 'ب' }] }],
+    [{ id: 'p1', title: 'نشانه‌های بخش اول' }],
+    { search: '?part=p1' },
+    { title: '' },
+    value => String(value),
+    escapeHtml
+  );
+  const renderedCard = list.innerHTML.match(/<article class="syllabus-lesson-card">([\s\S]*?)<\/article>/)?.[1];
+  assert.ok(renderedCard, 'the section page should render a lesson card');
+  assert.equal((renderedCard.match(/<a\b/g) || []).length, 1);
+  assert.match(renderedCard, /href="lesson\.html\?n=1&amp;part=p1"/);
+  assert.match(renderedCard, /<span class="syllabus-sign-chip">آ<\/span>/);
+  assert.match(renderedCard, /<span class="syllabus-sign-chip">ب<\/span>/);
 });
