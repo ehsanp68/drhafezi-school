@@ -10,8 +10,7 @@ const LESSON_PRACTICE_AUDIO = {
     sentences: [
       { text: "بابا آب داد.", src: "assets/audio/lesson-02/sentence-01.mp3" },
       { text: "آب.", src: "assets/audio/lesson-02/sentence-02.mp3" },
-      { text: "دادا آب داد.", src: "assets/audio/lesson-02/sentence-03.mp3" },
-      { text: "دادا داد.", src: "assets/audio/lesson-02/sentence-04.mp3" }
+      { text: "دادا آب داد.", src: "assets/audio/lesson-02/sentence-03.mp3" }
     ]
   }
 };
