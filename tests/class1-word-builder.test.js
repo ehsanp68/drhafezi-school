@@ -111,7 +111,7 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.match(html, /بازی کلمه‌سازی/);
   assert.match(html, /id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"/);
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
-  assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-02-persian-words-1/);
+  assert.match(html, /assets\/js\/lesson-app\.js\?v=word-builder-no-listen-1/);
   assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-practice-audio-23/);
   assert.match(html, /assets\/css\/style\.css\?v=word-builder-4/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
@@ -120,13 +120,18 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.match(stylesheet, /\.word-builder-built-word\s*\{/);
 });
 
-test('lesson 2 word builder includes the full-word playback control', () => {
-  const { context, gamePanel, startButton } = makeGameHarness();
-  vm.runInContext('initWordBuilder(LESSONS.find(lesson => lesson.n === 2))', context);
+test('word builder omits the full-word listen button in all 22 lessons', () => {
+  assert.equal(lessons.length, 22);
 
-  startButton.handlers.click();
-  assert.match(gamePanel.innerHTML, /data-builder-action="listen"/);
-  assert.match(gamePanel.innerHTML, /شنیدن کلمه/);
+  for (const lesson of lessons) {
+    const { context, gamePanel, startButton } = makeGameHarness();
+    vm.runInContext(`initWordBuilder(LESSONS.find(lesson => lesson.n === ${lesson.n}))`, context);
+    startButton.handlers.click();
+
+    assert.doesNotMatch(gamePanel.innerHTML, /data-builder-action="listen"|شنیدن کلمه/, `lesson ${lesson.n} should not show the full-word listen button`);
+  }
+
+  assert.doesNotMatch(lessonAppSource, /action === "listen"/, 'the removed button should not leave an unused playback handler');
 });
 
 test('clicking sounds builds each word, supports retry and completes the lesson game', () => {
