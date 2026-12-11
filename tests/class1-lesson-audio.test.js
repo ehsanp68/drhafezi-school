@@ -95,6 +95,66 @@ function createLessonAudioContext() {
   return { context, audioPlayers, speechCalls };
 }
 
+test('clicking lesson words highlights the last selected button in green', () => {
+  const lesson = LESSONS[0];
+  const playedWords = [];
+  const wordChips = lesson.words.slice(0, 2).map((word, index) => {
+    const classes = new Set();
+    return {
+      dataset: { wordIndex: String(index), say: word },
+      classList: {
+        add(name) { classes.add(name); },
+        remove(name) { classes.delete(name); },
+        contains(name) { return classes.has(name); }
+      },
+      animate() {}
+    };
+  });
+  const wordsWrap = {
+    handlers: {},
+    addEventListener(name, handler) { this.handlers[name] = handler; },
+    querySelectorAll(selector) {
+      assert.equal(selector, '.word-chip.is-selected');
+      return wordChips.filter(chip => chip.classList.contains('is-selected'));
+    }
+  };
+  const document = {
+    title: '',
+    readyState: 'loading',
+    addEventListener() {},
+    querySelector(selector) { return selector === '#lessonWords' ? wordsWrap : null; }
+  };
+  const context = vm.createContext({
+    LESSONS,
+    LESSON_PARTS: [{ id: lesson.part, title: 'بخش نخست' }],
+    URLSearchParams,
+    location: { search: `?n=${lesson.n}` },
+    document,
+    $: selector => document.querySelector(selector),
+    appState: {},
+    faNum: value => String(value),
+    escapeHtml: value => String(value)
+  });
+  vm.runInContext(lessonAppSource, context, { filename: 'lesson-app.js' });
+  context.playLessonWord = (lessonNumber, wordIndex, word) => playedWords.push({ lessonNumber, wordIndex, word });
+  vm.runInContext('initLessonPage()', context);
+
+  const clickWord = chip => wordsWrap.handlers.click({ target: { closest: selector => selector === '.word-chip' ? chip : null } });
+  clickWord(wordChips[0]);
+  assert.equal(wordChips[0].classList.contains('is-selected'), true);
+  assert.equal(wordChips[1].classList.contains('is-selected'), false);
+  clickWord(wordChips[1]);
+  assert.equal(wordChips[0].classList.contains('is-selected'), false);
+  assert.equal(wordChips[1].classList.contains('is-selected'), true);
+  assert.deepEqual(playedWords, [
+    { lessonNumber: lesson.n, wordIndex: 0, word: lesson.words[0] },
+    { lessonNumber: lesson.n, wordIndex: 1, word: lesson.words[1] }
+  ]);
+
+  const stylesheet = fs.readFileSync(path.join(assets, 'css/style.css'), 'utf8');
+  assert.match(stylesheet, /\.word-chip\.is-selected\s*\{[^}]*background:\s*#15803d;[^}]*color:\s*#fff;/);
+});
+
 test('local word audio covers every lesson word with isolated ranges or standalone clips', () => {
   assert.equal(Object.keys(audioIndex).length, 22);
 
@@ -414,8 +474,8 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-content-2'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-word-removal-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=word-builder-no-audio-1'));
-  assert.ok(lessonHtml.includes('assets/css/style.css?v=lesson-words-mobile-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-word-selection-1'));
+  assert.ok(lessonHtml.includes('assets/css/style.css?v=lesson-word-selection-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
   assert.ok(!lessonHtml.includes('روی هر نشانه بزنید تا صدا را بشنوید'));
   assert.ok(lessonAppSource.includes('<div class="letter-tile'));
