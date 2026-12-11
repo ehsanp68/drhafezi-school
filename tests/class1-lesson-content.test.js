@@ -21,12 +21,22 @@ function lessonTextEntries(lesson) {
 test('lesson sentence practice has at least six sentences wherever the taught signs allow it', () => {
   assert.equal(LESSONS.length, 22);
   for (const lesson of LESSONS) {
-    const minimum = lesson.n === 1 || lesson.n === 2 ? 2 : 6;
+    const minimum = lesson.n === 1 || lesson.n === 2 ? 2 : lesson.n === 3 ? 5 : 6;
     assert.ok(
       lesson.sentences.length >= minimum,
       `lesson ${lesson.n} needs at least ${minimum} sentences; found ${lesson.sentences.length}`
     );
   }
+});
+
+test('lesson 3 sentence practice omits سام آمد and preserves the other prompts', () => {
+  assert.deepEqual(LESSONS.find(lesson => lesson.n === 3).sentences, [
+    'باد آمد.',
+    'بابا بادام داد.',
+    'ماما آب داد.',
+    'آدم آمد.',
+    'ماما بادام داد.'
+  ]);
 });
 
 test('lesson words and reading text keep shadda only where it supports decoding', () => {
