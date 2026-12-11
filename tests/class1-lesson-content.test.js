@@ -35,6 +35,20 @@ test('lesson 1 uses the supplied alif image and the requested example words', ()
   assert.match(stylesheet, /\.letter-tile-image\s*\{/);
 });
 
+test('the lesson signs heading uses a custom decorative vector icon', () => {
+  const lessonHtml = fs.readFileSync(path.join(root, 'static/class1/lesson.html'), 'utf8');
+  const heading = lessonHtml.match(/<h2 id="lettersTitle">[\s\S]*?<\/h2>/)?.[0];
+  const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
+
+  assert.ok(heading);
+  assert.match(heading, /class="lesson-heading-icon lesson-heading-icon--signs" aria-hidden="true"/);
+  assert.match(heading, /<svg viewBox="0 0 32 32"/);
+  assert.match(heading, /نشانه‌های این درس/);
+  assert.doesNotMatch(heading, /🔤/);
+  assert.match(stylesheet, /\.lesson-heading-icon\s*\{[^}]*width:\s*34px;[^}]*height:\s*34px;/s);
+  assert.match(stylesheet, /\.lesson-sign-icon__front\s*\{[^}]*fill:\s*#e0f5ed;/s);
+});
+
 test('lesson sign tiles omit small example captions and display the sign forms slightly larger', () => {
   const lessonAppSource = fs.readFileSync(path.join(root, 'static/class1/assets/js/lesson-app.js'), 'utf8');
   const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');

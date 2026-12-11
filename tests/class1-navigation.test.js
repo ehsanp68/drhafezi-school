@@ -27,6 +27,20 @@ test('every class-one page has a top-menu entry for reading-fluency practice', (
   }
 });
 
+test('the four learning paths use coordinated custom vector icons instead of emoji', () => {
+  const html = readPage('index.html');
+  const pathsSection = html.match(/<section aria-labelledby="partsTitle"[\s\S]*?<\/section>/)?.[0];
+  const iconTypes = [...(pathsSection || '').matchAll(/class="tile-icon path-icon path-icon--(book|signs|words|sentences)" aria-hidden="true">([\s\S]*?)<\/span>/g)];
+  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
+
+  assert.ok(pathsSection, 'the learning paths section should exist');
+  assert.deepEqual(iconTypes.map(([, type]) => type), ['book', 'signs', 'words', 'sentences']);
+  assert.equal((pathsSection.match(/<svg\b/g) || []).length, 4);
+  assert.doesNotMatch(pathsSection, /📚|🔤|🃏|💬/);
+  assert.match(stylesheet, /\.tile-icon\.path-icon\s*\{[^}]*width:\s*70px;[^}]*height:\s*70px;/s);
+  assert.match(stylesheet, /\.path-icon__paper\s*\{[^}]*stroke:\s*var\(--path-color\);/s);
+});
+
 test('class-one mobile navigation is always visible in the sticky top header', () => {
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
   const mobileStart = stylesheet.indexOf('@media (max-width: 1024px) {');
@@ -46,7 +60,7 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav\s*\{[^}]*flex:\s*1 0 100%;/s);
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
-    assert.match(readPage(page), /href="assets\/css\/style\.css\?v=class1-nav-soft-green-2"/, `${page} should load the refreshed navigation styles`);
+    assert.match(readPage(page), /href="assets\/css\/style\.css\?v=class1-learning-path-icons-1"/, `${page} should load the refreshed navigation styles`);
   }
 });
 
