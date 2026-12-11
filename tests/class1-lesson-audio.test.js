@@ -491,8 +491,8 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-dini-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-05-tenor-clear-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-05-tenor-removed-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-05-tenor-removed-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-word-playback-rate-2'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=lesson-01-alef-image-1'));
@@ -634,19 +634,22 @@ test('lesson 5 has an isolated standalone recording for every displayed word', (
   const lesson = LESSONS.find(item => item.n === 5);
   const audio = audioIndex[5];
   const overrides = audio.wordOverrides;
-  const expectedWords = ['نان', 'باران', 'تنور', 'نور', 'آرام', 'مرد', 'مادر', 'مردم', 'نرم', 'سرد', 'دانا', 'دور', 'انار', 'تابان', 'نانوا', 'نام', 'بار', 'دار', 'درمان'];
+  const expectedWords = ['نان', 'باران', 'نور', 'آرام', 'مرد', 'مادر', 'مردم', 'نرم', 'سرد', 'دانا', 'دور', 'انار', 'تابان', 'نانوا', 'نام', 'بار', 'دار', 'درمان'];
+  const sourceFiles = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 
   assert.deepEqual(lesson.words, expectedWords);
   assert.equal(audio.src, undefined, 'lesson 5 should no longer play from the shared words recording');
   assert.equal(audio.segments, undefined, 'lesson 5 should not seek through shared word ranges');
   assert.deepEqual(Object.keys(overrides), expectedWords.map((_, index) => String(index)));
   assert.deepEqual(Object.values(overrides).map(override => override.word), expectedWords);
+  assert.ok(!lesson.words.includes('تنور'), 'تنور should be removed from lesson 5 word chips');
+  assert.ok(!Object.values(overrides).some(override => override.word === 'تنور'), 'تنور should not keep a standalone word-audio mapping');
+  assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-05/word-03.wav')), false, 'the standalone تنور audio file should be removed');
+  assert.ok(lesson.sentences.includes('نان در تنور است.'), 'the sentence practice that contains تنور should stay');
 
   for (const [wordIndex, override] of Object.entries(overrides)) {
     assert.equal(lesson.words[Number(wordIndex)], override.word);
-    const expectedSource = Number(wordIndex) === 2
-      ? 'assets/audio/lesson-05/word-03.wav?v=lesson-05-tenor-clear-1'
-      : `assets/audio/lesson-05/word-${String(Number(wordIndex) + 1).padStart(2, '0')}.wav`;
+    const expectedSource = `assets/audio/lesson-05/word-${String(sourceFiles[Number(wordIndex)]).padStart(2, '0')}.wav`;
     assert.equal(override.src, expectedSource);
     const wavPath = override.src.split('?')[0];
     const wav = fs.readFileSync(path.join(root, 'static/class1', wavPath));
@@ -667,7 +670,7 @@ test('lesson 5 has an isolated standalone recording for every displayed word', (
     assert.ok(frameCount / sampleRate < 2, `${override.word} clip should contain only one word`);
     assert.ok(Math.sqrt(squareSum / frameCount) > 100, `${override.word} recording should contain audible speech`);
 
-    if (Number(wordIndex) < 16) {
+    if (sourceFiles[Number(wordIndex)] <= 16) {
       const trailingSilenceFrames = Math.round(sampleRate * 0.2);
       for (let frame = frameCount - trailingSilenceFrames; frame < frameCount; frame += 1) {
         assert.equal(wav.readInt16LE(dataStart + frame * 2), 0, `${override.word} should end cleanly before any following word`);
