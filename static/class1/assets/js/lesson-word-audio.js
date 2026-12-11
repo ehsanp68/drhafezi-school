@@ -33,7 +33,7 @@ const LESSON_WORD_AUDIO = {
   },
   "3": {
     "src": "assets/audio/lesson-03-words.wav",
-    "wordLabels": ["بادام", "سبد", "آدم", "اسم", "سام", "ماما", "بس"],
+    "wordLabels": ["بادام", "سبد", "آدم", "اسم", "سام", "ماما"],
     "segments": [
       [
         0,
@@ -58,10 +58,6 @@ const LESSON_WORD_AUDIO = {
       [
         5.41,
         6.203968
-      ],
-      [
-        6.453968,
-        7.023968
       ]
     ]
   },

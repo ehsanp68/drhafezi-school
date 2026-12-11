@@ -263,12 +263,31 @@ test('lesson 1 sentence buttons play their dedicated recordings and use speech a
   }
 });
 
+test('lesson 3 sentence buttons play the matching local Persian recordings', () => {
+  const lesson = LESSONS.find(item => item.n === 3);
+  const audio = practiceAudioIndex[3];
+  assert.equal(audio.sentences.length, lesson.sentences.length);
+
+  audio.sentences.forEach((clip, index) => {
+    assert.equal(clip.text, lesson.sentences[index]);
+    assert.equal(clip.src, `assets/audio/lesson-03/sentence-${String(index + 1).padStart(2, '0')}.mp3`);
+    assert.ok(fs.readFileSync(path.join(root, 'static/class1', clip.src)).length > 1000, `${clip.text} should have a local audio file`);
+
+    const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+    vm.runInContext(`playLessonSentence(3, ${index}, ${JSON.stringify(clip.text)})`, context);
+    assert.equal(audioPlayers.length, 1);
+    assert.equal(audioPlayers[0].src, `https://school.example/class1/${clip.src}`);
+    assert.equal(audioPlayers[0].playCount, 1);
+    assert.deepEqual(speechCalls, []);
+  });
+});
+
 test('lessons without local sentence clips retain the browser speech fallback', () => {
   const { context, audioPlayers, speechCalls } = createLessonAudioContext();
-  vm.runInContext('playLessonSentence(3, 0, "باد آمد.")', context);
+  vm.runInContext('playLessonSentence(4, 0, "او با تو است.")', context);
 
   assert.equal(audioPlayers.length, 0);
-  assert.deepEqual(speechCalls, [{ text: 'باد آمد.', rate: 0.78 }]);
+  assert.deepEqual(speechCalls, [{ text: 'او با تو است.', rate: 0.78 }]);
 });
 
 test('lesson pages keep sign cards silent while sentence practice uses local audio', () => {
@@ -276,9 +295,9 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-content-4'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-persian-words-6'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-21'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-03-content-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-03-bus-removed-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-22'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-02-persian-words-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=word-builder-4'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
@@ -295,7 +314,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   assert.ok(appSource.includes('speakExampleWords'));
 });
 
-test('lesson 3 audio labels and isolated waveform slots match the displayed word order', () => {
+test('lesson 3 audio labels and isolated waveform slots match the words, without بس', () => {
   const lesson = LESSONS.find(item => item.n === 3);
   const audio = audioIndex[3];
   const wav = fs.readFileSync(path.join(root, 'static/class1', audio.src));
@@ -303,9 +322,13 @@ test('lesson 3 audio labels and isolated waveform slots match the displayed word
   const sampleRate = wav.readUInt32LE(24);
   const sampleCount = wav.readUInt32LE(dataStart - 4) / 2;
 
+  assert.deepEqual(lesson.words, ['بادام', 'سبد', 'آدم', 'اسم', 'سام', 'ماما']);
+  assert.ok(!lesson.words.includes('بس'));
   assert.deepEqual(audio.wordLabels, lesson.words);
+  assert.equal(audio.segments.length, lesson.words.length);
   assert.ok(dataStart >= 44, 'lesson 3 WAV should include a valid PCM data chunk');
   assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(sampleCount, Math.ceil(audio.segments[audio.segments.length - 1][1] * sampleRate), 'lesson 3 WAV should stop after the final remaining word');
 
   for (const [index, word] of lesson.words.entries()) {
     const [start, end] = audio.segments[index];
