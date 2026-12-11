@@ -246,7 +246,6 @@ function initWordBuilder(lesson) {
 
       clearErrorResetTimer();
       selectedSoundIndexes.push(soundIndex);
-      speak(sounds[soundIndex].label, 0.72);
       const assembled = selectedSoundIndexes.map((index) => sounds[index].value).join("");
       if (!word.startsWith(assembled)) {
         feedback = "ترتیب صداها درست نیست؛ دوباره تلاش کن!";
