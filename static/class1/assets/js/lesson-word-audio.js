@@ -101,7 +101,6 @@ const LESSON_WORD_AUDIO = {
     }
   },
   "6": {
-    "src": "assets/audio/words-05-06.mp3",
     "wordOverrides": {
       "0": { "word": "زبان", "src": "assets/audio/lesson-06/word-01.wav" },
       "1": { "word": "زیبا", "src": "assets/audio/lesson-06/word-02.wav" },
@@ -110,112 +109,20 @@ const LESSON_WORD_AUDIO = {
       "4": { "word": "سیب", "src": "assets/audio/lesson-06/word-05.wav" },
       "5": { "word": "دنیا", "src": "assets/audio/lesson-06/word-06.wav" },
       "6": { "word": "زیارت", "src": "assets/audio/lesson-06/word-07.wav" },
-      "7": { "word": "روز", "src": "assets/audio/lesson-06/word-08.wav" },
-      "8": { "word": "زرد", "src": "assets/audio/lesson-06/word-09.wav" },
-      "9": { "word": "زود", "src": "assets/audio/lesson-06/word-10.wav" },
-      "10": { "word": "زمان", "src": "assets/audio/lesson-06/word-11.wav" },
-      "11": { "word": "ایران", "src": "assets/audio/lesson-06/word-12.wav" },
-      "12": { "word": "زیر", "src": "assets/audio/lesson-06/word-13.wav" },
-      "13": { "word": "زیاد", "src": "assets/audio/lesson-06/word-14.wav" },
-      "14": { "word": "آزاد", "src": "assets/audio/lesson-06/word-15.wav" },
-      "15": { "word": "راز", "src": "assets/audio/lesson-06/word-16.wav" },
-      "16": { "word": "ریز", "src": "assets/audio/lesson-06/word-17.wav" },
-      "17": { "word": "روزی", "src": "assets/audio/lesson-06/word-18.wav" },
-      "18": { "word": "یاس", "src": "assets/audio/lesson-06/word-19.wav" },
-      "19": { "word": "آواز", "src": "assets/audio/lesson-06/word-20.wav" },
-      "20": { "word": "سیر", "src": "assets/audio/lesson-06/word-21.wav" },
-      "21": { "word": "یزد", "src": "assets/audio/lesson-06/word-22.wav" }
-    },
-    "segments": [
-      [
-        16.36,
-        17.27
-      ],
-      [
-        17.5,
-        18.37
-      ],
-      [
-        18.6,
-        19.45
-      ],
-      [
-        19.74,
-        20.38
-      ],
-      [
-        20.58,
-        21.23
-      ],
-      [
-        21.45,
-        22.14
-      ],
-      [
-        22.39,
-        24.29
-      ],
-      [
-        24.53,
-        25.2
-      ],
-      [
-        25.4,
-        27.06
-      ],
-      [
-        27.28,
-        28.07
-      ],
-      [
-        28.3,
-        29.05
-      ],
-      [
-        29.25,
-        29.89
-      ],
-      [
-        30.26,
-        31.17
-      ],
-      [
-        31.49,
-        32.5
-      ],
-      [
-        32.78,
-        33.64
-      ],
-      [
-        33.93,
-        34.71
-      ],
-      [
-        35.0,
-        35.88
-      ],
-      [
-        36.11,
-        36.98
-      ],
-      [
-        37.31,
-        38.33
-      ],
-      [
-        38.61,
-        39.44
-      ],
-      [
-        39.65,
-        40.39
-      ],
-      [
-        40.58,
-        40.612
-      ]
-    ]
+      "7": { "word": "زرد", "src": "assets/audio/lesson-06/word-09.wav" },
+      "8": { "word": "زود", "src": "assets/audio/lesson-06/word-10.wav" },
+      "9": { "word": "زمان", "src": "assets/audio/lesson-06/word-11.wav" },
+      "10": { "word": "ایران", "src": "assets/audio/lesson-06/word-12.wav" },
+      "11": { "word": "زیر", "src": "assets/audio/lesson-06/word-13.wav" },
+      "12": { "word": "زیاد", "src": "assets/audio/lesson-06/word-14.wav" },
+      "13": { "word": "آزاد", "src": "assets/audio/lesson-06/word-15.wav" },
+      "14": { "word": "راز", "src": "assets/audio/lesson-06/word-16.wav" },
+      "15": { "word": "ریز", "src": "assets/audio/lesson-06/word-17.wav" },
+      "16": { "word": "روزی", "src": "assets/audio/lesson-06/word-18.wav" },
+      "17": { "word": "آواز", "src": "assets/audio/lesson-06/word-20.wav" },
+      "18": { "word": "سیر", "src": "assets/audio/lesson-06/word-21.wav" },
+      "19": { "word": "یزد", "src": "assets/audio/lesson-06/word-22.wav" }
+    }
   },
   "7": {
     "src": "assets/audio/words-07-08.mp3",
