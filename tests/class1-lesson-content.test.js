@@ -70,6 +70,18 @@ test('lesson 4 uses the supplied images for و and ت while preserving their exa
   }
 });
 
+test('lesson 5 uses the supplied image for ن and keeps its example', () => {
+  const lesson = LESSONS.find(item => item.n === 5);
+  const noon = lesson.letters.find(letter => letter.g === 'ن');
+  const imagePath = path.join(root, 'static/class1', noon.image);
+
+  assert.equal(noon.ex, 'نان');
+  assert.equal(noon.image, 'assets/media/lesson-05-noon-forms.jpg');
+  assert.equal(noon.imageAlt, 'شکل‌های نشانه ن');
+  assert.ok(fs.existsSync(imagePath), 'the ن form illustration should be available');
+  assert.ok(fs.statSync(imagePath).size > 1000, 'the illustration should contain the supplied image');
+});
+
 test('lesson sentence practice has at least six sentences wherever the taught signs allow it', () => {
   assert.equal(LESSONS.length, 22);
   for (const lesson of LESSONS) {
