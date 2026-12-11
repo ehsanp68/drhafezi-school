@@ -107,10 +107,11 @@ test('local word audio covers every lesson word with isolated ranges or standalo
     assert.ok(hasSegments || Object.keys(overrides).length > 0, `lesson ${lessonNumber} must map each word to audio`);
 
     if (audio.src) {
-      assert.match(audio.src, /^assets\/audio\/(?:words-\d{2}-\d{2}\.mp3|lesson-(?:03|04)-words\.wav)$/);
-      const bytes = fs.readFileSync(path.join(root, 'static/class1', audio.src));
+      assert.match(audio.src, /^assets\/audio\/(?:words-\d{2}-\d{2}\.mp3|lesson-(?:03|04)-words\.wav(?:\?v=[\w-]+)?)$/);
+      const audioPath = audio.src.split('?')[0];
+      const bytes = fs.readFileSync(path.join(root, 'static/class1', audioPath));
       assert.ok(bytes.length > 1000, `lesson ${lessonNumber} audio file should not be empty`);
-      if (audio.src.endsWith('.mp3')) {
+      if (audioPath.endsWith('.mp3')) {
         assert.equal(bytes[0], 0xff, `lesson ${lessonNumber} file should begin with an MP3 frame`);
         assert.equal(bytes[1] & 0xe0, 0xe0, `lesson ${lessonNumber} file should contain an MP3 frame`);
       } else {
@@ -292,12 +293,39 @@ test('lesson 3 sentence buttons play the matching local Persian recordings', () 
   });
 });
 
+test('lesson 4 sentence buttons play the matching local Persian recordings', () => {
+  const lesson = LESSONS.find(item => item.n === 4);
+  const audio = practiceAudioIndex[4];
+  assert.equal(audio.sentences.length, lesson.sentences.length);
+  assert.deepEqual(lesson.sentences, [
+    'او با تو است.',
+    'بابا توت داد.',
+    'او آب داد.',
+    'او با ما است.',
+    'او دوست ما است.',
+    'بابا با تو است.'
+  ]);
+
+  audio.sentences.forEach((clip, index) => {
+    assert.equal(clip.text, lesson.sentences[index]);
+    assert.equal(clip.src, `assets/audio/lesson-04/sentence-${String(index + 1).padStart(2, '0')}.mp3`);
+    assert.ok(fs.readFileSync(path.join(root, 'static/class1', clip.src)).length > 1000, `${clip.text} should have a local audio file`);
+
+    const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+    vm.runInContext(`playLessonSentence(4, ${index}, ${JSON.stringify(clip.text)})`, context);
+    assert.equal(audioPlayers.length, 1);
+    assert.equal(audioPlayers[0].src, `https://school.example/class1/${clip.src}`);
+    assert.equal(audioPlayers[0].playCount, 1);
+    assert.deepEqual(speechCalls, []);
+  });
+});
+
 test('lessons without local sentence clips retain the browser speech fallback', () => {
   const { context, audioPlayers, speechCalls } = createLessonAudioContext();
-  vm.runInContext('playLessonSentence(4, 0, "او با تو است.")', context);
+  vm.runInContext('playLessonSentence(5, 0, "باران آمد.")', context);
 
   assert.equal(audioPlayers.length, 0);
-  assert.deepEqual(speechCalls, [{ text: 'او با تو است.', rate: 0.78 }]);
+  assert.deepEqual(speechCalls, [{ text: 'باران آمد.', rate: 0.78 }]);
 });
 
 test('lesson pages keep sign cards silent while sentence practice uses local audio', () => {
@@ -305,9 +333,9 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-03-content-2'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-03-bus-removed-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-23'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-04-content-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-04-words-removed-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-24'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=word-builder-no-listen-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=word-builder-4'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
@@ -368,21 +396,27 @@ test('lesson 3 audio labels and isolated waveform slots match the words, without
 test('lesson 4 audio labels and isolated waveform slots match the displayed word order', () => {
   const lesson = LESSONS.find(item => item.n === 4);
   const audio = audioIndex[4];
-  const wav = fs.readFileSync(path.join(root, 'static/class1', audio.src));
+  const wav = fs.readFileSync(path.join(root, 'static/class1', audio.src.split('?')[0]));
   const dataStart = wav.indexOf(Buffer.from('data')) + 8;
   const sampleRate = wav.readUInt32LE(24);
   const sampleCount = wav.readUInt32LE(dataStart - 4) / 2;
 
-  assert.equal(audio.src, 'assets/audio/lesson-04-words.wav');
+  assert.equal(audio.src, 'assets/audio/lesson-04-words.wav?v=lesson-04-removed-words-1');
+  assert.deepEqual(lesson.words, ['تاب', 'توت', 'تو', 'مو', 'ماست', 'دست', 'دوست', 'دود', 'است', 'سود', 'بست']);
+  for (const removedWord of ['آداب', 'او', 'بو', 'تا', 'دوتا']) {
+    assert.ok(!lesson.words.includes(removedWord), `${removedWord} should be removed from lesson 4`);
+    assert.ok(!audio.wordLabels.includes(removedWord), `${removedWord} should have no lesson 4 word-audio label`);
+  }
   assert.deepEqual(audio.wordLabels, lesson.words);
   assert.equal(audio.segments.length, lesson.words.length);
   assert.ok(dataStart >= 44);
   assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(sampleCount, Math.round(audio.segments[audio.segments.length - 1][1] * sampleRate), 'lesson 4 WAV should stop after the final remaining word');
 
   for (const [index, word] of lesson.words.entries()) {
     const [start, end] = audio.segments[index];
-    const startFrame = Math.floor(start * sampleRate);
-    const endFrame = Math.ceil(end * sampleRate);
+    const startFrame = Math.round(start * sampleRate);
+    const endFrame = Math.round(end * sampleRate);
     let squareSum = 0;
     let samples = 0;
     for (let frame = startFrame; frame < endFrame; frame += 1) {
@@ -395,7 +429,7 @@ test('lesson 4 audio labels and isolated waveform slots match the displayed word
 
     const nextSegment = audio.segments[index + 1];
     if (nextSegment) {
-      const gapEnd = Math.floor(nextSegment[0] * sampleRate);
+      const gapEnd = Math.round(nextSegment[0] * sampleRate);
       for (let frame = endFrame; frame < gapEnd; frame += 1) {
         assert.equal(wav.readInt16LE(dataStart + frame * 2), 0, `lesson 4 word ${index + 1} should be isolated`);
       }
@@ -500,7 +534,9 @@ test('every lesson 3 and 4 word click plays only its matching clip after its see
   for (const lessonNumber of [3, 4]) {
     const lesson = LESSONS.find(item => item.n === lessonNumber);
     const audio = audioIndex[lessonNumber];
-    const expectedSource = `assets/audio/lesson-${String(lessonNumber).padStart(2, '0')}-words.wav`;
+    const expectedSource = lessonNumber === 4
+      ? 'assets/audio/lesson-04-words.wav?v=lesson-04-removed-words-1'
+      : `assets/audio/lesson-${String(lessonNumber).padStart(2, '0')}-words.wav`;
 
     assert.equal(audio.src, expectedSource);
     assert.deepEqual(audio.wordLabels, lesson.words);
