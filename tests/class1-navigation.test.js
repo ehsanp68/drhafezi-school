@@ -16,7 +16,7 @@ test('every class-one page has a top-menu entry for reading-fluency practice', (
     const menu = menuFrom(readPage(page));
     assert.ok(menu, `${page} should have the class-one top menu`);
     assert.equal(
-      (menu.match(/<a href="passages\.html">تمرین روان‌خوانی<\/a>/g) || []).length,
+      (menu.match(/<a href="passages\.html"(?: aria-current="page")?>تمرین روان‌خوانی<\/a>/g) || []).length,
       1,
       `${page} should have one reading-practice menu entry`
     );
@@ -50,30 +50,50 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   }
 });
 
-test('every selected top-menu destination is marked current and shown in green', () => {
+test('each page keeps its matching menu option marked current in pale green', () => {
   const appSource = fs.readFileSync(path.join(class1, 'assets/js/app.js'), 'utf8');
   const initHeaderSource = appSource.match(/function initHeader\(\) \{[\s\S]*?\n\}/)?.[0];
   assert.ok(initHeaderSource, 'the header should determine the current navigation link');
-  const runInitHeader = new Function('$', '$$', 'location', `${initHeaderSource}\ninitHeader();`);
-  const homeMenu = menuFrom(readPage('index.html'));
-  const hrefs = [...homeMenu.matchAll(/<a href="([^"]+)"/g)].map(([, href]) => href);
-  const expectedHrefs = ['index.html', 'lessons.html', 'words.html', 'sentences.html', 'passages.html'];
+  const runInitHeader = new Function('$', '$$', 'document', `${initHeaderSource}\ninitHeader();`);
+  const expectedCurrentByPage = {
+    'index.html': 'index.html',
+    'lessons.html': 'lessons.html',
+    'lesson.html': 'lessons.html',
+    'section.html': 'lessons.html',
+    'words.html': 'words.html',
+    'sentences.html': 'sentences.html',
+    'passages.html': 'passages.html',
+    'about.html': null,
+    'letters.html': null,
+    'progress.html': null
+  };
 
-  assert.deepEqual(hrefs, expectedHrefs);
-  for (const href of hrefs) {
-    const links = hrefs.map(linkHref => ({
-      attrs: {},
-      getAttribute(name) { return name === 'href' ? linkHref : this.attrs[name] || null; },
-      setAttribute(name, value) { this.attrs[name] = value; }
+  for (const [page, expectedHref] of Object.entries(expectedCurrentByPage)) {
+    const html = readPage(page);
+    const menu = menuFrom(html);
+    const pageType = html.match(/<body[^>]*data-page="([^"]+)"/)?.[1];
+    const markupLinks = [...menu.matchAll(/<a href="([^"]+)"([^>]*)>/g)];
+    const staticCurrent = markupLinks
+      .filter(([, , attrs]) => /\baria-current="page"/.test(attrs))
+      .map(([, href]) => href);
+    const links = markupLinks.map(([, href, attrs]) => ({
+      href,
+      attrs: /\baria-current="page"/.test(attrs) ? { 'aria-current': 'page' } : {},
+      getAttribute(name) { return name === 'href' ? this.href : this.attrs[name] || null; },
+      setAttribute(name, value) { this.attrs[name] = value; },
+      removeAttribute(name) { delete this.attrs[name]; }
     }));
-    const pathname = href === 'index.html' ? '/class1/' : `/class1/${href}`;
 
-    runInitHeader(() => null, () => links, { pathname });
-    assert.deepEqual(
-      links.filter(link => link.attrs['aria-current'] === 'page').map(link => link.getAttribute('href')),
-      [href],
-      `${href} should be marked as the current menu destination`
-    );
+    assert.ok(pageType, `${page} should declare its page type`);
+    runInitHeader(() => null, () => links, { body: { dataset: { page: pageType } } });
+    const currentLinks = links
+      .filter(link => link.attrs['aria-current'] === 'page')
+      .map(link => link.getAttribute('href'));
+    const expected = expectedHref ? [expectedHref] : [];
+
+    assert.deepEqual(staticCurrent, expected, `${page} should render its current menu destination in the markup`);
+    assert.deepEqual(currentLinks, expected, `${page} should keep only its matching menu destination current`);
+    assert.match(html, /src="assets\/js\/app\.js\?v=class1-nav-current-page-1"/, `${page} should load the current-page navigation behavior`);
   }
 
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');

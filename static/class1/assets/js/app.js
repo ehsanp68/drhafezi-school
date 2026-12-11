@@ -161,13 +161,20 @@ function initHeader() {
     });
   }
 
-  /* مشخص کردن صفحه‌ی جاری */
-  const current = location.pathname.split("/").pop() || "index.html";
+  /* مشخص کردن گزینه‌ی فعال بر اساس صفحه، نه مسیر URL */
+  const currentLinkByPage = {
+    home: "index.html",
+    lessons: "lessons.html",
+    lesson: "lessons.html",
+    section: "lessons.html",
+    words: "words.html",
+    sentences: "sentences.html",
+    passages: "passages.html"
+  };
+  const currentLink = currentLinkByPage[document.body.dataset.page];
   $$("#siteNav a").forEach((a) => {
-    const href = a.getAttribute("href");
-    if (href === current || (current === "index.html" && href === "index.html") || (current === "" && href === "index.html")) {
-      a.setAttribute("aria-current", "page");
-    }
+    if (a.getAttribute("href") === currentLink) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
   });
 }
 
