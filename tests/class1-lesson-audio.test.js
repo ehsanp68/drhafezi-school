@@ -376,8 +376,8 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-04-content-3'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-05-word-clips-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-content-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-word-removal-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-27'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=word-builder-no-audio-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=word-builder-4'));
@@ -577,9 +577,23 @@ test('clicking every lesson 5 word starts only its matching standalone file', ()
 });
 
 test('lessons 6 and 7 have one audible standalone recording for every displayed word', () => {
+  const lessonSix = LESSONS.find(item => item.n === 6);
+  const lessonSixAudio = audioIndex[6];
+  const lessonSixSourceFiles = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22];
+  assert.equal(lessonSixAudio.src, undefined, 'lesson 6 should not retain the shared audio containing removed words');
+  assert.equal(lessonSixAudio.segments, undefined, 'lesson 6 should use only its standalone word clips');
+  assert.deepEqual(Object.keys(lessonSixAudio.wordOverrides), lessonSix.words.map((_, index) => String(index)));
+  assert.ok(!Object.values(lessonSixAudio.wordOverrides).some(override => ['روز', 'یاس'].includes(override.word)));
+  for (const filename of ['word-08.wav', 'word-19.wav']) {
+    assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-06', filename)), false, `${filename} should be removed`);
+  }
+
   for (const lessonNumber of [6, 7]) {
     const lesson = LESSONS.find(item => item.n === lessonNumber);
     const overrides = audioIndex[lessonNumber].wordOverrides;
+    const sourceFiles = lessonNumber === 6
+      ? lessonSixSourceFiles
+      : lesson.words.map((_, index) => index + 1);
     assert.deepEqual(Object.keys(overrides), lesson.words.map((_, index) => String(index)));
 
     lesson.words.forEach((word, wordIndex) => {
@@ -587,7 +601,7 @@ test('lessons 6 and 7 have one audible standalone recording for every displayed 
       assert.equal(override.word, word);
       assert.equal(
         override.src,
-        `assets/audio/lesson-${String(lessonNumber).padStart(2, '0')}/word-${String(wordIndex + 1).padStart(2, '0')}.wav`
+        `assets/audio/lesson-${String(lessonNumber).padStart(2, '0')}/word-${String(sourceFiles[wordIndex]).padStart(2, '0')}.wav`
       );
 
       const wav = fs.readFileSync(path.join(root, 'static/class1', override.src));
@@ -614,7 +628,7 @@ test('clicking every lesson 6 and 7 word plays only its matching standalone file
 
     lesson.words.forEach((word, wordIndex) => {
       const override = overrides[wordIndex];
-      const { context, audioPlayers } = createLessonAudioContext();
+      const { context, audioPlayers, speechCalls } = createLessonAudioContext();
       vm.runInContext(`playLessonWord(${lessonNumber}, ${wordIndex}, ${JSON.stringify(word)})`, context);
 
       assert.equal(audioPlayers.length, 1, `clicking ${word} should use one audio player`);
@@ -624,6 +638,7 @@ test('clicking every lesson 6 and 7 word plays only its matching standalone file
       assert.equal(player.playCount, 1, `clicking ${word} should start its own recording once`);
       assert.equal(player.paused, false);
       assert.equal(player.listeners.get('seeked')?.size || 0, 0, `${word} must not seek through a shared lesson recording`);
+      assert.deepEqual(speechCalls, []);
     });
   }
 });

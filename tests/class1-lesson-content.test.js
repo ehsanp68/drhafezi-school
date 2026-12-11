@@ -68,6 +68,19 @@ test('lesson words and reading text keep shadda only where it supports decoding'
   }
 });
 
+test('lesson 6 lists all four Persian ی forms in its title and removes only the requested words', () => {
+  const lesson = LESSONS.find(item => item.n === 6);
+  const expectedWords = ['زبان', 'زیبا', 'یار', 'زور', 'سیب', 'دنیا', 'زیارت', 'زرد', 'زود', 'زمان', 'ایران', 'زیر', 'زیاد', 'آزاد', 'راز', 'ریز', 'روزی', 'آواز', 'سیر', 'یزد'];
+
+  assert.equal(lesson.title, 'ی، یـ، ـیـ، ـی ـ ز');
+  for (const form of ['ی', 'یـ', 'ـیـ', 'ـی']) {
+    assert.ok(lesson.title.includes(form), `lesson 6 title should include the ی form ${form}`);
+  }
+  assert.deepEqual(lesson.words, expectedWords);
+  assert.ok(!lesson.words.includes('روز'));
+  assert.ok(!lesson.words.includes('یاس'));
+});
+
 test('lesson 2 title shows only د while vowel notation remains in other titles', () => {
   assert.equal(LESSONS.find(lesson => lesson.n === 2).title, 'د');
   assert.match(LESSONS.find(lesson => lesson.n === 7).title, /اِ/);
