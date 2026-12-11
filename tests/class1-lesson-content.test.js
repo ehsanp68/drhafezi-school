@@ -146,17 +146,17 @@ test('lesson words and reading text keep shadda only where it supports decoding'
 
 test('lesson 6 lists all four Persian ی forms, removes the requested words, and adds the new words', () => {
   const lesson = LESSONS.find(item => item.n === 6);
-  const expectedWords = ['زبان', 'زیبا', 'یار', 'زور', 'سیب', 'دنیا', 'زیارت', 'زرد', 'زود', 'زمان', 'ایران', 'زیر', 'زیاد', 'آزاد', 'راز', 'ریز', 'آواز', 'سیمین', 'ساری', 'آستین', 'تینا'];
+  const expectedWords = ['زبان', 'زیبا', 'یار', 'زور', 'سیب', 'دنیا', 'زیارت', 'زرد', 'زود', 'زمان', 'ایران', 'زیر', 'زیاد', 'آزاد', 'راز', 'ریز', 'آواز', 'سیمین', 'ساری', 'آستین', 'دینی'];
 
   assert.equal(lesson.title, 'ای، یـ، ـیـ، ـی ـ ز');
   for (const form of ['ای', 'یـ', 'ـیـ', 'ـی']) {
     assert.ok(lesson.title.includes(form), `lesson 6 title should include the ی form ${form}`);
   }
   assert.deepEqual(lesson.words, expectedWords);
-  for (const word of ['روزی', 'سیر', 'یزد', 'روز', 'یاس']) {
+  for (const word of ['روزی', 'سیر', 'یزد', 'روز', 'یاس', 'تینا']) {
     assert.ok(!lesson.words.includes(word), `lesson 6 should not include ${word}`);
   }
-  for (const word of ['سیمین', 'ساری', 'آستین', 'تینا']) {
+  for (const word of ['سیمین', 'ساری', 'آستین', 'دینی']) {
     assert.ok(lesson.words.includes(word), `lesson 6 should include ${word}`);
   }
 });
