@@ -27,9 +27,8 @@ const LESSON_WORD_AUDIO = {
       "1": { "word": "داد", "src": "assets/audio/lesson-02/word-02.mp3?v=lesson-02-persian-words-1" },
       "2": { "word": "ادب", "src": "assets/audio/lesson-02/word-03.mp3?v=lesson-02-persian-words-1" },
       "3": { "word": "آباد", "src": "assets/audio/lesson-02/word-04.mp3?v=lesson-02-persian-words-1" },
-      "4": { "word": "بد", "src": "assets/audio/lesson-02/word-05.mp3?v=lesson-02-persian-words-1" },
-      "5": { "word": "دادا", "src": "assets/audio/lesson-02/word-06.mp3?v=lesson-02-persian-words-4" },
-      "6": { "word": "آداب", "src": "assets/audio/lesson-02/word-07.mp3?v=lesson-02-persian-words-2" }
+      "4": { "word": "دادا", "src": "assets/audio/lesson-02/word-06.mp3?v=lesson-02-persian-words-4" },
+      "5": { "word": "آداب", "src": "assets/audio/lesson-02/word-07.mp3?v=lesson-02-persian-words-2" }
     }
   },
   "3": {
