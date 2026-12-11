@@ -468,14 +468,6 @@ function playLessonWord(lessonNumber, wordIndex, fallbackText) {
   return playLessonAudioRange(lessonAudio.src, segment[0], segment[1], fallbackText, 0.72);
 }
 
-function playAllLessonWords(lessonNumber, words) {
-  const lessonAudio = typeof LESSON_WORD_AUDIO === "undefined" ? null : LESSON_WORD_AUDIO[lessonNumber];
-  const first = lessonAudio?.segments?.[0];
-  const last = lessonAudio?.segments?.[lessonAudio.segments.length - 1];
-  if (!lessonAudio || !first || !last) return speak(words.join("، "), 0.75);
-  return playLessonAudioRange(lessonAudio.src, first[0], last[1], words.join("، "), 0.75);
-}
-
 function playLessonPracticeAudio(lessonNumber, kind, itemIndex, fallbackText, rate = 0.72) {
   const lessonAudio = typeof LESSON_PRACTICE_AUDIO === "undefined" ? null : LESSON_PRACTICE_AUDIO[lessonNumber];
   const clip = lessonAudio?.[kind]?.[itemIndex];
@@ -630,11 +622,6 @@ function initLessonPage() {
   }
 
   initWordBuilder(lesson);
-
-  const speakAll = $("#speakAllWords");
-  if (speakAll) {
-    speakAll.addEventListener("click", () => playAllLessonWords(n, lesson.words));
-  }
 
   /* جمله‌سازی */
   const sentencesWrap = $("#lessonSentences");
