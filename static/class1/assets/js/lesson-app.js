@@ -317,6 +317,7 @@ function initWordBuilder(lesson) {
   });
 }
 
+const LESSON_WORD_PLAYBACK_RATE = 0.9;
 let lessonWordPlayer = null;
 let lessonWordPlayRequest = 0;
 let lessonWordStopTimer = null;
@@ -348,6 +349,7 @@ function playLessonAudioRange(src, start, end, fallbackText, rate = 0.72) {
 
   if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
   player.preload = "auto";
+  player.playbackRate = LESSON_WORD_PLAYBACK_RATE;
 
   const fallback = () => {
     if (request !== lessonWordPlayRequest) return;
@@ -424,7 +426,7 @@ function playLessonAudioRange(src, start, end, fallbackText, rate = 0.72) {
   }
 }
 
-function playLessonAudioFile(src, fallbackText, rate = 0.72) {
+function playLessonAudioFile(src, fallbackText, rate = 0.72, playbackRate = 1) {
   if (!src || typeof Audio === "undefined") return speak(fallbackText, rate);
 
   stopLessonWordAudio();
@@ -432,6 +434,7 @@ function playLessonAudioFile(src, fallbackText, rate = 0.72) {
   const player = new Audio();
   lessonWordPlayer = player;
   player.preload = "auto";
+  player.playbackRate = playbackRate;
   const sourceUrl = new URL(src, document.baseURI).href;
 
   if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
@@ -455,7 +458,7 @@ function playLessonAudioFile(src, fallbackText, rate = 0.72) {
 function playLessonWord(lessonNumber, wordIndex, fallbackText) {
   const lessonAudio = typeof LESSON_WORD_AUDIO === "undefined" ? null : LESSON_WORD_AUDIO[lessonNumber];
   const wordOverride = lessonAudio?.wordOverrides?.[wordIndex];
-  if (wordOverride?.src) return playLessonAudioFile(wordOverride.src, fallbackText, 0.72);
+  if (wordOverride?.src) return playLessonAudioFile(wordOverride.src, fallbackText, 0.72, LESSON_WORD_PLAYBACK_RATE);
   const segment = lessonAudio?.segments?.[wordIndex];
   if (!lessonAudio || !segment) return speak(fallbackText, 0.72);
   return playLessonAudioRange(lessonAudio.src, segment[0], segment[1], fallbackText, 0.72);

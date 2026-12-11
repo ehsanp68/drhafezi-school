@@ -222,6 +222,25 @@ test('local word audio covers every lesson word with isolated ranges or standalo
   }
 });
 
+test('word audio in every lesson is slightly slower while sentence playback stays unchanged', () => {
+  for (const lesson of LESSONS) {
+    const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+    vm.runInContext(`playLessonWord(${lesson.n}, 0, ${JSON.stringify(lesson.words[0])})`, context);
+
+    assert.equal(audioPlayers.length, 1, `lesson ${lesson.n} should play its word audio`);
+    assert.equal(audioPlayers[0].playbackRate, 0.9, `lesson ${lesson.n} words should play at 90% speed`);
+    assert.deepEqual(speechCalls, []);
+  }
+
+  const lesson = LESSONS.find(item => item.n === 6);
+  const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+  vm.runInContext(`playLessonSentence(6, 0, ${JSON.stringify(lesson.sentences[0])})`, context);
+
+  assert.equal(audioPlayers.length, 1);
+  assert.equal(audioPlayers[0].playbackRate, 1, 'sentence audio should keep its normal speed');
+  assert.deepEqual(speechCalls, []);
+});
+
 test('lesson 1 keeps local audio for sentence practice without sign recordings', () => {
   const lesson = LESSONS.find(item => item.n === 1);
   const audio = practiceAudioIndex[1];
@@ -475,7 +494,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-dini-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-dini-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-01-alef-image-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-word-playback-rate-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=lesson-01-alef-image-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
   assert.ok(!lessonHtml.includes('روی هر نشانه بزنید تا صدا را بشنوید'));
