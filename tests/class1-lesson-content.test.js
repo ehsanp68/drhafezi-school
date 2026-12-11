@@ -21,7 +21,7 @@ function lessonTextEntries(lesson) {
 test('lesson sentence practice has at least six sentences wherever the taught signs allow it', () => {
   assert.equal(LESSONS.length, 22);
   for (const lesson of LESSONS) {
-    const minimum = lesson.n === 1 ? 2 : lesson.n === 2 ? 3 : 6;
+    const minimum = lesson.n === 1 || lesson.n === 2 ? 2 : 6;
     assert.ok(
       lesson.sentences.length >= minimum,
       `lesson ${lesson.n} needs at least ${minimum} sentences; found ${lesson.sentences.length}`

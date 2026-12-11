@@ -176,19 +176,24 @@ test('lesson 1 keeps local audio for sentence practice without sign recordings',
   });
 });
 
-test('lesson 2 keeps audio for remaining sentence prompts and removes the final sentence', () => {
+test('lesson 2 keeps the two remaining sentence prompts and removes the standalone آب sentence', () => {
   const lesson = LESSONS.find(item => item.n === 2);
   const audio = practiceAudioIndex[2];
 
   assert.ok(audio, 'lesson 2 should have a local practice-audio entry');
   assert.equal(audio.signs, undefined, 'lesson 2 signs should not have audio recordings');
-  assert.equal(lesson.sentences.length, 3);
-  assert.ok(!lesson.sentences.includes('دادا داد.'));
+  assert.deepEqual(lesson.sentences, ['بابا آب داد.', 'دادا آب داد.']);
+  assert.ok(!lesson.sentences.includes('آب.'));
   assert.equal(audio.sentences.length, lesson.sentences.length);
+  assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-02/sentence-02.mp3')), false);
 
+  const expectedSources = [
+    'assets/audio/lesson-02/sentence-01.mp3',
+    'assets/audio/lesson-02/sentence-03.mp3'
+  ];
   audio.sentences.forEach((clip, index) => {
     assert.equal(clip.text, lesson.sentences[index]);
-    assert.equal(clip.src, `assets/audio/lesson-02/sentence-${String(index + 1).padStart(2, '0')}.mp3`);
+    assert.equal(clip.src, expectedSources[index]);
     assert.ok(fs.readFileSync(path.join(root, 'static/class1', clip.src)).length > 1000, `${clip.text} should have an audio file`);
   });
 });
@@ -203,7 +208,7 @@ test('lesson 2 words use a separate Persian recording and playback per click', (
   for (const [wordIndex, word] of lesson.words.entries()) {
     const { context, audioPlayers, speechCalls } = createLessonAudioContext();
     const override = overrides[wordIndex];
-    const audioVersion = wordIndex === lesson.words.length - 1
+    const audioVersion = [0, 5, 6].includes(wordIndex)
       ? 'lesson-02-persian-words-2'
       : 'lesson-02-persian-words-1';
     const expectedSrc = `assets/audio/lesson-02/word-${String(wordIndex + 1).padStart(2, '0')}.mp3?v=${audioVersion}`;
@@ -260,9 +265,9 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-sentence-list-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-persian-words-2'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-19'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-sentence-list-2'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-persian-words-3'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-20'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-02-persian-words-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=word-builder-4'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
