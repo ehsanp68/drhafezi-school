@@ -268,9 +268,19 @@ test('lesson 3 sentence buttons play the matching local Persian recordings', () 
   const audio = practiceAudioIndex[3];
   assert.equal(audio.sentences.length, lesson.sentences.length);
 
+  assert.deepEqual(lesson.sentences, ['باد آمد.', 'بابا بادام داد.', 'ماما آب داد.', 'آدم آمد.', 'ماما بادام داد.']);
+  assert.deepEqual(audio.sentences.map(clip => clip.src), [
+    'assets/audio/lesson-03/sentence-01.mp3',
+    'assets/audio/lesson-03/sentence-02.mp3',
+    'assets/audio/lesson-03/sentence-03.mp3',
+    'assets/audio/lesson-03/sentence-05.mp3',
+    'assets/audio/lesson-03/sentence-06.mp3'
+  ]);
+  assert.ok(!lesson.sentences.includes('سام آمد.'));
+  assert.ok(!fs.existsSync(path.join(root, 'static/class1/assets/audio/lesson-03/sentence-04.mp3')));
+
   audio.sentences.forEach((clip, index) => {
     assert.equal(clip.text, lesson.sentences[index]);
-    assert.equal(clip.src, `assets/audio/lesson-03/sentence-${String(index + 1).padStart(2, '0')}.mp3`);
     assert.ok(fs.readFileSync(path.join(root, 'static/class1', clip.src)).length > 1000, `${clip.text} should have a local audio file`);
 
     const { context, audioPlayers, speechCalls } = createLessonAudioContext();
@@ -295,9 +305,9 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-03-content-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-03-content-2'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-03-bus-removed-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-22'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-23'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-02-persian-words-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=word-builder-4'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
