@@ -191,17 +191,17 @@ function initLetters() {
         <div class="letter-big" aria-hidden="true">${letter.letter}</div>
         <div>
           <h2 style="margin:0">نشانه‌ی «${letter.letter}»</h2>
-          <p style="margin:0;color:var(--muted)">صدای «${letter.name}» را بشنوید و کلمه‌ها را با هم بخوانید.</p>
+          <p style="margin:0;color:var(--muted)">کلمه‌های نمونه را با هم بخوانید.</p>
         </div>
-        <button class="btn btn--primary btn--sm" type="button" id="speakLetters">🔊 بشنو</button>
+        <button class="btn btn--primary btn--sm" type="button" id="speakExampleWords">🔊 خواندن کلمه‌ها</button>
       </div>
       <div class="word-cards">
         ${letter.words.map((w) => `<button class="word-card" type="button" data-word="${escapeHtml(w.w)}"><span>${w.e}</span>${w.w}</button>`).join("")}
       </div>
     `;
 
-    $("#speakLetters").addEventListener("click", () => {
-      speak(`${letter.name}، ${letter.words.map((w) => w.w).join("، ")}`);
+    $("#speakExampleWords").addEventListener("click", () => {
+      speak(letter.words.map((w) => w.w).join("، "));
     });
     $$(".word-card", panel).forEach((card) => {
       card.addEventListener("click", () => {

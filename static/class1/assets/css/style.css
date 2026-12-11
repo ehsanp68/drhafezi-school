@@ -1136,7 +1136,6 @@ tbody tr:hover td { background: #fdfbf7; }
   padding: 14px;
   text-align: center;
   box-shadow: var(--shadow-sm);
-  cursor: pointer;
   font-family: inherit;
   color: var(--ink);
 }
@@ -1148,7 +1147,6 @@ tbody tr:hover td { background: #fdfbf7; }
   color: var(--brand-deep);
 }
 .letter-tile small { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
-.letter-tile:hover { border-color: var(--brand); }
 
 .word-grid {
   display: grid;
