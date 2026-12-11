@@ -130,10 +130,6 @@ function splitWordIntoSounds(word) {
   return sounds;
 }
 
-function isLessonWordAudioEnabled(lessonNumber) {
-  return Number(lessonNumber) !== 2;
-}
-
 function initWordBuilder(lesson) {
   const launchButton = document.querySelector("#startWordBuilder");
   const gamePanel = document.querySelector("#wordBuilderGame");
@@ -187,10 +183,6 @@ function initWordBuilder(lesson) {
     const feedbackMessage = feedback || (complete
       ? "آفرین! کلمه را درست ساختی 🎉"
       : `روی صداها به ترتیب بزن تا کلمه ساخته شود${selectedSoundIndexes.length ? `؛ ${escapeHtml(faNum(remaining))} صدای دیگر مانده` : ""}.`);
-    const listenButton = isLessonWordAudioEnabled(lesson.n)
-      ? '<button class="btn btn--sm" type="button" data-builder-action="listen">🔊 شنیدن کلمه</button>'
-      : "";
-
     gamePanel.innerHTML = `
       <div class="word-builder-head" dir="rtl">
         <div>
@@ -218,7 +210,7 @@ function initWordBuilder(lesson) {
       </div>
       <p class="word-builder-feedback ${feedbackType ? `is-${feedbackType}` : ""}" role="status" aria-live="polite">${feedbackMessage}</p>
       <div class="word-builder-controls" dir="rtl">
-        ${listenButton}
+        <button class="btn btn--sm" type="button" data-builder-action="listen">🔊 شنیدن کلمه</button>
         <button class="btn btn--sm btn--ghost" type="button" data-builder-action="reset" ${selectedSoundIndexes.length ? "" : "disabled"}>↶ دوباره بچین</button>
         <button class="btn btn--sm btn--primary" type="button" data-builder-action="next" ${complete ? "" : "disabled"}>${wordIndex === lesson.words.length - 1 ? "پایان بازی 🎉" : "کلمه‌ی بعدی ←"}</button>
       </div>`;
@@ -467,12 +459,6 @@ function playLessonAudioFile(src, fallbackText, rate = 0.72) {
 }
 
 function playLessonWord(lessonNumber, wordIndex, fallbackText) {
-  if (!isLessonWordAudioEnabled(lessonNumber)) {
-    stopLessonWordAudio();
-    if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
-    return;
-  }
-
   const lessonAudio = typeof LESSON_WORD_AUDIO === "undefined" ? null : LESSON_WORD_AUDIO[lessonNumber];
   const wordOverride = lessonAudio?.wordOverrides?.[wordIndex];
   if (wordOverride?.src) return playLessonAudioFile(wordOverride.src, fallbackText, 0.72);
@@ -558,8 +544,6 @@ function initLessonPage() {
   const lesson = lessonByN(params.get("n") || 1) || LESSONS[0];
   const selectedSign = params.get("sign");
   const n = lesson.n;
-  const wordAudioNote = $("#wordAudioNote");
-  if (wordAudioNote) wordAudioNote.hidden = !isLessonWordAudioEnabled(n);
   const part = LESSON_PARTS.find((item) => item.id === lesson.part) || LESSON_PARTS[0];
 
   document.title = `درس ${faNum(n)} — ${lesson.title} | روان‌خوانی کلاس اول`;
@@ -621,23 +605,19 @@ function initLessonPage() {
   /* کلمه‌ها */
   const wordsWrap = $("#lessonWords");
   if (wordsWrap) {
-    const wordAudioEnabled = isLessonWordAudioEnabled(n);
-    wordsWrap.innerHTML = lesson.words.map((w, i) => wordAudioEnabled
-      ? `<button class="word-chip" type="button" data-word-index="${i}" data-say="${escapeHtml(w)}">${highlightLessonSigns(w, lesson)}</button>`
-      : `<span class="word-chip word-chip--static">${highlightLessonSigns(w, lesson)}</span>`).join("");
+    wordsWrap.innerHTML = lesson.words.map((w, i) => `
+      <button class="word-chip" type="button" data-word-index="${i}" data-say="${escapeHtml(w)}">${highlightLessonSigns(w, lesson)}</button>`).join("");
 
-    if (wordAudioEnabled) {
-      wordsWrap.addEventListener("click", (e) => {
-        const chip = e.target.closest(".word-chip");
-        if (!chip) return;
-        const wordIndex = Number(chip.dataset.wordIndex);
-        playLessonWord(n, wordIndex, chip.dataset.say);
-        chip.animate(
-          [{ transform: "scale(1)" }, { transform: "scale(1.07)" }, { transform: "scale(1)" }],
-          { duration: 300, easing: "ease-out" }
-        );
-      });
-    }
+    wordsWrap.addEventListener("click", (e) => {
+      const chip = e.target.closest(".word-chip");
+      if (!chip) return;
+      const wordIndex = Number(chip.dataset.wordIndex);
+      playLessonWord(n, wordIndex, chip.dataset.say);
+      chip.animate(
+        [{ transform: "scale(1)" }, { transform: "scale(1.07)" }, { transform: "scale(1)" }],
+        { duration: 300, easing: "ease-out" }
+      );
+    });
   }
 
   initWordBuilder(lesson);

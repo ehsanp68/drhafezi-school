@@ -1168,9 +1168,6 @@ tbody tr:hover td { background: #fdfbf7; }
 }
 .word-chip:hover { transform: translateY(-2px); border-color: var(--brand); }
 .word-chip:active { transform: scale(0.97); }
-.word-chip--static { cursor: default; }
-.word-chip--static:hover,
-.word-chip--static:active { transform: none; border-color: var(--line); }
 
 .lesson-word-tools {
   display: flex;

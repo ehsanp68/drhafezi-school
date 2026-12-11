@@ -111,23 +111,22 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.match(html, /بازی کلمه‌سازی/);
   assert.match(html, /id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"/);
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
-  assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-02-word-audio-off-1/);
+  assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-02-persian-words-1/);
   assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-practice-audio-19/);
-  assert.match(html, /assets\/css\/style\.css\?v=lesson-02-word-audio-off-1/);
+  assert.match(html, /assets\/css\/style\.css\?v=word-builder-4/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
   assert.match(stylesheet, /\.word-builder-launch\s*\{/);
   assert.match(stylesheet, /\.word-builder-game\s*\{/);
   assert.match(stylesheet, /\.word-builder-built-word\s*\{/);
 });
 
-test('lesson 2 word builder hides full-word playback and does not synthesize it', () => {
-  const { context, gamePanel, startButton, spokenSounds, clickAction } = makeGameHarness();
+test('lesson 2 word builder includes the full-word playback control', () => {
+  const { context, gamePanel, startButton } = makeGameHarness();
   vm.runInContext('initWordBuilder(LESSONS.find(lesson => lesson.n === 2))', context);
 
   startButton.handlers.click();
-  assert.doesNotMatch(gamePanel.innerHTML, /data-builder-action="listen"|شنیدن کلمه/);
-  clickAction('listen');
-  assert.deepEqual(spokenSounds, []);
+  assert.match(gamePanel.innerHTML, /data-builder-action="listen"/);
+  assert.match(gamePanel.innerHTML, /شنیدن کلمه/);
 });
 
 test('clicking sounds builds each word, supports retry and completes the lesson game', () => {

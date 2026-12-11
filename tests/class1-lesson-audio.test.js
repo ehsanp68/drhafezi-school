@@ -95,14 +95,12 @@ function createLessonAudioContext() {
   return { context, audioPlayers, speechCalls };
 }
 
-test('local word audio covers every lesson word except silent lesson 2', () => {
-  assert.equal(Object.keys(audioIndex).length, 21);
-  assert.equal(audioIndex[2], undefined, 'lesson 2 should have no word-audio mapping');
+test('local word audio covers every lesson word with isolated ranges or standalone clips', () => {
+  assert.equal(Object.keys(audioIndex).length, 22);
 
   for (let lessonNumber = 1; lessonNumber <= 22; lessonNumber += 1) {
     const lesson = LESSONS.find(item => item.n === lessonNumber);
     const audio = audioIndex[lessonNumber];
-    if (lessonNumber === 2) continue;
     const overrides = audio?.wordOverrides || {};
     const hasSegments = Array.isArray(audio?.segments);
     assert.ok(audio, `lesson ${lessonNumber} should have a local audio entry`);
@@ -195,24 +193,29 @@ test('lesson 2 keeps audio for remaining sentence prompts and removes the final 
   });
 });
 
-test('lesson 2 word playback is completely silent with no recording or speech fallback', () => {
+test('lesson 2 words use a separate Persian recording and playback per click', () => {
   const lesson = LESSONS.find(item => item.n === 2);
-  assert.equal(audioIndex[2], undefined);
-  for (let wordIndex = 1; wordIndex <= lesson.words.length; wordIndex += 1) {
-    const audioPath = path.join(assets, 'audio', 'lesson-02', `word-${String(wordIndex).padStart(2, '0')}.mp3`);
-    assert.equal(fs.existsSync(audioPath), false, `lesson 2 word ${wordIndex} recording should be removed`);
-  }
+  const audio = audioIndex[2];
+  const overrides = audio.wordOverrides;
+  const playedSources = new Set();
 
+  assert.equal(Object.keys(overrides).length, lesson.words.length);
   for (const [wordIndex, word] of lesson.words.entries()) {
     const { context, audioPlayers, speechCalls } = createLessonAudioContext();
-    vm.runInContext(`playLessonWord(2, ${wordIndex}, ${JSON.stringify(word)})`, context);
-    assert.deepEqual(audioPlayers, [], `${word} should not start a recorded clip`);
-    assert.deepEqual(speechCalls, [], `${word} should not use synthesized speech`);
-  }
+    const override = overrides[wordIndex];
+    const expectedSrc = `assets/audio/lesson-02/word-${String(wordIndex + 1).padStart(2, '0')}.mp3?v=lesson-02-persian-words-1`;
+    assert.equal(override.word, word, `word ${wordIndex} should use its exact displayed spelling`);
+    assert.equal(override.src, expectedSrc);
 
-  assert.ok(lessonAppSource.includes('wordAudioNote.hidden = !isLessonWordAudioEnabled(n)'));
-  assert.ok(lessonAppSource.includes('<span class="word-chip word-chip--static">'));
-  assert.match(lessonAppSource, /if \(!isLessonWordAudioEnabled\(lessonNumber\)\)/);
+    vm.runInContext(`playLessonWord(2, ${wordIndex}, ${JSON.stringify(word)})`, context);
+    assert.equal(audioPlayers.length, 1);
+    assert.equal(audioPlayers[0].src, `https://school.example/class1/${expectedSrc}`);
+    assert.equal(audioPlayers[0].currentTime, 0);
+    assert.equal(audioPlayers[0].playCount, 1);
+    assert.deepEqual(speechCalls, []);
+    playedSources.add(override.src);
+  }
+  assert.equal(playedSources.size, lesson.words.length, 'each word should have a unique standalone recording');
 });
 
 test('lesson 2 sentence buttons play their dedicated recordings and use speech as a fallback', () => {
@@ -255,11 +258,10 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
   assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-sentence-list-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-word-audio-off-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-persian-words-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-19'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-02-word-audio-off-1'));
-  assert.ok(lessonHtml.includes('assets/css/style.css?v=lesson-02-word-audio-off-1'));
-  assert.ok(lessonHtml.includes('id="wordAudioNote"'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-02-persian-words-1'));
+  assert.ok(lessonHtml.includes('assets/css/style.css?v=word-builder-4'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
   assert.ok(!lessonHtml.includes('روی هر نشانه بزنید تا صدا را بشنوید'));
   assert.ok(lessonAppSource.includes('<div class="letter-tile'));
