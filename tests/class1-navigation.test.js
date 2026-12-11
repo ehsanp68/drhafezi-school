@@ -22,7 +22,8 @@ test('every class-one page has a top-menu entry for reading-fluency practice', (
     );
     assert.doesNotMatch(menu, /href="letters\.html"/, `${page} should not list signs in the top menu`);
     assert.doesNotMatch(menu, /href="progress\.html"|کارنامه/, `${page} should not list the report card in the top menu`);
-    assert.equal((menu.match(/<li>/g) || []).length, 6, `${page} should have six primary navigation links`);
+    assert.doesNotMatch(menu, /href="about\.html"|درباره/, `${page} should not list the about page in the top menu`);
+    assert.equal((menu.match(/<li>/g) || []).length, 5, `${page} should have five primary navigation links`);
   }
 });
 
@@ -38,15 +39,45 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(stylesheet, /\.site-header\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;/s);
   assert.match(stylesheet, /\.nav\s*\{[^}]*border-radius:\s*999px;[^}]*background:\s*linear-gradient\(/s);
   assert.match(stylesheet, /\.nav a::before\s*\{[^}]*background:\s*var\(--nav-accent\);/s);
-  assert.match(stylesheet, /\.nav a\[aria-current="page"\]\s*\{[^}]*background:\s*linear-gradient\(/s);
+  assert.match(stylesheet, /\.nav a\[aria-current="page"\],\s*\.nav a:active\s*\{[^}]*background:\s*linear-gradient\(135deg,\s*#15803d,\s*#0f6b37\);[^}]*color:\s*#fff;/s);
   assert.match(stylesheet, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   assert.match(mobileStyles, /\.nav-toggle\s*\{\s*display:\s*none;/);
   assert.match(mobileStyles, /\.nav\s*\{[^}]*position:\s*static;[^}]*display:\s*block;/s);
   assert.match(mobileStyles, /\.nav\s*\{[^}]*flex:\s*1 0 100%;/s);
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
-    assert.match(readPage(page), /href="assets\/css\/style\.css\?v=class1-nav-polish-1"/, `${page} should load the refreshed navigation styles`);
+    assert.match(readPage(page), /href="assets\/css\/style\.css\?v=class1-nav-active-green-1"/, `${page} should load the refreshed navigation styles`);
   }
+});
+
+test('every selected top-menu destination is marked current and shown in green', () => {
+  const appSource = fs.readFileSync(path.join(class1, 'assets/js/app.js'), 'utf8');
+  const initHeaderSource = appSource.match(/function initHeader\(\) \{[\s\S]*?\n\}/)?.[0];
+  assert.ok(initHeaderSource, 'the header should determine the current navigation link');
+  const runInitHeader = new Function('$', '$$', 'location', `${initHeaderSource}\ninitHeader();`);
+  const homeMenu = menuFrom(readPage('index.html'));
+  const hrefs = [...homeMenu.matchAll(/<a href="([^"]+)"/g)].map(([, href]) => href);
+  const expectedHrefs = ['index.html', 'lessons.html', 'words.html', 'sentences.html', 'passages.html'];
+
+  assert.deepEqual(hrefs, expectedHrefs);
+  for (const href of hrefs) {
+    const links = hrefs.map(linkHref => ({
+      attrs: {},
+      getAttribute(name) { return name === 'href' ? linkHref : this.attrs[name] || null; },
+      setAttribute(name, value) { this.attrs[name] = value; }
+    }));
+    const pathname = href === 'index.html' ? '/class1/' : `/class1/${href}`;
+
+    runInitHeader(() => null, () => links, { pathname });
+    assert.deepEqual(
+      links.filter(link => link.attrs['aria-current'] === 'page').map(link => link.getAttribute('href')),
+      [href],
+      `${href} should be marked as the current menu destination`
+    );
+  }
+
+  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
+  assert.match(stylesheet, /\.nav a\[aria-current="page"\],\s*\.nav a:active\s*\{[^}]*background:\s*linear-gradient\(135deg,\s*#15803d,\s*#0f6b37\);/s);
 });
 
 test('homepage displays the total number of lesson words and loads lesson data before app initialization', () => {
