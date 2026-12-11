@@ -38,7 +38,7 @@ const LESSONS = [
     sentences: ["آب.", "بابا آب."]
   },
   {
-    n: 2, part: "p1", title: "اَ ـ د",
+    n: 2, part: "p1", title: "د",
     letters: [{ g: "د", ex: "داد" }],
     words: ["باد", "داد", "ادب", "آباد", "دادا", "آداب"],
     sentences: ["بابا آب داد.", "دادا آب داد."]

@@ -58,8 +58,8 @@ test('lesson words and reading text keep shadda only where it supports decoding'
   }
 });
 
-test('vowel notation remains in lesson titles where it names a taught sign', () => {
-  assert.match(LESSONS.find(lesson => lesson.n === 2).title, /اَ/);
+test('lesson 2 title shows only د while vowel notation remains in other titles', () => {
+  assert.equal(LESSONS.find(lesson => lesson.n === 2).title, 'د');
   assert.match(LESSONS.find(lesson => lesson.n === 7).title, /اِ/);
   assert.match(LESSONS.find(lesson => lesson.n === 8).title, /اُ/);
 });
