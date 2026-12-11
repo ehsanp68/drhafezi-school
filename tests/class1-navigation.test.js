@@ -60,7 +60,7 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav\s*\{[^}]*flex:\s*1 0 100%;/s);
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
-    assert.match(readPage(page), /href="assets\/css\/style\.css\?v=class1-hero-adventure-1"/, `${page} should load the refreshed navigation styles`);
+    assert.match(readPage(page), /href="assets\/css\/style\.css\?v=class1-home-sign-list-1"/, `${page} should load the refreshed navigation styles`);
   }
 });
 
@@ -128,28 +128,30 @@ test('homepage displays the total number of lesson words and loads lesson data b
   assert.ok(html.indexOf(lessonsScript) < html.indexOf(appScript), 'lesson data should load before app.js counts words');
 });
 
-test('the homepage makes the first lesson the clear, book-aligned start of the learning path', () => {
+test('the homepage welcomes students and directs them to the signs list', () => {
   const html = readPage('index.html');
   const menu = menuFrom(html);
   const hero = html.match(/<section class="hero hero--adventure"[\s\S]*?<\/section>/)?.[0];
   const nonMenuHtml = html.replace(menu, '');
+  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
 
   assert.ok(menu);
   assert.ok(hero);
   assert.match(menu, /<a href="passages\.html">تمرین روان‌خوانی<\/a>/);
   assert.doesNotMatch(nonMenuHtml, /href="passages\.html"/);
   assert.match(hero, /مطابق کتاب فارسی اول دبستان/);
-  assert.match(hero, /مرحله‌ی <b>۱<\/b> از ۲۲/);
-  assert.match(hero, /بزن بریم، <span>درس ۱!<\/span>/);
-  assert.match(hero, /اولین کلمه‌مان «آب» است/);
+  assert.match(hero, /<h1 id="heroTitle" class="visually-hidden">روان‌خوانی کلاس اول<\/h1>/);
+  assert.match(hero, /دانش آموز عزیز، با هم نشانه‌ها را کشف می‌کنیم، کلمه می‌سازیم و جمله می‌خوانیم\. هر روز چند دقیقه کافی است؛ از همین‌جا قدم‌به‌قدم پیش برو\./);
   assert.equal((hero.match(/<a\b/g) || []).length, 1);
-  assert.match(hero, /<a class="btn btn--primary hero-cta" href="lessons\.html" aria-label="شروع درس ۱، کلمه‌ی آب">/);
-  assert.match(hero, /<strong>شروع درس ۱<\/strong><small>اولین کلمه: آب<\/small>/);
+  assert.match(hero, /<a class="hero-signs-cta" href="https:\/\/drhafezi-school\.ir\/class1\/lessons">/);
+  assert.match(hero, /بزن بریم به لیست نشانه‌ها/);
+  assert.match(stylesheet, /\.hero-signs-cta\s*\{[^}]*background:\s*linear-gradient\(135deg,\s*#087e72/);
+  assert.doesNotMatch(hero, /hero-stage|مرحله‌ی <b>۱<\/b> از ۲۲|بزن بریم، <span>درس ۱!|شروع درس ۱|اولین کلمه‌مان|از بخش اول شروع می‌کنیم/);
   assert.match(hero, /<b id="countLessons">۲۲<\/b> درس کتاب/);
   assert.match(hero, /<b id="countNegareh">۱۰<\/b> نگاره/);
   assert.match(hero, /<b id="countLetters">۳۳<\/b> نشانه/);
   assert.match(hero, /<div class="hero-stats" role="group" aria-label="آمار مسیر یادگیری">/);
   assert.match(hero, /<b id="countWords">۴۰۵<\/b> کلمه/);
   assert.match(hero, /class="hero-illustration" viewBox="0 0 360 280"/);
-  assert.doesNotMatch(hero, /📚|▶ شروع از درس ۱/);
+  assert.doesNotMatch(hero, /class="hero-art__badge/);
 });
