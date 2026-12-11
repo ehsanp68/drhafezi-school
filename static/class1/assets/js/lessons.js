@@ -33,7 +33,7 @@ const LESSON_PARTS = [
 const LESSONS = [
   {
     n: 1, part: "p1", title: "آب",
-    letters: [{ g: "آ", ex: "آب" }, { g: "ا", ex: "آب" }, { g: "ب", ex: "بابا" }],
+    letters: [{ g: "آ", ex: "آب" }, { g: "ا", ex: "اسب و ابر" }, { g: "ب", ex: "بابا" }],
     words: ["آب", "بابا", "باب", "با"],
     sentences: ["آب.", "بابا آب."]
   },
