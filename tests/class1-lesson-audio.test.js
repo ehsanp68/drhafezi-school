@@ -150,12 +150,14 @@ test('lesson 1 keeps local audio for sentence practice without sign recordings',
   });
 });
 
-test('lesson 2 keeps local audio for every sentence-building prompt and no sign recordings', () => {
+test('lesson 2 keeps audio for remaining sentence prompts and removes the final sentence', () => {
   const lesson = LESSONS.find(item => item.n === 2);
   const audio = practiceAudioIndex[2];
 
   assert.ok(audio, 'lesson 2 should have a local practice-audio entry');
   assert.equal(audio.signs, undefined, 'lesson 2 signs should not have audio recordings');
+  assert.equal(lesson.sentences.length, 3);
+  assert.ok(!lesson.sentences.includes('دادا داد.'));
   assert.equal(audio.sentences.length, lesson.sentences.length);
 
   audio.sentences.forEach((clip, index) => {
@@ -204,10 +206,11 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-01-alef-sound-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-18'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-sentence-list-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-19'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-practice-audio-5'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=word-builder-4'));
+  assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
   assert.ok(!lessonHtml.includes('روی هر نشانه بزنید تا صدا را بشنوید'));
   assert.ok(lessonAppSource.includes('<div class="letter-tile'));
   assert.ok(!lessonAppSource.includes('playLessonSign'));
