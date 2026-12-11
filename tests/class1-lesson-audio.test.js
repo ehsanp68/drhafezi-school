@@ -204,17 +204,25 @@ test('lesson 2 words use a separate Persian recording and playback per click', (
   const audio = audioIndex[2];
   const overrides = audio.wordOverrides;
   const playedSources = new Set();
+  const audioFileNumbers = [1, 2, 3, 4, 6, 7];
+  const audioVersions = [
+    'lesson-02-persian-words-2',
+    'lesson-02-persian-words-1',
+    'lesson-02-persian-words-1',
+    'lesson-02-persian-words-1',
+    'lesson-02-persian-words-4',
+    'lesson-02-persian-words-2'
+  ];
 
+  assert.deepEqual(lesson.words, ['باد', 'داد', 'ادب', 'آباد', 'دادا', 'آداب']);
+  assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-02/word-05.mp3')), false);
   assert.equal(Object.keys(overrides).length, lesson.words.length);
   for (const [wordIndex, word] of lesson.words.entries()) {
     const { context, audioPlayers, speechCalls } = createLessonAudioContext();
     const override = overrides[wordIndex];
-    const audioVersion = wordIndex === 5
-      ? 'lesson-02-persian-words-4'
-      : [0, 6].includes(wordIndex)
-        ? 'lesson-02-persian-words-2'
-        : 'lesson-02-persian-words-1';
-    const expectedSrc = `assets/audio/lesson-02/word-${String(wordIndex + 1).padStart(2, '0')}.mp3?v=${audioVersion}`;
+    const audioVersion = audioVersions[wordIndex];
+    const audioFileNumber = audioFileNumbers[wordIndex];
+    const expectedSrc = `assets/audio/lesson-02/word-${String(audioFileNumber).padStart(2, '0')}.mp3?v=${audioVersion}`;
     assert.equal(override.word, word, `word ${wordIndex} should use its exact displayed spelling`);
     assert.equal(override.src, expectedSrc);
 
@@ -268,8 +276,8 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-sentence-list-2'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-persian-words-5'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-content-3'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-persian-words-6'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-21'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-02-persian-words-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=word-builder-4'));
