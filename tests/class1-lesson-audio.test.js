@@ -203,7 +203,10 @@ test('lesson 2 words use a separate Persian recording and playback per click', (
   for (const [wordIndex, word] of lesson.words.entries()) {
     const { context, audioPlayers, speechCalls } = createLessonAudioContext();
     const override = overrides[wordIndex];
-    const expectedSrc = `assets/audio/lesson-02/word-${String(wordIndex + 1).padStart(2, '0')}.mp3?v=lesson-02-persian-words-1`;
+    const audioVersion = wordIndex === lesson.words.length - 1
+      ? 'lesson-02-persian-words-2'
+      : 'lesson-02-persian-words-1';
+    const expectedSrc = `assets/audio/lesson-02/word-${String(wordIndex + 1).padStart(2, '0')}.mp3?v=${audioVersion}`;
     assert.equal(override.word, word, `word ${wordIndex} should use its exact displayed spelling`);
     assert.equal(override.src, expectedSrc);
 
@@ -258,7 +261,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
   assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-sentence-list-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-persian-words-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-persian-words-2'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-19'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-02-persian-words-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=word-builder-4'));
