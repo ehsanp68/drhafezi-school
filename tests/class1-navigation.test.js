@@ -60,7 +60,7 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav\s*\{[^}]*flex:\s*1 0 100%;/s);
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
-    assert.match(readPage(page), /href="assets\/css\/style\.css\?v=class1-home-sign-list-1"/, `${page} should load the refreshed navigation styles`);
+    assert.match(readPage(page), /href="assets\/css\/style\.css\?v=class1-syllabus-action-1"/, `${page} should load the refreshed navigation styles`);
   }
 });
 
@@ -154,4 +154,16 @@ test('the homepage welcomes students and directs them to the signs list', () => 
   assert.match(hero, /<b id="countWords">۴۰۵<\/b> کلمه/);
   assert.match(hero, /class="hero-illustration" viewBox="0 0 360 280"/);
   assert.doesNotMatch(hero, /class="hero-art__badge/);
+});
+
+test('lesson cards use a larger green words-and-sentences action button', () => {
+  const lessonApp = fs.readFileSync(path.join(class1, 'assets/js/lesson-app.js'), 'utf8');
+  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
+
+  assert.match(lessonApp, /class="syllabus-lesson-card__open" href="\$\{lessonUrl\}">\s*کلمه‌ها و جمله‌سازی <span aria-hidden="true">←<\/span>/);
+  assert.match(stylesheet, /\.syllabus-lesson-card__open\s*\{[^}]*min-height:\s*64px;[^}]*background:\s*linear-gradient\(135deg,\s*#087e72[^}]*font-size:\s*1\.05rem;[^}]*font-weight:\s*900;/s);
+  assert.match(stylesheet, /\.syllabus-lesson-card__open span\s*\{[^}]*width:\s*37px;[^}]*height:\s*37px;[^}]*background:\s*#fff;/s);
+  assert.match(stylesheet, /\.syllabus-lesson-card__open:focus-visible/);
+  assert.match(stylesheet, /@media\s*\(max-width:\s*520px\)\s*\{[\s\S]*?\.syllabus-lesson-card__open\s*\{\s*align-self:\s*stretch;\s*justify-content:\s*center;/);
+  assert.match(stylesheet, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*\.syllabus-lesson-card__open\s*\{\s*transition:\s*none;/);
 });
