@@ -60,7 +60,7 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav\s*\{[^}]*flex:\s*1 0 100%;/s);
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
-    assert.match(readPage(page), /href="assets\/css\/style\.css\?v=class1-learning-path-icons-1"/, `${page} should load the refreshed navigation styles`);
+    assert.match(readPage(page), /href="assets\/css\/style\.css\?v=class1-hero-adventure-1"/, `${page} should load the refreshed navigation styles`);
   }
 });
 
@@ -128,16 +128,28 @@ test('homepage displays the total number of lesson words and loads lesson data b
   assert.ok(html.indexOf(lessonsScript) < html.indexOf(appScript), 'lesson data should load before app.js counts words');
 });
 
-test('the homepage routes reading practice only through its top menu and keeps the lesson-one start button', () => {
+test('the homepage makes the first lesson the clear, book-aligned start of the learning path', () => {
   const html = readPage('index.html');
   const menu = menuFrom(html);
-  const hero = html.match(/<section class="hero"[\s\S]*?<\/section>/)?.[0];
+  const hero = html.match(/<section class="hero hero--adventure"[\s\S]*?<\/section>/)?.[0];
   const nonMenuHtml = html.replace(menu, '');
 
   assert.ok(menu);
   assert.ok(hero);
   assert.match(menu, /<a href="passages\.html">تمرین روان‌خوانی<\/a>/);
   assert.doesNotMatch(nonMenuHtml, /href="passages\.html"/);
+  assert.match(hero, /مطابق کتاب فارسی اول دبستان/);
+  assert.match(hero, /مرحله‌ی <b>۱<\/b> از ۲۲/);
+  assert.match(hero, /بزن بریم، <span>درس ۱!<\/span>/);
+  assert.match(hero, /اولین کلمه‌مان «آب» است/);
   assert.equal((hero.match(/<a\b/g) || []).length, 1);
-  assert.match(hero, /href="lessons\.html">▶ شروع از درس ۱<\/a>/);
+  assert.match(hero, /<a class="btn btn--primary hero-cta" href="lessons\.html" aria-label="شروع درس ۱، کلمه‌ی آب">/);
+  assert.match(hero, /<strong>شروع درس ۱<\/strong><small>اولین کلمه: آب<\/small>/);
+  assert.match(hero, /<b id="countLessons">۲۲<\/b> درس کتاب/);
+  assert.match(hero, /<b id="countNegareh">۱۰<\/b> نگاره/);
+  assert.match(hero, /<b id="countLetters">۳۳<\/b> نشانه/);
+  assert.match(hero, /<div class="hero-stats" role="group" aria-label="آمار مسیر یادگیری">/);
+  assert.match(hero, /<b id="countWords">۴۰۵<\/b> کلمه/);
+  assert.match(hero, /class="hero-illustration" viewBox="0 0 360 280"/);
+  assert.doesNotMatch(hero, /📚|▶ شروع از درس ۱/);
 });
