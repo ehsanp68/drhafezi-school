@@ -605,6 +605,10 @@ function initLessonPage() {
     wordsWrap.addEventListener("click", (e) => {
       const chip = e.target.closest(".word-chip");
       if (!chip) return;
+      wordsWrap.querySelectorAll(".word-chip.is-selected").forEach((selectedChip) => {
+        selectedChip.classList.remove("is-selected");
+      });
+      chip.classList.add("is-selected");
       const wordIndex = Number(chip.dataset.wordIndex);
       playLessonWord(n, wordIndex, chip.dataset.say);
       chip.animate(
