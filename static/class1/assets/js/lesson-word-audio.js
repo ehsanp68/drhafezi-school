@@ -118,10 +118,11 @@ const LESSON_WORD_AUDIO = {
       "13": { "word": "آزاد", "src": "assets/audio/lesson-06/word-15.wav" },
       "14": { "word": "راز", "src": "assets/audio/lesson-06/word-16.wav" },
       "15": { "word": "ریز", "src": "assets/audio/lesson-06/word-17.wav" },
-      "16": { "word": "روزی", "src": "assets/audio/lesson-06/word-18.wav" },
-      "17": { "word": "آواز", "src": "assets/audio/lesson-06/word-20.wav" },
-      "18": { "word": "سیر", "src": "assets/audio/lesson-06/word-21.wav" },
-      "19": { "word": "یزد", "src": "assets/audio/lesson-06/word-22.wav" }
+      "16": { "word": "آواز", "src": "assets/audio/lesson-06/word-20.wav" },
+      "17": { "word": "سیمین", "src": "assets/audio/lesson-06/word-23.wav" },
+      "18": { "word": "ساری", "src": "assets/audio/lesson-06/word-24.wav" },
+      "19": { "word": "آستین", "src": "assets/audio/lesson-06/word-25.wav" },
+      "20": { "word": "تینا", "src": "assets/audio/lesson-06/word-26.wav" }
     }
   },
   "7": {
