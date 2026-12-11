@@ -1146,6 +1146,12 @@ tbody tr:hover td { background: #fdfbf7; }
   line-height: 1.3;
   color: var(--brand-deep);
 }
+.letter-tile-image {
+  display: block;
+  width: min(100%, 220px);
+  height: auto;
+  margin: 0 auto 8px;
+}
 .letter-tile small { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
 
 .word-grid {

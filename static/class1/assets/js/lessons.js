@@ -33,7 +33,11 @@ const LESSON_PARTS = [
 const LESSONS = [
   {
     n: 1, part: "p1", title: "آب",
-    letters: [{ g: "آ", ex: "آب" }, { g: "ا", ex: "اسب و ابر" }, { g: "ب", ex: "بابا" }],
+    letters: [
+      { g: "آ", ex: "آب" },
+      { g: "ا", ex: "ابر و اسب", image: "assets/media/lesson-01-alef.jpg", imageAlt: "حرف ا با صدای کوتاه اَ" },
+      { g: "ب", ex: "بابا" }
+    ],
     words: ["آب", "بابا", "باب", "با"],
     sentences: ["آب.", "بابا آب."]
   },

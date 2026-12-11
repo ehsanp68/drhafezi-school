@@ -18,6 +18,23 @@ function lessonTextEntries(lesson) {
   ];
 }
 
+test('lesson 1 uses the supplied alif image and the requested example words', () => {
+  const lesson = LESSONS.find(item => item.n === 1);
+  const alif = lesson.letters.find(letter => letter.g === 'ا');
+  const imagePath = path.join(root, 'static/class1', alif.image);
+  const lessonAppSource = fs.readFileSync(path.join(root, 'static/class1/assets/js/lesson-app.js'), 'utf8');
+  const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
+
+  assert.equal(alif.ex, 'ابر و اسب');
+  assert.equal(alif.image, 'assets/media/lesson-01-alef.jpg');
+  assert.equal(alif.imageAlt, 'حرف ا با صدای کوتاه اَ');
+  assert.ok(fs.existsSync(imagePath), 'the lesson image should be available');
+  assert.ok(fs.statSync(imagePath).size > 1000, 'the lesson image should contain the uploaded visual');
+  assert.match(lessonAppSource, /const signDisplay = x\.image/);
+  assert.match(lessonAppSource, /class="letter-tile-image"/);
+  assert.match(stylesheet, /\.letter-tile-image\s*\{/);
+});
+
 test('lesson sentence practice has at least six sentences wherever the taught signs allow it', () => {
   assert.equal(LESSONS.length, 22);
   for (const lesson of LESSONS) {
