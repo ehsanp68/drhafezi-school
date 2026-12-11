@@ -53,6 +53,23 @@ test('lesson 3 uses the supplied images for both م and س forms without text la
   }
 });
 
+test('lesson 4 uses the supplied images for و and ت while preserving their examples', () => {
+  const lesson = LESSONS.find(item => item.n === 4);
+  const [vav, te] = lesson.letters;
+
+  assert.deepEqual(lesson.letters.map(({ g, ex }) => [g, ex]), [['و', 'توت'], ['ت', 'تاب']]);
+  assert.equal(vav.image, 'assets/media/lesson-04-vav-forms.jpg');
+  assert.equal(vav.imageAlt, 'شکل‌های نشانه و');
+  assert.equal(te.image, 'assets/media/lesson-04-te-forms.jpg');
+  assert.equal(te.imageAlt, 'شکل‌های نشانه ت');
+
+  for (const letter of [vav, te]) {
+    const imagePath = path.join(root, 'static/class1', letter.image);
+    assert.ok(fs.existsSync(imagePath), `${letter.g} form illustration should be available`);
+    assert.ok(fs.statSync(imagePath).size > 1000, `${letter.g} form illustration should contain the uploaded image`);
+  }
+});
+
 test('lesson sentence practice has at least six sentences wherever the taught signs allow it', () => {
   assert.equal(LESSONS.length, 22);
   for (const lesson of LESSONS) {

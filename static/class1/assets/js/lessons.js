@@ -58,7 +58,10 @@ const LESSONS = [
   },
   {
     n: 4, part: "p1", title: "او ـ ت",
-    letters: [{ g: "و", ex: "توت" }, { g: "ت", ex: "تاب" }],
+    letters: [
+      { g: "و", ex: "توت", image: "assets/media/lesson-04-vav-forms.jpg", imageAlt: "شکل‌های نشانه و" },
+      { g: "ت", ex: "تاب", image: "assets/media/lesson-04-te-forms.jpg", imageAlt: "شکل‌های نشانه ت" }
+    ],
     words: ["تاب", "توت", "تو", "مو", "ماست", "دست", "دوست", "دود", "است", "سود", "بست", "بود"],
     sentences: ["او با تو است.", "بابا توت داد.", "او آب داد.", "او با ما است.", "او دوست ما بود.", "بابا با تو بود."]
   },
