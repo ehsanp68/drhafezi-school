@@ -4,7 +4,7 @@ const LESSON_PRACTICE_AUDIO = {
     signs: [
       { text: "آ، مثل آب.", src: "assets/audio/lesson-01/sign-01.mp3" },
       { text: "اَ، مثل اسب، مثل ابر.", src: "assets/audio/lesson-01/sign-02.mp3?v=3" },
-      { text: "ب، مثلِ بابا.", src: "assets/audio/lesson-01/sign-03.mp3?v=11" }
+      { text: "بِ مِثْل بابا.", src: "assets/audio/lesson-01/sign-03.mp3?v=12" }
     ],
     sentences: [
       { text: "آب.", src: "assets/audio/lesson-01/sentence-01.mp3" },
