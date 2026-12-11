@@ -189,7 +189,6 @@ ul { padding-inline-start: 1.2em; }
 .nav li:nth-child(3) { --nav-accent: #26a9d5; }
 .nav li:nth-child(4) { --nav-accent: var(--coral); }
 .nav li:nth-child(5) { --nav-accent: var(--grape); }
-.nav li:nth-child(6) { --nav-accent: #20a779; }
 .nav a {
   position: relative;
   display: flex;
@@ -216,19 +215,22 @@ ul { padding-inline-start: 1.2em; }
 .nav a:hover {
   background: rgba(15, 181, 166, 0.09);
   border-color: rgba(15, 181, 166, 0.12);
-  color: #08766d;
+  color: #15803d;
   box-shadow: var(--shadow-sm);
   transform: translateY(-1px);
   text-decoration: none;
 }
 .nav a:hover::before { transform: scale(1.25); }
-.nav a[aria-current="page"] {
-  background: linear-gradient(135deg, #08766d, #0a7d72);
-  border-color: rgba(8, 118, 109, 0.32);
+.nav a[aria-current="page"],
+.nav a:active {
+  background: linear-gradient(135deg, #15803d, #0f6b37);
+  border-color: rgba(15, 107, 55, 0.35);
   color: #fff;
-  box-shadow: 0 5px 13px -6px rgba(10, 143, 132, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  box-shadow: 0 5px 13px -6px rgba(21, 128, 61, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  transform: translateY(-1px);
 }
-.nav a[aria-current="page"]::before {
+.nav a[aria-current="page"]::before,
+.nav a:active::before {
   background: #fff;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
 }
@@ -265,7 +267,7 @@ ul { padding-inline-start: 1.2em; }
 
 @media (prefers-reduced-motion: reduce) {
   .nav a, .nav a::before { transition: none; }
-  .nav a:hover { transform: none; }
+  .nav a:hover, .nav a:active { transform: none; }
 }
 
 /* ---------- ۵) اجزای عمومی ---------- */
