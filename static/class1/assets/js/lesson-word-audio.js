@@ -81,7 +81,7 @@ const LESSON_WORD_AUDIO = {
     "wordOverrides": {
       "0": { "word": "نان", "src": "assets/audio/lesson-05/word-01.wav" },
       "1": { "word": "باران", "src": "assets/audio/lesson-05/word-02.wav" },
-      "2": { "word": "تنور", "src": "assets/audio/lesson-05/word-03.wav" },
+      "2": { "word": "تنور", "src": "assets/audio/lesson-05/word-03.wav?v=lesson-05-tenor-clear-1" },
       "3": { "word": "نور", "src": "assets/audio/lesson-05/word-04.wav" },
       "4": { "word": "آرام", "src": "assets/audio/lesson-05/word-05.wav" },
       "5": { "word": "مرد", "src": "assets/audio/lesson-05/word-06.wav" },

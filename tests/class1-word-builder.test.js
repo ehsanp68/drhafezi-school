@@ -111,7 +111,7 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.match(html, /بازی کلمه‌سازی/);
   assert.match(html, /id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"/);
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
-  assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-word-playback-rate-1/);
+  assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-word-playback-rate-2/);
   assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-practice-audio-29/);
   assert.match(html, /assets\/css\/style\.css\?v=lesson-01-alef-image-1/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);

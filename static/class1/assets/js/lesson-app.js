@@ -317,7 +317,7 @@ function initWordBuilder(lesson) {
   });
 }
 
-const LESSON_WORD_PLAYBACK_RATE = 0.9;
+const LESSON_WORD_PLAYBACK_RATE = 0.8;
 let lessonWordPlayer = null;
 let lessonWordPlayRequest = 0;
 let lessonWordStopTimer = null;
