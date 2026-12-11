@@ -111,7 +111,7 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.match(html, /بازی کلمه‌سازی/);
   assert.match(html, /id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"/);
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
-  assert.match(html, /assets\/js\/lesson-app\.js\?v=word-builder-no-listen-1/);
+  assert.match(html, /assets\/js\/lesson-app\.js\?v=word-builder-no-audio-1/);
   assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-practice-audio-26/);
   assert.match(html, /assets\/css\/style\.css\?v=word-builder-4/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
@@ -134,6 +134,19 @@ test('word builder omits the full-word listen button in all 22 lessons', () => {
   assert.doesNotMatch(lessonAppSource, /action === "listen"/, 'the removed button should not leave an unused playback handler');
 });
 
+test('word-builder game stays silent when opened and played in all 22 lessons', () => {
+  for (const lesson of lessons) {
+    const { context, startButton, spokenSounds, clickSound } = makeGameHarness();
+    vm.runInContext(`initWordBuilder(LESSONS.find(lesson => lesson.n === ${lesson.n}))`, context);
+    startButton.handlers.click();
+    assert.deepEqual(spokenSounds, [], `opening lesson ${lesson.n} should not play audio`);
+
+    const sounds = soundsFor(context, lesson.words[0]);
+    sounds.forEach((_, soundIndex) => clickSound(soundIndex));
+    assert.deepEqual(spokenSounds, [], `building a word in lesson ${lesson.n} should stay silent`);
+  }
+});
+
 test('clicking sounds builds each word, supports retry and completes the lesson game', () => {
   const { context, gamePanel, startButton, timers, spokenSounds, clickSound, clickAction } = makeGameHarness();
   const lesson = lessons.find(item => item.n === 3);
@@ -145,7 +158,7 @@ test('clicking sounds builds each word, supports retry and completes the lesson 
   assert.match(gamePanel.innerHTML, /روی صداها به ترتیب بزن/);
 
   clickSound(1);
-  assert.deepEqual(spokenSounds, ['ا']);
+  assert.deepEqual(spokenSounds, [], 'selecting a sound tile should not speak it');
   assert.match(gamePanel.innerHTML, /ترتیب صداها درست نیست/);
   assert.equal(gamePanel.innerHTML.match(/<span class="word-builder-built-word"[^>]*>(.*?)<\/span>/)?.[1], 'ا');
   assert.doesNotMatch(gamePanel.innerHTML, /word-builder-piece/);
