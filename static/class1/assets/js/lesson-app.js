@@ -589,11 +589,16 @@ function initLessonPage() {
   /* نشانه‌ها */
   const lettersWrap = $("#lessonLetters");
   if (lettersWrap) {
-    lettersWrap.innerHTML = lesson.letters.map((x) => `
-      <div class="letter-tile ${x.g === selectedSign ? "is-selected" : ""}">
-        <b>${highlightLessonSigns(x.g, lesson)}</b>
-        <small>مثل «${highlightLessonSigns(x.ex, lesson)}»</small>
-      </div>`).join("");
+    lettersWrap.innerHTML = lesson.letters.map((x) => {
+      const signDisplay = x.image
+        ? `<img class="letter-tile-image" src="${escapeHtml(x.image)}" alt="${escapeHtml(x.imageAlt || `نشانه ${x.g}`)}" width="600" height="450" loading="lazy" decoding="async">`
+        : `<b>${highlightLessonSigns(x.g, lesson)}</b>`;
+      return `
+        <div class="letter-tile ${x.g === selectedSign ? "is-selected" : ""}">
+          ${signDisplay}
+          <small>مثل «${highlightLessonSigns(x.ex, lesson)}»</small>
+        </div>`;
+    }).join("");
   }
 
   /* کلمه‌ها */
