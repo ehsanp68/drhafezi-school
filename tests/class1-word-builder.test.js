@@ -112,7 +112,7 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.match(html, /id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"/);
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
   assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-02-persian-words-1/);
-  assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-practice-audio-21/);
+  assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-practice-audio-22/);
   assert.match(html, /assets\/css\/style\.css\?v=word-builder-4/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
   assert.match(stylesheet, /\.word-builder-launch\s*\{/);
@@ -164,7 +164,7 @@ test('clicking sounds builds each word, supports retry and completes the lesson 
 
   assert.match(gamePanel.innerHTML, /آفرین! همه‌ی کلمه‌ها را ساختی/);
   clickAction('restart');
-  assert.match(gamePanel.innerHTML, /کلمه‌ی 1 از 7/);
+  assert.match(gamePanel.innerHTML, new RegExp(`کلمه‌ی 1 از ${lesson.words.length}`));
   clickAction('close');
   assert.equal(gamePanel.hidden, true);
   assert.equal(startButton.attributes['aria-expanded'], 'false');
