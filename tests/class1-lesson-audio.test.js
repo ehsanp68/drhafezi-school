@@ -228,7 +228,7 @@ test('word audio in every lesson is slightly slower while sentence playback stay
     vm.runInContext(`playLessonWord(${lesson.n}, 0, ${JSON.stringify(lesson.words[0])})`, context);
 
     assert.equal(audioPlayers.length, 1, `lesson ${lesson.n} should play its word audio`);
-    assert.equal(audioPlayers[0].playbackRate, 0.9, `lesson ${lesson.n} words should play at 90% speed`);
+    assert.equal(audioPlayers[0].playbackRate, 0.8, `lesson ${lesson.n} words should play at 80% speed`);
     assert.deepEqual(speechCalls, []);
   }
 
@@ -492,9 +492,9 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
   assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-dini-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-dini-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-05-tenor-clear-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-word-playback-rate-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-word-playback-rate-2'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=lesson-01-alef-image-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
   assert.ok(!lessonHtml.includes('روی هر نشانه بزنید تا صدا را بشنوید'));
@@ -644,8 +644,12 @@ test('lesson 5 has an isolated standalone recording for every displayed word', (
 
   for (const [wordIndex, override] of Object.entries(overrides)) {
     assert.equal(lesson.words[Number(wordIndex)], override.word);
-    assert.equal(override.src, `assets/audio/lesson-05/word-${String(Number(wordIndex) + 1).padStart(2, '0')}.wav`);
-    const wav = fs.readFileSync(path.join(root, 'static/class1', override.src));
+    const expectedSource = Number(wordIndex) === 2
+      ? 'assets/audio/lesson-05/word-03.wav?v=lesson-05-tenor-clear-1'
+      : `assets/audio/lesson-05/word-${String(Number(wordIndex) + 1).padStart(2, '0')}.wav`;
+    assert.equal(override.src, expectedSource);
+    const wavPath = override.src.split('?')[0];
+    const wav = fs.readFileSync(path.join(root, 'static/class1', wavPath));
     const dataChunk = wav.indexOf(Buffer.from('data'));
     assert.ok(dataChunk >= 36, `${override.word} should have a valid WAV data chunk`);
     const sampleRate = wav.readUInt32LE(24);
