@@ -113,7 +113,7 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
   assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-word-selection-1/);
   assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-practice-audio-29/);
-  assert.match(html, /assets\/css\/style\.css\?v=lesson-word-selection-1/);
+  assert.match(html, /assets\/css\/style\.css\?v=lesson-word-selection-2/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
   assert.match(stylesheet, /\.word-builder-launch\s*\{/);
   assert.match(stylesheet, /\.word-builder-game\s*\{/);
