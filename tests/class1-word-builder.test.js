@@ -113,11 +113,23 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
   assert.match(html, /assets\/js\/lesson-app\.js\?v=word-builder-no-audio-1/);
   assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-practice-audio-29/);
-  assert.match(html, /assets\/css\/style\.css\?v=word-builder-4/);
+  assert.match(html, /assets\/css\/style\.css\?v=lesson-words-mobile-1/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
   assert.match(stylesheet, /\.word-builder-launch\s*\{/);
   assert.match(stylesheet, /\.word-builder-game\s*\{/);
   assert.match(stylesheet, /\.word-builder-built-word\s*\{/);
+});
+
+test('mobile lesson word grid shows two larger words per row', () => {
+  const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
+  const lessonMobileStart = stylesheet.lastIndexOf('@media (max-width: 560px) {', stylesheet.indexOf('.lesson-hero { padding: 18px; }'));
+  const lessonMobileEnd = stylesheet.indexOf('\n}', lessonMobileStart);
+  const lessonMobileStyles = stylesheet.slice(lessonMobileStart, lessonMobileEnd);
+
+  assert.notEqual(lessonMobileStart, -1, 'lesson-specific mobile styles should exist');
+  assert.ok(lessonMobileEnd > lessonMobileStart, 'lesson-specific mobile styles should be closed');
+  assert.match(lessonMobileStyles, /\.word-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\);/);
+  assert.match(lessonMobileStyles, /\.word-chip\s*\{[^}]*font-size:\s*1\.45rem;/);
 });
 
 test('word builder omits the full-word listen button in all 22 lessons', () => {
