@@ -210,7 +210,6 @@ function initWordBuilder(lesson) {
       </div>
       <p class="word-builder-feedback ${feedbackType ? `is-${feedbackType}` : ""}" role="status" aria-live="polite">${feedbackMessage}</p>
       <div class="word-builder-controls" dir="rtl">
-        <button class="btn btn--sm" type="button" data-builder-action="listen">🔊 شنیدن کلمه</button>
         <button class="btn btn--sm btn--ghost" type="button" data-builder-action="reset" ${selectedSoundIndexes.length ? "" : "disabled"}>↶ دوباره بچین</button>
         <button class="btn btn--sm btn--primary" type="button" data-builder-action="next" ${complete ? "" : "disabled"}>${wordIndex === lesson.words.length - 1 ? "پایان بازی 🎉" : "کلمه‌ی بعدی ←"}</button>
       </div>`;
@@ -279,10 +278,6 @@ function initWordBuilder(lesson) {
 
     if (action === "close") {
       closeGame();
-      return;
-    }
-    if (action === "listen") {
-      playLessonWord(lesson.n, wordIndex, lesson.words[wordIndex]);
       return;
     }
     if (action === "reset") {
