@@ -1168,10 +1168,10 @@ tbody tr:hover td { background: #fdfbf7; }
 }
 .word-chip:hover { transform: translateY(-2px); border-color: var(--brand); }
 .word-chip.is-selected {
-  background: #15803d;
-  border-color: #166534;
-  color: #fff;
-  box-shadow: 0 4px 0 -1px #14532d;
+  background: #f0f7f0;
+  border-color: #c8e6c9;
+  color: #1b5e20;
+  box-shadow: 0 4px 0 -1px #dceddc;
 }
 .word-chip:active { transform: scale(0.97); }
 

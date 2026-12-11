@@ -152,7 +152,8 @@ test('clicking lesson words highlights the last selected button in green', () =>
   ]);
 
   const stylesheet = fs.readFileSync(path.join(assets, 'css/style.css'), 'utf8');
-  assert.match(stylesheet, /\.word-chip\.is-selected\s*\{[^}]*background:\s*#15803d;[^}]*color:\s*#fff;/);
+  assert.match(stylesheet, /\.word-chip\.is-selected\s*\{[^}]*background:\s*#f0f7f0;[^}]*color:\s*#1b5e20;/);
+  assert.match(stylesheet, /\.lesson-sign-highlight\s*\{[^}]*color:\s*#c62828;/);
 });
 
 test('local word audio covers every lesson word with isolated ranges or standalone clips', () => {
@@ -475,7 +476,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-word-removal-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-word-selection-1'));
-  assert.ok(lessonHtml.includes('assets/css/style.css?v=lesson-word-selection-1'));
+  assert.ok(lessonHtml.includes('assets/css/style.css?v=lesson-word-selection-2'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
   assert.ok(!lessonHtml.includes('روی هر نشانه بزنید تا صدا را بشنوید'));
   assert.ok(lessonAppSource.includes('<div class="letter-tile'));
