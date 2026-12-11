@@ -164,6 +164,49 @@ test('lesson 1 has a local audio clip for every taught sign and sentence', () =>
   });
 });
 
+test('lesson 2 has a local audio clip for its taught sign and all sentence-building prompts', () => {
+  const lesson = LESSONS.find(item => item.n === 2);
+  const audio = practiceAudioIndex[2];
+
+  assert.ok(audio, 'lesson 2 should have a local practice-audio entry');
+  assert.equal(audio.signs.length, lesson.letters.length);
+  assert.equal(audio.sentences.length, lesson.sentences.length);
+  assert.equal(audio.signs[0].text, 'دَ، مِثْل داد.');
+  assert.equal(audio.signs[0].src, 'assets/audio/lesson-02/sign-01.mp3');
+  assert.ok(fs.readFileSync(path.join(root, 'static/class1', audio.signs[0].src)).length > 1000);
+
+  audio.sentences.forEach((clip, index) => {
+    assert.equal(clip.text, lesson.sentences[index]);
+    assert.equal(clip.src, `assets/audio/lesson-02/sentence-${String(index + 1).padStart(2, '0')}.mp3`);
+    assert.ok(fs.readFileSync(path.join(root, 'static/class1', clip.src)).length > 1000, `${clip.text} should have an audio file`);
+  });
+});
+
+test('lesson 2 sign tap plays its local recording and falls back to speech', () => {
+  const clip = practiceAudioIndex[2].signs[0];
+  const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+  vm.runInContext(`playLessonSign(2, 0, ${JSON.stringify(clip.text)})`, context);
+
+  assert.equal(audioPlayers.length, 1);
+  assert.equal(audioPlayers[0].src, `https://school.example/class1/${clip.src}`);
+  assert.equal(audioPlayers[0].playCount, 1);
+  audioPlayers[0].onerror();
+  assert.deepEqual(speechCalls, [{ text: clip.text, rate: 0.72 }]);
+});
+
+test('lesson 2 sentence buttons play their dedicated recordings and use speech as a fallback', () => {
+  for (const [index, clip] of practiceAudioIndex[2].sentences.entries()) {
+    const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+    vm.runInContext(`playLessonSentence(2, ${index}, ${JSON.stringify(clip.text)})`, context);
+
+    assert.equal(audioPlayers.length, 1);
+    assert.equal(audioPlayers[0].src, `https://school.example/class1/${clip.src}`);
+    assert.equal(audioPlayers[0].playCount, 1);
+    audioPlayers[0].onerror();
+    assert.deepEqual(speechCalls, [{ text: clip.text, rate: 0.78 }]);
+  }
+});
+
 test('lesson 1 sign taps play their dedicated recordings and use speech as a fallback', () => {
   for (const [index, clip] of practiceAudioIndex[1].signs.entries()) {
     const { context, audioPlayers, speechCalls } = createLessonAudioContext();
@@ -192,20 +235,20 @@ test('lesson 1 sentence buttons play their dedicated recordings and use speech a
 
 test('lessons without local sign or sentence clips retain the browser speech fallback', () => {
   const { context, audioPlayers, speechCalls } = createLessonAudioContext();
-  vm.runInContext('playLessonSign(2, 0, "د، داد")', context);
-  vm.runInContext('playLessonSentence(2, 0, "بابا آب داد.")', context);
+  vm.runInContext('playLessonSign(3, 0, "م، مثل بادام")', context);
+  vm.runInContext('playLessonSentence(3, 0, "باد آمد.")', context);
 
   assert.equal(audioPlayers.length, 0);
   assert.deepEqual(speechCalls, [
-    { text: 'د، داد', rate: 0.72 },
-    { text: 'بابا آب داد.', rate: 0.78 }
+    { text: 'م، مثل بادام', rate: 0.72 },
+    { text: 'باد آمد.', rate: 0.78 }
   ]);
 });
 
 test('lesson page routes sign and sentence audio controls through their lesson and item indexes', () => {
   const lessonHtml = fs.readFileSync(path.join(root, 'static/class1/lesson.html'), 'utf8');
   assert.match(lessonHtml, /assets\/js\/lessons\.js\?v=lesson-01-alef-sound-1/);
-  assert.match(lessonHtml, /assets\/js\/lesson-practice-audio\.js\?v=lesson-practice-audio-15/);
+  assert.match(lessonHtml, /assets\/js\/lesson-practice-audio\.js\?v=lesson-practice-audio-16/);
   assert.match(lessonAppSource, /data-sign-index="\$\{index\}"/);
   assert.match(lessonAppSource, /playLessonSign\(n, Number\(tile\.dataset\.signIndex\), tile\.dataset\.say\)/);
   assert.match(lessonAppSource, /playLessonSentence\(n, i, lesson\.sentences\[i\]\)/);
