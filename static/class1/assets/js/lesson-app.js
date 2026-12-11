@@ -514,10 +514,7 @@ function initSectionPage() {
     return `
       <article class="syllabus-lesson-card">
         <div class="syllabus-lesson-card__heading">
-          <div class="syllabus-lesson-card__title-wrap">
-            <span class="syllabus-lesson-card__number">درس ${faNum(lesson.n)}</span>
-            <h2>${escapeHtml(lesson.title)}</h2>
-          </div>
+          <h2 class="syllabus-lesson-card__number">درس <b>${faNum(lesson.n)}</b></h2>
           <a class="syllabus-lesson-card__open" href="${lessonUrl}">
             ورود به درس <span aria-hidden="true">←</span>
           </a>
