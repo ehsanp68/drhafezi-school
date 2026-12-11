@@ -476,6 +476,21 @@ function playAllLessonWords(lessonNumber, words) {
   return playLessonAudioRange(lessonAudio.src, first[0], last[1], words.join("، "), 0.75);
 }
 
+function playLessonPracticeAudio(lessonNumber, kind, itemIndex, fallbackText, rate = 0.72) {
+  const lessonAudio = typeof LESSON_PRACTICE_AUDIO === "undefined" ? null : LESSON_PRACTICE_AUDIO[lessonNumber];
+  const clip = lessonAudio?.[kind]?.[itemIndex];
+  if (!clip?.src) return speak(fallbackText, rate);
+  return playLessonAudioFile(clip.src, clip.text || fallbackText, rate);
+}
+
+function playLessonSign(lessonNumber, signIndex, fallbackText) {
+  return playLessonPracticeAudio(lessonNumber, "signs", signIndex, fallbackText, 0.72);
+}
+
+function playLessonSentence(lessonNumber, sentenceIndex, fallbackText) {
+  return playLessonPracticeAudio(lessonNumber, "sentences", sentenceIndex, fallbackText, 0.78);
+}
+
 /* ---------- صفحه‌ی انتخاب بخش‌ها ---------- */
 function initLessonsPage() {
   LESSON_PARTS.forEach((part) => {
@@ -593,15 +608,15 @@ function initLessonPage() {
   /* نشانه‌ها */
   const lettersWrap = $("#lessonLetters");
   if (lettersWrap) {
-    lettersWrap.innerHTML = lesson.letters.map((x) => `
-      <button class="letter-tile ${x.g === selectedSign ? "is-selected" : ""}" type="button" data-say="${escapeHtml(x.g + "، " + x.ex)}" aria-pressed="${x.g === selectedSign}">
+    lettersWrap.innerHTML = lesson.letters.map((x, index) => `
+      <button class="letter-tile ${x.g === selectedSign ? "is-selected" : ""}" type="button" data-sign-index="${index}" data-say="${escapeHtml(x.g + "، " + x.ex)}" aria-pressed="${x.g === selectedSign}">
         <b>${highlightLessonSigns(x.g, lesson)}</b>
         <small>مثل «${highlightLessonSigns(x.ex, lesson)}»</small>
       </button>`).join("");
 
     lettersWrap.addEventListener("click", (e) => {
       const tile = e.target.closest(".letter-tile");
-      if (tile) speak(tile.dataset.say, 0.72);
+      if (tile) playLessonSign(n, Number(tile.dataset.signIndex), tile.dataset.say);
     });
   }
 
@@ -661,7 +676,7 @@ function initLessonPage() {
       const i = Number(row.dataset.i);
 
       if (btn.dataset.act === "speak") {
-        speak(lesson.sentences[i], 0.78);
+        playLessonSentence(n, i, lesson.sentences[i]);
         return;
       }
 
