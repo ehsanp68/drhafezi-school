@@ -328,12 +328,47 @@ test('lesson 4 sentence buttons play the matching local Persian recordings', () 
   });
 });
 
+test('lesson 5 sentence buttons play all six dedicated recordings', () => {
+  const lesson = LESSONS.find(item => item.n === 5);
+  const audio = practiceAudioIndex[5];
+  const expectedSources = [
+    'assets/audio/lesson-05/sentence-01.mp3',
+    'assets/audio/lesson-05/sentence-02.mp3',
+    'assets/audio/lesson-05/sentence-03.mp3',
+    'assets/audio/lesson-05/sentence-04.mp3',
+    'assets/audio/lesson-05/sentence-05.mp3',
+    'assets/audio/lesson-05/sentence-06.mp3'
+  ];
+
+  assert.deepEqual(lesson.sentences, [
+    'باران آمد.',
+    'بابا نان داد.',
+    'مادر نان داد.',
+    'نان در تنور است.',
+    'ماست سرد است.',
+    'بابا با مادر است.'
+  ]);
+  assert.equal(audio.sentences.length, lesson.sentences.length);
+  assert.deepEqual(audio.sentences.map(clip => clip.src), expectedSources);
+
+  audio.sentences.forEach((clip, index) => {
+    assert.equal(clip.text, lesson.sentences[index]);
+    assert.ok(fs.readFileSync(path.join(root, 'static/class1', clip.src)).length > 1000, `${clip.text} should have a local audio file`);
+    const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+    vm.runInContext(`playLessonSentence(5, ${index}, ${JSON.stringify(clip.text)})`, context);
+    assert.equal(audioPlayers.length, 1);
+    assert.equal(audioPlayers[0].src, `https://school.example/class1/${clip.src}`);
+    assert.equal(audioPlayers[0].playCount, 1);
+    assert.deepEqual(speechCalls, []);
+  });
+});
+
 test('lessons without local sentence clips retain the browser speech fallback', () => {
   const { context, audioPlayers, speechCalls } = createLessonAudioContext();
-  vm.runInContext('playLessonSentence(5, 0, "باران آمد.")', context);
+  vm.runInContext('playLessonSentence(8, 0, "دیوار را دیدم.")', context);
 
   assert.equal(audioPlayers.length, 0);
-  assert.deepEqual(speechCalls, [{ text: 'باران آمد.', rate: 0.78 }]);
+  assert.deepEqual(speechCalls, [{ text: 'دیوار را دیدم.', rate: 0.78 }]);
 });
 
 test('lesson pages keep sign cards silent while sentence practice uses local audio', () => {
@@ -342,8 +377,8 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
   assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-04-content-3'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-04-word-clips-3'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-26'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-05-word-clips-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-27'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=word-builder-no-audio-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=word-builder-4'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
@@ -480,45 +515,65 @@ test('clicking every lesson 4 word plays only its standalone file', () => {
   });
 });
 
-test('lesson 5 overrides only بار، دار، درمان with dedicated single-word recordings', () => {
+test('lesson 5 has an isolated standalone recording for every displayed word', () => {
   const lesson = LESSONS.find(item => item.n === 5);
   const audio = audioIndex[5];
   const overrides = audio.wordOverrides;
-  const expectedWords = ['بار', 'دار', 'درمان'];
+  const expectedWords = ['نان', 'باران', 'تنور', 'نور', 'آرام', 'مرد', 'مادر', 'مردم', 'نرم', 'سرد', 'دانا', 'دور', 'انار', 'تابان', 'نانوا', 'نام', 'بار', 'دار', 'درمان'];
 
-  assert.deepEqual(Object.keys(overrides), ['16', '17', '18']);
+  assert.deepEqual(lesson.words, expectedWords);
+  assert.equal(audio.src, undefined, 'lesson 5 should no longer play from the shared words recording');
+  assert.equal(audio.segments, undefined, 'lesson 5 should not seek through shared word ranges');
+  assert.deepEqual(Object.keys(overrides), expectedWords.map((_, index) => String(index)));
   assert.deepEqual(Object.values(overrides).map(override => override.word), expectedWords);
 
   for (const [wordIndex, override] of Object.entries(overrides)) {
     assert.equal(lesson.words[Number(wordIndex)], override.word);
+    assert.equal(override.src, `assets/audio/lesson-05/word-${String(Number(wordIndex) + 1).padStart(2, '0')}.wav`);
     const wav = fs.readFileSync(path.join(root, 'static/class1', override.src));
-    const dataStart = wav.indexOf(Buffer.from('data')) + 8;
+    const dataChunk = wav.indexOf(Buffer.from('data'));
+    assert.ok(dataChunk >= 36, `${override.word} should have a valid WAV data chunk`);
     const sampleRate = wav.readUInt32LE(24);
-    const frameCount = wav.readUInt32LE(dataStart - 4) / 2;
+    const frameCount = wav.readUInt32LE(dataChunk + 4) / 2;
+    const dataStart = dataChunk + 8;
+    assert.equal(sampleRate, 44100);
+    assert.equal(wav.readUInt16LE(22), 1, `${override.word} should be mono`);
+    assert.equal(wav.readUInt16LE(34), 16, `${override.word} should use 16-bit PCM`);
     let squareSum = 0;
     for (let frame = 0; frame < frameCount; frame += 1) {
       const sample = wav.readInt16LE(dataStart + frame * 2);
       squareSum += sample * sample;
     }
     assert.ok(frameCount / sampleRate > 0.25, `${override.word} should have a clear standalone recording`);
+    assert.ok(frameCount / sampleRate < 2, `${override.word} clip should contain only one word`);
     assert.ok(Math.sqrt(squareSum / frameCount) > 100, `${override.word} recording should contain audible speech`);
+
+    if (Number(wordIndex) < 16) {
+      const trailingSilenceFrames = Math.round(sampleRate * 0.2);
+      for (let frame = frameCount - trailingSilenceFrames; frame < frameCount; frame += 1) {
+        assert.equal(wav.readInt16LE(dataStart + frame * 2), 0, `${override.word} should end cleanly before any following word`);
+      }
+    }
   }
 });
 
-test('clicking lesson 5 بار، دار، درمان starts the matching standalone file at the beginning', () => {
+test('clicking every lesson 5 word starts only its matching standalone file', () => {
+  const lesson = LESSONS.find(item => item.n === 5);
   const audio = audioIndex[5];
 
-  for (const [wordIndex, override] of Object.entries(audio.wordOverrides)) {
-    const { context, audioPlayers } = createLessonAudioContext();
-    vm.runInContext(`playLessonWord(5, ${wordIndex}, ${JSON.stringify(override.word)})`, context);
+  lesson.words.forEach((word, wordIndex) => {
+    const override = audio.wordOverrides[wordIndex];
+    const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+    vm.runInContext(`playLessonWord(5, ${wordIndex}, ${JSON.stringify(word)})`, context);
 
-    assert.equal(audioPlayers.length, 1);
+    assert.equal(audioPlayers.length, 1, `${word} should use a standalone audio file`);
     assert.equal(audioPlayers[0].src, `https://school.example/class1/${override.src}`);
-    assert.equal(audioPlayers[0].currentTime, 0);
+    assert.equal(audioPlayers[0].currentTime, 0, `${word} should start at the beginning of its own clip`);
     assert.equal(audioPlayers[0].playCount, 1);
     assert.equal(audioPlayers[0].paused, false);
-    assert.equal(audioPlayers[0].listeners.get('seeked')?.size || 0, 0, `${override.word} must not seek through the combined lesson file`);
-  }
+    assert.equal(audioPlayers[0].listeners.get('seeked')?.size || 0, 0, `${word} should not seek through shared audio`);
+    assert.deepEqual(speechCalls, []);
+  });
 });
 
 test('lessons 6 and 7 have one audible standalone recording for every displayed word', () => {

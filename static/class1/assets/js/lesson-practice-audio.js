@@ -30,5 +30,15 @@ const LESSON_PRACTICE_AUDIO = {
       { text: "او دوست ما بود.", src: "assets/audio/lesson-04/sentence-05.mp3?v=lesson-04-bud-sentences-1" },
       { text: "بابا با تو بود.", src: "assets/audio/lesson-04/sentence-06.mp3?v=lesson-04-bud-sentences-1" }
     ]
+  },
+  "5": {
+    sentences: [
+      { text: "باران آمد.", src: "assets/audio/lesson-05/sentence-01.mp3" },
+      { text: "بابا نان داد.", src: "assets/audio/lesson-05/sentence-02.mp3" },
+      { text: "مادر نان داد.", src: "assets/audio/lesson-05/sentence-03.mp3" },
+      { text: "نان در تنور است.", src: "assets/audio/lesson-05/sentence-04.mp3" },
+      { text: "ماست سرد است.", src: "assets/audio/lesson-05/sentence-05.mp3" },
+      { text: "بابا با مادر است.", src: "assets/audio/lesson-05/sentence-06.mp3" }
+    ]
   }
 };

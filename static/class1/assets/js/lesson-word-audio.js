@@ -78,90 +78,27 @@ const LESSON_WORD_AUDIO = {
     }
   },
   "5": {
-    "src": "assets/audio/words-05-06.mp3",
     "wordOverrides": {
+      "0": { "word": "نان", "src": "assets/audio/lesson-05/word-01.wav" },
+      "1": { "word": "باران", "src": "assets/audio/lesson-05/word-02.wav" },
+      "2": { "word": "تنور", "src": "assets/audio/lesson-05/word-03.wav" },
+      "3": { "word": "نور", "src": "assets/audio/lesson-05/word-04.wav" },
+      "4": { "word": "آرام", "src": "assets/audio/lesson-05/word-05.wav" },
+      "5": { "word": "مرد", "src": "assets/audio/lesson-05/word-06.wav" },
+      "6": { "word": "مادر", "src": "assets/audio/lesson-05/word-07.wav" },
+      "7": { "word": "مردم", "src": "assets/audio/lesson-05/word-08.wav" },
+      "8": { "word": "نرم", "src": "assets/audio/lesson-05/word-09.wav" },
+      "9": { "word": "سرد", "src": "assets/audio/lesson-05/word-10.wav" },
+      "10": { "word": "دانا", "src": "assets/audio/lesson-05/word-11.wav" },
+      "11": { "word": "دور", "src": "assets/audio/lesson-05/word-12.wav" },
+      "12": { "word": "انار", "src": "assets/audio/lesson-05/word-13.wav" },
+      "13": { "word": "تابان", "src": "assets/audio/lesson-05/word-14.wav" },
+      "14": { "word": "نانوا", "src": "assets/audio/lesson-05/word-15.wav" },
+      "15": { "word": "نام", "src": "assets/audio/lesson-05/word-16.wav" },
       "16": { "word": "بار", "src": "assets/audio/lesson-05/word-17.wav" },
       "17": { "word": "دار", "src": "assets/audio/lesson-05/word-18.wav" },
       "18": { "word": "درمان", "src": "assets/audio/lesson-05/word-19.wav" }
-    },
-    "segments": [
-      [
-        0,
-        0.61
-      ],
-      [
-        0.98,
-        1.61
-      ],
-      [
-        1.86,
-        2.42
-      ],
-      [
-        2.73,
-        3.13
-      ],
-      [
-        3.45,
-        4.06
-      ],
-      [
-        4.27,
-        4.7
-      ],
-      [
-        5.02,
-        5.62
-      ],
-      [
-        5.9,
-        6.58
-      ],
-      [
-        6.87,
-        7.44
-      ],
-      [
-        7.65,
-        8.16
-      ],
-      [
-        8.48,
-        9.06
-      ],
-      [
-        9.34,
-        9.7
-      ],
-      [
-        10.01,
-        10.49
-      ],
-      [
-        10.81,
-        11.46
-      ],
-      [
-        11.71,
-        12.39
-      ],
-      [
-        12.62,
-        13.08
-      ],
-      [
-        13.35,
-        13.92
-      ],
-      [
-        14.29,
-        14.96
-      ],
-      [
-        15.35,
-        16.03
-      ]
-    ]
+    }
   },
   "6": {
     "src": "assets/audio/words-05-06.mp3",
