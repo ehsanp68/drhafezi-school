@@ -50,7 +50,7 @@ const LESSON_PRACTICE_AUDIO = {
       { text: "زیبا سیب دارَد.", src: "assets/audio/lesson-06/sentence-05.mp3" },
       { text: "مَن سیب دارَم.", src: "assets/audio/lesson-06/sentence-06.mp3" },
       { text: "دَر سَبَد سیب بود.", src: "assets/audio/lesson-06/sentence-07.mp3?v=lesson-06-added-sentences-2" },
-      { text: "آسمان، اَبری اَست.", src: "assets/audio/lesson-06/sentence-08.mp3?v=lesson-06-added-sentences-2" },
+      { text: "آسمان، اَبری، اَست.", src: "assets/audio/lesson-06/sentence-08.mp3?v=lesson-06-sentence-08-pauses-1" },
       { text: "سیما، سیب با اَنار دَر سینی می‌بینَد.", src: "assets/audio/lesson-06/sentence-09.mp3?v=lesson-06-added-sentences-2" },
       { text: "ایرانی بیدار اَست.", src: "assets/audio/lesson-06/sentence-10.mp3?v=lesson-06-added-sentences-2" },
       { text: "نَسرین، بیمار اَست.", src: "assets/audio/lesson-06/sentence-11.mp3?v=lesson-06-added-sentences-2" }
