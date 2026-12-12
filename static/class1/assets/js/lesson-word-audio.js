@@ -25,8 +25,8 @@ const LESSON_WORD_AUDIO = {
     "wordLabels": ["باد", "داد", "اَدَب", "آباد", "دادا", "آداب"],
     "wordOverrides": {
       "0": { "word": "باد", "src": "assets/audio/lesson-02/word-01.mp3" },
-      "1": { "word": "داد", "src": "assets/audio/lesson-02/word-02.mp3" },
-      "2": { "word": "اَدَب", "src": "assets/audio/lesson-02/word-03.mp3" },
+      "1": { "word": "داد", "src": "assets/audio/lesson-02/word-02.mp3?v=lesson-02-pronunciation-fix-1" },
+      "2": { "word": "اَدَب", "src": "assets/audio/lesson-02/word-03.mp3?v=lesson-02-pronunciation-fix-1" },
       "3": { "word": "آباد", "src": "assets/audio/lesson-02/word-04.mp3" },
       "4": { "word": "دادا", "src": "assets/audio/lesson-02/word-05.mp3" },
       "5": { "word": "آداب", "src": "assets/audio/lesson-02/word-06.mp3" }

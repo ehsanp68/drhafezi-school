@@ -429,6 +429,14 @@ test('lesson 2 word buttons play their six dedicated recordings', () => {
   const audio = audioIndex[2];
   const recordingDirectory = path.join(assets, 'audio/lesson-02');
   const expectedFiles = lesson.words.map((_, index) => `word-${String(index + 1).padStart(2, '0')}.mp3`);
+  const expectedSources = [
+    'assets/audio/lesson-02/word-01.mp3',
+    'assets/audio/lesson-02/word-02.mp3?v=lesson-02-pronunciation-fix-1',
+    'assets/audio/lesson-02/word-03.mp3?v=lesson-02-pronunciation-fix-1',
+    'assets/audio/lesson-02/word-04.mp3',
+    'assets/audio/lesson-02/word-05.mp3',
+    'assets/audio/lesson-02/word-06.mp3'
+  ];
 
   assert.deepEqual(lesson.words, ['باد', 'داد', 'اَدَب', 'آباد', 'دادا', 'آداب']);
   assert.equal(audio.silent, undefined);
@@ -444,7 +452,7 @@ test('lesson 2 word buttons play their six dedicated recordings', () => {
 
   for (const [wordIndex, word] of lesson.words.entries()) {
     const override = audio.wordOverrides[wordIndex];
-    const expectedSource = `assets/audio/lesson-02/${expectedFiles[wordIndex]}`;
+    const expectedSource = expectedSources[wordIndex];
     assert.deepEqual(override, { word, src: expectedSource });
 
     const { context, audioPlayers, speechCalls } = createLessonAudioContext();
@@ -657,7 +665,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
   assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-single-form-a-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-word-recordings-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-word-recordings-2'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-34'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-locks-through-7-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-game-launch-labels-1'));
