@@ -1,4 +1,4 @@
-/* صوت آماده‌ی واژه‌های هر درس؛ زمان‌ها بر حسب ثانیه‌اند. */
+/* پیکربندی صوت واژه‌ها؛ زمان قطعه‌ها بر حسب ثانیه است و درس‌های silent بی‌صدا می‌مانند. */
 const LESSON_WORD_AUDIO = {
   "1": {
     "src": "assets/audio/words-01-04.mp3",
@@ -22,14 +22,7 @@ const LESSON_WORD_AUDIO = {
     ]
   },
   "2": {
-    "wordOverrides": {
-      "0": { "word": "باد", "src": "assets/audio/lesson-02/word-01.mp3?v=lesson-02-persian-words-2" },
-      "1": { "word": "داد", "src": "assets/audio/lesson-02/word-02.mp3?v=lesson-02-persian-words-1" },
-      "2": { "word": "اَدَب", "src": "assets/audio/lesson-02/word-03.mp3?v=lesson-02-persian-words-1" },
-      "3": { "word": "آباد", "src": "assets/audio/lesson-02/word-04.mp3?v=lesson-02-persian-words-1" },
-      "4": { "word": "دادا", "src": "assets/audio/lesson-02/word-06.mp3?v=lesson-02-persian-words-4" },
-      "5": { "word": "آداب", "src": "assets/audio/lesson-02/word-07.mp3?v=lesson-02-persian-words-2" }
-    }
+    "silent": true
   },
   "3": {
     "src": "assets/audio/lesson-03-words.wav",

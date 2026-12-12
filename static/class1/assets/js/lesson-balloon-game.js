@@ -100,7 +100,10 @@ function getLessonBalloonSigns(lesson, lessonCatalog = typeof LESSONS !== "undef
 }
 
 function lessonBalloonDisplaySign(sign, lesson) {
-  if (sign !== "ّ") return sign;
+  if (sign !== "ّ") {
+    const lessonSign = (lesson.letters || []).find((letter) => letter.g === sign);
+    return String(lessonSign?.gameTarget || sign);
+  }
 
   const example = (lesson.letters || []).find((letter) => letter.g === sign)?.ex || "بّ";
   const characters = Array.from(String(example));
