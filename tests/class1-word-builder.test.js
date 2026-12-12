@@ -132,7 +132,7 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.doesNotMatch(html, /پاسخ درست تیک سبز و پاسخ اشتباه ضربدر قرمز می‌گیرد|برای هر نشانه یک دکمه‌ی جداست|نشانه را روی کارت ببین|یک نشانه را انتخاب کن و شکل کم‌رنگش/);
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
   assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-locks-through-7-1-lesson-03-selective-silence-1/);
-  assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-03-revised-sentences-1/);
+  assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-03-sentence-volume-boost-1/);
   assert.match(html, /assets\/css\/style\.css\?v=class1-lesson-word-hint-spacing-1/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
   assert.match(stylesheet, /\.word-builder-launch\s*\{/);
