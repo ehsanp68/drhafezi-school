@@ -201,8 +201,9 @@ test('text hunt uses lesson reading text, includes natural sign forms, and suppl
   context.lessonInput = lessons.find(lesson => lesson.n === 3);
   context.targetSign = 'س';
   const seenLines = JSON.parse(vm.runInContext('JSON.stringify(lessonTextHuntLines(lessonInput, targetSign))', context));
-  assert.ok(seenLines.some(line => line.includes('سَبَد')));
-  assert.ok(seenLines.some(line => line.includes('سام')));
+  assert.ok(seenLines.some(line => line.includes('اَسَد با داس آمَد.')));
+  assert.ok(seenLines.some(line => line.includes('اَسَد بادام داد.')));
+  assert.ok(!seenLines.some(line => line.includes('ماما')));
 
   context.huntText = 'سَبَد';
   context.targetSign = 'س';

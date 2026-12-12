@@ -16,9 +16,9 @@ const LESSON_PRACTICE_AUDIO = {
     sentences: [
       { text: "باد آمَد.", src: "assets/audio/lesson-03/sentence-01.mp3" },
       { text: "بابا بادام داد.", src: "assets/audio/lesson-03/sentence-02.mp3" },
-      { text: "ماما آب داد.", src: "assets/audio/lesson-03/sentence-03.mp3" },
       { text: "آدَم آمَد.", src: "assets/audio/lesson-03/sentence-05.mp3" },
-      { text: "ماما بادام داد.", src: "assets/audio/lesson-03/sentence-06.mp3" }
+      { text: "اَسَد با داس آمَد.", src: "assets/audio/lesson-03/sentence-07.mp3" },
+      { text: "اَسَد بادام داد.", src: "assets/audio/lesson-03/sentence-08.mp3" }
     ]
   },
   "4": {
