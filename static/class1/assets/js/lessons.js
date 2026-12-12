@@ -55,7 +55,7 @@ const LESSONS = [
       { g: "م", ex: "بادام", image: "assets/media/lesson-03-meem-forms.jpeg", imageAlt: "شکل‌های نشانه م" },
       { g: "س", ex: "سَبَد", image: "assets/media/lesson-03-seen-forms.jpg?v=lesson-03-seen-forms-2", imageAlt: "شکل‌های نشانه س" }
     ],
-    words: ["بادام", "سَبَد", "آدَم", "سام", "ماما"],
+    words: ["بادام", "سَبَد", "آدَم", "سام", "ماما", "اَسباب", "داس", "اَسَد"],
     sentences: ["باد آمَد.", "بابا بادام داد.", "ماما آب داد.", "آدَم آمَد.", "ماما بادام داد."]
   },
   {
