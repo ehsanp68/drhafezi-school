@@ -35,10 +35,10 @@ const LESSON_WORD_AUDIO = {
   "3": {
     "wordOverrides": {
       "0": { "word": "بادام", "src": "assets/audio/lesson-03/word-01.mp3?v=lesson-03-words-voice-1" },
-      "1": { "word": "سَبَد", "src": "assets/audio/lesson-03/word-02.mp3?v=lesson-03-fa-pronunciation-2" },
+      "1": { "word": "سَبَد", "src": "assets/audio/lesson-03/word-02.mp3?v=lesson-03-fa-pronunciation-3" },
       "2": { "word": "آدَم", "src": "assets/audio/lesson-03/word-03.mp3?v=lesson-03-words-voice-1" },
-      "3": { "word": "سام", "src": "assets/audio/lesson-03/word-05.mp3?v=lesson-03-fa-pronunciation-2" },
-      "4": { "word": "ماما", "src": "assets/audio/lesson-03/word-06.mp3?v=lesson-03-words-voice-1" }
+      "3": { "word": "سام", "src": "assets/audio/lesson-03/word-05.mp3?v=lesson-03-fa-pronunciation-3" },
+      "4": { "word": "ماما", "src": "assets/audio/lesson-03/word-06.mp3?v=lesson-03-fa-pronunciation-3" }
     }
   },
   "4": {
