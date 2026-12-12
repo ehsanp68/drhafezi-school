@@ -98,38 +98,7 @@ const LESSON_WORD_AUDIO = {
       "16": { "word": "دَرمان", "src": "assets/audio/lesson-05/word-19.wav" }
     }
   },
-  "6": {
-    "wordOverrides": {
-      "0": { "word": "زَبان", "src": "assets/audio/lesson-06/word-01.wav" },
-      "1": { "word": "زیبا", "src": "assets/audio/lesson-06/word-02.wav" },
-      "2": { "word": "یار", "src": "assets/audio/lesson-06/word-03.wav" },
-      "3": { "word": "زور", "src": "assets/audio/lesson-06/word-04.wav" },
-      "4": { "word": "سیب", "src": "assets/audio/lesson-06/word-05.wav" },
-      "5": { "word": "دنیا", "src": "assets/audio/lesson-06/word-06.wav" },
-      "6": { "word": "زیارَت", "src": "assets/audio/lesson-06/word-07.wav" },
-      "7": { "word": "زَرد", "src": "assets/audio/lesson-06/word-09.wav" },
-      "8": { "word": "زود", "src": "assets/audio/lesson-06/word-10.wav" },
-      "9": { "word": "زَمان", "src": "assets/audio/lesson-06/word-11.wav" },
-      "10": { "word": "ایران", "src": "assets/audio/lesson-06/word-12.wav" },
-      "11": { "word": "زیر", "src": "assets/audio/lesson-06/word-13.wav" },
-      "12": { "word": "زیاد", "src": "assets/audio/lesson-06/word-14.wav" },
-      "13": { "word": "آزاد", "src": "assets/audio/lesson-06/word-15.wav" },
-      "14": { "word": "راز", "src": "assets/audio/lesson-06/word-16.wav" },
-      "15": { "word": "ریز", "src": "assets/audio/lesson-06/word-17.wav" },
-      "16": { "word": "آواز", "src": "assets/audio/lesson-06/word-20.wav" },
-      "17": { "word": "سیمین", "src": "assets/audio/lesson-06/word-23.wav" },
-      "18": { "word": "ساری", "src": "assets/audio/lesson-06/word-24.wav" },
-      "19": { "word": "آستین", "src": "assets/audio/lesson-06/word-25.wav" },
-      "20": { "word": "دینی", "src": "assets/audio/lesson-06/word-27.wav" },
-      "21": { "word": "ایرانی", "src": "assets/audio/lesson-06/word-28.mp3" },
-      "22": { "word": "سینی", "src": "assets/audio/lesson-06/word-29.mp3" },
-      "23": { "word": "اَبری", "src": "assets/audio/lesson-06/word-30.mp3" },
-      "24": { "word": "بَستَنی", "src": "assets/audio/lesson-06/word-31.mp3" },
-      "25": { "word": "می‌بارَد", "src": "assets/audio/lesson-06/word-32.mp3" },
-      "26": { "word": "می‌دانَد", "src": "assets/audio/lesson-06/word-33.mp3" },
-      "27": { "word": "بَرمی‌دارَد", "src": "assets/audio/lesson-06/word-34.mp3" }
-    }
-  },
+  "6": { "silent": true },
   "7": {
     "src": "assets/audio/words-07-08.mp3",
     "wordOverrides": {
