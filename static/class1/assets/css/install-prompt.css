@@ -1,223 +1,4 @@
-/* Install prompt for the «کلاس اولی» mobile web app. */
-.class1-install-dialog {
-  width: min(480px, calc(100vw - 24px));
-  max-width: 480px;
-  max-height: calc(100dvh - 28px);
-  margin: auto;
-  padding: 0;
-  overflow: auto;
-  border: 0;
-  border-radius: 30px;
-  background: transparent;
-  color: var(--ink, #1f2f4a);
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-
-.class1-install-dialog::backdrop {
-  background: rgba(19, 34, 53, .62);
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
-}
-
-.class1-install-dialog[open] .class1-install-card {
-  animation: class1-install-enter .28s cubic-bezier(.2, .85, .25, 1) both;
-}
-
-.class1-install-card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: clamp(24px, 6vw, 36px);
-  border: 1px solid rgba(255, 255, 255, .9);
-  border-radius: 30px;
-  background:
-    radial-gradient(circle at 8% 0%, rgba(255, 183, 3, .14), transparent 35%),
-    radial-gradient(circle at 100% 20%, rgba(76, 201, 240, .16), transparent 38%),
-    linear-gradient(150deg, #fff 0%, #fffdf8 70%, #f3fbf8 100%);
-  box-shadow: 0 30px 90px rgba(9, 30, 54, .28), inset 0 1px 0 #fff;
-  text-align: center;
-}
-
-.class1-install-card::before,
-.class1-install-card::after {
-  position: absolute;
-  z-index: -1;
-  border: 1px solid rgba(15, 181, 166, .1);
-  border-radius: 50%;
-  content: "";
-  pointer-events: none;
-}
-
-.class1-install-card::before {
-  top: -78px;
-  inset-inline-end: -54px;
-  width: 210px;
-  height: 210px;
-}
-
-.class1-install-card::after {
-  top: -49px;
-  inset-inline-end: -25px;
-  width: 152px;
-  height: 152px;
-}
-
-.class1-install-brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin: 0 auto 16px;
-  color: #087e72;
-  font-family: var(--font-round, "Vazirmatn", sans-serif);
-  font-size: 1.03rem;
-  font-weight: 900;
-}
-
-.class1-install-icon-frame {
-  display: grid;
-  width: 74px;
-  height: 74px;
-  flex: 0 0 74px;
-  place-items: center;
-  padding: 5px;
-  border: 1px solid rgba(255, 255, 255, .92);
-  border-radius: 23px;
-  background: linear-gradient(145deg, #e6fbf6, #fff2cf);
-  box-shadow: 0 10px 24px -16px rgba(8, 126, 114, .68), 0 3px 9px rgba(31, 47, 74, .08);
-  transform: rotate(-3deg);
-}
-
-.class1-install-icon-frame img {
-  display: block;
-  width: 62px;
-  height: 62px;
-  border-radius: 18px;
-  object-fit: cover;
-}
-
-.class1-install-title {
-  margin: 0 0 12px;
-  color: #18344a;
-  font-family: var(--font-round, "Vazirmatn", sans-serif);
-  font-size: clamp(1.35rem, 5vw, 1.7rem);
-  font-weight: 900;
-  line-height: 1.45;
-}
-
-.class1-install-description {
-  max-width: 40ch;
-  margin: 0 auto 20px;
-  color: #53657b;
-  font-size: clamp(.97rem, 3.8vw, 1.06rem);
-  font-weight: 500;
-  line-height: 2;
-}
-
-.class1-install-help {
-  margin: 0 0 18px;
-  padding: 12px 14px;
-  border: 1px solid #bce6dc;
-  border-radius: 16px;
-  background: #effbf7;
-  color: #245d56;
-  font-size: .93rem;
-  font-weight: 700;
-  line-height: 1.9;
-  text-align: start;
-}
-
-.class1-install-help[hidden] { display: none; }
-
-.class1-install-actions {
-  display: grid;
-  gap: 11px;
-}
-
-.class1-install-button {
-  display: flex;
-  width: 100%;
-  min-height: 58px;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border: 1px solid transparent;
-  border-radius: 17px;
-  font-family: var(--font, "Vazirmatn", sans-serif);
-  font-size: clamp(.95rem, 3.6vw, 1.04rem);
-  font-weight: 900;
-  line-height: 1.65;
-  text-align: center;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease;
-}
-
-.class1-install-button:focus-visible {
-  outline: 3px solid #7b61ff;
-  outline-offset: 3px;
-}
-
-.class1-install-button:active { transform: translateY(1px) scale(.99); }
-
-.class1-install-button--primary {
-  border-color: #075c53;
-  background: linear-gradient(135deg, #0aa394 0%, #087e72 100%);
-  box-shadow: 0 5px 0 #075c53, 0 12px 22px -14px rgba(8, 126, 114, .8), inset 0 1px 0 rgba(255, 255, 255, .26);
-  color: #fff;
-}
-
-.class1-install-button--primary:hover {
-  background: linear-gradient(135deg, #099385 0%, #076c63 100%);
-  box-shadow: 0 6px 0 #075c53, 0 16px 24px -15px rgba(8, 126, 114, .82), inset 0 1px 0 rgba(255, 255, 255, .26);
-  transform: translateY(-1px);
-}
-
-.class1-install-button--primary:disabled {
-  cursor: progress;
-  opacity: .78;
-  transform: none;
-}
-
-.class1-install-button--secondary {
-  border-color: #dce7e4;
-  background: rgba(255, 255, 255, .88);
-  box-shadow: 0 3px 10px -8px rgba(31, 47, 74, .32), inset 0 1px 0 #fff;
-  color: #536176;
-  font-size: .91rem;
-  font-weight: 750;
-}
-
-.class1-install-button--secondary:hover {
-  border-color: #b6d5cd;
-  background: #f6fbf9;
-  color: #245d56;
-}
-
-@keyframes class1-install-enter {
-  from { opacity: 0; transform: translateY(16px) scale(.975); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@media (max-width: 420px) {
-  .class1-install-dialog { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); border-radius: 25px; }
-  .class1-install-card { padding: 22px 18px 20px; border-radius: 25px; }
-  .class1-install-brand { margin-bottom: 12px; }
-  .class1-install-icon-frame { width: 66px; height: 66px; flex-basis: 66px; border-radius: 20px; }
-  .class1-install-icon-frame img { width: 56px; height: 56px; border-radius: 15px; }
-  .class1-install-description { margin-bottom: 16px; }
-  .class1-install-button { min-height: 54px; padding-inline: 12px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .class1-install-dialog[open] .class1-install-card { animation: none; }
-  .class1-install-button { transition: none; }
-  .class1-install-button:hover,
-  .class1-install-button:active { transform: none; }
-}
-
+/* A direct, user-initiated install action on the class-one homepage. */
 .home-install-button {
   display: inline-flex;
   min-height: 58px;
@@ -225,11 +6,11 @@
   justify-content: center;
   gap: 10px;
   padding: 10px 19px;
-  border: 1px solid #e8bd48;
+  border: 1px solid #08734e;
   border-radius: 17px;
-  background: linear-gradient(145deg, #fff9e4, #ffedb8);
-  box-shadow: 0 5px 0 #d4a53b, 0 12px 22px -16px rgba(117, 78, 0, .62), inset 0 1px 0 #fff;
-  color: #725000;
+  background: linear-gradient(135deg, #16a34a 0%, #0b8e65 58%, #087e72 100%);
+  box-shadow: 0 5px 0 #086343, 0 12px 22px -16px rgba(8, 99, 67, .75), inset 0 1px 0 rgba(255, 255, 255, .3);
+  color: #fff;
   font-family: var(--font-round, "Vazirmatn", sans-serif);
   font-size: 1rem;
   font-weight: 900;
@@ -239,22 +20,97 @@
   transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
 }
 
-.home-install-button[hidden] { display: none !important; }
-.home-install-button svg { width: 23px; height: 23px; flex: 0 0 23px; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.home-install-button[hidden],
+.home-install-help[hidden] { display: none !important; }
+
+.home-install-button svg {
+  width: 23px;
+  height: 23px;
+  flex: 0 0 23px;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .home-install-button:hover {
   transform: translateY(-2px);
-  background: linear-gradient(145deg, #fff5d4, #ffe69a);
-  box-shadow: 0 7px 0 #d4a53b, 0 15px 24px -16px rgba(117, 78, 0, .68), inset 0 1px 0 #fff;
+  background: linear-gradient(135deg, #148b42 0%, #08785b 58%, #076b61 100%);
+  box-shadow: 0 7px 0 #086343, 0 15px 24px -16px rgba(8, 99, 67, .78), inset 0 1px 0 rgba(255, 255, 255, .3);
 }
-.home-install-button:active { transform: translateY(2px); box-shadow: 0 3px 0 #d4a53b; }
-.home-install-button:focus-visible { outline: 3px solid #7b61ff; outline-offset: 3px; }
+
+.home-install-button:active { transform: translateY(2px); box-shadow: 0 3px 0 #086343; }
+.home-install-button:focus-visible,
+.pwa-exit-button:focus-visible { outline: 3px solid #7b61ff; outline-offset: 3px; }
+.home-install-button:disabled { cursor: progress; opacity: .78; transform: none; }
+
+.home-install-help {
+  flex: 1 0 100%;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #b9e4d2;
+  border-radius: 15px;
+  background: #effbf5;
+  color: #245b45;
+  font-size: .91rem;
+  font-weight: 700;
+  line-height: 1.9;
+}
+
+/* Only injected while the class-one PWA is open in standalone mode. */
+.pwa-exit-button {
+  display: inline-flex;
+  min-height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid #b91c1c;
+  border-radius: 13px;
+  background: linear-gradient(140deg, #ef4444, #c92323);
+  box-shadow: 0 3px 0 #991b1b, 0 8px 16px -13px rgba(153, 27, 27, .78), inset 0 1px 0 rgba(255, 255, 255, .24);
+  color: #fff;
+  font-family: var(--font, "Vazirmatn", sans-serif);
+  font-size: .85rem;
+  font-weight: 900;
+  line-height: 1.45;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+
+.pwa-exit-button svg {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pwa-exit-button:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(140deg, #dc2626, #b91c1c);
+  box-shadow: 0 4px 0 #991b1b, 0 10px 18px -13px rgba(153, 27, 27, .82);
+  color: #fff;
+  text-decoration: none;
+}
+
+.pwa-exit-button:active { transform: translateY(2px); box-shadow: 0 1px 0 #991b1b; }
 
 @media (max-width: 560px) {
   .home-install-button { width: 100%; min-height: 56px; }
+  .pwa-exit-button { min-height: 40px; gap: 5px; padding: 6px 9px; font-size: .78rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-install-button { transition: none; }
+  .home-install-button,
+  .pwa-exit-button { transition: none; }
   .home-install-button:hover,
-  .home-install-button:active { transform: none; }
+  .home-install-button:active,
+  .pwa-exit-button:hover,
+  .pwa-exit-button:active { transform: none; }
 }
