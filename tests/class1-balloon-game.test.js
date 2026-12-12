@@ -375,11 +375,11 @@ test('the noon launcher shows every positional shape across its four rounds', ()
   assert.equal(harness.timers.size, 0);
 });
 
-test('single-sign lessons use prior signs as decoys and tashdid has its own labeled launcher', () => {
+test('lesson 2 balloon game covers its moved alif sign and tashdid has its own labeled launcher', () => {
   const lessonTwo = makeGameHarness();
   lessonTwo.context.lessonInput = lessons.find(lesson => lesson.n === 2);
   vm.runInContext('initLessonBalloonGame(lessonInput)', lessonTwo.context);
-  assert.deepEqual(lessonTwo.launchButtons.map(button => button.dataset.balloonLaunchSign), ['د']);
+  assert.deepEqual(lessonTwo.launchButtons.map(button => button.dataset.balloonLaunchSign), ['د', 'ا']);
 
   lessonTwo.clickLauncher('د');
   assert.equal(lessonTwo.targetLabel.textContent, 'د');

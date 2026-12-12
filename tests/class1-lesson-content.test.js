@@ -10,8 +10,8 @@ const nonFathaMarkPattern = /[\u064B-\u064D\u064F-\u0650\u0652-\u065F\u0670]/;
 const fathaPattern = /\u064E/;
 const shaddaPattern = /\u0651/;
 const expectedFathaEntriesByLesson = new Map([
-  [1, ['اَبر و اَسب']],
-  [2, ['اَدَب']],
+  [1, []],
+  [2, ['اَدَب', 'اَبر و اَسب']],
   [3, ['سَبَد', 'آدَم', 'باد آمَد.', 'آدَم آمَد.', 'سَبَد']],
   [4, ['دَست', 'اَست', 'بَست', 'او با تو اَست.', 'او با ما اَست.']],
   [5, ['مَرد', 'مادَر', 'مَردم', 'نَرم', 'سَرد', 'اَنار', 'دَرمان', 'باران آمَد.', 'مادَر نان داد.', 'نان دَر تَنور اَست.', 'ماست سَرد اَست.', 'بابا با مادَر اَست.', 'باران، نَم‌نَم، می‌بارید.']],
@@ -28,18 +28,25 @@ function lessonTextEntries(lesson) {
   ];
 }
 
-test('lesson 1 uses the supplied alif image and the requested example words', () => {
+test('lesson 1 leaves the short-a alif example for lesson 2', () => {
   const lesson = LESSONS.find(item => item.n === 1);
+
+  assert.deepEqual(lesson.letters.map(({ g }) => g), ['آ', 'ب']);
+  assert.ok(!lesson.letters.some(letter => letter.ex === 'اَبر و اَسب'));
+});
+
+test('lesson 2 uses the supplied alif image for the short-a example', () => {
+  const lesson = LESSONS.find(item => item.n === 2);
   const alif = lesson.letters.find(letter => letter.g === 'ا');
   const imagePath = path.join(root, 'static/class1', alif.image);
   const lessonAppSource = fs.readFileSync(path.join(root, 'static/class1/assets/js/lesson-app.js'), 'utf8');
   const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
 
   assert.equal(alif.ex, 'اَبر و اَسب');
-  assert.equal(alif.image, 'assets/media/lesson-01-alef.jpg');
+  assert.equal(alif.image, 'assets/media/lesson-02-alef-short-a.jpg');
   assert.equal(alif.imageAlt, 'حرف ا با صدای کوتاه اَ');
-  assert.ok(fs.existsSync(imagePath), 'the lesson image should be available');
-  assert.ok(fs.statSync(imagePath).size > 1000, 'the lesson image should contain the uploaded visual');
+  assert.ok(fs.existsSync(imagePath), 'the short-a alif image should be available in lesson 2');
+  assert.ok(fs.statSync(imagePath).size > 1000, 'the illustration should contain the uploaded visual');
   assert.match(lessonAppSource, /const signDisplay = x\.image/);
   assert.match(lessonAppSource, /class="letter-tile-image"/);
   assert.match(stylesheet, /\.letter-tile-image\s*\{/);
