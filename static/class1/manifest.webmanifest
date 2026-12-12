@@ -1,0 +1,30 @@
+{
+  "id": "./",
+  "name": "کلاس اولی",
+  "short_name": "کلاس اولی",
+  "description": "تمرین نشانه‌ها، کلمه‌ها و جمله‌های فارسی پایهٔ اول دبستان.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#fdf7ee",
+  "theme_color": "#0fb5a6",
+  "categories": ["education"],
+  "icons": [
+    {
+      "src": "assets/media/class1-app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/media/class1-app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
