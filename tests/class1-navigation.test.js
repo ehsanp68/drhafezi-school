@@ -123,7 +123,8 @@ test('each page keeps its matching menu option marked current in pale green', ()
 
     assert.deepEqual(staticCurrent, expected, `${page} should render its current menu destination in the markup`);
     assert.deepEqual(currentLinks, expected, `${page} should keep only its matching menu destination current`);
-    assert.match(html, /src="assets\/js\/app\.js\?v=class1-course-lock-1"/, `${page} should load the current-page navigation behavior`);
+    const appVersion = page === 'words.html' ? 'class1-words-intro-1' : 'class1-course-lock-1';
+    assert.ok(html.includes(`src="assets/js/app.js?v=${appVersion}"`), `${page} should load the current-page navigation behavior`);
   }
 
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
