@@ -217,3 +217,44 @@
   .class1-install-button:hover,
   .class1-install-button:active { transform: none; }
 }
+
+.home-install-button {
+  display: inline-flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 19px;
+  border: 1px solid #e8bd48;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #fff9e4, #ffedb8);
+  box-shadow: 0 5px 0 #d4a53b, 0 12px 22px -16px rgba(117, 78, 0, .62), inset 0 1px 0 #fff;
+  color: #725000;
+  font-family: var(--font-round, "Vazirmatn", sans-serif);
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1.5;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+
+.home-install-button[hidden] { display: none !important; }
+.home-install-button svg { width: 23px; height: 23px; flex: 0 0 23px; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.home-install-button:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(145deg, #fff5d4, #ffe69a);
+  box-shadow: 0 7px 0 #d4a53b, 0 15px 24px -16px rgba(117, 78, 0, .68), inset 0 1px 0 #fff;
+}
+.home-install-button:active { transform: translateY(2px); box-shadow: 0 3px 0 #d4a53b; }
+.home-install-button:focus-visible { outline: 3px solid #7b61ff; outline-offset: 3px; }
+
+@media (max-width: 560px) {
+  .home-install-button { width: 100%; min-height: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-install-button { transition: none; }
+  .home-install-button:hover,
+  .home-install-button:active { transform: none; }
+}
