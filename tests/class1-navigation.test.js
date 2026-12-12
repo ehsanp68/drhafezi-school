@@ -91,7 +91,8 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav\s*\{[^}]*flex:\s*1 0 100%;/s);
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
-    assert.ok(readPage(page).includes('href="assets/css/style.css?v=class1-game-launch-labels-1"'), `${page} should load its current styles`);
+    const stylesheetVersion = page === 'index.html' ? 'class1-storybook-home-1' : 'class1-game-launch-labels-1';
+    assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
 });
 
@@ -163,7 +164,7 @@ test('homepage displays the total number of lesson words and loads lesson data b
 test('the homepage welcomes students and directs them to the signs list', () => {
   const html = readPage('index.html');
   const menu = menuFrom(html);
-  const hero = html.match(/<section class="hero hero--adventure"[\s\S]*?<\/section>/)?.[0];
+  const hero = html.match(/<section class="hero hero--adventure[^"]*"[\s\S]*?<\/section>/)?.[0];
   const nonMenuHtml = html.replace(menu, '');
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
 
@@ -173,8 +174,12 @@ test('the homepage welcomes students and directs them to the signs list', () => 
   assert.match(nonMenuHtml, /<a class="tile tile--coral" href="#locked-sentences" data-locked-practice="sentences"[^>]*>/);
   assert.doesNotMatch(nonMenuHtml, /href="#locked-passages"/);
   assert.match(hero, /مطابق کتاب فارسی اول دبستان/);
-  assert.match(hero, /<h1 id="heroTitle" class="visually-hidden">روان‌خوانی کلاس اول<\/h1>/);
+  assert.match(hero, /<img\s+class="hero-banner__image"\s+src="assets\/media\/class1-learning-adventure\.webp"\s+alt="[^"]+"\s+width="1751"\s+height="898"\s+fetchpriority="high"\s+decoding="async">/);
+  assert.match(hero, /<h1 id="heroTitle" class="hero-title">دنیای شیرین نشانه‌ها منتظرته!<\/h1>/);
   assert.match(hero, /دانش آموز عزیز، با هم نشانه‌ها را کشف می‌کنیم، کلمه می‌سازیم و جمله می‌خوانیم\. هر روز چند دقیقه کافی است؛ از همین‌جا قدم‌به‌قدم پیش برو\./);
+  assert.match(stylesheet, /\.hero--storybook\s*\{[^}]*display:\s*block/s);
+  assert.match(stylesheet, /\.hero-banner__image\s*\{[^}]*width:\s*100%[^}]*height:\s*auto/s);
+  assert.match(stylesheet, /\.hero--storybook \.hero-actions\s*\{\s*display:\s*grid/);
   assert.equal((hero.match(/<a\b/g) || []).length, 1);
   assert.match(hero, /<a class="hero-signs-cta" href="https:\/\/drhafezi-school\.ir\/class1\/lessons">/);
   assert.match(hero, /بزن بریم به لیست نشانه‌ها/);
@@ -185,8 +190,10 @@ test('the homepage welcomes students and directs them to the signs list', () => 
   assert.match(hero, /<b id="countLetters">۳۳<\/b> نشانه/);
   assert.match(hero, /<div class="hero-stats" role="group" aria-label="آمار مسیر یادگیری">/);
   assert.match(hero, /<b id="countWords">۴۰۹<\/b> کلمه/);
-  assert.match(hero, /class="hero-illustration" viewBox="0 0 360 280"/);
-  assert.doesNotMatch(hero, /class="hero-art__badge/);
+  assert.doesNotMatch(hero, /hero-illustration|hero-art/);
+  const heroImage = fs.readFileSync(path.join(class1, 'assets/media/class1-learning-adventure.webp'));
+  assert.equal(heroImage.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(heroImage.toString('ascii', 8, 12), 'WEBP');
 });
 
 test('lesson cards have one entry link and display their signs without making them clickable', () => {

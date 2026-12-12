@@ -7,7 +7,7 @@
   <meta name="description" content="تمرین‌های کوتاه و روزانه‌ی روخوانی برای دانش‌آموزان کلاس اول: نشانه‌ها، کلمه‌ها، جمله‌ها و درس‌های کتاب فارسی اول همراه با کارنامه‌ی پیشرفت.">
   <meta name="theme-color" content="#0fb5a6">
   <link rel="icon" href="assets/media/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=class1-game-launch-labels-1">
+  <link rel="stylesheet" href="assets/css/style.css?v=class1-storybook-home-1">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/media/class1-app-icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -41,26 +41,38 @@
   <main id="main">
     <div class="container">
       <!-- شروع مسیر یادگیری -->
-      <section class="hero hero--adventure" aria-labelledby="heroTitle">
-        <div class="hero-copy">
-          <h1 id="heroTitle" class="visually-hidden">روان‌خوانی کلاس اول</h1>
-          <div class="hero-topline">
-            <span class="eyebrow hero-kicker">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.5 2.7 6.8 6.8 2.7-6.8 2.7-2.7 6.8-2.7-6.8-6.8-2.7 6.8-2.7L12 2.5Z"/></svg>
-              مطابق کتاب فارسی اول دبستان
-            </span>
-          </div>
-          <p class="hero-lead">دانش آموز عزیز، با هم نشانه‌ها را کشف می‌کنیم، کلمه می‌سازیم و جمله می‌خوانیم. هر روز چند دقیقه کافی است؛ از همین‌جا قدم‌به‌قدم پیش برو.</p>
-          <div class="hero-actions">
-            <a class="hero-signs-cta" href="https://drhafezi-school.ir/class1/lessons">
-              <span>بزن بریم به لیست نشانه‌ها</span>
-              <span class="hero-signs-cta__arrow" aria-hidden="true">←</span>
-            </a>
-            <button class="home-install-button" id="installAppHomeButton" type="button" data-install-app aria-controls="installAppHelp" aria-expanded="false">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 16v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
-              <span>نصب برنامه سایت</span>
-            </button>
-            <p class="home-install-help" id="installAppHelp" role="status" aria-live="polite" hidden></p>
+      <section class="hero hero--adventure hero--storybook" aria-labelledby="heroTitle">
+        <div class="hero-banner">
+          <img
+            class="hero-banner__image"
+            src="assets/media/class1-learning-adventure.webp"
+            alt="تصویر رنگارنگ یک دانش‌آموز کلاس اول در حال یادگیری نشانه‌های فارسی، همراه با کتاب، مداد و مدرسه"
+            width="1751"
+            height="898"
+            fetchpriority="high"
+            decoding="async">
+        </div>
+        <div class="hero-body">
+          <div class="hero-copy">
+            <div class="hero-topline">
+              <span class="eyebrow hero-kicker">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.5 2.7 6.8 6.8 2.7-6.8 2.7-2.7 6.8-2.7-6.8-6.8-2.7 6.8-2.7L12 2.5Z"/></svg>
+                مطابق کتاب فارسی اول دبستان
+              </span>
+            </div>
+            <h1 id="heroTitle" class="hero-title">دنیای شیرین نشانه‌ها منتظرته!</h1>
+            <p class="hero-lead">دانش آموز عزیز، با هم نشانه‌ها را کشف می‌کنیم، کلمه می‌سازیم و جمله می‌خوانیم. هر روز چند دقیقه کافی است؛ از همین‌جا قدم‌به‌قدم پیش برو.</p>
+            <div class="hero-actions">
+              <a class="hero-signs-cta" href="https://drhafezi-school.ir/class1/lessons">
+                <span>بزن بریم به لیست نشانه‌ها</span>
+                <span class="hero-signs-cta__arrow" aria-hidden="true">←</span>
+              </a>
+              <button class="home-install-button" id="installAppHomeButton" type="button" data-install-app aria-controls="installAppHelp" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 16v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+                <span>نصب برنامه سایت</span>
+              </button>
+              <p class="home-install-help" id="installAppHelp" role="status" aria-live="polite" hidden></p>
+            </div>
           </div>
           <div class="hero-stats" role="group" aria-label="آمار مسیر یادگیری">
             <span class="stat"><b id="countLessons">۲۲</b> درس کتاب</span>
@@ -69,33 +81,7 @@
             <span class="stat"><b id="countWords">۴۰۹</b> کلمه</span>
           </div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="hero-art__aura"></div>
-          <svg class="hero-illustration" viewBox="0 0 360 280" fill="none" focusable="false">
-            <defs>
-              <linearGradient id="heroBookCover" x1="54" y1="104" x2="303" y2="220" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#32cfbc"/>
-                <stop offset="1" stop-color="#087e72"/>
-              </linearGradient>
-              <linearGradient id="heroBookPage" x1="88" y1="105" x2="269" y2="194" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#fff"/>
-                <stop offset="1" stop-color="#f2fffb"/>
-              </linearGradient>
-            </defs>
-            <ellipse class="hero-illustration__shadow" cx="180" cy="222" rx="112" ry="13"/>
-            <path class="hero-illustration__cover" fill="url(#heroBookCover)" d="M53 105c42-18 84-11 127 16 43-27 85-34 127-16l-9 96c-42-13-81-8-118 17-37-25-76-30-118-17l-9-96Z"/>
-            <path class="hero-illustration__page" fill="url(#heroBookPage)" d="M65 107c39-15 78-8 115 15v77c-35-22-74-28-115-15v-77Z"/>
-            <path class="hero-illustration__page" fill="url(#heroBookPage)" d="M180 122c37-23 76-30 115-15v77c-41-13-80-7-115 15v-77Z"/>
-            <path class="hero-illustration__page-line" d="M88 132c20-5 41-1 61 9M88 148c17-4 35-2 52 5M88 164c15-3 29-2 43 3M210 141c20-10 41-14 61-10M210 157c18-7 35-10 52-7M210 173c14-5 27-6 40-4"/>
-            <path class="hero-illustration__spine" d="M180 122v77"/>
-            <path class="hero-illustration__bookmark" d="M244 91h17v39l-8.5-6-8.5 6V91Z"/>
-            <path class="hero-illustration__star" d="m93 70 4.5 11.5L109 86l-11.5 4.5L93 102l-4.5-11.5L77 86l11.5-4.5L93 70Z"/>
-            <path class="hero-illustration__star hero-illustration__star--small" d="m282 142 3 7.5 7.5 3-7.5 3-3 7.5-3-7.5-7.5-3 7.5-3 3-7.5Z"/>
-            <circle class="hero-illustration__spark" cx="126" cy="99" r="4"/>
-          </svg>
-        </div>
       </section>
-
       <!-- آخرین تمرین (اگر وجود داشته باشد) -->
       <p id="homeLast" hidden style="margin-top:18px"></p>
 
