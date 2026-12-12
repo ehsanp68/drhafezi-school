@@ -2380,6 +2380,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   flex: 1;
   font-family: var(--font-round);
   font-size: 1.25rem;
+  font-weight: 700;
   line-height: 1.9;
 }
 .lesson-sentence.is-done { background: #f2fdf9; border-color: #b7ecdf; }

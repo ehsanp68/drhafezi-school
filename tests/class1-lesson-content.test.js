@@ -152,6 +152,14 @@ test('lesson sentence practice has at least six sentences wherever the taught si
   }
 });
 
+test('lesson sentence text is bold at desktop and mobile sizes', () => {
+  const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
+  const sentenceTextRules = [...stylesheet.matchAll(/\.lesson-sentence \.txt\s*\{[^}]*\}/gs)];
+
+  assert.equal(sentenceTextRules.length, 1, 'lesson sentences should use one viewport-independent rule');
+  assert.match(sentenceTextRules[0][0], /font-weight:\s*700;/);
+});
+
 test('lesson 3 sentence practice omits سام آمد and preserves the other prompts', () => {
   assert.deepEqual(LESSONS.find(lesson => lesson.n === 3).sentences, [
     'باد آمَد.',
