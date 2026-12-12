@@ -161,15 +161,18 @@ test('lesson page includes the chalkboard text hunt with one launcher per sign a
   assert.match(lessonHtml, /بازی ۲: شکار نشانه در متن/);
   assert.match(lessonHtml, /id="lessonTextHuntLaunchers"[^>]*role="group"/);
   assert.match(lessonHtml, /id="lessonTextHuntGame" hidden role="region" aria-labelledby="lessonTextHuntGameTitle"/);
-  assert.match(lessonHtml, /data-hunt-board-target/);
+  assert.match(lessonHtml, /class="lesson-text-hunt-board__target-forms" data-hunt-board-target role="group" aria-label="شکل‌های نشانه‌ی هدف"/);
   assert.match(lessonHtml, /data-hunt-snail[^>]*aria-hidden="true"[^>]*>\s*<svg viewBox="0 0 84 58" focusable="false">/s);
   assert.doesNotMatch(lessonHtml, /data-hunt-snail[^>]*>\s*🐌/);
   assert.match(lessonHtml, /data-hunt-text dir="rtl"/);
-  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-text-hunt-1'));
+  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-2') < lessonHtml.indexOf('lesson-app.js?v=lesson-text-hunt-1'));
   assert.match(lessonAppSource, /if \(typeof initLessonTextHuntGame === "function"\) initLessonTextHuntGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-text-hunt-board__surface\s*\{/);
   assert.match(stylesheet, /\.lesson-text-hunt-board__content\s*\{[^}]*grid-template-columns:\s*116px minmax\(0, 1fr\);/s);
   assert.match(stylesheet, /\.lesson-text-hunt-board__target-card\s*\{/);
+  assert.match(stylesheet, /\.lesson-text-hunt-board__target-forms\s*\{[^}]*display:\s*flex;/s);
+  assert.match(stylesheet, /\.lesson-text-hunt-board__target-form--single strong\s*\{/);
+  assert.match(stylesheet, /@media \(max-width: 560px\)[\s\S]*?\.lesson-text-hunt-board__content \{ grid-template-columns: 84px minmax\(0, 1fr\);/);
   assert.match(stylesheet, /\.lesson-text-hunt-board__snail\s*\{[^}]*width:\s*62px;[^}]*height:\s*46px;/s);
   assert.match(stylesheet, /\.lesson-text-hunt-board__snail svg\s*\{[^}]*overflow:\s*visible;/s);
   assert.match(stylesheet, /\.lesson-text-hunt__line\s*\{[^}]*color:\s*#fff1c9;[^}]*font:\s*900 clamp\(1\.5rem, 4vw, 2rem\)\/1\.9 var\(--font-round\);/s);
@@ -216,6 +219,40 @@ test('text hunt uses lesson reading text, includes natural sign forms, and suppl
   assert.ok(shaddaRanges.every(range => Array.from(shaddaLines.join(' ').slice(range.start, range.end)).length === 2), 'shadda is clickable together with its base letter');
 });
 
+test('target cards show final and non-final forms for every multi-form lesson sign', () => {
+  const context = vm.createContext({});
+  vm.runInContext(lessonDataSource, context, { filename: 'lessons.js' });
+  vm.runInContext(gameSource, context, { filename: 'lesson-text-hunt-game.js' });
+
+  const dualJoiningSigns = new Set(['ب', 'م', 'س', 'ت', 'ن', 'ی', 'ه', 'ش', 'ک', 'پ', 'گ', 'ف', 'خ', 'ق', 'ل', 'ج', 'چ', 'ص', 'ع', 'ث', 'ح', 'ض', 'ط', 'غ', 'ظ']);
+  const rightJoiningSigns = new Set(['ا', 'آ', 'د', 'ذ', 'ر', 'ز', 'ژ', 'و', 'اُ']);
+  const multiFormSigns = new Set([...dualJoiningSigns, ...rightJoiningSigns]);
+  const lessonSigns = [...new Set(lessons.flatMap(lesson => lesson.letters.map(letter => letter.g)))];
+  for (const sign of lessonSigns) {
+    const lesson = lessons.find(item => item.letters.some(letter => letter.g === sign));
+    context.lessonInput = lesson;
+    context.targetSign = sign;
+    const forms = JSON.parse(vm.runInContext('JSON.stringify(lessonTextHuntTargetForms(targetSign, lessonInput))', context));
+    const display = JSON.parse(vm.runInContext('JSON.stringify(lessonTextHuntDisplaySign(targetSign, lessonInput))', context));
+
+    if (multiFormSigns.has(sign)) {
+      const nonfinalGlyph = dualJoiningSigns.has(sign) ? `${sign}ـ` : display;
+      assert.deepEqual(forms, [
+        { position: 'nonfinal', label: 'غیرآخر', glyph: nonfinalGlyph },
+        { position: 'final', label: 'آخر', glyph: `ـ${display}` }
+      ], `${sign} should show both joining forms`);
+    } else {
+      assert.deepEqual(forms, [{ position: 'single', label: '', glyph: display }], `${sign} should keep its single visible form`);
+    }
+  }
+
+  context.lessonInput = lessons.find(item => item.n === 5);
+  context.targetSign = 'ن';
+  const noonHtml = vm.runInContext('renderLessonTextHuntTargetForms(targetSign, lessonInput)', context);
+  assert.ok(noonHtml.includes('target-form--nonfinal') && noonHtml.includes('نـ') && noonHtml.includes('غیرآخر'));
+  assert.ok(noonHtml.includes('target-form--final') && noonHtml.includes('ـن') && noonHtml.includes('آخر'));
+});
+
 test('each lesson gets a separate text-hunt launcher for every newly learned sign', () => {
   for (const lesson of lessons) {
     const harness = makeTextHuntHarness();
@@ -245,7 +282,10 @@ test('clicking text occurrences updates progress, finishes, restarts, and return
   assert.equal(harness.game.hidden, false);
   assert.equal(noonLauncher.getAttribute('aria-expanded'), 'true');
   assert.equal(harness.targetLabel.textContent, 'ن');
-  assert.equal(harness.boardTarget.textContent, 'ن');
+  assert.ok(harness.boardTarget.innerHTML.includes('نـ'));
+  assert.ok(harness.boardTarget.innerHTML.includes('ـن'));
+  assert.ok(harness.boardTarget.innerHTML.includes('غیرآخر'));
+  assert.ok(harness.boardTarget.innerHTML.includes('آخر'));
   assert.ok(occurrenceCount >= 8);
   assert.equal(harness.text.occurrences[0].focused, true);
   assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '0');

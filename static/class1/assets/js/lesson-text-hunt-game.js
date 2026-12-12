@@ -23,6 +23,41 @@ function lessonTextHuntDisplaySign(sign, lesson) {
   return markIndex > 0 ? `${characters[markIndex - 1]}${sign}` : `ب${sign}`;
 }
 
+// Letter forms used in a word: dual-joining letters, and letters that only join to a preceding letter.
+const LESSON_TEXT_HUNT_DUAL_JOINING_SIGNS = new Set([
+  "ب", "پ", "ت", "ث", "ج", "چ", "ح", "خ", "س", "ش", "ص", "ض", "ط", "ظ",
+  "ع", "غ", "ف", "ق", "ک", "گ", "ل", "م", "ن", "ه", "ی"
+]);
+const LESSON_TEXT_HUNT_RIGHT_JOINING_SIGNS = new Set(["ا", "آ", "د", "ذ", "ر", "ز", "ژ", "و"]);
+
+function lessonTextHuntTargetForms(sign, lesson) {
+  const display = lessonTextHuntDisplaySign(sign, lesson);
+  if (LESSON_TEXT_HUNT_DUAL_JOINING_SIGNS.has(sign)) {
+    return [
+      { position: "nonfinal", label: "غیرآخر", glyph: `${sign}ـ` },
+      { position: "final", label: "آخر", glyph: `ـ${sign}` }
+    ];
+  }
+
+  const baseSign = sign === "اُ" ? "ا" : sign;
+  if (LESSON_TEXT_HUNT_RIGHT_JOINING_SIGNS.has(baseSign)) {
+    return [
+      { position: "nonfinal", label: "غیرآخر", glyph: display },
+      { position: "final", label: "آخر", glyph: `ـ${display}` }
+    ];
+  }
+
+  return [{ position: "single", label: "", glyph: display }];
+}
+
+function renderLessonTextHuntTargetForms(sign, lesson) {
+  return lessonTextHuntTargetForms(sign, lesson).map(({ position, label, glyph }) => `
+    <span class="lesson-text-hunt-board__target-form lesson-text-hunt-board__target-form--${position}">
+      <strong dir="rtl">${escapeLessonTextHuntHtml(glyph)}</strong>
+      ${label ? `<small>${escapeLessonTextHuntHtml(label)}</small>` : ""}
+    </span>`).join("");
+}
+
 function lessonTextHuntRanges(text, sign) {
   const source = String(text);
   const ranges = [];
@@ -182,7 +217,7 @@ function initLessonTextHuntGame(lesson) {
       : `${goalText()} را در متن پیدا کن؛ روی همه‌ی نمونه‌هایش بزن.`;
     targetCaption.textContent = targetSign === "ّ" ? "نشانه‌ی هدف: تشدید روی" : "نشانه‌ی هدف:";
     targetLabel.textContent = display;
-    boardTarget.textContent = display;
+    boardTarget.innerHTML = renderLessonTextHuntTargetForms(targetSign, lesson);
     updateProgress();
     restartButton.hidden = !isComplete;
     updateLauncherButtons();

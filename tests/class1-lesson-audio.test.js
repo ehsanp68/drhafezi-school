@@ -495,7 +495,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-05-word-15-removed-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-text-hunt-1'));
-  assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-text-hunt-2'));
+  assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-text-hunt-3'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
   assert.ok(!lessonHtml.includes('روی هر نشانه بزنید تا صدا را بشنوید'));
   assert.ok(lessonAppSource.includes('<div class="letter-tile'));
