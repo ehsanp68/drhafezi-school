@@ -15,10 +15,7 @@ function escapeLessonTextHuntHtml(value) {
 }
 
 function lessonTextHuntDisplaySign(sign, lesson) {
-  if (sign !== "ّ") {
-    const lessonSign = (lesson.letters || []).find((letter) => letter.g === sign);
-    return String(lessonSign?.gameTarget || sign);
-  }
+  if (sign !== "ّ") return String(sign);
 
   const example = (lesson.letters || []).find((letter) => letter.g === sign)?.ex || "بّ";
   const characters = Array.from(String(example));
@@ -33,13 +30,16 @@ const LESSON_TEXT_HUNT_DUAL_JOINING_SIGNS = new Set([
 ]);
 const LESSON_TEXT_HUNT_RIGHT_JOINING_SIGNS = new Set(["ا", "آ", "د", "ذ", "ر", "ز", "ژ", "و"]);
 
-function lessonTextHuntSearchSign(sign, lesson) {
-  const lessonSign = (lesson.letters || []).find((letter) => letter.g === sign);
-  return String(lessonSign?.gameTarget || sign);
+function lessonTextHuntSearchSign(sign) {
+  return String(sign);
 }
 
 function lessonTextHuntTargetForms(sign, lesson) {
   const display = lessonTextHuntDisplaySign(sign, lesson);
+  const lessonSign = (lesson.letters || []).find((letter) => letter.g === sign);
+  if (sign === "اَ" || lessonSign?.joinable === false) {
+    return [{ position: "single", label: "", glyph: display }];
+  }
   if (LESSON_TEXT_HUNT_DUAL_JOINING_SIGNS.has(sign)) {
     return [
       { position: "nonfinal", label: "غیرآخر", glyph: `${sign}ـ` },
@@ -112,7 +112,7 @@ function lessonTextHuntLines(lesson, targetSign) {
 
   const targetLetter = (lesson.letters || []).find((letter) => letter.g === targetSign);
   const example = String(targetLetter?.ex || "").trim();
-  const examples = targetLetter?.gameTarget && example && lessonTextHuntRanges(example, searchSign).length
+  const examples = targetLetter?.joinable === false && example && lessonTextHuntRanges(example, searchSign).length
     ? [example]
     : [];
   const words = (lesson.words || [])

@@ -38,9 +38,24 @@ test('every class-one page shows the updated site brand in its header', () => {
     const html = readPage(page);
     const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
     assert.ok(header, `${page} should have a site header`);
-    assert.match(header, /<span class="brand-text">آموزش نشانه ها کلاس اول <small>دبستان دکتر حافظی<\/small><\/span>/);
+    assert.match(header, /<span class="brand-text">آموزش نشانه ها - کلاس اول <small>دبستان دکتر حافظی<\/small><\/span>/);
     assert.doesNotMatch(header, /<span class="brand-text">روان‌خوانی کلاس اول/);
   }
+});
+
+test('the first signs section and lesson 2 show the requested labels', () => {
+  const lessonsPage = readPage('lessons.html');
+  const sectionPage = readPage('section.html');
+  const lessonsSource = fs.readFileSync(path.join(class1, 'assets/js/lessons.js'), 'utf8');
+  const { LESSONS, LESSON_PARTS } = new Function(`${lessonsSource}\nreturn { LESSONS, LESSON_PARTS };`)();
+  const lessonTwo = LESSONS.find(lesson => lesson.n === 2);
+
+  assert.equal(LESSON_PARTS[0].title, 'نشانه‌ها - بخش اول');
+  assert.match(lessonsPage, /aria-label="نشانه‌ها - بخش اول"/);
+  assert.match(lessonsPage, /<span>نشانه‌ها -<\/span>\s*<strong>بخش اول<\/strong>/);
+  assert.match(sectionPage, /id="sectionTitle">نشانه‌ها - بخش اول<\/h1>/);
+  assert.deepEqual(lessonTwo.letters.map(letter => letter.g), ['د', 'اَ']);
+  assert.equal(lessonTwo.title, 'د و اَ');
 });
 
 test('the four learning paths use coordinated custom vector icons instead of emoji', () => {
@@ -133,7 +148,7 @@ test('each page keeps its matching menu option marked current in pale green', ()
 
 test('homepage displays the total number of lesson words and loads lesson data before app initialization', () => {
   const html = readPage('index.html');
-  const lessonsScript = 'assets/js/lessons.js?v=lesson-02-short-a-2';
+  const lessonsScript = 'assets/js/lessons.js?v=lesson-02-single-form-a-1';
   const appScript = 'assets/js/app.js';
   const lessonSource = fs.readFileSync(path.join(class1, 'assets/js/lessons.js'), 'utf8');
   const { LESSONS } = new Function(`${lessonSource}\nreturn { LESSONS };`)();

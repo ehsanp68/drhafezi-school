@@ -165,7 +165,7 @@ test('lesson page includes the chalkboard text hunt with one launcher per sign a
   assert.match(lessonHtml, /data-hunt-snail[^>]*aria-hidden="true"[^>]*>\s*<svg viewBox="0 0 84 58" focusable="false">/s);
   assert.doesNotMatch(lessonHtml, /data-hunt-snail[^>]*>\s*🐌/);
   assert.match(lessonHtml, /data-hunt-text dir="rtl"/);
-  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-02-short-a-games-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-locks-through-7-1'));
+  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-locks-through-7-1'));
   assert.match(lessonAppSource, /if \(typeof initLessonTextHuntGame === "function"\) initLessonTextHuntGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-text-hunt-board__surface\s*\{/);
   assert.match(stylesheet, /\.lesson-text-hunt-board__content\s*\{[^}]*grid-template-columns:\s*116px minmax\(0, 1fr\);/s);
@@ -232,10 +232,15 @@ test('lesson 2 displays and hunts the short-a alif sound in its launchers and ga
   vm.runInContext(lessonDataSource, context, { filename: 'lessons.js' });
   vm.runInContext(gameSource, context, { filename: 'lesson-text-hunt-game.js' });
   context.lessonInput = lesson;
-  context.targetSign = 'ا';
+  context.targetSign = 'اَ';
 
   assert.equal(vm.runInContext('lessonTextHuntDisplaySign(targetSign, lessonInput)', context), 'اَ');
   assert.equal(vm.runInContext('lessonTextHuntSearchSign(targetSign, lessonInput)', context), 'اَ');
+  assert.deepEqual(
+    JSON.parse(vm.runInContext('JSON.stringify(lessonTextHuntTargetForms(targetSign, lessonInput))', context)),
+    [{ position: 'single', label: '', glyph: 'اَ' }],
+    'short-a alif should not have connected/final target forms'
+  );
   const lines = JSON.parse(vm.runInContext('JSON.stringify(lessonTextHuntLines(lessonInput, targetSign))', context));
   assert.ok(lines.includes('اَبر و اَسب'), 'the game should use the short-a example from the lesson card');
   assert.ok(lines.some(line => line.includes('اَدَب')), 'the short-a word should remain searchable');
@@ -248,10 +253,10 @@ test('lesson 2 displays and hunts the short-a alif sound in its launchers and ga
   vm.runInContext('initLessonTextHuntGame(lessonInput)', harness.context);
   assert.match(harness.launchers.innerHTML, /شکار نشانه‌ی <b>اَ<\/b> در متن/);
   assert.match(harness.launchers.innerHTML, /aria-label="شروع بازی پیدا کردن نشانه‌ی اَ در متن"/);
-  harness.clickLauncher('ا');
+  harness.clickLauncher('اَ');
   assert.equal(harness.targetLabel.textContent, 'اَ');
   assert.match(harness.boardTarget.innerHTML, /اَ/);
-  assert.match(harness.boardTarget.innerHTML, /ـاَ/);
+  assert.doesNotMatch(harness.boardTarget.innerHTML, /ـاَ|target-form--final/);
   const flattenedHuntText = harness.text.innerHTML.replace(/<[^>]+>/g, '');
   assert.ok(flattenedHuntText.includes('اَبر و اَسب'));
   assert.ok(flattenedHuntText.includes('اَدَب'));

@@ -25,7 +25,7 @@ const NEGAREH = [
 ];
 
 const LESSON_PARTS = [
-  { id: "p1", title: "نشانه‌ها بخش اول" },
+  { id: "p1", title: "نشانه‌ها - بخش اول" },
   { id: "p2", title: "نشانه‌ها بخش دوم" }
 ];
 
@@ -41,10 +41,10 @@ const LESSONS = [
     sentences: ["آب.", "بابا آب."]
   },
   {
-    n: 2, part: "p1", title: "د",
+    n: 2, part: "p1", title: "د و اَ",
     letters: [
       { g: "د", ex: "داد" },
-      { g: "ا", gameTarget: "اَ", ex: "اَبر و اَسب", image: "assets/media/lesson-02-alef-short-a.jpg", imageAlt: "حرف ا با صدای کوتاه اَ" }
+      { g: "اَ", joinable: false, ex: "اَبر و اَسب", image: "assets/media/lesson-02-alef-short-a.jpg", imageAlt: "حرف ا با صدای کوتاه اَ" }
     ],
     words: ["باد", "داد", "اَدَب", "آباد", "دادا", "آداب"],
     sentences: ["بابا آب داد.", "دادا آب داد."]

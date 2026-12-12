@@ -198,8 +198,8 @@ test('lesson pages include a pointer-based handwriting board with accessible lau
   assert.match(lessonHtml, /class="lesson-sign-writing-tool__eraser" viewBox="0 0 48 48"/);
   assert.match(lessonHtml, /data-writing-next-label>شکل بعدی<\/small>/);
   assert.match(lessonHtml, /data-writing-action="next"/);
-  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-02-short-a-games-1') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-short-a-games-1'));
-  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-short-a-games-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-locks-through-7-1'));
+  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-single-form-a-games-1'));
+  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-locks-through-7-1'));
   assert.match(lessonAppSource, /if \(typeof initLessonSignWritingGame === "function"\) initLessonSignWritingGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-sign-writing-board__canvas\s*\{[^}]*touch-action:\s*none;/s);
   assert.match(stylesheet, /\.lesson-sign-writing-board__guide\s*\{/);
@@ -233,16 +233,14 @@ test('lesson 2 sign-writing buttons, form choices, and tracing guide show short-
   assert.match(harness.launchers.innerHTML, /نوشتن <b>اَ<\/b>/);
   assert.match(harness.launchers.innerHTML, /aria-label="شروع بازی نوشتن نشانه‌ی اَ"/);
 
-  const forms = JSON.parse(vm.runInContext('JSON.stringify(lessonSignWritingForms("ا", lessonInput))', harness.context));
-  assert.equal(forms.length, 2);
-  assert.ok(forms.every(form => form.glyph.includes('\u064e')), 'both positional alif forms should carry the short-a fatha');
+  const forms = JSON.parse(vm.runInContext('JSON.stringify(lessonSignWritingForms("اَ", lessonInput))', harness.context));
+  assert.deepEqual(forms, [{ glyph: 'اَ', label: '', index: 0 }]);
 
-  harness.clickLauncher('ا');
+  harness.clickLauncher('اَ');
   assert.equal(harness.targetLabel.textContent, 'اَ');
-  assert.ok(harness.guide.textContent.includes('\u064e'));
-  assert.ok(harness.formsWrap.innerHTML.includes('\u064e'));
-  assert.match(harness.formsWrap.innerHTML, /aria-label="شکل تنها اَ"/);
-  assert.match(harness.formsWrap.innerHTML, /aria-label="شکل آخر اَ"/);
+  assert.equal(harness.guide.textContent, 'اَ');
+  assert.match(harness.formsWrap.innerHTML, /<strong dir="rtl">اَ<\/strong>/);
+  assert.doesNotMatch(harness.formsWrap.innerHTML, /ـاَ|شکل آخر/);
 });
 
 test('writing launchers and guide include each lesson sign with all of its positional glyph forms', () => {

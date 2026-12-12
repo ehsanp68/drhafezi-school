@@ -159,9 +159,9 @@ test('the lesson page offers one balloon-game launcher per sign and loads its sc
   assert.doesNotMatch(lessonHtml, /برای هر نشانه یک دکمه‌ی جداست/);
   assert.doesNotMatch(lessonHtml, /چهار راند بازی می‌کنی/);
   assert.doesNotMatch(lessonHtml, /هر ۱\.۳ ثانیه عوض می‌شود/);
-  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-02-short-a-games-1') < lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-02-short-a-games-1'));
-  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-02-short-a-games-1') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-short-a-games-1'));
-  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-short-a-games-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-locks-through-7-1'));
+  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-02-single-form-a-games-1'));
+  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-single-form-a-games-1'));
+  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-locks-through-7-1'));
   assert.match(lessonHtml, /style\.css\?v=class1-game-launch-labels-1/);
   assert.match(lessonAppSource, /initWordBuilder\(lesson\);\s*if \(typeof initLessonBalloonGame === "function"\) initLessonBalloonGame\(lesson\);\s*if \(typeof initLessonTextHuntGame === "function"\) initLessonTextHuntGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-balloon-launchers\s*\{/);
@@ -219,7 +219,11 @@ test('balloons use current and recently taught signs, with the target appearing 
   for (const sign of lessonSigns.filter(sign => sign !== 'ّ' && sign !== 'خوا')) {
     context.formTarget = sign;
     const forms = JSON.parse(vm.runInContext('JSON.stringify(lessonBalloonSignForms(formTarget, lessonInput))', context));
-    assert.ok(forms.length > 1, `the game should expose all positional forms of ${sign}`);
+    if (sign === 'اَ') {
+      assert.deepEqual(forms, ['اَ'], 'short-a alif should keep its one non-joining written form');
+    } else {
+      assert.ok(forms.length > 1, `the game should expose all positional forms of ${sign}`);
+    }
   }
 });
 
@@ -236,7 +240,7 @@ test('every lesson gets one separate launcher per newly learned sign', () => {
       `lesson ${lesson.n} needs a separate game launcher for each sign`
     );
     for (const { g } of lesson.letters) {
-      const display = g === 'ّ' ? 'چّ' : (lesson.letters.find(letter => letter.g === g)?.gameTarget || g);
+      const display = g === 'ّ' ? 'چّ' : g;
       const description = g === 'ّ' ? 'تشدید روی' : 'نشانه‌ی';
       assert.ok(harness.launchers.innerHTML.includes(`بازی بادکنک ${description} <b>${display}</b>`));
       assert.ok(harness.launchers.innerHTML.includes(`aria-label="بازی بادکنک ${description} ${display}"`));
@@ -379,7 +383,7 @@ test('lesson 2 balloon game covers its moved alif sign and tashdid has its own l
   const lessonTwo = makeGameHarness();
   lessonTwo.context.lessonInput = lessons.find(lesson => lesson.n === 2);
   vm.runInContext('initLessonBalloonGame(lessonInput)', lessonTwo.context);
-  assert.deepEqual(lessonTwo.launchButtons.map(button => button.dataset.balloonLaunchSign), ['د', 'ا']);
+  assert.deepEqual(lessonTwo.launchButtons.map(button => button.dataset.balloonLaunchSign), ['د', 'اَ']);
   assert.match(lessonTwo.launchers.innerHTML, /بازی بادکنک نشانه‌ی <b>اَ<\/b>/);
   assert.match(lessonTwo.launchers.innerHTML, /aria-label="بازی بادکنک نشانه‌ی اَ"/);
 
@@ -389,11 +393,11 @@ test('lesson 2 balloon game covers its moved alif sign and tashdid has its own l
   assert.notEqual(lessonTwo.balloonSign.textContent, dalForms[0]);
   waitForBalloonForm(lessonTwo, dalForms[0]);
 
-  lessonTwo.clickLauncher('ا');
+  lessonTwo.clickLauncher('اَ');
   assert.equal(lessonTwo.targetLabel.textContent, 'اَ');
-  const alifForms = getBalloonForms(lessonTwo, 'ا');
-  assert.equal(alifForms.length, 2);
-  assert.ok(alifForms.every(form => form.includes('\u064e')), 'both alif forms should keep the short-a fatha');
+  const alifForms = getBalloonForms(lessonTwo, 'اَ');
+  assert.deepEqual(alifForms, ['اَ'], 'short-a alif should appear only in its single unjoined form');
+  assert.ok(!alifForms[0].includes('ـ'));
   waitForBalloonForm(lessonTwo, alifForms[0]);
   assert.match(lessonTwo.balloonButton.getAttribute('aria-label'), /اَ/);
 

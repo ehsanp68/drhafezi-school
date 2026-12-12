@@ -411,7 +411,7 @@ test('lesson 2 keeps the two remaining sentence prompts and removes the standalo
 
   assert.ok(audio, 'lesson 2 should have a local practice-audio entry');
   assert.equal(audio.signs, undefined, 'lesson 2 signs should not have audio recordings');
-  assert.equal(lesson.letters.find(letter => letter.g === 'ا')?.ex, 'اَبر و اَسب', 'lesson 2 should include the moved short-a example');
+  assert.equal(lesson.letters.find(letter => letter.g === 'اَ')?.ex, 'اَبر و اَسب', 'lesson 2 should include the moved short-a example');
   assert.deepEqual(lesson.sentences, ['بابا آب داد.', 'دادا آب داد.']);
   assert.ok(!lesson.sentences.includes('آب.'));
   assert.equal(audio.sentences.length, lesson.sentences.length);
@@ -650,7 +650,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-short-a-2'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-single-form-a-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-words-silent-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-34'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-locks-through-7-1'));

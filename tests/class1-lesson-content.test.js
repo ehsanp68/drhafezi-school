@@ -37,11 +37,15 @@ test('lesson 1 leaves the short-a alif example for lesson 2', () => {
 
 test('lesson 2 uses the supplied alif image for the short-a example', () => {
   const lesson = LESSONS.find(item => item.n === 2);
-  const alif = lesson.letters.find(letter => letter.g === 'ا');
+  const alif = lesson.letters.find(letter => letter.g === 'اَ');
   const imagePath = path.join(root, 'static/class1', alif.image);
   const lessonAppSource = fs.readFileSync(path.join(root, 'static/class1/assets/js/lesson-app.js'), 'utf8');
   const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
 
+  assert.deepEqual(lesson.letters.map(letter => letter.g), ['د', 'اَ']);
+  assert.equal(alif.g, 'اَ');
+  assert.equal(alif.joinable, false, 'short-a alif should have no connected form');
+  assert.doesNotMatch(JSON.stringify(lesson), /ـاَ/, 'lesson 2 should contain no connected short-a alif form');
   assert.equal(alif.ex, 'اَبر و اَسب');
   assert.equal(alif.image, 'assets/media/lesson-02-alef-short-a.jpg');
   assert.equal(alif.imageAlt, 'حرف ا با صدای کوتاه اَ');
@@ -211,8 +215,8 @@ test('lesson 6 lists all four Persian ی forms, removes the requested words, and
   }
 });
 
-test('lesson 2 title shows only د while vowel notation remains in other titles', () => {
-  assert.equal(LESSONS.find(lesson => lesson.n === 2).title, 'د');
+test('lesson 2 title includes both new signs while vowel notation remains in other titles', () => {
+  assert.equal(LESSONS.find(lesson => lesson.n === 2).title, 'د و اَ');
   assert.match(LESSONS.find(lesson => lesson.n === 7).title, /اِ/);
   assert.match(LESSONS.find(lesson => lesson.n === 8).title, /اُ/);
 });
