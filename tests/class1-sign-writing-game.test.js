@@ -88,8 +88,8 @@ function makeWritingHarness(lesson) {
   const status = makeNode();
   const clearButton = makeNode({ writingAction: 'clear' });
   clearButton.disabled = true;
-  const speakButton = makeNode({ writingAction: 'speak' });
   const nextButton = makeNode({ writingAction: 'next' });
+  const nextLabel = makeNode();
   nextButton.disabled = true;
   const closeButton = makeNode({ writingAction: 'close' });
 
@@ -127,8 +127,8 @@ function makeWritingHarness(lesson) {
     ['[data-writing-progress-fill]', progressFill],
     ['[data-writing-status]', status],
     ['[data-writing-action="clear"]', clearButton],
-    ['[data-writing-action="speak"]', speakButton],
     ['[data-writing-action="next"]', nextButton],
+    ['[data-writing-next-label]', nextLabel],
     ['[data-writing-action="close"]', closeButton]
   ]);
   game.querySelector = selector => nodes.get(selector) || null;
@@ -138,15 +138,13 @@ function makeWritingHarness(lesson) {
     ['#lessonSignWritingLaunchers', launchers],
     ['#lessonSignWritingGame', game]
   ]);
-  const spoken = [];
   const resizeListeners = [];
   const context = vm.createContext({
     document: { querySelector: selector => elements.get(selector) || null },
     window: {
       devicePixelRatio: 2,
       addEventListener(name, handler) { resizeListeners.push({ name, handler }); }
-    },
-    speak(text, rate) { spoken.push({ text, rate }); }
+    }
   });
   vm.runInContext(lessonDataSource, context, { filename: 'lessons.js' });
   vm.runInContext(balloonGameSource, context, { filename: 'lesson-balloon-game.js' });
@@ -183,7 +181,7 @@ function makeWritingHarness(lesson) {
   return {
     context, section, launchers, launcherButtons, game, formsWrap, formButtons, board, canvas,
     guide, prompt, targetLabel, formLabel, progressText, progressBar, progressFill, status,
-    clearButton, speakButton, nextButton, closeButton, drawingContext, drawCalls, spoken,
+    clearButton, nextButton, nextLabel, closeButton, drawingContext, drawCalls,
     resizeListeners, clickLauncher, clickForm, clickAction, drawLongStroke
   };
 }
@@ -195,14 +193,21 @@ test('lesson pages include a pointer-based handwriting board with accessible lau
   assert.match(lessonHtml, /id="lessonSignWritingGame" hidden role="region"/);
   assert.match(lessonHtml, /data-writing-canvas role="img" tabindex="0"/);
   assert.match(lessonHtml, /data-writing-action="clear"/);
-  assert.match(lessonHtml, /data-writing-action="speak"/);
+  assert.doesNotMatch(lessonHtml, /data-writing-action="speak"/);
+  assert.doesNotMatch(lessonHtml, /<small>بشنو<\/small>/);
+  assert.match(lessonHtml, /class="lesson-sign-writing-tool__eraser" viewBox="0 0 48 48"/);
+  assert.match(lessonHtml, /data-writing-next-label>شکل بعدی<\/small>/);
   assert.match(lessonHtml, /data-writing-action="next"/);
-  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-game-4') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-sign-writing-1'));
-  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-sign-writing-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-sign-writing-1'));
+  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-game-4') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-sign-writing-2'));
+  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-sign-writing-2') < lessonHtml.indexOf('lesson-app.js?v=lesson-sign-writing-2'));
   assert.match(lessonAppSource, /if \(typeof initLessonSignWritingGame === "function"\) initLessonSignWritingGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-sign-writing-board__canvas\s*\{[^}]*touch-action:\s*none;/s);
   assert.match(stylesheet, /\.lesson-sign-writing-board__guide\s*\{/);
+  assert.match(stylesheet, /\.lesson-sign-writing-game__workspace\s*\{[^}]*100px;/);
+  assert.match(stylesheet, /\.lesson-sign-writing-tool\s*\{[^}]*min-height:\s*82px;/);
+  assert.match(stylesheet, /\.lesson-sign-writing-tool__eraser\s*\{[^}]*width:\s*42px;[^}]*height:\s*42px;/);
   assert.match(stylesheet, /@media \(max-width: 720px\)[\s\S]*?\.lesson-sign-writing-game__workspace/);
+  assert.match(stylesheet, /\.lesson-sign-writing-tool \{ width: 116px; min-height: 76px; \}/);
 });
 
 test('every lesson gets one writing launcher per new sign, with all forms available after launch', () => {
@@ -270,8 +275,6 @@ test('touch or mouse drawing captures the pointer, records a form, advances, cle
   assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '1', 'clearing an already completed shape removes its progress');
   assert.equal(harness.nextButton.disabled, true);
 
-  harness.clickAction('speak');
-  assert.deepEqual(harness.spoken, [{ text: 'نان', rate: 0.78 }]);
   harness.clickAction('close');
   assert.equal(harness.game.hidden, true);
   assert.equal(launcher.getAttribute('aria-expanded'), 'false');
@@ -313,7 +316,8 @@ test('all positional shapes can be completed and restarted, including single-for
   assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '4');
   harness.clickAction('next');
   assert.match(harness.status.textContent, /همه‌ی شکل‌ها/);
-  assert.match(harness.nextButton.textContent, /دوباره/);
+  assert.match(harness.nextLabel.textContent, /دوباره/);
+  assert.equal(harness.nextButton.getAttribute('aria-label'), 'شروع دوباره‌ی تمرین نوشتن');
   harness.clickAction('next');
   assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '0');
   assert.equal(harness.formLabel.textContent, 'تنها');

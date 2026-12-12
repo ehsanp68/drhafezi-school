@@ -81,10 +81,10 @@ function initLessonSignWritingGame(lesson) {
   const progressFill = game.querySelector("[data-writing-progress-fill]");
   const status = game.querySelector("[data-writing-status]");
   const clearButton = game.querySelector('[data-writing-action="clear"]');
-  const speakButton = game.querySelector('[data-writing-action="speak"]');
   const nextButton = game.querySelector('[data-writing-action="next"]');
+  const nextLabel = game.querySelector("[data-writing-next-label]");
   const closeButton = game.querySelector('[data-writing-action="close"]');
-  if (!formsWrap || !board || !canvas || !guide || !prompt || !targetLabel || !formLabel || !progressText || !progressBar || !progressFill || !status || !clearButton || !speakButton || !nextButton || !closeButton) return;
+  if (!formsWrap || !board || !canvas || !guide || !prompt || !targetLabel || !formLabel || !progressText || !progressBar || !progressFill || !status || !clearButton || !nextButton || !nextLabel || !closeButton) return;
 
   const context = typeof canvas.getContext === "function" ? canvas.getContext("2d") : null;
   if (!context) {
@@ -185,9 +185,12 @@ function initLessonSignWritingGame(lesson) {
     progressBar.setAttribute("aria-valuemax", String(forms.length));
     progressFill.style.width = `${forms.length ? Math.round((completedForms.size / forms.length) * 100) : 0}%`;
     clearButton.disabled = isFinished || !(strokesByForm[currentFormIndex] || []).length;
-    speakButton.disabled = false;
     nextButton.disabled = !isFinished && !completedForms.has(currentFormIndex);
-    nextButton.textContent = isFinished ? "دوباره بنویس ✨" : (currentFormIndex === forms.length - 1 ? "پایان تمرین ✓" : "شکل بعدی ←");
+    const isLastForm = currentFormIndex === forms.length - 1;
+    nextLabel.textContent = isFinished ? "دوباره بنویس" : (isLastForm ? "پایان تمرین" : "شکل بعدی");
+    nextButton.setAttribute("aria-label", isFinished
+      ? "شروع دوباره‌ی تمرین نوشتن"
+      : (isLastForm ? "پایان تمرین نوشتن نشانه" : "رفتن به شکل بعدی"));
     renderForms();
   };
 
@@ -415,10 +418,6 @@ function initLessonSignWritingGame(lesson) {
     if (action === "close") closeGame();
     if (action === "clear") clearCurrentForm();
     if (action === "next") advanceForm();
-    if (action === "speak") {
-      const example = lesson.letters.find((letter) => letter.g === targetSign)?.ex || lessonSignWritingDisplaySign(targetSign, lesson);
-      if (typeof speak === "function") speak(example, 0.78);
-    }
   });
 
   canvas.addEventListener("pointerdown", beginStroke);
