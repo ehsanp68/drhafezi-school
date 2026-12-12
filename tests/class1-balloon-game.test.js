@@ -153,7 +153,8 @@ test('the lesson page offers one balloon-game launcher per sign and loads its sc
   assert.match(lessonHtml, /data-balloon-button/);
   assert.match(lessonHtml, /برای هر نشانه یک دکمه‌ی جداست/);
   assert.match(lessonHtml, /چهار راند بازی می‌کنی/);
-  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-game-3') < lessonHtml.indexOf('lesson-app.js?v=lesson-cards-button-only-3'));
+  assert.match(lessonHtml, /هر ۱\.۳ ثانیه عوض می‌شود/);
+  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-game-4') < lessonHtml.indexOf('lesson-app.js?v=lesson-cards-button-only-3'));
   assert.match(lessonHtml, /style\.css\?v=class1-lesson-balloon-game-2/);
   assert.match(lessonAppSource, /initWordBuilder\(lesson\);\s*if \(typeof initLessonBalloonGame === "function"\) initLessonBalloonGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-balloon-launchers\s*\{/);
@@ -188,7 +189,7 @@ test('balloons use current and recently taught signs, with the target appearing 
   const shaddaLesson = lessons.find(lesson => lesson.n === 16);
   context.lessonInput = shaddaLesson;
   assert.equal(vm.runInContext('lessonBalloonDisplaySign("ّ", lessonInput)', context), 'چّ');
-  assert.equal(vm.runInContext('LESSON_BALLOON_CHANGE_MS', context), 1100, 'the sign should change at a steady, child-friendly pace');
+  assert.equal(vm.runInContext('LESSON_BALLOON_CHANGE_MS', context), 1300, 'the sign should change every 1.3 seconds');
   assert.equal(vm.runInContext('LESSON_BALLOON_ROUND_COUNT', context), 4, 'each game should have four rounds');
 
   const lessonFive = lessons.find(lesson => lesson.n === 5);
@@ -252,7 +253,7 @@ test('clicking a sign-specific launcher starts the matching game and four correc
   assert.equal(harness.balloonButton.disabled, false);
   assert.equal(harness.balloonButton.focused, true);
   assert.equal(harness.timers.size, 1);
-  assert.equal([...harness.timers.values()][0].delay, 1100);
+  assert.equal([...harness.timers.values()][0].delay, 1300);
   assert.notEqual(harness.balloonSign.textContent, 'ب');
   assert.match(harness.prompt.textContent, /دور 1 از 4/);
 

@@ -4,7 +4,7 @@
    از نشانه‌های همین درس و درس‌های پیشین انتخاب می‌شوند.
    ========================================================= */
 
-const LESSON_BALLOON_CHANGE_MS = 1100;
+const LESSON_BALLOON_CHANGE_MS = 1300;
 const LESSON_BALLOON_PREVIOUS_SIGN_LIMIT = 4;
 const LESSON_BALLOON_ROUND_COUNT = 4;
 
