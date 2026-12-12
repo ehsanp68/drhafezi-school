@@ -539,6 +539,10 @@ function playLessonAudioFile(src, fallbackText, rate = 0.72, playbackRate = 1) {
 
 function playLessonWord(lessonNumber, wordIndex, fallbackText) {
   const lessonAudio = typeof LESSON_WORD_AUDIO === "undefined" ? null : LESSON_WORD_AUDIO[lessonNumber];
+  if (lessonAudio?.silent) {
+    stopLessonWordAudio();
+    return;
+  }
   const wordOverride = lessonAudio?.wordOverrides?.[wordIndex];
   if (wordOverride?.src) return playLessonAudioFile(wordOverride.src, fallbackText, 0.72, LESSON_WORD_PLAYBACK_RATE);
   const segment = lessonAudio?.segments?.[wordIndex];
@@ -688,6 +692,10 @@ function initLessonPage() {
   const selectedSign = params.get("sign");
   const n = lesson.n;
   const part = LESSON_PARTS.find((item) => item.id === lesson.part) || LESSON_PARTS[0];
+  if (typeof LESSON_WORD_AUDIO !== "undefined" && LESSON_WORD_AUDIO[n]?.silent) {
+    const wordAudioHint = $(".lesson-word-audio-hint");
+    if (wordAudioHint) wordAudioHint.hidden = true;
+  }
   preloadLessonWordTrack(n);
 
   document.title = `درس ${faNum(n)} — ${lesson.title} | روان‌خوانی کلاس اول`;
