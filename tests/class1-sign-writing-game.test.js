@@ -199,7 +199,7 @@ test('lesson pages include a pointer-based handwriting board with accessible lau
   assert.match(lessonHtml, /data-writing-next-label>شکل بعدی<\/small>/);
   assert.match(lessonHtml, /data-writing-action="next"/);
   assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-single-form-a-games-1'));
-  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-locks-through-7-1'));
+  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-locks-through-7-1-lesson-03-selective-silence-1'));
   assert.match(lessonAppSource, /if \(typeof initLessonSignWritingGame === "function"\) initLessonSignWritingGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-sign-writing-board__canvas\s*\{[^}]*touch-action:\s*none;/s);
   assert.match(stylesheet, /\.lesson-sign-writing-board__guide\s*\{/);

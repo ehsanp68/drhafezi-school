@@ -79,7 +79,7 @@ test('lesson sign tiles omit small example captions and display the sign forms s
   assert.doesNotMatch(stylesheet, /\.letter-tile small/);
   assert.match(stylesheet, /\.letter-tile b\s*\{[^}]*font-size:\s*2\.7rem;/s);
   assert.match(stylesheet, /\.letter-tile-image\s*\{[^}]*width:\s*min\(100%,\s*240px\);/s);
-  assert.match(lessonHtml, /lesson-app\.js\?v=lesson-locks-through-7-1/);
+  assert.match(lessonHtml, /lesson-app\.js\?v=lesson-locks-through-7-1-lesson-03-selective-silence-1/);
 });
 
 test('lesson 3 uses the supplied images for both م and س forms without text labels', () => {
