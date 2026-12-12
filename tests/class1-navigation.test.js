@@ -94,7 +94,7 @@ test('class-one mobile navigation is always visible in the sticky top header', (
     const stylesheetVersion = page === 'index.html'
       ? 'class1-storybook-home-1'
       : page === 'lesson.html'
-        ? 'class1-lesson-sentence-bold-1'
+        ? 'class1-lesson-word-hint-spacing-1'
         : 'class1-game-launch-labels-1';
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
