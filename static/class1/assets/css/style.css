@@ -1831,6 +1831,33 @@ body.has-locked-practice-dialog { overflow: hidden; }
 .lesson-balloon-game__cloud::after { inset-inline-end: 13px; width: 22px; height: 22px; }
 .lesson-balloon-game__cloud--one { inset-inline-start: 8%; top: 19%; }
 .lesson-balloon-game__cloud--two { inset-inline-end: 8%; bottom: 18%; transform: scale(.8); opacity: .75; }
+.lesson-balloon-game__feedback {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 13px;
+  inset-inline-end: 13px;
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  box-shadow: 0 5px 14px rgba(39, 62, 75, 0.16);
+  direction: ltr;
+  font: 900 2rem/1 Arial, sans-serif;
+  pointer-events: none;
+}
+.lesson-balloon-game__feedback[hidden] { display: none !important; }
+.lesson-balloon-game__feedback.is-correct {
+  border-color: #4ade80;
+  color: #15803d;
+  background: #dcfce7;
+}
+.lesson-balloon-game__feedback.is-incorrect {
+  border-color: #f87171;
+  color: #b91c1c;
+  background: #fee2e2;
+}
 .lesson-balloon-game__balloon-wrap {
   position: relative;
   z-index: 1;

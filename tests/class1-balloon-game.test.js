@@ -64,6 +64,8 @@ function makeGameHarness() {
   const targetCaption = makeNode();
   const balloonButton = makeNode();
   const balloonSign = makeNode();
+  const feedback = makeNode();
+  feedback.hidden = true;
   const status = makeNode();
   const stage = makeNode();
   const restartButton = makeNode({ balloonAction: 'restart' });
@@ -75,6 +77,7 @@ function makeGameHarness() {
     ['[data-balloon-target-caption]', targetCaption],
     ['[data-balloon-button]', balloonButton],
     ['[data-balloon-sign]', balloonSign],
+    ['[data-balloon-feedback]', feedback],
     ['[data-balloon-status]', status],
     ['[data-balloon-stage]', stage],
     ['[data-balloon-action="restart"]', restartButton]
@@ -121,7 +124,7 @@ function makeGameHarness() {
 
   return {
     context, section, launchers, launchButtons, game, prompt, targetLabel, targetCaption,
-    balloonButton, balloonSign, status, stage, restartButton, timers,
+    balloonButton, balloonSign, feedback, status, stage, restartButton, timers,
     clickLauncher, clickAction, clickBalloon, advance
   };
 }
@@ -151,16 +154,20 @@ test('the lesson page offers one balloon-game launcher per sign and loads its sc
   assert.doesNotMatch(lessonHtml, /id="startLessonBalloonGame"|id="lessonBalloonTargets"/);
   assert.match(lessonHtml, /id="lessonBalloonGame" hidden role="region" aria-labelledby="lessonBalloonGameTitle"/);
   assert.match(lessonHtml, /data-balloon-button/);
+  assert.match(lessonHtml, /data-balloon-feedback hidden aria-hidden="true"/);
+  assert.match(lessonHtml, /پاسخ درست تیک سبز و پاسخ اشتباه ضربدر قرمز می‌گیرد/);
   assert.match(lessonHtml, /برای هر نشانه یک دکمه‌ی جداست/);
   assert.match(lessonHtml, /چهار راند بازی می‌کنی/);
   assert.match(lessonHtml, /هر ۱\.۳ ثانیه عوض می‌شود/);
-  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-game-4') < lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-3'));
+  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-game-5') < lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-3'));
   assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-3') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-sign-writing-2'));
   assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-sign-writing-2') < lessonHtml.indexOf('lesson-app.js?v=lesson-word-audio-first-play-2'));
-  assert.match(lessonHtml, /style\.css\?v=class1-course-lock-1/);
+  assert.match(lessonHtml, /style\.css\?v=class1-balloon-feedback-1/);
   assert.match(lessonAppSource, /initWordBuilder\(lesson\);\s*if \(typeof initLessonBalloonGame === "function"\) initLessonBalloonGame\(lesson\);\s*if \(typeof initLessonTextHuntGame === "function"\) initLessonTextHuntGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-balloon-launchers\s*\{/);
   assert.match(stylesheet, /\.lesson-balloon-game__stage\s*\{/);
+  assert.match(stylesheet, /\.lesson-balloon-game__feedback\.is-correct\s*\{[^}]*color:\s*#15803d;[^}]*background:\s*#dcfce7;/s);
+  assert.match(stylesheet, /\.lesson-balloon-game__feedback\.is-incorrect\s*\{[^}]*color:\s*#b91c1c;[^}]*background:\s*#fee2e2;/s);
   assert.match(stylesheet, /@keyframes lesson-balloon-float/);
   assert.match(stylesheet, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.lesson-balloon\s*\{ animation: none;/);
 });
@@ -243,6 +250,37 @@ test('every lesson gets one separate launcher per newly learned sign', () => {
   assert.match(lessonFive.launchers.innerHTML, /شروع بازی بادکنک نشانه‌ی <b>ن<\/b>/);
 });
 
+test('every lesson gives immediate red-cross and green-check feedback for balloon answers', () => {
+  for (const lesson of lessons) {
+    const harness = makeGameHarness();
+    const targetSign = lesson.letters[0].g;
+    harness.context.lessonInput = lesson;
+    vm.runInContext('initLessonBalloonGame(lessonInput)', harness.context);
+    harness.clickLauncher(targetSign);
+
+    assert.equal(harness.feedback.hidden, true, `lesson ${lesson.n} should start without stale feedback`);
+    harness.clickBalloon();
+    assert.equal(harness.feedback.hidden, false, `lesson ${lesson.n} should show a mark after a wrong click`);
+    assert.equal(harness.feedback.textContent, '✕', `lesson ${lesson.n} should show a red cross for a wrong click`);
+    assert.equal(harness.feedback.classList.contains('is-incorrect'), true);
+    assert.equal(harness.feedback.classList.contains('is-correct'), false);
+    harness.clickBalloon();
+    assert.equal(harness.feedback.textContent, '✕', `lesson ${lesson.n} should keep reporting repeated wrong clicks`);
+
+    const targetForm = getBalloonForms(harness, targetSign)[0];
+    waitForBalloonForm(harness, targetForm);
+    harness.clickBalloon();
+    assert.equal(harness.feedback.textContent, '✓', `lesson ${lesson.n} should show a green check for the target`);
+    assert.equal(harness.feedback.classList.contains('is-correct'), true);
+    assert.equal(harness.feedback.classList.contains('is-incorrect'), false);
+    assert.match(harness.status.textContent, /درست بود|هر چهار دور را کامل کردی/);
+
+    harness.clickAction('close');
+    assert.equal(harness.feedback.hidden, true, `lesson ${lesson.n} should clear feedback when closed`);
+    assert.equal(harness.timers.size, 0);
+  }
+});
+
 test('clicking a sign-specific launcher starts the matching game and four correct rounds win', () => {
   const harness = makeGameHarness();
   harness.context.lessonInput = lessons.find(lesson => lesson.n === 1);
@@ -261,6 +299,8 @@ test('clicking a sign-specific launcher starts the matching game and four correc
 
   harness.clickBalloon();
   assert.match(harness.status.textContent, /منتظر نشانه‌ی «ب» بمان/);
+  assert.equal(harness.feedback.textContent, '✕');
+  assert.equal(harness.feedback.classList.contains('is-incorrect'), true);
   assert.equal(harness.timers.size, 1, 'a miss should not end the game');
 
   const meemForms = getBalloonForms(harness, 'ب');
@@ -268,6 +308,8 @@ test('clicking a sign-specific launcher starts the matching game and four correc
   for (const [index, form] of meemForms.entries()) {
     waitForBalloonForm(harness, form);
     harness.clickBalloon();
+    assert.equal(harness.feedback.textContent, '✓');
+    assert.equal(harness.feedback.classList.contains('is-correct'), true);
 
     if (index < 3) {
       assert.match(harness.prompt.textContent, new RegExp(`دور ${index + 2} از 4`));
@@ -285,6 +327,7 @@ test('clicking a sign-specific launcher starts the matching game and four correc
 
   harness.clickAction('restart');
   assert.match(harness.prompt.textContent, /دور 1 از 4/);
+  assert.equal(harness.feedback.hidden, true, 'a new game should clear the previous mark');
   assert.equal(harness.restartButton.hidden, true);
   assert.equal(harness.timers.size, 1, 'restarting should begin a fresh four-round game');
 
@@ -298,6 +341,7 @@ test('clicking a sign-specific launcher starts the matching game and four correc
 
   harness.clickAction('close');
   assert.equal(harness.game.hidden, true);
+  assert.equal(harness.feedback.hidden, true);
   assert.equal(alefLauncher.getAttribute('aria-expanded'), 'false');
   assert.equal(alefLauncher.focused, true);
   assert.equal(harness.timers.size, 0, 'closing should clean up the timer');
