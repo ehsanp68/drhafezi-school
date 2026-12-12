@@ -132,7 +132,7 @@ test('each page keeps its matching menu option marked current in pale green', ()
 
 test('homepage displays the total number of lesson words and loads lesson data before app initialization', () => {
   const html = readPage('index.html');
-  const lessonsScript = 'assets/js/lessons.js?v=lesson-06-new-words-1';
+  const lessonsScript = 'assets/js/lessons.js?v=lesson-01-07-fatha-1';
   const appScript = 'assets/js/app.js';
   const lessonSource = fs.readFileSync(path.join(class1, 'assets/js/lessons.js'), 'utf8');
   const { LESSONS } = new Function(`${lessonSource}\nreturn { LESSONS };`)();

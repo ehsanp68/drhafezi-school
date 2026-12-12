@@ -6,9 +6,18 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'static/class1/assets/js/lessons.js'), 'utf8');
 const { LESSONS } = new Function(`${source}\nreturn { LESSONS };`)();
-const nonShaddaMarkPattern = /[\u064B-\u0650\u0652-\u065F\u0670]/;
+const nonFathaMarkPattern = /[\u064B-\u064D\u064F-\u0650\u0652-\u065F\u0670]/;
+const fathaPattern = /\u064E/;
 const shaddaPattern = /\u0651/;
-const pronunciationMarkedWords = new Set(['اَبری', 'بَستَنی', 'می‌بارَد', 'بَرمی‌دارَد']);
+const expectedFathaEntriesByLesson = new Map([
+  [1, ['اَبر و اَسب']],
+  [2, ['اَدَب']],
+  [3, ['سَبَد', 'آدَم', 'باد آمَد.', 'آدَم آمَد.', 'سَبَد']],
+  [4, ['دَست', 'اَست', 'بَست', 'او با تو اَست.', 'او با ما اَست.']],
+  [5, ['مَرد', 'مادَر', 'مَردم', 'نَرم', 'سَرد', 'اَنار', 'دَرمان', 'باران آمَد.', 'مادَر نان داد.', 'نان دَر تَنور اَست.', 'ماست سَرد اَست.', 'بابا با مادَر اَست.']],
+  [6, ['زَبان', 'زیارَت', 'زَرد', 'زَمان', 'اَبری', 'بَستَنی', 'می‌بارَد', 'می‌دانَد', 'بَرمی‌دارَد', 'سیب را دیدَم.', 'باران زیبا اَست.', 'ایران زیبا اَست.', 'زیبا سیب دارَد.', 'مَن سیب دارَم.']],
+  [7, ['شَهر', 'شَب', 'مهرَبان', 'هَشت', 'هَوا', 'هَسته', 'شَربَت', 'مَدرسه', 'شَب اَست.', 'مادَر شام داد.', 'ماهی دَر آب اَست.', 'هَوا سَرد اَست.', 'ما دَر شَهر هَستیم.', 'مادَر دَر شَهر اَست.', 'شَب']]
+]);
 
 function lessonTextEntries(lesson) {
   return [
@@ -26,7 +35,7 @@ test('lesson 1 uses the supplied alif image and the requested example words', ()
   const lessonAppSource = fs.readFileSync(path.join(root, 'static/class1/assets/js/lesson-app.js'), 'utf8');
   const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
 
-  assert.equal(alif.ex, 'ابر و اسب');
+  assert.equal(alif.ex, 'اَبر و اَسب');
   assert.equal(alif.image, 'assets/media/lesson-01-alef.jpg');
   assert.equal(alif.imageAlt, 'حرف ا با صدای کوتاه اَ');
   assert.ok(fs.existsSync(imagePath), 'the lesson image should be available');
@@ -66,7 +75,7 @@ test('lesson 3 uses the supplied images for both م and س forms without text la
   const lesson = LESSONS.find(item => item.n === 3);
   const [meem, seen] = lesson.letters;
 
-  assert.deepEqual(lesson.letters.map(({ g, ex }) => [g, ex]), [['م', 'بادام'], ['س', 'سبد']]);
+  assert.deepEqual(lesson.letters.map(({ g, ex }) => [g, ex]), [['م', 'بادام'], ['س', 'سَبَد']]);
   assert.equal(meem.image, 'assets/media/lesson-03-meem-forms.jpeg');
   assert.equal(meem.imageAlt, 'شکل‌های نشانه م');
   assert.equal(seen.image, 'assets/media/lesson-03-seen-forms.jpg?v=lesson-03-seen-forms-2');
@@ -134,28 +143,33 @@ test('lesson sentence practice has at least six sentences wherever the taught si
 
 test('lesson 3 sentence practice omits سام آمد and preserves the other prompts', () => {
   assert.deepEqual(LESSONS.find(lesson => lesson.n === 3).sentences, [
-    'باد آمد.',
+    'باد آمَد.',
     'بابا بادام داد.',
     'ماما آب داد.',
-    'آدم آمد.',
+    'آدَم آمَد.',
     'ماما بادام داد.'
   ]);
 });
 
-test('lesson words and reading text keep shadda only where it supports decoding', () => {
+test('lessons 1–7 use selective fatha while other lessons retain only their useful shadda', () => {
   const entries = LESSONS.flatMap(lessonTextEntries);
   let shaddaEntries = 0;
 
   for (const lesson of LESSONS) {
-    for (const value of lessonTextEntries(lesson)) {
+    const lessonEntries = lessonTextEntries(lesson);
+    assert.deepEqual(
+      lessonEntries.filter(value => fathaPattern.test(value)),
+      expectedFathaEntriesByLesson.get(lesson.n) || [],
+      `lesson ${lesson.n} should use fatha only on the selected short-a examples`
+    );
+
+    for (const value of lessonEntries) {
       assert.doesNotMatch(value, /[أإ]/, `lesson ${lesson.n} should use plain alef: ${value}`);
-      if (!pronunciationMarkedWords.has(value)) {
-        assert.doesNotMatch(
-          value,
-          nonShaddaMarkPattern,
-          `lesson ${lesson.n} should omit unnecessary vowel marks: ${value}`
-        );
-      }
+      assert.doesNotMatch(
+        value,
+        nonFathaMarkPattern,
+        `lesson ${lesson.n} should not add vowel marks other than fatha: ${value}`
+      );
       if (shaddaPattern.test(value)) shaddaEntries += 1;
     }
   }
@@ -175,7 +189,7 @@ test('lesson words and reading text keep shadda only where it supports decoding'
 
 test('lesson 6 lists all four Persian ی forms, removes the requested words, and adds the new words', () => {
   const lesson = LESSONS.find(item => item.n === 6);
-  const expectedWords = ['زبان', 'زیبا', 'یار', 'زور', 'سیب', 'دنیا', 'زیارت', 'زرد', 'زود', 'زمان', 'ایران', 'زیر', 'زیاد', 'آزاد', 'راز', 'ریز', 'آواز', 'سیمین', 'ساری', 'آستین', 'دینی', 'ایرانی', 'سینی', 'اَبری', 'بَستَنی', 'می‌بارَد', 'می‌داند', 'بَرمی‌دارَد'];
+  const expectedWords = ['زَبان', 'زیبا', 'یار', 'زور', 'سیب', 'دنیا', 'زیارَت', 'زَرد', 'زود', 'زَمان', 'ایران', 'زیر', 'زیاد', 'آزاد', 'راز', 'ریز', 'آواز', 'سیمین', 'ساری', 'آستین', 'دینی', 'ایرانی', 'سینی', 'اَبری', 'بَستَنی', 'می‌بارَد', 'می‌دانَد', 'بَرمی‌دارَد'];
 
   assert.equal(lesson.title, 'ای، یـ، ـیـ، ـی ـ ز');
   for (const form of ['ای', 'یـ', 'ـیـ', 'ـی']) {

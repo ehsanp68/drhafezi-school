@@ -330,7 +330,7 @@ test('a lesson primes its shared word track and its first click plays immediatel
 
 test('a segmented word starts muted on the click and becomes audible only after its seek completes', () => {
   const { context, audioPlayers, speechCalls } = createLessonAudioContext();
-  vm.runInContext('playLessonWord(3, 1, "سبد")', context);
+  vm.runInContext('playLessonWord(3, 1, "سَبَد")', context);
 
   const player = audioPlayers[0];
   const [start, end] = audioIndex[3].segments[1];
@@ -414,7 +414,7 @@ test('lesson 1 keeps local audio for sentence practice without sign recordings',
   assert.ok(audio, 'lesson 1 should have a local practice-audio entry');
   assert.equal(audio.signs, undefined, 'lesson 1 signs should not have audio recordings');
   assert.equal(audio.sentences.length, lesson.sentences.length);
-  assert.equal(lesson.letters[1].ex, 'ابر و اسب', 'the displayed examples for ا should match its short-a sound');
+  assert.equal(lesson.letters[1].ex, 'اَبر و اَسب', 'the displayed examples for ا should match its short-a sound');
 
   audio.sentences.forEach((clip, index) => {
     assert.equal(clip.text, lesson.sentences[index]);
@@ -461,7 +461,7 @@ test('lesson 2 words use a separate Persian recording and playback per click', (
     'lesson-02-persian-words-2'
   ];
 
-  assert.deepEqual(lesson.words, ['باد', 'داد', 'ادب', 'آباد', 'دادا', 'آداب']);
+  assert.deepEqual(lesson.words, ['باد', 'داد', 'اَدَب', 'آباد', 'دادا', 'آداب']);
   assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-02/word-05.mp3')), false);
   assert.equal(Object.keys(overrides).length, lesson.words.length);
   for (const [wordIndex, word] of lesson.words.entries()) {
@@ -515,7 +515,7 @@ test('lesson 3 sentence buttons play the matching local Persian recordings', () 
   const audio = practiceAudioIndex[3];
   assert.equal(audio.sentences.length, lesson.sentences.length);
 
-  assert.deepEqual(lesson.sentences, ['باد آمد.', 'بابا بادام داد.', 'ماما آب داد.', 'آدم آمد.', 'ماما بادام داد.']);
+  assert.deepEqual(lesson.sentences, ['باد آمَد.', 'بابا بادام داد.', 'ماما آب داد.', 'آدَم آمَد.', 'ماما بادام داد.']);
   assert.deepEqual(audio.sentences.map(clip => clip.src), [
     'assets/audio/lesson-03/sentence-01.mp3',
     'assets/audio/lesson-03/sentence-02.mp3',
@@ -544,10 +544,10 @@ test('lesson 4 sentence buttons play the matching local Persian recordings', () 
   const audio = practiceAudioIndex[4];
   assert.equal(audio.sentences.length, lesson.sentences.length);
   assert.deepEqual(lesson.sentences, [
-    'او با تو است.',
+    'او با تو اَست.',
     'بابا توت داد.',
     'او آب داد.',
-    'او با ما است.',
+    'او با ما اَست.',
     'او دوست ما بود.',
     'بابا با تو بود.'
   ]);
@@ -587,12 +587,12 @@ test('lesson 5 sentence buttons play all six dedicated recordings', () => {
   ];
 
   assert.deepEqual(lesson.sentences, [
-    'باران آمد.',
+    'باران آمَد.',
     'بابا نان داد.',
-    'مادر نان داد.',
-    'نان در تنور است.',
-    'ماست سرد است.',
-    'بابا با مادر است.'
+    'مادَر نان داد.',
+    'نان دَر تَنور اَست.',
+    'ماست سَرد اَست.',
+    'بابا با مادَر اَست.'
   ]);
   assert.equal(audio.sentences.length, lesson.sentences.length);
   assert.deepEqual(audio.sentences.map(clip => clip.src), expectedSources);
@@ -622,12 +622,12 @@ test('lesson 6 sentence buttons play all six dedicated recordings', () => {
   ];
 
   assert.deepEqual(lesson.sentences, [
-    'سیب را دیدم.',
-    'باران زیبا است.',
-    'ایران زیبا است.',
+    'سیب را دیدَم.',
+    'باران زیبا اَست.',
+    'ایران زیبا اَست.',
     'ما سیب داریم.',
-    'زیبا سیب دارد.',
-    'من سیب دارم.'
+    'زیبا سیب دارَد.',
+    'مَن سیب دارَم.'
   ]);
   assert.equal(audio.sentences.length, lesson.sentences.length);
   assert.deepEqual(audio.sentences.map(clip => clip.src), expectedSources);
@@ -657,9 +657,9 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-new-words-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-audio-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-01-07-fatha-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-word-audio-fatha-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-30'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-word-audio-first-play-2'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-course-lock-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
@@ -684,7 +684,7 @@ test('lesson 3 audio labels and isolated waveform slots match the words, without
   const sampleRate = wav.readUInt32LE(24);
   const sampleCount = wav.readUInt32LE(dataStart - 4) / 2;
 
-  assert.deepEqual(lesson.words, ['بادام', 'سبد', 'آدم', 'اسم', 'سام', 'ماما']);
+  assert.deepEqual(lesson.words, ['بادام', 'سَبَد', 'آدَم', 'اسم', 'سام', 'ماما']);
   assert.ok(!lesson.words.includes('بس'));
   assert.deepEqual(audio.wordLabels, lesson.words);
   assert.equal(audio.segments.length, lesson.words.length);
@@ -720,7 +720,7 @@ test('lesson 3 audio labels and isolated waveform slots match the words, without
 test('lesson 4 has an isolated recording for every displayed word and preserves existing word samples', () => {
   const lesson = LESSONS.find(item => item.n === 4);
   const audio = audioIndex[4];
-  const expectedWords = ['تاب', 'توت', 'تو', 'مو', 'ماست', 'دست', 'دوست', 'دود', 'است', 'سود', 'بست', 'بود'];
+  const expectedWords = ['تاب', 'توت', 'تو', 'مو', 'ماست', 'دَست', 'دوست', 'دود', 'اَست', 'سود', 'بَست', 'بود'];
   const sharedWav = fs.readFileSync(path.join(root, 'static/class1/assets/audio/lesson-04-words.wav'));
   const sharedDataStart = sharedWav.indexOf(Buffer.from('data')) + 8;
   const sharedSampleRate = sharedWav.readUInt32LE(24);
@@ -800,7 +800,7 @@ test('lesson 5 has an isolated standalone recording for every displayed word', (
   const lesson = LESSONS.find(item => item.n === 5);
   const audio = audioIndex[5];
   const overrides = audio.wordOverrides;
-  const expectedWords = ['نان', 'باران', 'نور', 'آرام', 'مرد', 'مادر', 'مردم', 'نرم', 'سرد', 'دانا', 'دور', 'انار', 'تابان', 'نام', 'بار', 'دار', 'درمان'];
+  const expectedWords = ['نان', 'باران', 'نور', 'آرام', 'مَرد', 'مادَر', 'مَردم', 'نَرم', 'سَرد', 'دانا', 'دور', 'اَنار', 'تابان', 'نام', 'بار', 'دار', 'دَرمان'];
   const sourceFiles = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19];
 
   assert.deepEqual(lesson.words, expectedWords);
@@ -814,7 +814,7 @@ test('lesson 5 has an isolated standalone recording for every displayed word', (
   assert.ok(!lesson.words.includes('تنور'), 'تنور should be removed from lesson 5 word chips');
   assert.ok(!Object.values(overrides).some(override => override.word === 'تنور'), 'تنور should not keep a standalone word-audio mapping');
   assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-05/word-03.wav')), false, 'the standalone تنور audio file should be removed');
-  assert.ok(lesson.sentences.includes('نان در تنور است.'), 'the sentence practice that contains تنور should stay');
+  assert.ok(lesson.sentences.includes('نان دَر تَنور اَست.'), 'the sentence practice that contains تنور should stay');
 
   for (const [wordIndex, override] of Object.entries(overrides)) {
     assert.equal(lesson.words[Number(wordIndex)], override.word);

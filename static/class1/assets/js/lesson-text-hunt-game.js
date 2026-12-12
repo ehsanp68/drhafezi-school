@@ -58,6 +58,8 @@ function renderLessonTextHuntTargetForms(sign, lesson) {
     </span>`).join("");
 }
 
+const LESSON_TEXT_HUNT_MARK_PATTERN = /^\p{M}$/u;
+
 function lessonTextHuntRanges(text, sign) {
   const source = String(text);
   const ranges = [];
@@ -67,7 +69,12 @@ function lessonTextHuntRanges(text, sign) {
   let matchIndex = source.indexOf(sign, fromIndex);
   while (matchIndex !== -1) {
     const start = sign === "ّ" ? Math.max(0, matchIndex - 1) : matchIndex;
-    const end = matchIndex + sign.length;
+    let end = matchIndex + sign.length;
+    while (end < source.length) {
+      const nextCharacter = String.fromCodePoint(source.codePointAt(end));
+      if (!LESSON_TEXT_HUNT_MARK_PATTERN.test(nextCharacter)) break;
+      end += nextCharacter.length;
+    }
     ranges.push({ start, end });
     fromIndex = end;
     matchIndex = source.indexOf(sign, fromIndex);
