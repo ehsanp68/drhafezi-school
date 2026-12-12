@@ -32,6 +32,17 @@ test('every class-one page has a top-menu entry for reading-fluency practice', (
   }
 });
 
+test('every class-one page shows the updated site brand in its header', () => {
+  const pages = fs.readdirSync(class1).filter(name => name.endsWith('.html'));
+  for (const page of pages) {
+    const html = readPage(page);
+    const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
+    assert.ok(header, `${page} should have a site header`);
+    assert.match(header, /<span class="brand-text">آموزش نشانه ها کلاس اول <small>دبستان دکتر حافظی<\/small><\/span>/);
+    assert.doesNotMatch(header, /<span class="brand-text">روان‌خوانی کلاس اول/);
+  }
+});
+
 test('the four learning paths use coordinated custom vector icons instead of emoji', () => {
   const html = readPage('index.html');
   const pathsSection = html.match(/<section aria-labelledby="partsTitle"[\s\S]*?<\/section>/)?.[0];
