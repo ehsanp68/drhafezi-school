@@ -503,16 +503,19 @@ test('lesson 3 sentence buttons play the matching local Persian recordings', () 
   const audio = practiceAudioIndex[3];
   assert.equal(audio.sentences.length, lesson.sentences.length);
 
-  assert.deepEqual(lesson.sentences, ['باد آمَد.', 'بابا بادام داد.', 'ماما آب داد.', 'آدَم آمَد.', 'ماما بادام داد.']);
+  assert.deepEqual(lesson.sentences, ['باد آمَد.', 'بابا بادام داد.', 'آدَم آمَد.', 'اَسَد با داس آمَد.', 'اَسَد بادام داد.']);
   assert.deepEqual(audio.sentences.map(clip => clip.src), [
     'assets/audio/lesson-03/sentence-01.mp3',
     'assets/audio/lesson-03/sentence-02.mp3',
-    'assets/audio/lesson-03/sentence-03.mp3',
     'assets/audio/lesson-03/sentence-05.mp3',
-    'assets/audio/lesson-03/sentence-06.mp3'
+    'assets/audio/lesson-03/sentence-07.mp3',
+    'assets/audio/lesson-03/sentence-08.mp3'
   ]);
   assert.ok(!lesson.sentences.includes('سام آمد.'));
-  assert.ok(!fs.existsSync(path.join(root, 'static/class1/assets/audio/lesson-03/sentence-04.mp3')));
+  assert.ok(!lesson.sentences.some(sentence => sentence.includes('ماما')));
+  for (const removedRecording of ['sentence-03.mp3', 'sentence-04.mp3', 'sentence-06.mp3']) {
+    assert.ok(!fs.existsSync(path.join(root, 'static/class1/assets/audio/lesson-03', removedRecording)));
+  }
 
   audio.sentences.forEach((clip, index) => {
     assert.equal(clip.text, lesson.sentences[index]);
@@ -670,9 +673,9 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-03-added-words-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-03-added-words-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-34'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-03-revised-content-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-03-revised-word-audio-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-03-revised-sentences-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-locks-through-7-1-lesson-03-selective-silence-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-word-hint-spacing-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
@@ -697,7 +700,9 @@ test('lesson 3 maps dedicated Persian recordings for every word and preserves it
   const sharedAudioPath = path.join(assets, 'audio/lesson-03-words.wav');
   const sentenceAudio = practiceAudioIndex[3]?.sentences || [];
 
-  assert.deepEqual(lesson.words, ['بادام', 'سَبَد', 'آدَم', 'سام', 'ماما', 'اَسباب', 'داس', 'اَسَد']);
+  assert.deepEqual(lesson.words, ['بادام', 'سَبَد', 'آدَم', 'سام', 'اَسباب', 'داس', 'اَسَد']);
+  assert.ok(!lesson.words.includes('ماما'));
+  assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-03/word-06.mp3')), false, 'the removed ماما recording should not remain');
   assert.doesNotMatch(JSON.stringify(lesson), /اسم/);
   assert.notEqual(audio.silent, true);
   assert.equal(audio.silentWords, undefined, 'lesson 3 word clicks should not be silenced');
@@ -709,10 +714,9 @@ test('lesson 3 maps dedicated Persian recordings for every word and preserves it
     ['1', 'سَبَد', 'assets/audio/lesson-03/word-02.mp3?v=lesson-03-fa-pronunciation-5'],
     ['2', 'آدَم', 'assets/audio/lesson-03/word-03.mp3?v=lesson-03-words-voice-1'],
     ['3', 'سام', 'assets/audio/lesson-03/word-05.mp3?v=lesson-03-fa-pronunciation-5'],
-    ['4', 'ماما', 'assets/audio/lesson-03/word-06.mp3?v=lesson-03-fa-pronunciation-5'],
-    ['5', 'اَسباب', 'assets/audio/lesson-03/word-07.mp3?v=lesson-03-added-words-1'],
-    ['6', 'داس', 'assets/audio/lesson-03/word-08.mp3?v=lesson-03-added-words-1'],
-    ['7', 'اَسَد', 'assets/audio/lesson-03/word-09.mp3?v=lesson-03-added-words-1']
+    ['4', 'اَسباب', 'assets/audio/lesson-03/word-07.mp3?v=lesson-03-added-words-1'],
+    ['5', 'داس', 'assets/audio/lesson-03/word-08.mp3?v=lesson-03-added-words-1'],
+    ['6', 'اَسَد', 'assets/audio/lesson-03/word-09.mp3?v=lesson-03-added-words-1']
   ]);
   assert.equal(sentenceAudio.length, lesson.sentences.length, 'sentence recordings should remain available');
 
