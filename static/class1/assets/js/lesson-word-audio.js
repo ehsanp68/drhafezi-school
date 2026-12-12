@@ -43,18 +43,16 @@ const LESSON_WORD_AUDIO = {
   },
   "4": {
     "wordOverrides": {
-      "0": { "word": "تاب", "src": "assets/audio/lesson-04/word-01.wav" },
-      "1": { "word": "توت", "src": "assets/audio/lesson-04/word-02.wav" },
-      "2": { "word": "تو", "src": "assets/audio/lesson-04/word-03.wav" },
-      "3": { "word": "مو", "src": "assets/audio/lesson-04/word-04.wav" },
-      "4": { "word": "ماست", "src": "assets/audio/lesson-04/word-05.wav" },
-      "5": { "word": "دَست", "src": "assets/audio/lesson-04/word-06.wav" },
-      "6": { "word": "دوست", "src": "assets/audio/lesson-04/word-07.wav" },
-      "7": { "word": "دود", "src": "assets/audio/lesson-04/word-08.wav" },
-      "8": { "word": "اَست", "src": "assets/audio/lesson-04/word-09.wav" },
-      "9": { "word": "سود", "src": "assets/audio/lesson-04/word-10.wav" },
-      "10": { "word": "بَست", "src": "assets/audio/lesson-04/word-11.wav" },
-      "11": { "word": "بود", "src": "assets/audio/lesson-04/word-12.wav" }
+      "0": { "word": "تاب", "src": "assets/audio/lesson-04/word-01.wav?v=lesson-04-volume-boost-1" },
+      "1": { "word": "توت", "src": "assets/audio/lesson-04/word-02.wav?v=lesson-04-volume-boost-1" },
+      "2": { "word": "ماست", "src": "assets/audio/lesson-04/word-05.wav" },
+      "3": { "word": "دَست", "src": "assets/audio/lesson-04/word-06.wav?v=lesson-04-volume-boost-1" },
+      "4": { "word": "دوست", "src": "assets/audio/lesson-04/word-07.wav?v=lesson-04-volume-boost-1" },
+      "5": { "word": "دود", "src": "assets/audio/lesson-04/word-08.wav" },
+      "6": { "word": "اَست", "src": "assets/audio/lesson-04/word-09.wav?v=lesson-04-volume-boost-1" },
+      "7": { "word": "سود", "src": "assets/audio/lesson-04/word-10.wav?v=lesson-04-volume-boost-1" },
+      "8": { "word": "بَست", "src": "assets/audio/lesson-04/word-11.wav?v=lesson-04-volume-boost-1" },
+      "9": { "word": "بود", "src": "assets/audio/lesson-04/word-12.wav" }
     }
   },
   "5": {
