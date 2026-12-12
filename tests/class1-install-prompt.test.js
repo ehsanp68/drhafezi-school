@@ -20,6 +20,7 @@ function memoryStorage(initial = {}) {
 
 function createElement(tag) {
   const listeners = {};
+  const closeButtons = tag === 'dialog' ? [createElement('button'), createElement('button')] : [];
   return {
     tagName: tag,
     type: '',
@@ -30,17 +31,29 @@ function createElement(tag) {
     children: [],
     hidden: false,
     disabled: false,
+    open: false,
     textContent: '',
     innerHTML: '',
+    focusCalls: 0,
     addEventListener(type, callback) { (listeners[type] ||= []).push(callback); },
     async dispatch(type, event = {}) {
       return Promise.all((listeners[type] || []).map(callback => callback(event)));
     },
     appendChild(element) { this.children.push(element); return element; },
-    setAttribute(name, value) { this.attributes[name] = String(value); },
+    querySelector(selector) { return selector === '[data-exit-guide-close]' ? closeButtons[0] || null : null; },
+    querySelectorAll(selector) { return selector === '[data-exit-guide-close]' ? closeButtons : []; },
+    showModal() { this.open = true; this.attributes.open = ''; },
+    close() { this.open = false; delete this.attributes.open; },
+    setAttribute(name, value) {
+      this.attributes[name] = String(value);
+      if (name === 'open') this.open = true;
+    },
     getAttribute(name) { return this.attributes[name] ?? null; },
-    removeAttribute(name) { delete this.attributes[name]; },
-    focus() {},
+    removeAttribute(name) {
+      delete this.attributes[name];
+      if (name === 'open') this.open = false;
+    },
+    focus() { this.focusCalls += 1; },
     get listeners() { return listeners; }
   };
 }
@@ -87,7 +100,7 @@ function loadInstallScript(options = {}) {
       if (selector === '.header-inner') return header;
       if (selector === '[data-install-app]') return homeInstallButton;
       if (selector === '#installAppHelp') return installHelp;
-      if (selector === '[data-pwa-exit-help]') return body.children.find(child => child.attributes['data-pwa-exit-help'] !== undefined) || null;
+      if (selector === '[data-pwa-exit-guide]') return body.children.find(child => child.attributes['data-pwa-exit-guide'] !== undefined) || null;
       return null;
     },
     addEventListener() {}
@@ -122,7 +135,7 @@ function loadInstallScript(options = {}) {
     homeInstallButton,
     installHelp,
     exitButton: header.querySelector('[data-pwa-exit]'),
-    get exitHelp() { return document.querySelector('[data-pwa-exit-help]'); },
+    get exitGuide() { return document.querySelector('[data-pwa-exit-guide]'); },
     async fire(type, event = {}) {
       return Promise.all((windowListeners[type] || []).map(callback => callback(event)));
     }
@@ -166,8 +179,8 @@ test('every class-one page loads the app metadata and standalone controls', () =
     assert.match(html, /<link rel="apple-touch-icon" sizes="180x180" href="assets\/media\/class1-app-icon-180\.png">/, `${page} should provide the iPhone icon`);
     assert.match(html, /<meta name="apple-mobile-web-app-capable" content="yes">/, `${page} should support iOS standalone mode`);
     assert.match(html, /<meta name="apple-mobile-web-app-title" content="کلاس اولی">/);
-    assert.match(html, /assets\/css\/install-prompt\.css\?v=class1-pwa-install-4/);
-    assert.match(html, /<script src="assets\/js\/install-prompt\.js\?v=class1-pwa-install-4" defer><\/script>/);
+    assert.match(html, /assets\/css\/install-prompt\.css\?v=class1-pwa-install-5/);
+    assert.match(html, /<script src="assets\/js\/install-prompt\.js\?v=class1-pwa-install-5" defer><\/script>/);
   }
 });
 
@@ -187,7 +200,7 @@ test('the homepage offers a visible green install button and only reveals help a
   assert.equal(harness.homeInstallButton.getAttribute('aria-expanded'), 'false');
   assert.equal(harness.installHelp.hidden, true);
   assert.deepEqual(harness.createdTags, [], 'no dialog or popup should be created when the page opens');
-  assert.doesNotMatch(installSource, /سلام دانش‌آموز و اولیای گرامی|class1InstallDialog|showModal/);
+  assert.doesNotMatch(installSource, /سلام دانش‌آموز و اولیای گرامی|class1InstallDialog/);
 });
 
 test('the install button invokes the browser-native prompt when available', async () => {
@@ -232,7 +245,7 @@ test('Android browsers without the install event show their menu instructions on
   assert.match(harness.installHelp.textContent, /افزودن به صفحهٔ اصلی/);
 });
 
-test('standalone mode adds a red close button in the top header on every class-one page', () => {
+test('standalone mode adds a red exit-guide button in the top header on every class-one page', () => {
   const pages = fs.readdirSync(class1).filter(name => name.endsWith('.html'));
   for (const page of pages) {
     const harness = loadInstallScript({
@@ -247,15 +260,17 @@ test('standalone mode adds a red close button in the top header on every class-o
     assert.equal(exitButton.className, 'pwa-exit-button');
     assert.equal(exitButton.href, undefined, 'exit must not navigate to the school homepage');
     assert.equal(exitButton.target, undefined);
+    assert.equal(exitButton.getAttribute('aria-haspopup'), 'dialog');
+    assert.equal(exitButton.getAttribute('aria-controls'), 'pwaExitGuide');
     assert.match(exitButton.innerHTML, /خروج از برنامه/);
     assert.match(exitButton.innerHTML, /<svg/);
-    assert.equal(harness.window.closeCalls, 0, 'the app must not close before the user clicks');
-    assert.equal(harness.exitHelp, null);
+    assert.equal(harness.window.closeCalls, 0, 'no OS action should run before the user clicks');
+    assert.equal(harness.exitGuide, null);
     if (page === 'index.html') assert.equal(harness.homeInstallButton.hidden, true, 'installed apps should not show the install button');
   }
 });
 
-test('the exit button tries to close the app and never opens the school website', async () => {
+test('tapping the exit button opens an Android visual guide without navigating or closing', async () => {
   const android = loadInstallScript({
     userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel) Mobile',
     standalone: true
@@ -264,46 +279,62 @@ test('the exit button tries to close the app and never opens the school website'
   await android.exitButton.dispatch('click', { preventDefault() { prevented = true; } });
 
   assert.equal(prevented, true);
-  assert.equal(android.window.closeCalls, 1);
+  assert.equal(android.window.closeCalls, 0);
   assert.equal(android.window.location, undefined);
-  assert.ok(android.exitHelp);
-  assert.equal(android.exitHelp.getAttribute('role'), 'status');
-  assert.match(android.exitHelp.textContent, /برنامه‌های اخیر/);
-  assert.match(android.exitHelp.textContent, /کارت «کلاس اولی» را به بالا بکشید/);
+  assert.ok(android.exitGuide);
+  assert.equal(android.exitGuide.open, true);
+  assert.equal(android.exitGuide.dataset.device, 'mobile');
+  assert.equal(android.exitGuide.getAttribute('role'), null, 'native dialog semantics should be used');
+  assert.equal(android.exitGuide.getAttribute('aria-modal'), 'true');
+  assert.match(android.exitGuide.innerHTML, /برای برگشت به صفحهٔ اصلی گوشی/);
+  assert.match(android.exitGuide.innerHTML, /از پایین صفحه به بالا بکشید/);
+  assert.match(android.exitGuide.innerHTML, /برنامه پنهان می‌شود و در پس‌زمینه می‌ماند/);
+  assert.match(android.exitGuide.innerHTML, /برنامه‌های اخیر/);
+  assert.match(android.exitGuide.innerHTML, /<svg/);
 });
 
-test('iOS and desktop get device-specific close help if the browser refuses to close', async () => {
+test('the visual guide gives iPhone and desktop-specific exit steps', async () => {
   const iphone = loadInstallScript({
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)',
     appleStandalone: true
   });
   await iphone.exitButton.dispatch('click', { preventDefault() {} });
-  assert.match(iphone.exitHelp.textContent, /نمای تعویض برنامه‌ها/);
-  assert.match(iphone.exitHelp.textContent, /کارت «کلاس اولی» را به بالا بکشید/);
+  assert.match(iphone.exitGuide.innerHTML, /صفحهٔ اصلی iPhone/);
+  assert.match(iphone.exitGuide.innerHTML, /حرکت را از پایین صفحه شروع کنید/);
+  assert.match(iphone.exitGuide.innerHTML, /Home را دوبار بزنید/);
 
   const desktop = loadInstallScript({
     userAgent: 'Mozilla/5.0 (X11; Linux x86_64)',
     standalone: true
   });
   await desktop.exitButton.dispatch('click', { preventDefault() {} });
-  assert.match(desktop.exitHelp.textContent, /دکمهٔ × پنجره/);
-  assert.match(desktop.exitHelp.textContent, /Alt\+F4/);
-  assert.match(desktop.exitHelp.textContent, /⌘\+Q/);
+  assert.equal(desktop.exitGuide.dataset.device, 'desktop');
+  assert.match(desktop.exitGuide.innerHTML, /کمینه‌سازی/);
+  assert.match(desktop.exitGuide.innerHTML, /Alt\+F4/);
+  assert.match(desktop.exitGuide.innerHTML, /<\/svg>/);
+
+  const mac = loadInstallScript({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_4)', standalone: true });
+  await mac.exitButton.dispatch('click', { preventDefault() {} });
+  assert.match(mac.exitGuide.innerHTML, /⌘\+Q/);
 });
 
-test('a browser that permits window.close leaves without showing fallback instructions', async () => {
+test('the guide can be dismissed and returns focus to the exit button', async () => {
   const harness = loadInstallScript({
-    userAgent: 'Mozilla/5.0 (X11; Linux x86_64)',
-    standalone: true,
-    closeAllowed: true
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel) Mobile',
+    standalone: true
   });
   await harness.exitButton.dispatch('click', { preventDefault() {} });
-  assert.equal(harness.window.closed, true);
-  assert.equal(harness.window.closeCalls, 1);
-  assert.equal(harness.exitHelp, null);
+  const guide = harness.exitGuide;
+  assert.equal(guide.open, true);
+  assert.equal(guide.querySelector('[data-exit-guide-close]').focusCalls, 1);
+
+  await guide.querySelector('[data-exit-guide-close]').dispatch('click');
+  assert.equal(guide.open, false);
+  assert.equal(harness.exitButton.focusCalls, 1);
+  assert.equal(harness.window.closeCalls, 0);
 });
 
-test('iOS standalone and minimal-ui installations also receive the close button', () => {
+test('iOS standalone and minimal-ui installations also receive the exit-guide button', () => {
   const iphone = loadInstallScript({
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)',
     appleStandalone: true
