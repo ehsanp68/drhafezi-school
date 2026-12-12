@@ -8,6 +8,25 @@
    ========================================================= */
 
 const TOTAL_LESSONS = 22;
+const LOCKED_LESSON_FIRST = 8;
+const LOCKED_LESSON_LAST = 15;
+const LOCKED_LESSON_MESSAGE = "هنوز این نشانه رو بهتون آموزش ندادیم، به زودی به این نشانه می رسیم";
+const LOCKED_PART_TWO_MESSAGE = "به زودی این نشانه ها رو یاد می گیری";
+
+function isLockedLessonNumber(n) {
+  const number = Number(n);
+  return number >= LOCKED_LESSON_FIRST && number <= LOCKED_LESSON_LAST;
+}
+
+function showLockedCoursePage(message, title, returnUrl, buttonText) {
+  const main = $("#main");
+  if (main) {
+    main.hidden = true;
+    main.setAttribute("aria-hidden", "true");
+  }
+  document.title = `${title} | روان‌خوانی کلاس اول`;
+  showLockedPracticeNotice(true, { message, title, returnUrl, buttonText });
+}
 
 function lessonByN(n) {
   return (typeof LESSONS !== "undefined" ? LESSONS : []).find((l) => l.n === Number(n));
@@ -489,6 +508,20 @@ function initLessonsPage() {
     const button = $(`#sectionLink-${part.id}`);
     if (button) button.setAttribute("aria-label", part.title);
   });
+
+  const lockedPartLink = $("#sectionLink-p2");
+  if (lockedPartLink) {
+    lockedPartLink.setAttribute("aria-disabled", "true");
+    lockedPartLink.setAttribute("aria-haspopup", "dialog");
+    lockedPartLink.setAttribute("aria-label", "نشانه‌ها بخش دوم، به زودی در دسترس است");
+    lockedPartLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      showLockedPracticeNotice(false, {
+        message: LOCKED_PART_TWO_MESSAGE,
+        title: "بخش دوم نشانه‌ها فعلاً قفل است"
+      });
+    });
+  }
 }
 
 /* ---------- فهرست درس‌ها و نشانه‌های هر درس ---------- */
@@ -497,6 +530,16 @@ function initSectionPage() {
   if (!list || typeof LESSONS === "undefined") return;
 
   const partId = new URLSearchParams(location.search).get("part") || "p1";
+  if (partId === "p2") {
+    showLockedCoursePage(
+      LOCKED_PART_TWO_MESSAGE,
+      "بخش دوم نشانه‌ها فعلاً قفل است",
+      "lessons.html",
+      "بازگشت به انتخاب بخش‌ها"
+    );
+    return;
+  }
+
   const part = LESSON_PARTS.find((item) => item.id === partId);
   const empty = $("#sectionEmpty");
   const title = $("#sectionTitle");
@@ -515,16 +558,30 @@ function initSectionPage() {
   if (title) title.textContent = part.title;
 
   list.innerHTML = lessons.map((lesson) => {
-    const lessonUrl = `lesson.html?n=${lesson.n}&amp;part=${part.id}`;
+    const locked = isLockedLessonNumber(lesson.n);
+    const lessonUrl = locked ? `#locked-lesson-${lesson.n}` : `lesson.html?n=${lesson.n}&amp;part=${part.id}`;
+    const lockedAttributes = locked
+      ? `data-locked-lesson="${lesson.n}" aria-haspopup="dialog" aria-disabled="true" aria-label="درس ${faNum(lesson.n)} قفل است"`
+      : "";
+    const actionMarkup = locked
+      ? `<span class="syllabus-lesson-card__lock-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3"/>
+              <rect x="4.5" y="10" width="15" height="11" rx="2.5"/>
+              <circle cx="12" cy="15" r="1"/>
+              <path d="M12 16v2"/>
+            </svg>
+          </span> این درس قفل است`
+      : `ورود به درس <span aria-hidden="true">←</span>`;
     const signTiles = lesson.letters.map((letter) => `
       <span class="syllabus-sign-chip">${escapeHtml(letter.g)}</span>`).join("");
 
     return `
-      <article class="syllabus-lesson-card">
+      <article class="syllabus-lesson-card${locked ? " syllabus-lesson-card--locked" : ""}">
         <div class="syllabus-lesson-card__heading">
           <h2 class="syllabus-lesson-card__number">درس <b>${faNum(lesson.n)}</b></h2>
-          <a class="syllabus-lesson-card__open" href="${lessonUrl}">
-            ورود به درس <span aria-hidden="true">←</span>
+          <a class="syllabus-lesson-card__open${locked ? " syllabus-lesson-card__open--locked" : ""}" href="${lessonUrl}" ${lockedAttributes}>
+            ${actionMarkup}
           </a>
         </div>
         <div class="syllabus-sign-list" role="group" aria-label="نشانه‌های درس ${faNum(lesson.n)}">
@@ -532,12 +589,42 @@ function initSectionPage() {
         </div>
       </article>`;
   }).join("");
+
+  list.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[data-locked-lesson]");
+    if (!link) return;
+    event.preventDefault();
+    const lessonNumber = Number(link.dataset.lockedLesson);
+    showLockedPracticeNotice(false, {
+      message: LOCKED_LESSON_MESSAGE,
+      title: `درس ${faNum(lessonNumber)} فعلاً قفل است`
+    });
+  });
 }
 
 /* ---------- صفحه‌ی یک درس ---------- */
 function initLessonPage() {
   const params = new URLSearchParams(location.search);
   const lesson = lessonByN(params.get("n") || 1) || LESSONS[0];
+  if (lesson.part === "p2") {
+    showLockedCoursePage(
+      LOCKED_PART_TWO_MESSAGE,
+      "بخش دوم نشانه‌ها فعلاً قفل است",
+      "lessons.html",
+      "بازگشت به انتخاب بخش‌ها"
+    );
+    return;
+  }
+  if (isLockedLessonNumber(lesson.n)) {
+    showLockedCoursePage(
+      LOCKED_LESSON_MESSAGE,
+      `درس ${faNum(lesson.n)} فعلاً قفل است`,
+      "section.html?part=p1",
+      "بازگشت به فهرست درس‌ها"
+    );
+    return;
+  }
+
   const selectedSign = params.get("sign");
   const n = lesson.n;
   const part = LESSON_PARTS.find((item) => item.id === lesson.part) || LESSON_PARTS[0];

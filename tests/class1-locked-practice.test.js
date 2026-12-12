@@ -106,7 +106,7 @@ test('locked notice uses the requested message with an illustrated, responsive m
   assert.ok(appSource.includes(lockedMessage));
   assert.match(appSource, /role="alertdialog" aria-modal="true"/);
   assert.match(appSource, /locked-practice-card__badge/);
-  assert.match(appSource, /window\.location\.replace\("index\.html"\)/);
+  assert.match(appSource, /window\.location\.replace\(lockedPracticeNotice\.dataset\.returnUrl \|\| "index\.html"\)/);
   assert.match(stylesheet, /\.locked-practice-overlay\s*\{[^}]*position:\s*fixed;[^}]*z-index:\s*1200;/s);
   assert.match(stylesheet, /\.locked-practice-card__message\s*\{[^}]*font-family:\s*var\(--font-round\);[^}]*line-height:\s*2\.05;/s);
   assert.match(stylesheet, /\.nav a\.is-locked-practice-link::after/);

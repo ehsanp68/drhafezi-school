@@ -149,7 +149,16 @@ function hideLockedPracticeNotice() {
   lockedPracticeReturnFocus = null;
 }
 
-function showLockedPracticeNotice(lockedPage = false) {
+function showLockedPracticeNotice(lockedPage = false, options = {}) {
+  if (typeof lockedPage === "object" && lockedPage !== null) {
+    options = lockedPage;
+    lockedPage = Boolean(options.lockedPage);
+  }
+  const message = options.message || LOCKED_PRACTICE_MESSAGE;
+  const title = options.title || "این گزینه فعلاً قفل است";
+  const returnUrl = options.returnUrl || "index.html";
+  const buttonText = options.buttonText || (lockedPage ? "بازگشت به صفحه‌ی اصلی" : "متوجه شدم");
+
   if (!lockedPracticeNotice) {
     lockedPracticeNotice = document.createElement("div");
     lockedPracticeNotice.id = "lockedPracticeNotice";
@@ -169,15 +178,15 @@ function showLockedPracticeNotice(lockedPage = false) {
             <path class="locked-practice-card__keyhole" d="M48 46v6"/>
           </svg>
         </div>
-        <h2 class="locked-practice-card__title" id="lockedPracticeTitle">این گزینه فعلاً قفل است</h2>
-        <p class="locked-practice-card__message" id="lockedPracticeMessage">${LOCKED_PRACTICE_MESSAGE}</p>
-        <button class="locked-practice-card__button" type="button" data-locked-practice-dismiss>متوجه شدم</button>
+        <h2 class="locked-practice-card__title" id="lockedPracticeTitle"></h2>
+        <p class="locked-practice-card__message" id="lockedPracticeMessage"></p>
+        <button class="locked-practice-card__button" type="button" data-locked-practice-dismiss></button>
       </section>`;
     document.body.appendChild(lockedPracticeNotice);
 
     lockedPracticeNotice.querySelector("[data-locked-practice-dismiss]").addEventListener("click", () => {
       if (lockedPracticeNotice.dataset.lockedPage === "true") {
-        window.location.replace("index.html");
+        window.location.replace(lockedPracticeNotice.dataset.returnUrl || "index.html");
         return;
       }
       hideLockedPracticeNotice();
@@ -199,8 +208,11 @@ function showLockedPracticeNotice(lockedPage = false) {
   }
 
   lockedPracticeNotice.dataset.lockedPage = String(lockedPage);
+  lockedPracticeNotice.dataset.returnUrl = returnUrl;
+  lockedPracticeNotice.querySelector(".locked-practice-card__title").textContent = title;
+  lockedPracticeNotice.querySelector(".locked-practice-card__message").textContent = message;
   const button = lockedPracticeNotice.querySelector("[data-locked-practice-dismiss]");
-  button.textContent = lockedPage ? "بازگشت به صفحه‌ی اصلی" : "متوجه شدم";
+  button.textContent = buttonText;
   lockedPracticeReturnFocus = lockedPage ? null : document.activeElement;
   lockedPracticeNotice.hidden = false;
   lockedPracticeNotice.classList.add("is-visible");

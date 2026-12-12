@@ -7,7 +7,7 @@
   <meta name="description" content="دو بخش نشانه‌های فارسی اول دبستان را انتخاب کنید و درس‌ها، کلمه‌ها و تمرین جمله‌سازی را دنبال کنید.">
   <meta name="theme-color" content="#0fb5a6">
   <link rel="icon" href="assets/media/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=class1-locked-practice-1">
+  <link rel="stylesheet" href="assets/css/style.css?v=class1-course-lock-1">
 </head>
 <body data-page="lessons">
   <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
@@ -46,7 +46,16 @@
           </span>
           <span class="lesson-choice__arrow" aria-hidden="true">←</span>
         </a>
-        <a class="lesson-choice lesson-choice--two" id="sectionLink-p2" href="section.html?part=p2" aria-label="نشانه‌ها بخش دوم">
+        <a class="lesson-choice lesson-choice--two lesson-choice--locked" id="sectionLink-p2" href="#locked-part-p2" data-locked-section="p2" aria-haspopup="dialog" aria-disabled="true" aria-label="نشانه‌ها بخش دوم، به زودی در دسترس است">
+          <span class="lesson-choice__lock-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3"/>
+              <rect x="4.5" y="10" width="15" height="11" rx="2.5"/>
+              <circle cx="12" cy="15" r="1"/>
+              <path d="M12 16v2"/>
+            </svg>
+            <span>به‌زودی</span>
+          </span>
           <span class="lesson-choice__art" aria-hidden="true">
             <span class="lesson-choice__glyph lesson-choice__glyph--back">ص</span>
             <span class="lesson-choice__glyph lesson-choice__glyph--middle">ع</span>
@@ -56,7 +65,14 @@
             <span>نشانه‌ها</span>
             <strong>بخش دوم</strong>
           </span>
-          <span class="lesson-choice__arrow" aria-hidden="true">←</span>
+          <span class="lesson-choice__arrow lesson-choice__arrow--locked" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3"/>
+              <rect x="4.5" y="10" width="15" height="11" rx="2.5"/>
+              <circle cx="12" cy="15" r="1"/>
+              <path d="M12 16v2"/>
+            </svg>
+          </span>
         </a>
       </div>
     </div>
@@ -75,7 +91,7 @@
 
   <script src="assets/js/data.js"></script>
   <script src="assets/js/lessons.js"></script>
-  <script src="assets/js/app.js?v=class1-locked-practice-1"></script>
-  <script src="assets/js/lesson-app.js?v=lesson-cards-button-only-3"></script>
+  <script src="assets/js/app.js?v=class1-course-lock-1"></script>
+  <script src="assets/js/lesson-app.js?v=lesson-course-lock-1"></script>
 </body>
 </html>

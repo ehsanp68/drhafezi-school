@@ -2492,6 +2492,27 @@ body.has-locked-practice-dialog { overflow: hidden; }
   transition: transform .22s ease;
 }
 .lesson-choice:hover .lesson-choice__arrow { transform: translateX(-4px); }
+.lesson-choice--locked { cursor: pointer; }
+.lesson-choice__lock-badge {
+  position: absolute;
+  z-index: 3;
+  top: 18px;
+  inset-inline-start: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid rgba(94, 73, 197, .2);
+  border-radius: 999px;
+  color: #5540ac;
+  background: rgba(255, 255, 255, .88);
+  box-shadow: 0 5px 15px -10px rgba(55, 40, 130, .65);
+  font-size: .82rem;
+  font-weight: 900;
+}
+.lesson-choice__lock-badge svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lesson-choice__arrow--locked svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lesson-choice--locked:focus-visible { outline-color: #5e49c5; }
 
 .syllabus-section-page {
   max-width: 890px;
@@ -2605,6 +2626,33 @@ body.has-locked-practice-dialog { overflow: hidden; }
 .syllabus-lesson-card__open:active {
   transform: translateY(2px);
   box-shadow: 0 2px 0 #07584f;
+}
+.syllabus-lesson-card--locked {
+  border-color: #efd987;
+  background: linear-gradient(145deg, #fff 58%, #fff9e4);
+}
+.syllabus-lesson-card__open--locked {
+  border-color: #8b681b;
+  background: linear-gradient(135deg, #98752a, #755418);
+  box-shadow: 0 4px 0 #62450e, 0 9px 17px -14px rgba(117, 84, 24, .72);
+}
+.syllabus-lesson-card__open--locked:hover {
+  background: linear-gradient(135deg, #85651f, #65480f);
+  box-shadow: 0 6px 0 #62450e, 0 12px 20px -14px rgba(117, 84, 24, .75);
+}
+.syllabus-lesson-card__open--locked:active { box-shadow: 0 2px 0 #62450e; }
+.syllabus-lesson-card__open--locked span {
+  border-color: rgba(139, 104, 27, .16);
+  color: #846116;
+}
+.syllabus-lesson-card__lock-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .syllabus-sign-list {
   display: flex;
