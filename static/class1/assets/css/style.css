@@ -2068,7 +2068,11 @@ tbody tr:hover td { background: #fdfbf7; }
   transform: rotate(1deg);
 }
 .lesson-text-hunt-board__target-card > span:first-child { font-size: 0.75rem; font-weight: 800; }
-.lesson-text-hunt-board__target-card strong { color: #4c9a56; font: 900 2.8rem/1.2 var(--font-round); }
+.lesson-text-hunt-board__target-forms { display: flex; width: 100%; align-items: center; justify-content: center; gap: clamp(2px, 1vw, 8px); direction: rtl; }
+.lesson-text-hunt-board__target-form { display: grid; min-width: 0; justify-items: center; align-content: center; gap: 2px; }
+.lesson-text-hunt-board__target-form strong { display: block; color: #4c9a56; font: 900 2rem/1.05 var(--font-round); white-space: nowrap; }
+.lesson-text-hunt-board__target-form small { color: #6e5c42; font-size: 0.66rem; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.lesson-text-hunt-board__target-form--single strong { font-size: 2.8rem; }
 .lesson-text-hunt-board__target-card > span:last-child { font-size: 1rem; }
 .lesson-text-hunt-board__text { min-width: 0; align-self: center; padding-block: 5px; }
 .lesson-text-hunt__line {
@@ -2526,10 +2530,14 @@ tbody tr:hover td { background: #fdfbf7; }
   .lesson-text-hunt-game__controls button { flex: 1 1 130px; }
   .lesson-text-hunt-board { padding: 5px; border-width: 3px; border-radius: 17px; }
   .lesson-text-hunt-board__surface { min-height: 245px; padding: 12px; border-width: 6px; }
-  .lesson-text-hunt-board__content { grid-template-columns: 72px minmax(0, 1fr); gap: 9px; }
+  .lesson-text-hunt-board__content { grid-template-columns: 84px minmax(0, 1fr); gap: 9px; }
   .lesson-text-hunt-board__target-card { min-height: 105px; gap: 4px; padding: 7px 4px; }
   .lesson-text-hunt-board__target-card > span:first-child { font-size: 0.66rem; }
-  .lesson-text-hunt-board__target-card strong { font-size: 2.15rem; }
+  .lesson-text-hunt-board__target-forms { gap: 2px; }
+  .lesson-text-hunt-board__target-form { gap: 1px; }
+  .lesson-text-hunt-board__target-form strong { font-size: 1.35rem; }
+  .lesson-text-hunt-board__target-form small { font-size: 0.55rem; }
+  .lesson-text-hunt-board__target-form--single strong { font-size: 2.15rem; }
   .lesson-text-hunt-board__snail { width: 56px; height: 42px; }
   .lesson-text-hunt__line { font-size: clamp(1.28rem, 5.5vw, 1.6rem); line-height: 1.9; }
 }
