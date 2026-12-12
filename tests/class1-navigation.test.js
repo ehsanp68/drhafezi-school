@@ -65,7 +65,7 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav\s*\{[^}]*flex:\s*1 0 100%;/s);
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
-    assert.ok(readPage(page).includes('href="assets/css/style.css?v=class1-locked-practice-1"'), `${page} should load its current styles`);
+    assert.ok(readPage(page).includes('href="assets/css/style.css?v=class1-course-lock-1"'), `${page} should load its current styles`);
   }
 });
 
@@ -112,7 +112,7 @@ test('each page keeps its matching menu option marked current in pale green', ()
 
     assert.deepEqual(staticCurrent, expected, `${page} should render its current menu destination in the markup`);
     assert.deepEqual(currentLinks, expected, `${page} should keep only its matching menu destination current`);
-    assert.match(html, /src="assets\/js\/app\.js\?v=class1-locked-practice-1"/, `${page} should load the current-page navigation behavior`);
+    assert.match(html, /src="assets\/js\/app\.js\?v=class1-course-lock-1"/, `${page} should load the current-page navigation behavior`);
   }
 
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
@@ -165,14 +165,16 @@ test('the homepage welcomes students and directs them to the signs list', () => 
 test('lesson cards have one entry link and display their signs without making them clickable', () => {
   const lessonApp = fs.readFileSync(path.join(class1, 'assets/js/lesson-app.js'), 'utf8');
   const sectionPage = lessonApp.match(/function initSectionPage\(\) \{[\s\S]*?\n\}/)?.[0];
-  const cardMarkup = sectionPage?.match(/<article class="syllabus-lesson-card">([\s\S]*?)<\/article>/)?.[1];
+  const cardMarkup = sectionPage?.match(/<article class="syllabus-lesson-card[\s\S]*?<\/article>/)?.[0];
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
 
   assert.ok(sectionPage, 'the section page should generate its lesson cards');
   assert.ok(cardMarkup, 'each lesson card should have a single template');
   assert.equal((cardMarkup.match(/<a\b/g) || []).length, 1, 'the lesson-entry button should be the card’s only link');
   assert.match(cardMarkup, /<h2 class="syllabus-lesson-card__number">درس <b>\$\{faNum\(lesson\.n\)\}<\/b><\/h2>/);
-  assert.match(cardMarkup, /class="syllabus-lesson-card__open" href="\$\{lessonUrl\}">\s*ورود به درس <span aria-hidden="true">←<\/span>/);
+  assert.match(sectionPage, /const locked = isLockedLessonNumber\(lesson\.n\);/);
+  assert.match(sectionPage, /const lessonUrl = locked \? `#locked-lesson-\$\{lesson\.n\}`/);
+  assert.match(sectionPage, /class="syllabus-lesson-card__open\$\{locked \? " syllabus-lesson-card__open--locked" : ""\}" href="\$\{lessonUrl\}"/);
   assert.match(sectionPage, /class="syllabus-sign-chip">\$\{escapeHtml\(letter\.g\)\}/);
   assert.match(cardMarkup, /class="syllabus-sign-list" role="group" aria-label="نشانه‌های درس/);
   assert.doesNotMatch(sectionPage, /lesson\.title|syllabus-sign-button|&amp;sign=|<a class="syllabus-sign/);
@@ -187,11 +189,12 @@ test('lesson cards have one entry link and display their signs without making th
   assert.match(stylesheet, /@media\s*\(max-width:\s*520px\)\s*\{[\s\S]*?\.syllabus-lesson-card__open\s*\{\s*min-height:\s*48px;/);
   assert.match(stylesheet, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*\.syllabus-lesson-card__open\s*\{\s*transition:\s*none;/);
 
-  const list = { innerHTML: '', hidden: false };
+  const list = { innerHTML: '', hidden: false, addEventListener() {} };
   const title = { textContent: '' };
-  const elements = { '#sectionLessons': list, '#sectionEmpty': { hidden: true }, '#sectionTitle': title };
+  const main = { hidden: false, setAttribute() {} };
+  const elements = { '#sectionLessons': list, '#sectionEmpty': { hidden: true }, '#sectionTitle': title, '#main': main };
   const runSectionPage = new Function(
-    '$', 'LESSONS', 'LESSON_PARTS', 'location', 'document', 'faNum', 'escapeHtml',
+    '$', 'LESSONS', 'LESSON_PARTS', 'location', 'document', 'faNum', 'escapeHtml', 'isLockedLessonNumber', 'showLockedPracticeNotice', 'showLockedCoursePage',
     `${sectionPage}\ninitSectionPage();`
   );
   const escapeHtml = text => String(text).replace(/[&<>"']/g, character => ({
@@ -204,7 +207,10 @@ test('lesson cards have one entry link and display their signs without making th
     { search: '?part=p1' },
     { title: '' },
     value => String(value),
-    escapeHtml
+    escapeHtml,
+    n => Number(n) >= 8 && Number(n) <= 15,
+    () => {},
+    () => {}
   );
   const renderedCard = list.innerHTML.match(/<article class="syllabus-lesson-card">([\s\S]*?)<\/article>/)?.[1];
   assert.ok(renderedCard, 'the section page should render a lesson card');
