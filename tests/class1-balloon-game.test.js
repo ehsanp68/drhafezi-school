@@ -159,10 +159,10 @@ test('the lesson page offers one balloon-game launcher per sign and loads its sc
   assert.doesNotMatch(lessonHtml, /برای هر نشانه یک دکمه‌ی جداست/);
   assert.doesNotMatch(lessonHtml, /چهار راند بازی می‌کنی/);
   assert.doesNotMatch(lessonHtml, /هر ۱\.۳ ثانیه عوض می‌شود/);
-  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-game-5') < lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-3'));
-  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-3') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-sign-writing-2'));
-  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-sign-writing-2') < lessonHtml.indexOf('lesson-app.js?v=lesson-locked-entry-red-1'));
-  assert.match(lessonHtml, /style\.css\?v=class1-locked-lessons-red-1/);
+  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-launch-6') < lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-launch-4'));
+  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-launch-4') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-sign-writing-launch-3'));
+  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-sign-writing-launch-3') < lessonHtml.indexOf('lesson-app.js?v=lesson-locked-entry-red-1'));
+  assert.match(lessonHtml, /style\.css\?v=class1-game-launch-labels-1/);
   assert.match(lessonAppSource, /initWordBuilder\(lesson\);\s*if \(typeof initLessonBalloonGame === "function"\) initLessonBalloonGame\(lesson\);\s*if \(typeof initLessonTextHuntGame === "function"\) initLessonTextHuntGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-balloon-launchers\s*\{/);
   assert.match(stylesheet, /\.lesson-balloon-game__stage\s*\{/);
@@ -238,16 +238,19 @@ test('every lesson gets one separate launcher per newly learned sign', () => {
     for (const { g } of lesson.letters) {
       const display = g === 'ّ' ? 'چّ' : g;
       const description = g === 'ّ' ? 'تشدید روی' : 'نشانه‌ی';
-      assert.ok(harness.launchers.innerHTML.includes(`شروع بازی بادکنک ${description} <b>${display}</b>`));
+      assert.ok(harness.launchers.innerHTML.includes(`بازی بادکنک ${description} <b>${display}</b>`));
+      assert.ok(harness.launchers.innerHTML.includes(`aria-label="بازی بادکنک ${description} ${display}"`));
+      assert.ok(harness.launchers.innerHTML.includes('<span class="lesson-balloon-launch__hint" aria-hidden="true">شروع کن</span>'));
       assert.ok(harness.launchers.innerHTML.includes(`data-balloon-launch-sign="${g}"`));
     }
+    assert.doesNotMatch(harness.launchers.innerHTML, /class="lesson-balloon-launch__text">شروع/);
   }
 
   const lessonFive = makeGameHarness();
   lessonFive.context.lessonInput = lessons.find(lesson => lesson.n === 5);
   vm.runInContext('initLessonBalloonGame(lessonInput)', lessonFive.context);
-  assert.match(lessonFive.launchers.innerHTML, /شروع بازی بادکنک نشانه‌ی <b>ر<\/b>/);
-  assert.match(lessonFive.launchers.innerHTML, /شروع بازی بادکنک نشانه‌ی <b>ن<\/b>/);
+  assert.match(lessonFive.launchers.innerHTML, /بازی بادکنک نشانه‌ی <b>ر<\/b>/);
+  assert.match(lessonFive.launchers.innerHTML, /بازی بادکنک نشانه‌ی <b>ن<\/b>/);
 });
 
 test('every lesson gives immediate red-cross and green-check feedback for balloon answers', () => {
@@ -388,5 +391,6 @@ test('single-sign lessons use prior signs as decoys and tashdid has its own labe
   lessonSixteen.context.lessonInput = lessons.find(lesson => lesson.n === 16);
   vm.runInContext('initLessonBalloonGame(lessonInput)', lessonSixteen.context);
   assert.equal(lessonSixteen.launchButtons[0].dataset.balloonLaunchSign, 'ّ');
-  assert.match(lessonSixteen.launchers.innerHTML, /شروع بازی بادکنک تشدید روی <b>چّ<\/b>/);
+  assert.match(lessonSixteen.launchers.innerHTML, /بازی بادکنک تشدید روی <b>چّ<\/b>/);
+  assert.match(lessonSixteen.launchers.innerHTML, /<span class="lesson-balloon-launch__hint" aria-hidden="true">شروع کن<\/span>/);
 });

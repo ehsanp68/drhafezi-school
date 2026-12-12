@@ -169,7 +169,7 @@ function initLessonTextHuntGame(lesson) {
       <button class="lesson-text-hunt-launch" type="button" data-hunt-launch-sign="${escapeLessonTextHuntHtml(sign)}" aria-label="${escapeLessonTextHuntHtml(buttonLabel)}" aria-expanded="false" aria-controls="lessonTextHuntGame">
         <span class="lesson-text-hunt-launch__icon" aria-hidden="true">🔎</span>
         <span class="lesson-text-hunt-launch__text">${buttonText} <b>${escapeLessonTextHuntHtml(display)}</b> در متن</span>
-        <span class="lesson-text-hunt-launch__hint" aria-hidden="true">بزن بریم!</span>
+        <span class="lesson-text-hunt-launch__hint" aria-hidden="true">شروع کن</span>
       </button>`;
   }).join("");
 

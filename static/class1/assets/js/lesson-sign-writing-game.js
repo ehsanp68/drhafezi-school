@@ -65,7 +65,7 @@ function initLessonSignWritingGame(lesson) {
       <button class="lesson-sign-writing-launch" type="button" data-writing-launch-sign="${escapeLessonSignWritingHtml(sign)}" aria-label="${escapeLessonSignWritingHtml(buttonLabel)}" aria-expanded="false" aria-controls="lessonSignWritingGame">
         <span class="lesson-sign-writing-launch__icon" aria-hidden="true">✍️</span>
         <span class="lesson-sign-writing-launch__text">نوشتن <b>${escapeLessonSignWritingHtml(display)}</b></span>
-        <span class="lesson-sign-writing-launch__hint" aria-hidden="true">شروع کن!</span>
+        <span class="lesson-sign-writing-launch__hint" aria-hidden="true">شروع کن</span>
       </button>`;
   }).join("");
 
