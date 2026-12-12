@@ -1569,7 +1569,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
 }
 .lesson-word-audio-hint {
   width: min(100%, 620px);
-  margin: 13px auto 0;
+  margin: 13px auto 10px;
   padding: 10px 18px;
   border: 1px solid #cde8dd;
   border-radius: 15px;
