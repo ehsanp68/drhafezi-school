@@ -115,6 +115,8 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.match(html, /<span class="word-builder-launch__text">بازی کلمه‌سازی<\/span>/);
   assert.match(html, /<span class="word-builder-launch__hint" aria-hidden="true">شروع کن<\/span>/);
   assert.match(html, /<p class="lesson-word-audio-hint">با کلیک روی هر کلمه صدای آن را بشنوید<\/p>/);
+  assert.ok(html.indexOf('id="wordsTitle"') < html.indexOf('با کلیک روی هر کلمه صدای آن را بشنوید'));
+  assert.ok(html.indexOf('با کلیک روی هر کلمه صدای آن را بشنوید') < html.indexOf('id="lessonWords"'));
   assert.match(html, /id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"/);
   const sectionOrder = [
     'id="lettersBlock"',

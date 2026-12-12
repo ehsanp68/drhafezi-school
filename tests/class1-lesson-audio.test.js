@@ -676,8 +676,8 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-locks-through-7-1-lesson-03-selective-silence-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-game-launch-labels-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
-  assert.ok(lessonHtml.indexOf('id="startWordBuilder"') < lessonHtml.indexOf('با کلیک روی هر کلمه صدای آن را بشنوید'));
-  assert.ok(lessonHtml.indexOf('با کلیک روی هر کلمه صدای آن را بشنوید') < lessonHtml.indexOf('id="wordBuilderGame"'));
+  assert.ok(lessonHtml.indexOf('id="wordsTitle"') < lessonHtml.indexOf('با کلیک روی هر کلمه صدای آن را بشنوید'));
+  assert.ok(lessonHtml.indexOf('با کلیک روی هر کلمه صدای آن را بشنوید') < lessonHtml.indexOf('id="lessonWords"'));
   assert.ok(!lessonHtml.includes('روی هر نشانه بزنید تا صدا را بشنوید'));
   assert.ok(lessonAppSource.includes('<div class="letter-tile'));
   assert.ok(!lessonAppSource.includes('playLessonSign'));
