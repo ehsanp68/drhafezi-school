@@ -7,7 +7,7 @@
   <meta name="description" content="تمرین نشانه‌ها، کلمه‌ها و جمله‌های هر درس کتاب فارسی اول دبستان.">
   <meta name="theme-color" content="#0fb5a6">
   <link rel="icon" href="assets/media/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=class1-lesson-text-hunt-3">
+  <link rel="stylesheet" href="assets/css/style.css?v=class1-lesson-sign-writing-1">
 </head>
 <body data-page="lesson">
   <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
@@ -188,6 +188,50 @@
         </div>
       </section>
 
+      <section class="lesson-block lesson-sign-writing-block" id="lessonSignWritingBlock" aria-labelledby="lessonSignWritingSectionTitle" hidden>
+        <div class="lesson-block-head">
+          <h2 id="lessonSignWritingSectionTitle">
+            <span class="lesson-heading-icon lesson-heading-icon--sign-writing" aria-hidden="true">✍️</span>
+            بازی ۳: نشانه‌نویسی
+          </h2>
+        </div>
+        <p class="lesson-block-note">یک نشانه را انتخاب کن و شکل کم‌رنگش را روی تخته با انگشت یا با نگه‌داشتن دکمه‌ی ماوس بکش.</p>
+        <div class="lesson-sign-writing-launchers" id="lessonSignWritingLaunchers" role="group" aria-label="شروع بازی نوشتن نشانه‌های این درس"></div>
+
+        <div class="lesson-sign-writing-game" id="lessonSignWritingGame" hidden role="region" aria-labelledby="lessonSignWritingGameTitle">
+          <div class="lesson-sign-writing-game__head">
+            <div>
+              <p class="lesson-sign-writing-game__kicker">تمرین دست‌خط · با انگشت یا ماوس</p>
+              <h3 id="lessonSignWritingGameTitle">روی تخته بنویس!</h3>
+            </div>
+            <button class="lesson-sign-writing-game__close" type="button" data-writing-action="close" aria-label="بستن بازی نشانه‌نویسی">×</button>
+          </div>
+
+          <p class="lesson-sign-writing-game__prompt" id="lessonSignWritingInstructions" data-writing-prompt>شکل کم‌رنگ را روی تخته بکش؛ با انگشت یا با نگه‌داشتن دکمه‌ی ماوس.</p>
+          <div class="lesson-sign-writing-game__score">
+            <p class="lesson-sign-writing-game__target-label">نشانه‌ی هدف: <strong data-writing-target>آ</strong> <small data-writing-form-label>تنها</small></p>
+            <p class="lesson-sign-writing-game__progress-text" data-writing-progress-text>۰ از ۱ شکل نوشته شد</p>
+            <div class="lesson-sign-writing-game__progress" data-writing-progressbar role="progressbar" aria-label="پیشرفت نوشتن شکل‌های نشانه" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><span data-writing-progress-fill></span></div>
+          </div>
+
+          <div class="lesson-sign-writing-game__workspace">
+            <div class="lesson-sign-writing-game__forms" data-writing-forms role="group" aria-label="انتخاب شکل نشانه"></div>
+            <div class="lesson-sign-writing-board" data-writing-board>
+              <div class="lesson-sign-writing-board__guide" data-writing-guide aria-hidden="true">آ</div>
+              <canvas class="lesson-sign-writing-board__canvas" data-writing-canvas role="img" tabindex="0" aria-label="تخته‌ی نوشتن نشانه" aria-describedby="lessonSignWritingInstructions">مرورگر شما از تخته‌ی نوشتن پشتیبانی نمی‌کند.</canvas>
+              <span class="lesson-sign-writing-board__hint" aria-hidden="true">با انگشت یا ماوس بکش ✍️</span>
+            </div>
+            <div class="lesson-sign-writing-game__tools" aria-label="ابزارهای بازی">
+              <button class="lesson-sign-writing-tool" type="button" data-writing-action="clear" disabled aria-label="پاک کردن شکل فعلی"><span aria-hidden="true">↻</span><small>پاک کن</small></button>
+              <button class="lesson-sign-writing-tool" type="button" data-writing-action="speak" aria-label="شنیدن نمونه‌ی واژه"><span aria-hidden="true">🔊</span><small>بشنو</small></button>
+              <button class="lesson-sign-writing-tool lesson-sign-writing-tool--next" type="button" data-writing-action="next" disabled aria-label="رفتن به شکل بعدی"><span aria-hidden="true">›</span><small>بعدی</small></button>
+            </div>
+          </div>
+
+          <p class="lesson-sign-writing-game__status" data-writing-status role="status" aria-live="polite">با انگشت یا ماوس روی شکل کم‌رنگ بکش.</p>
+        </div>
+      </section>
+
       <section class="lesson-block" aria-labelledby="wordsTitle">
         <div class="lesson-block-head">
           <h2 id="wordsTitle">🃏 کلمه‌ها</h2>
@@ -255,6 +299,7 @@
   <script src="assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29"></script>
   <script src="assets/js/lesson-balloon-game.js?v=lesson1-balloon-game-4"></script>
   <script src="assets/js/lesson-text-hunt-game.js?v=lesson-text-hunt-2"></script>
-  <script src="assets/js/lesson-app.js?v=lesson-text-hunt-1"></script>
+  <script src="assets/js/lesson-sign-writing-game.js?v=lesson-sign-writing-1"></script>
+  <script src="assets/js/lesson-app.js?v=lesson-sign-writing-1"></script>
 </body>
 </html>

@@ -2101,6 +2101,94 @@ tbody tr:hover td { background: #fdfbf7; }
 .lesson-text-hunt-game__controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
 .lesson-text-hunt-game__controls [hidden] { display: none !important; }
 
+.lesson-heading-icon--sign-writing {
+  border-color: rgba(22, 163, 74, 0.2);
+  background: linear-gradient(145deg, #f4fff3, #dff7df);
+  color: #218244;
+}
+.lesson-sign-writing-launchers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+.lesson-sign-writing-launch {
+  display: inline-flex;
+  width: 100%;
+  min-height: 54px;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px;
+  border: 1px solid #448e58;
+  border-radius: 15px;
+  color: #fff;
+  background: linear-gradient(120deg, #67bf78, #36985b 62%, #2789a7);
+  box-shadow: 0 4px 0 -1px #287749, 0 9px 18px rgba(54, 152, 91, 0.18);
+  font: 800 0.94rem var(--font);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+.lesson-sign-writing-launch:hover { transform: translateY(-2px); box-shadow: 0 6px 0 -1px #287749, 0 13px 22px rgba(54, 152, 91, 0.23); filter: saturate(1.08); }
+.lesson-sign-writing-launch:active { transform: translateY(2px); box-shadow: 0 1px 0 #287749; }
+.lesson-sign-writing-launch > span:first-child { display: inline-grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: rgba(255, 255, 255, 0.2); font-size: 1.12rem; }
+.lesson-sign-writing-launch__text { flex: 1; text-align: center; line-height: 1.45; }
+.lesson-sign-writing-launch__text b { display: inline-grid; min-width: 27px; min-height: 27px; place-items: center; margin-inline-start: 3px; padding-inline: 4px; border-radius: 8px; color: #297746; background: #fff; font: 900 1.05rem var(--font-round); }
+.lesson-sign-writing-launch__hint { flex: 0 0 auto; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); font-size: 0.72rem; font-weight: 700; }
+.lesson-sign-writing-launch[aria-expanded="true"] { background: linear-gradient(120deg, #31814d, #237d93); }
+.lesson-sign-writing-game {
+  margin-top: 15px;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid #efd477;
+  border-radius: 24px;
+  background: radial-gradient(circle at 94% 0%, rgba(255, 193, 48, 0.2), transparent 34%), radial-gradient(circle at 4% 100%, rgba(103, 191, 120, 0.1), transparent 34%), linear-gradient(145deg, #fffef6, #fff4c7 55%, #fff9e8);
+  box-shadow: 0 12px 30px -18px rgba(160, 119, 28, 0.36);
+}
+.lesson-sign-writing-game[hidden] { display: none !important; }
+.lesson-sign-writing-game__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.lesson-sign-writing-game__kicker { margin: 0 0 2px; color: #896b12; font-size: 0.82rem; font-weight: 800; }
+.lesson-sign-writing-game__head h3 { margin: 0; font-size: 1.18rem; }
+.lesson-sign-writing-game__close { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border: 1px solid #cbe5ce; border-radius: 13px; color: var(--ink-soft); background: #fff; font: 700 1.5rem/1 var(--font); cursor: pointer; }
+.lesson-sign-writing-game__prompt { margin: 12px 0; color: var(--ink-soft); font-size: 0.95rem; text-align: center; }
+.lesson-sign-writing-game__score { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px 18px; margin-bottom: 13px; }
+.lesson-sign-writing-game__target-label { margin: 0; color: var(--muted); font-size: 0.9rem; font-weight: 700; }
+.lesson-sign-writing-game__target-label strong { display: inline-grid; min-width: 32px; min-height: 32px; place-items: center; margin-inline-start: 4px; padding-inline: 5px; border-radius: 9px; color: #795b12; background: #ffedaa; font: 900 1.2rem/1 var(--font-round); }
+.lesson-sign-writing-game__target-label small { color: #4e7659; font-size: 0.78rem; }
+.lesson-sign-writing-game__progress-text { margin: 0; color: #896b12; font-size: 0.87rem; font-weight: 800; }
+.lesson-sign-writing-game__progress { position: relative; width: min(290px, 100%); height: 11px; overflow: hidden; border: 1px solid #ead27a; border-radius: 999px; background: #fff8d9; }
+.lesson-sign-writing-game__progress > span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #68c96f, #f3c54b); transition: width 0.2s ease; }
+.lesson-sign-writing-game__workspace { display: grid; grid-template-columns: minmax(82px, 112px) minmax(0, 1fr) 70px; align-items: stretch; gap: clamp(9px, 1.8vw, 17px); direction: ltr; }
+.lesson-sign-writing-game__forms { display: grid; align-content: center; gap: 9px; direction: rtl; }
+.lesson-sign-writing-form { position: relative; display: grid; min-height: 74px; justify-items: center; align-content: center; gap: 2px; padding: 5px 4px; border: 2px solid #a47743; border-radius: 7px; color: #f9f1d6; background: linear-gradient(145deg, #292729, #191a1c); box-shadow: 0 3px 0 #815629; cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }
+.lesson-sign-writing-form:hover { transform: translateY(-2px); }
+.lesson-sign-writing-form.is-current { border-color: #f0c84c; box-shadow: 0 0 0 3px rgba(240, 200, 76, 0.23), 0 3px 0 #815629; }
+.lesson-sign-writing-form.is-complete { border-color: #55b96e; }
+.lesson-sign-writing-form strong { color: #fff4d0; font: 900 2.1rem/1 var(--font-round); }
+.lesson-sign-writing-form > span { color: #dce7d4; font-size: 0.65rem; line-height: 1.1; }
+.lesson-sign-writing-form i { position: absolute; top: 2px; inset-inline-end: 4px; color: #8eef9b; font-size: 0.8rem; font-style: normal; }
+.lesson-sign-writing-form:disabled { cursor: default; opacity: 0.72; }
+.lesson-sign-writing-board { position: relative; width: min(100%, 640px); aspect-ratio: 1.14; justify-self: center; overflow: hidden; border: 11px solid #a47743; border-radius: 10px; background: radial-gradient(ellipse at 28% 14%, rgba(255, 255, 255, 0.045), transparent 45%), repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 5px), linear-gradient(135deg, #292729, #191a1c 54%, #252326); box-shadow: inset 0 0 0 2px rgba(247, 216, 160, 0.22), inset 0 0 28px rgba(0, 0, 0, 0.58), 0 4px 0 #815629; }
+.lesson-sign-writing-board__guide { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; color: rgba(255, 255, 255, 0.025); font: 900 clamp(7rem, 24vw, 15rem)/1 var(--font-round); -webkit-text-stroke: 3px rgba(255, 250, 226, 0.72); text-shadow: 0 0 12px rgba(255, 250, 226, 0.12); user-select: none; }
+.lesson-sign-writing-board__canvas { position: absolute; z-index: 2; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; outline: none; }
+.lesson-sign-writing-board__canvas:focus-visible { box-shadow: inset 0 0 0 3px #ffe38b; }
+.lesson-sign-writing-board__hint { position: absolute; z-index: 3; right: 10px; bottom: 8px; padding: 3px 8px; border-radius: 999px; color: #fff4d0; background: rgba(0, 0, 0, 0.42); font-size: 0.72rem; pointer-events: none; }
+.lesson-sign-writing-game__tools { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 11px; direction: rtl; }
+.lesson-sign-writing-tool { display: grid; min-height: 58px; justify-items: center; align-content: center; gap: 1px; border: 1px solid #ecd579; border-radius: 16px; color: #896b12; background: linear-gradient(145deg, #fffef7, #fff1bd); box-shadow: 0 4px 10px rgba(160, 119, 28, 0.14); cursor: pointer; }
+.lesson-sign-writing-tool > span { font-size: 1.55rem; line-height: 1; }
+.lesson-sign-writing-tool small { font-size: 0.62rem; font-weight: 800; }
+.lesson-sign-writing-tool--next { border-color: #32854b; color: #fff; background: linear-gradient(145deg, #62c76f, #2a9655); }
+.lesson-sign-writing-tool:disabled { cursor: not-allowed; opacity: 0.45; box-shadow: none; }
+.lesson-sign-writing-game__status { min-height: 1.8em; margin: 12px 0 2px; color: #287749; font-size: 0.94rem; font-weight: 800; text-align: center; }
+
+@media (max-width: 720px) {
+  .lesson-sign-writing-game__workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: "board" "forms" "tools"; gap: 11px; }
+  .lesson-sign-writing-game__forms { grid-area: forms; display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+  .lesson-sign-writing-form { width: 74px; min-height: 68px; }
+  .lesson-sign-writing-form strong { font-size: 1.85rem; }
+  .lesson-sign-writing-board { grid-area: board; width: min(100%, 520px); aspect-ratio: 1.05; border-width: 8px; }
+  .lesson-sign-writing-board__guide { font-size: clamp(6.5rem, 34vw, 12rem); -webkit-text-stroke-width: 2px; }
+  .lesson-sign-writing-game__tools { grid-area: tools; flex-direction: row; justify-content: center; gap: 9px; }
+  .lesson-sign-writing-tool { width: 84px; min-height: 54px; }
+}
+
 .lesson-sign-highlight { color: #c62828; font-weight: 900; }
 
 .lesson-sentence {
