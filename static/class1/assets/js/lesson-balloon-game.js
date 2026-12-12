@@ -6,6 +6,60 @@
 
 const LESSON_BALLOON_CHANGE_MS = 1100;
 const LESSON_BALLOON_PREVIOUS_SIGN_LIMIT = 4;
+const LESSON_BALLOON_ROUND_COUNT = 4;
+
+// Unicode presentation forms let one balloon show a letter exactly as it appears
+// at the beginning, middle, or end of a word, without adding extra letters.
+const LESSON_BALLOON_POSITIONAL_FORMS = {
+  "آ": ["\uFE81", "\uFE82"],
+  "ا": ["\uFE8D", "\uFE8E"],
+  "ب": ["\uFE8F", "\uFE90", "\uFE91", "\uFE92"],
+  "ت": ["\uFE95", "\uFE96", "\uFE97", "\uFE98"],
+  "ث": ["\uFE99", "\uFE9A", "\uFE9B", "\uFE9C"],
+  "ج": ["\uFE9D", "\uFE9E", "\uFE9F", "\uFEA0"],
+  "ح": ["\uFEA1", "\uFEA2", "\uFEA3", "\uFEA4"],
+  "خ": ["\uFEA5", "\uFEA6", "\uFEA7", "\uFEA8"],
+  "د": ["\uFEA9", "\uFEAA"],
+  "ذ": ["\uFEAB", "\uFEAC"],
+  "ر": ["\uFEAD", "\uFEAE"],
+  "ز": ["\uFEAF", "\uFEB0"],
+  "س": ["\uFEB1", "\uFEB2", "\uFEB3", "\uFEB4"],
+  "ش": ["\uFEB5", "\uFEB6", "\uFEB7", "\uFEB8"],
+  "ص": ["\uFEB9", "\uFEBA", "\uFEBB", "\uFEBC"],
+  "ض": ["\uFEBD", "\uFEBE", "\uFEBF", "\uFEC0"],
+  "ط": ["\uFEC1", "\uFEC2", "\uFEC3", "\uFEC4"],
+  "ظ": ["\uFEC5", "\uFEC6", "\uFEC7", "\uFEC8"],
+  "ع": ["\uFEC9", "\uFECA", "\uFECB", "\uFECC"],
+  "غ": ["\uFECD", "\uFECE", "\uFECF", "\uFED0"],
+  "ف": ["\uFED1", "\uFED2", "\uFED3", "\uFED4"],
+  "ق": ["\uFED5", "\uFED6", "\uFED7", "\uFED8"],
+  "ل": ["\uFEDD", "\uFEDE", "\uFEDF", "\uFEE0"],
+  "م": ["\uFEE1", "\uFEE2", "\uFEE3", "\uFEE4"],
+  "ن": ["\uFEE5", "\uFEE6", "\uFEE7", "\uFEE8"],
+  "ه": ["\uFEE9", "\uFEEA", "\uFEEB", "\uFEEC"],
+  "و": ["\uFEED", "\uFEEE"],
+  "پ": ["\uFB56", "\uFB57", "\uFB58", "\uFB59"],
+  "چ": ["\uFB7A", "\uFB7B", "\uFB7C", "\uFB7D"],
+  "ژ": ["\uFB8A", "\uFB8B"],
+  "ک": ["\uFB8E", "\uFB8F", "\uFB90", "\uFB91"],
+  "گ": ["\uFB92", "\uFB93", "\uFB94", "\uFB95"],
+  "ی": ["\uFBFC", "\uFBFD", "\uFBFE", "\uFBFF"]
+};
+
+function lessonBalloonSignForms(sign, lesson) {
+  if (sign === "ّ") return [lessonBalloonDisplaySign(sign, lesson)];
+
+  const display = lessonBalloonDisplaySign(sign, lesson);
+  const combiningMarkPattern = /[\u064B-\u065F\u0670\u06D6-\u06ED]/;
+  const baseLetters = Array.from(display).filter((character) => !combiningMarkPattern.test(character));
+  if (baseLetters.length !== 1) return [display];
+
+  const letter = baseLetters[0];
+  const forms = LESSON_BALLOON_POSITIONAL_FORMS[letter];
+  if (!forms) return [display];
+
+  return forms.map((form) => display.replace(letter, form));
+}
 
 function buildLessonBalloonCycle(signs, targetSign, random = Math.random) {
   const uniqueSigns = [...new Set((signs || []).map((sign) => String(sign).trim()).filter(Boolean))];
@@ -110,7 +164,11 @@ function initLessonBalloonGame(lesson) {
   if (!prompt || !targetLabel || !targetCaption || !balloonButton || !balloonSign || !status || !stage || !restartButton) return;
 
   let targetSign = targetSigns[0];
+  let targetForms = lessonBalloonSignForms(targetSign, lesson);
+  let roundIndex = 0;
+  let roundTargetForm = targetForms[0];
   let currentSign = "";
+  let currentDisplaySign = "";
   let signCycle = [];
   let intervalId = null;
   let isRunning = false;
@@ -140,13 +198,12 @@ function initLessonBalloonGame(lesson) {
 
   const updateGame = () => {
     prompt.textContent = hasWon
-      ? `آفرین! ${goalText()} را پیدا کردی.`
-      : `${goalText()} را پیدا کن و وقتی داخل بادکنک آمد، روی آن بزن.`;
+      ? `آفرین! هر چهار دور را کامل کردی و ${goalText()} را پیدا کردی.`
+      : `دور ${roundIndex + 1} از ${LESSON_BALLOON_ROUND_COUNT}: ${goalText()} را پیدا کن و وقتی داخل بادکنک آمد، روی آن بزن.`;
     targetCaption.textContent = targetSign === "ّ" ? "نشانه‌ی هدف: تشدید روی" : "نشانه‌ی هدف:";
     targetLabel.textContent = lessonBalloonDisplaySign(targetSign, lesson);
-    const displayCurrentSign = currentSign ? lessonBalloonDisplaySign(currentSign, lesson) : "؟";
-    balloonSign.textContent = displayCurrentSign;
-    balloonSign.classList.toggle("is-long", Array.from(displayCurrentSign).length > 2);
+    balloonSign.textContent = currentDisplaySign || "؟";
+    balloonSign.classList.toggle("is-long", Array.from(balloonSign.textContent).length > 2);
     balloonButton.disabled = !isRunning;
     balloonButton.setAttribute(
       "aria-label",
@@ -168,22 +225,36 @@ function initLessonBalloonGame(lesson) {
     }
 
     currentSign = nextSign;
-    balloonSign.textContent = lessonBalloonDisplaySign(currentSign, lesson);
-    balloonSign.classList.toggle("is-long", Array.from(balloonSign.textContent).length > 2);
+    currentDisplaySign = currentSign === targetSign
+      ? roundTargetForm
+      : lessonBalloonDisplaySign(currentSign, lesson);
+    balloonSign.textContent = currentDisplaySign;
+    balloonSign.classList.toggle("is-long", Array.from(currentDisplaySign).length > 2);
     balloonButton.setAttribute("aria-label", `بادکنک؛ ${lessonBalloonSignDescription(currentSign, lesson)} داخل آن است`);
   };
 
-  const startRound = () => {
+  const startNextRound = () => {
     stopTimer();
     isRunning = true;
     hasWon = false;
     currentSign = "";
+    currentDisplaySign = "";
+    roundTargetForm = targetForms[roundIndex % targetForms.length];
     signCycle = buildLessonBalloonCycle(signs, targetSign);
-    setStatus(`بازی شروع شد؛ منتظر ${goalText()} بمان!`);
+    setStatus(roundIndex === 0
+      ? `دور 1 از ${LESSON_BALLOON_ROUND_COUNT} شروع شد؛ منتظر ${goalText()} بمان!`
+      : `درست بود! دور ${roundIndex} از ${LESSON_BALLOON_ROUND_COUNT} کامل شد؛ دور ${roundIndex + 1} شروع شد. منتظر ${goalText()} بمان!`);
     updateGame();
     showNextSign();
     intervalId = setInterval(showNextSign, LESSON_BALLOON_CHANGE_MS);
     balloonButton.focus();
+  };
+
+  const startRound = () => {
+    stopTimer();
+    roundIndex = 0;
+    hasWon = false;
+    startNextRound();
   };
 
   const closeGame = () => {
@@ -208,7 +279,11 @@ function initLessonBalloonGame(lesson) {
     }
     activeLauncher = button;
     targetSign = selectedSign;
+    targetForms = lessonBalloonSignForms(targetSign, lesson);
+    roundIndex = 0;
+    roundTargetForm = targetForms[0];
     currentSign = "";
+    currentDisplaySign = "";
     signCycle = [];
     isRunning = false;
     hasWon = false;
@@ -237,10 +312,16 @@ function initLessonBalloonGame(lesson) {
     if (!clickedBalloon || !isRunning) return;
 
     if (currentSign === targetSign) {
+      roundIndex += 1;
+      if (roundIndex < LESSON_BALLOON_ROUND_COUNT) {
+        startNextRound();
+        return;
+      }
+
       stopTimer();
       isRunning = false;
       hasWon = true;
-      setStatus(`آفرین! درست روی ${goalText()} زدی؛ بادکنک را گرفتی! 🎉`);
+      setStatus(`آفرین! هر چهار دور را کامل کردی؛ بادکنک را گرفتی! 🎉`);
       updateGame();
       restartButton.focus();
       return;
