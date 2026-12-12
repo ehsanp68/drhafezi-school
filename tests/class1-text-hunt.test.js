@@ -1,0 +1,288 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const class1 = path.join(root, 'static/class1');
+const lessonDataSource = fs.readFileSync(path.join(class1, 'assets/js/lessons.js'), 'utf8');
+const gameSource = fs.readFileSync(path.join(class1, 'assets/js/lesson-text-hunt-game.js'), 'utf8');
+const lessonAppSource = fs.readFileSync(path.join(class1, 'assets/js/lesson-app.js'), 'utf8');
+const lessonHtml = fs.readFileSync(path.join(class1, 'lesson.html'), 'utf8');
+const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
+const lessons = new Function(`${lessonDataSource}\nreturn LESSONS;`)();
+
+function makeNode(dataset = {}) {
+  const classes = new Set();
+  return {
+    dataset: { ...dataset },
+    attributes: {},
+    handlers: {},
+    style: {},
+    hidden: false,
+    innerHTML: '',
+    textContent: '',
+    focused: false,
+    classList: {
+      toggle(name, force) {
+        if (force) classes.add(name);
+        else classes.delete(name);
+      },
+      contains(name) { return classes.has(name); }
+    },
+    addEventListener(name, handler) { this.handlers[name] = handler; },
+    setAttribute(name, value) { this.attributes[name] = String(value); },
+    getAttribute(name) { return this.attributes[name] ?? null; },
+    focus() { this.focused = true; },
+    scrollIntoView() {}
+  };
+}
+
+function makeTextHuntHarness() {
+  const section = makeNode();
+  section.hidden = true;
+  const launchers = makeNode();
+  const launchButtons = [];
+  Object.defineProperty(launchers, 'innerHTML', {
+    get() { return this._html || ''; },
+    set(html) {
+      this._html = html;
+      launchButtons.length = 0;
+      for (const [, sign] of html.matchAll(/data-hunt-launch-sign="([^"]+)"/g)) {
+        launchButtons.push(makeNode({ huntLaunchSign: sign }));
+      }
+    }
+  });
+  launchers.querySelectorAll = selector => selector === '[data-hunt-launch-sign]' ? launchButtons : [];
+
+  const game = makeNode();
+  game.hidden = true;
+  const prompt = makeNode();
+  const targetLabel = makeNode();
+  const targetCaption = makeNode();
+  const boardTarget = makeNode();
+  const progressText = makeNode();
+  const progressBar = makeNode();
+  const progressFill = makeNode();
+  const snail = makeNode();
+  const text = makeNode();
+  const status = makeNode();
+  const restartButton = makeNode({ huntAction: 'restart' });
+  restartButton.hidden = true;
+  const closeButton = makeNode({ huntAction: 'close' });
+
+  Object.defineProperty(text, 'innerHTML', {
+    get() { return this._html || ''; },
+    set(html) {
+      this._html = html;
+      this.occurrences = [];
+      for (const [, tag] of html.matchAll(/<span class="lesson-text-hunt__occurrence"([^>]*)>([\s\S]*?)<\/span>/g)) {
+        const node = makeNode();
+        node.setAttribute('data-hunt-occurrence', '');
+        node.setAttribute('data-hunt-index', tag.match(/data-hunt-index="([^"]+)"/)?.[1] || '');
+        node.setAttribute('aria-pressed', tag.match(/aria-pressed="([^"]+)"/)?.[1] || 'false');
+        node.textContent = tag.replace(/<[^>]+>/g, '');
+        this.occurrences.push(node);
+      }
+    }
+  });
+  text.querySelector = selector => selector === '[data-hunt-occurrence]' ? text.occurrences[0] || null : null;
+
+  const nodes = new Map([
+    ['[data-hunt-prompt]', prompt],
+    ['[data-hunt-target-label]', targetLabel],
+    ['[data-hunt-target-caption]', targetCaption],
+    ['[data-hunt-board-target]', boardTarget],
+    ['[data-hunt-progress-text]', progressText],
+    ['[data-hunt-progressbar]', progressBar],
+    ['[data-hunt-progress-fill]', progressFill],
+    ['[data-hunt-snail]', snail],
+    ['[data-hunt-text]', text],
+    ['[data-hunt-status]', status],
+    ['[data-hunt-action="restart"]', restartButton]
+  ]);
+  game.querySelector = selector => nodes.get(selector) || null;
+
+  const elements = new Map([
+    ['#lessonTextHuntBlock', section],
+    ['#lessonTextHuntLaunchers', launchers],
+    ['#lessonTextHuntGame', game]
+  ]);
+  const context = vm.createContext({ document: { querySelector: selector => elements.get(selector) || null } });
+  vm.runInContext(lessonDataSource, context, { filename: 'lessons.js' });
+  vm.runInContext(gameSource, context, { filename: 'lesson-text-hunt-game.js' });
+
+  const clickLauncher = sign => {
+    const button = launchButtons.find(item => item.dataset.huntLaunchSign === sign);
+    assert.ok(button, `there should be a separate text-search launcher for ${sign}`);
+    launchers.handlers.click({
+      target: { closest: selector => selector === '[data-hunt-launch-sign]' ? button : null }
+    });
+    return button;
+  };
+  const clickOccurrence = (index) => {
+    const occurrence = text.occurrences[index];
+    assert.ok(occurrence, `occurrence ${index} should exist`);
+    game.handlers.click({
+      target: {
+        closest: selector => selector === '[data-hunt-occurrence]' ? occurrence : null
+      }
+    });
+    return occurrence;
+  };
+  const keyOccurrence = (index, key) => {
+    const occurrence = text.occurrences[index];
+    assert.ok(occurrence, `occurrence ${index} should exist`);
+    let prevented = false;
+    game.handlers.keydown({
+      key,
+      target: { closest: selector => selector === '[data-hunt-occurrence]' ? occurrence : null },
+      preventDefault() { prevented = true; }
+    });
+    return { occurrence, prevented };
+  };
+  const clickAction = action => {
+    const button = action === 'restart' ? restartButton : closeButton;
+    game.handlers.click({
+      target: { closest: selector => selector === '[data-hunt-action]' ? button : null }
+    });
+  };
+
+  return {
+    context, section, launchers, launchButtons, game, prompt, targetLabel, targetCaption,
+    boardTarget, progressText, progressBar, progressFill, snail, text, status,
+    restartButton, clickLauncher, clickOccurrence, keyOccurrence, clickAction
+  };
+}
+
+test('lesson page includes the chalkboard text hunt with one launcher per sign and initializes it after loading its script', () => {
+  assert.match(lessonHtml, /id="lessonTextHuntBlock"[^>]*hidden/);
+  assert.match(lessonHtml, /بازی ۲: شکار نشانه در متن/);
+  assert.match(lessonHtml, /id="lessonTextHuntLaunchers"[^>]*role="group"/);
+  assert.match(lessonHtml, /id="lessonTextHuntGame" hidden role="region" aria-labelledby="lessonTextHuntGameTitle"/);
+  assert.match(lessonHtml, /data-hunt-board-target/);
+  assert.match(lessonHtml, /data-hunt-text dir="rtl"/);
+  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-text-hunt-1'));
+  assert.match(lessonAppSource, /if \(typeof initLessonTextHuntGame === "function"\) initLessonTextHuntGame\(lesson\);/);
+  assert.match(stylesheet, /\.lesson-text-hunt-board__surface\s*\{/);
+  assert.match(stylesheet, /\.lesson-text-hunt-board__content\s*\{[^}]*grid-template-columns:\s*116px minmax\(0, 1fr\);/s);
+  assert.match(stylesheet, /\.lesson-text-hunt-board__target-card\s*\{/);
+  assert.match(stylesheet, /\.lesson-text-hunt__occurrence\s*\{[^}]*text-decoration:\s*none;/s);
+  assert.match(stylesheet, /\.lesson-text-hunt__occurrence\.is-found\s*\{/);
+  assert.match(stylesheet, /@media \(max-width: 560px\)[\s\S]*?\.lesson-text-hunt-board__content/);
+});
+
+test('text hunt uses lesson reading text, includes natural sign forms, and supplies examples for sparse signs', () => {
+  const context = vm.createContext({});
+  vm.runInContext(lessonDataSource, context, { filename: 'lessons.js' });
+  vm.runInContext(gameSource, context, { filename: 'lesson-text-hunt-game.js' });
+
+  const lessonFive = lessons.find(lesson => lesson.n === 5);
+  context.lessonInput = lessonFive;
+  context.targetSign = 'ن';
+  const lines = JSON.parse(vm.runInContext('JSON.stringify(lessonTextHuntLines(lessonInput, targetSign))', context));
+  const rendered = JSON.parse(vm.runInContext('JSON.stringify(renderLessonTextHuntLines(lessonTextHuntLines(lessonInput, targetSign), targetSign, lessonInput))', context));
+  assert.ok(lines.some(line => line.includes('نان')));
+  assert.ok(lines.some(line => line.includes('باران')));
+  assert.ok(rendered.occurrenceCount >= 8, 'all noon examples in the lesson sentences should be searchable');
+  assert.equal((rendered.html.match(/data-hunt-occurrence/g) || []).length, rendered.occurrenceCount);
+
+  context.lessonInput = lessons.find(lesson => lesson.n === 3);
+  context.targetSign = 'س';
+  const seenLines = JSON.parse(vm.runInContext('JSON.stringify(lessonTextHuntLines(lessonInput, targetSign))', context));
+  assert.ok(seenLines.some(line => line.includes('سبد')));
+  assert.ok(seenLines.some(line => line.includes('سام')));
+
+  context.lessonInput = lessons.find(lesson => lesson.n === 8);
+  context.targetSign = 'اُ';
+  const dammaLines = JSON.parse(vm.runInContext('JSON.stringify(lessonTextHuntLines(lessonInput, targetSign))', context));
+  assert.ok(dammaLines.some(line => line.includes('اُردک')));
+  assert.ok(dammaLines.some(line => line.includes('آسمان')), 'the board should retain lesson sentences as context');
+
+  context.lessonInput = lessons.find(lesson => lesson.n === 16);
+  context.targetSign = 'ّ';
+  const shaddaLines = JSON.parse(vm.runInContext('JSON.stringify(lessonTextHuntLines(lessonInput, targetSign))', context));
+  context.huntLines = shaddaLines;
+  const shaddaRanges = JSON.parse(vm.runInContext('JSON.stringify(lessonTextHuntRanges(huntLines.join(" "), targetSign))', context));
+  assert.ok(shaddaRanges.length > 0);
+  assert.ok(shaddaRanges.every(range => Array.from(shaddaLines.join(' ').slice(range.start, range.end)).length === 2), 'shadda is clickable together with its base letter');
+});
+
+test('each lesson gets a separate text-hunt launcher for every newly learned sign', () => {
+  for (const lesson of lessons) {
+    const harness = makeTextHuntHarness();
+    harness.context.lessonInput = lesson;
+    vm.runInContext('initLessonTextHuntGame(lessonInput)', harness.context);
+
+    assert.equal(harness.section.hidden, false, `lesson ${lesson.n} should show the text-hunt game`);
+    assert.deepEqual(
+      harness.launchButtons.map(button => button.dataset.huntLaunchSign),
+      lesson.letters.map(letter => letter.g),
+      `lesson ${lesson.n} needs an independent text-hunt launcher per sign`
+    );
+    for (const { g } of lesson.letters) {
+      assert.ok(harness.launchers.innerHTML.includes(`data-hunt-launch-sign="${g}"`));
+      assert.ok(harness.launchers.innerHTML.includes('<b>'));
+    }
+  }
+});
+
+test('clicking text occurrences updates progress, finishes, restarts, and returns focus when closed', () => {
+  const harness = makeTextHuntHarness();
+  harness.context.lessonInput = lessons.find(lesson => lesson.n === 5);
+  vm.runInContext('initLessonTextHuntGame(lessonInput)', harness.context);
+
+  const noonLauncher = harness.clickLauncher('ن');
+  const occurrenceCount = harness.text.occurrences.length;
+  assert.equal(harness.game.hidden, false);
+  assert.equal(noonLauncher.getAttribute('aria-expanded'), 'true');
+  assert.equal(harness.targetLabel.textContent, 'ن');
+  assert.equal(harness.boardTarget.textContent, 'ن');
+  assert.ok(occurrenceCount >= 8);
+  assert.equal(harness.text.occurrences[0].focused, true);
+  assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '0');
+  assert.equal(harness.progressBar.getAttribute('aria-valuemax'), String(occurrenceCount));
+  assert.match(harness.progressText.textContent, new RegExp(`۰ از ${'۰۱۲۳۴۵۶۷۸۹'[occurrenceCount]} نشانه`));
+
+  const first = harness.clickOccurrence(0);
+  assert.equal(first.getAttribute('aria-pressed'), 'true');
+  assert.equal(first.classList.contains('is-found'), true);
+  assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '1');
+  assert.equal(harness.progressFill.style.width, `${Math.round(100 / occurrenceCount)}%`);
+  harness.clickOccurrence(0);
+  assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '1', 'a found occurrence cannot be counted twice');
+
+  for (let index = 1; index < occurrenceCount; index += 1) harness.clickOccurrence(index);
+  assert.equal(harness.progressBar.getAttribute('aria-valuenow'), String(occurrenceCount));
+  assert.equal(harness.progressFill.style.width, '100%');
+  assert.match(harness.prompt.textContent, /همه‌ی نمونه‌ها/);
+  assert.match(harness.status.textContent, /همه‌ی نمونه‌ها/);
+  assert.equal(harness.restartButton.hidden, false);
+
+  harness.clickAction('restart');
+  assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '0');
+  assert.equal(harness.restartButton.hidden, true);
+  assert.ok(harness.text.occurrences.every(occurrence => occurrence.getAttribute('aria-pressed') === 'false'));
+
+  harness.clickAction('close');
+  assert.equal(harness.game.hidden, true);
+  assert.equal(noonLauncher.getAttribute('aria-expanded'), 'false');
+  assert.equal(noonLauncher.focused, true);
+});
+
+test('text occurrences support keyboard activation and the special shadda sign', () => {
+  const harness = makeTextHuntHarness();
+  harness.context.lessonInput = lessons.find(lesson => lesson.n === 16);
+  vm.runInContext('initLessonTextHuntGame(lessonInput)', harness.context);
+
+  const shaddaLauncher = harness.clickLauncher('ّ');
+  assert.equal(harness.targetLabel.textContent, 'چّ');
+  assert.equal(harness.launchButtons[0].getAttribute('aria-expanded'), 'true');
+  assert.ok(harness.text.occurrences.length > 0);
+  const { occurrence, prevented } = harness.keyOccurrence(0, 'Enter');
+  assert.equal(prevented, true);
+  assert.equal(occurrence.getAttribute('aria-pressed'), 'true');
+  assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '1');
+  assert.equal(shaddaLauncher.getAttribute('aria-expanded'), 'true');
+});

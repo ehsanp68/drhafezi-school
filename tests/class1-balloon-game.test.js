@@ -154,9 +154,10 @@ test('the lesson page offers one balloon-game launcher per sign and loads its sc
   assert.match(lessonHtml, /برای هر نشانه یک دکمه‌ی جداست/);
   assert.match(lessonHtml, /چهار راند بازی می‌کنی/);
   assert.match(lessonHtml, /هر ۱\.۳ ثانیه عوض می‌شود/);
-  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-game-4') < lessonHtml.indexOf('lesson-app.js?v=lesson-cards-button-only-3'));
-  assert.match(lessonHtml, /style\.css\?v=class1-lesson-balloon-game-2/);
-  assert.match(lessonAppSource, /initWordBuilder\(lesson\);\s*if \(typeof initLessonBalloonGame === "function"\) initLessonBalloonGame\(lesson\);/);
+  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-game-4') < lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-1'));
+  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-text-hunt-1'));
+  assert.match(lessonHtml, /style\.css\?v=class1-lesson-text-hunt-1/);
+  assert.match(lessonAppSource, /initWordBuilder\(lesson\);\s*if \(typeof initLessonBalloonGame === "function"\) initLessonBalloonGame\(lesson\);\s*if \(typeof initLessonTextHuntGame === "function"\) initLessonTextHuntGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-balloon-launchers\s*\{/);
   assert.match(stylesheet, /\.lesson-balloon-game__stage\s*\{/);
   assert.match(stylesheet, /@keyframes lesson-balloon-float/);

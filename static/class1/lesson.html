@@ -7,7 +7,7 @@
   <meta name="description" content="تمرین نشانه‌ها، کلمه‌ها و جمله‌های هر درس کتاب فارسی اول دبستان.">
   <meta name="theme-color" content="#0fb5a6">
   <link rel="icon" href="assets/media/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=class1-lesson-balloon-game-2">
+  <link rel="stylesheet" href="assets/css/style.css?v=class1-lesson-text-hunt-1">
 </head>
 <body data-page="lesson">
   <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
@@ -110,6 +110,56 @@
         </div>
       </section>
 
+      <section class="lesson-block lesson-text-hunt-block" id="lessonTextHuntBlock" aria-labelledby="lessonTextHuntSectionTitle" hidden>
+        <div class="lesson-block-head">
+          <h2 id="lessonTextHuntSectionTitle">
+            <span class="lesson-heading-icon lesson-heading-icon--text-hunt" aria-hidden="true">🔎</span>
+            بازی ۲: شکار نشانه در متن
+          </h2>
+        </div>
+        <p class="lesson-block-note">برای هر نشانه یک دکمه‌ی جداست. نشانه را روی کارت ببین، متن را بگرد و روی همه‌ی شکل‌هایی که پیدا می‌کنی بزن.</p>
+        <div class="lesson-text-hunt-launchers" id="lessonTextHuntLaunchers" role="group" aria-label="شروع بازی پیدا کردن نشانه در متن"></div>
+
+        <div class="lesson-text-hunt-game" id="lessonTextHuntGame" hidden role="region" aria-labelledby="lessonTextHuntGameTitle">
+          <div class="lesson-text-hunt-game__head">
+            <div>
+              <p class="lesson-text-hunt-game__kicker">بازی نشانه‌یابی · متن همین درس</p>
+              <h3 id="lessonTextHuntGameTitle">متن را بگرد!</h3>
+            </div>
+            <button class="lesson-text-hunt-game__close" type="button" data-hunt-action="close" aria-label="بستن بازی پیدا کردن نشانه">×</button>
+          </div>
+
+          <p class="lesson-text-hunt-game__prompt" data-hunt-prompt>نشانه‌ی هدف را در متن پیدا کن و روی نمونه‌هایش بزن.</p>
+          <div class="lesson-text-hunt-game__score">
+            <p class="lesson-text-hunt-game__target-label"><span data-hunt-target-caption>نشانه‌ی هدف:</span> <strong data-hunt-target-label>آ</strong></p>
+            <p class="lesson-text-hunt-game__progress-text" data-hunt-progress-text>۰ از ۰ نشانه پیدا شد</p>
+          </div>
+
+          <div class="lesson-text-hunt-board">
+            <div class="lesson-text-hunt-board__surface">
+              <div class="lesson-text-hunt-board__track">
+                <span class="lesson-text-hunt-board__snail" data-hunt-snail aria-hidden="true">🐌</span>
+                <span class="lesson-text-hunt-board__track-line" data-hunt-progressbar role="progressbar" aria-label="پیشرفت پیدا کردن نشانه‌ها" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span data-hunt-progress-fill></span></span>
+                <span class="lesson-text-hunt-board__flag" aria-hidden="true">🏁</span>
+              </div>
+              <div class="lesson-text-hunt-board__content">
+                <aside class="lesson-text-hunt-board__target-card" aria-label="نشانه‌ی هدف">
+                  <span>پیدایش کن!</span>
+                  <strong data-hunt-board-target>آ</strong>
+                  <span aria-hidden="true">✨</span>
+                </aside>
+                <div class="lesson-text-hunt-board__text" data-hunt-text dir="rtl"></div>
+              </div>
+            </div>
+          </div>
+
+          <p class="lesson-text-hunt-game__status" data-hunt-status role="status" aria-live="polite">متن را بگرد و نشانه‌ی هدف را پیدا کن!</p>
+          <div class="lesson-text-hunt-game__controls">
+            <button class="btn btn--sun" type="button" data-hunt-action="restart" hidden>دوباره بگرد 🔎</button>
+          </div>
+        </div>
+      </section>
+
       <section class="lesson-block" aria-labelledby="wordsTitle">
         <div class="lesson-block-head">
           <h2 id="wordsTitle">🃏 کلمه‌ها</h2>
@@ -176,6 +226,7 @@
   <script src="assets/js/lesson-word-audio.js?v=lesson-05-tenor-removed-1"></script>
   <script src="assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29"></script>
   <script src="assets/js/lesson-balloon-game.js?v=lesson1-balloon-game-4"></script>
-  <script src="assets/js/lesson-app.js?v=lesson-cards-button-only-3"></script>
+  <script src="assets/js/lesson-text-hunt-game.js?v=lesson-text-hunt-1"></script>
+  <script src="assets/js/lesson-app.js?v=lesson-text-hunt-1"></script>
 </body>
 </html>
