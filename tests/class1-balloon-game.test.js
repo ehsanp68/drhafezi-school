@@ -161,7 +161,7 @@ test('the lesson page offers one balloon-game launcher per sign and loads its sc
   assert.doesNotMatch(lessonHtml, /هر ۱\.۳ ثانیه عوض می‌شود/);
   assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-02-single-form-a-games-1'));
   assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-single-form-a-games-1'));
-  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-locks-through-7-1'));
+  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-locks-through-7-1-lesson-03-selective-silence-1'));
   assert.match(lessonHtml, /style\.css\?v=class1-game-launch-labels-1/);
   assert.match(lessonAppSource, /initWordBuilder\(lesson\);\s*if \(typeof initLessonBalloonGame === "function"\) initLessonBalloonGame\(lesson\);\s*if \(typeof initLessonTextHuntGame === "function"\) initLessonTextHuntGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-balloon-launchers\s*\{/);

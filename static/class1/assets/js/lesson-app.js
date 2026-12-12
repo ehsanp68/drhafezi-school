@@ -539,7 +539,7 @@ function playLessonAudioFile(src, fallbackText, rate = 0.72, playbackRate = 1) {
 
 function playLessonWord(lessonNumber, wordIndex, fallbackText) {
   const lessonAudio = typeof LESSON_WORD_AUDIO === "undefined" ? null : LESSON_WORD_AUDIO[lessonNumber];
-  if (lessonAudio?.silent) {
+  if (lessonAudio?.silent || lessonAudio?.silentWords?.includes(wordIndex)) {
     stopLessonWordAudio();
     return;
   }
