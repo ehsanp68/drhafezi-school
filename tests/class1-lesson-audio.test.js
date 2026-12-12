@@ -381,7 +381,7 @@ test('lesson 1 keeps local audio for sentence practice without sign recordings',
   assert.ok(audio, 'lesson 1 should have a local practice-audio entry');
   assert.equal(audio.signs, undefined, 'lesson 1 signs should not have audio recordings');
   assert.equal(audio.sentences.length, lesson.sentences.length);
-  assert.equal(lesson.letters[1].ex, 'اَبر و اَسب', 'the displayed examples for ا should match its short-a sound');
+  assert.ok(!lesson.letters.some(letter => letter.g === 'ا'), 'the short-a alif card should now be in lesson 2');
 
   audio.sentences.forEach((clip, index) => {
     assert.equal(clip.text, lesson.sentences[index]);
@@ -396,6 +396,7 @@ test('lesson 2 keeps the two remaining sentence prompts and removes the standalo
 
   assert.ok(audio, 'lesson 2 should have a local practice-audio entry');
   assert.equal(audio.signs, undefined, 'lesson 2 signs should not have audio recordings');
+  assert.equal(lesson.letters.find(letter => letter.g === 'ا')?.ex, 'اَبر و اَسب', 'lesson 2 should include the moved short-a example');
   assert.deepEqual(lesson.sentences, ['بابا آب داد.', 'دادا آب داد.']);
   assert.ok(!lesson.sentences.includes('آب.'));
   assert.equal(audio.sentences.length, lesson.sentences.length);
@@ -649,7 +650,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-05-content-audio-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-short-a-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-05-word-removal-volume-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-34'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-locks-through-7-1'));

@@ -35,7 +35,6 @@ const LESSONS = [
     n: 1, part: "p1", title: "آب",
     letters: [
       { g: "آ", ex: "آب" },
-      { g: "ا", ex: "اَبر و اَسب", image: "assets/media/lesson-01-alef.jpg", imageAlt: "حرف ا با صدای کوتاه اَ" },
       { g: "ب", ex: "بابا" }
     ],
     words: ["آب", "بابا", "باب", "با"],
@@ -43,7 +42,10 @@ const LESSONS = [
   },
   {
     n: 2, part: "p1", title: "د",
-    letters: [{ g: "د", ex: "داد" }],
+    letters: [
+      { g: "د", ex: "داد" },
+      { g: "ا", ex: "اَبر و اَسب", image: "assets/media/lesson-02-alef-short-a.jpg", imageAlt: "حرف ا با صدای کوتاه اَ" }
+    ],
     words: ["باد", "داد", "اَدَب", "آباد", "دادا", "آداب"],
     sentences: ["بابا آب داد.", "دادا آب داد."]
   },
