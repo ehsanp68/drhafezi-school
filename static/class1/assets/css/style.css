@@ -1602,6 +1602,284 @@ tbody tr:hover td { background: #fdfbf7; }
 .word-builder-finish__note { margin: 8px 0 18px; color: var(--muted); }
 .word-builder-finish .word-builder-controls { margin-top: 18px; }
 
+.lesson-heading-icon--balloon {
+  border-color: rgba(224, 68, 124, 0.2);
+  background: linear-gradient(145deg, #fff8fb, #ffe4ed);
+  color: #c93670;
+  font-size: 1.15rem;
+}
+.lesson-balloon-launch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 7px 14px;
+  border: 1px solid #c8326b;
+  border-radius: 15px;
+  color: #fff;
+  background: linear-gradient(120deg, #f2749a, #d94378 62%, #8d5ade);
+  box-shadow: 0 4px 0 -1px #b22b60, 0 9px 18px rgba(201, 54, 112, 0.18);
+  font: 800 0.94rem var(--font);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+.lesson-balloon-launch:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 -1px #b22b60, 0 13px 22px rgba(201, 54, 112, 0.23);
+  filter: saturate(1.08);
+}
+.lesson-balloon-launch:active { transform: translateY(2px); box-shadow: 0 1px 0 #b22b60; }
+.lesson-balloon-launch > span:first-child {
+  display: inline-grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 1.1rem;
+}
+.lesson-balloon-launch__hint {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.lesson-balloon-launch[aria-expanded="true"] { background: linear-gradient(120deg, #cc376e, #8253d1); }
+
+.lesson-balloon-game {
+  margin-top: 15px;
+  padding: clamp(16px, 3vw, 24px);
+  overflow: hidden;
+  border: 1px solid #f0c3d2;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 94% 0%, rgba(242, 116, 154, 0.11), transparent 34%),
+    radial-gradient(circle at 4% 100%, rgba(123, 97, 255, 0.09), transparent 34%),
+    linear-gradient(145deg, #fff, #fff8fb 56%, #f8f6ff);
+  box-shadow: 0 12px 30px -18px rgba(181, 44, 96, 0.4);
+}
+.lesson-balloon-game__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lesson-balloon-game__kicker {
+  margin: 0 0 2px;
+  color: #bd356a;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.lesson-balloon-game__head h3 { margin: 0; font-size: 1.18rem; }
+.lesson-balloon-game__close {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #f0d3de;
+  border-radius: 13px;
+  color: var(--ink-soft);
+  background: #fff;
+  font: 700 1.5rem/1 var(--font);
+  cursor: pointer;
+}
+.lesson-balloon-game__prompt {
+  margin: 13px 0 11px;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+  text-align: center;
+}
+.lesson-balloon-game__targets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+}
+.lesson-balloon-game__target {
+  display: grid;
+  min-width: 54px;
+  height: 52px;
+  place-items: center;
+  padding: 0 12px;
+  border: 1px solid #edd1dc;
+  border-radius: 15px;
+  color: #95375d;
+  background: #fff;
+  box-shadow: 0 3px 0 -1px #f2dfe6;
+  font: 800 1.5rem/1.2 var(--font-round);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.lesson-balloon-game__target:hover { transform: translateY(-2px); border-color: #e5688f; }
+.lesson-balloon-game__target.is-long { min-width: 74px; font-size: 1.1rem; }
+.lesson-balloon-game__target.is-selected {
+  border-color: #c93670;
+  color: #fff;
+  background: linear-gradient(145deg, #ec7095, #c93670);
+  box-shadow: 0 4px 0 -1px #ad2f62, 0 7px 14px rgba(201, 54, 112, 0.16);
+}
+.lesson-balloon-game__target-label {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+}
+.lesson-balloon-game__target-label strong {
+  display: inline-grid;
+  min-width: 32px;
+  min-height: 32px;
+  place-items: center;
+  margin-inline-start: 3px;
+  border-radius: 9px;
+  color: #a42c5d;
+  background: #ffe7ef;
+  font: 800 1.15rem/1 var(--font-round);
+}
+.lesson-balloon-game__stage {
+  position: relative;
+  display: grid;
+  min-height: 290px;
+  place-items: center;
+  margin: 14px 0 8px;
+  overflow: hidden;
+  border: 1px solid #cce7f2;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 13% 27%, rgba(255, 255, 255, 0.9) 0 3px, transparent 4px),
+    radial-gradient(circle at 82% 68%, rgba(255, 255, 255, 0.85) 0 4px, transparent 5px),
+    linear-gradient(180deg, #e4f7ff 0%, #f3fbff 58%, #fff8e8 100%);
+}
+.lesson-balloon-game__cloud {
+  position: absolute;
+  width: 76px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 5px 16px rgba(100, 153, 174, 0.07);
+  pointer-events: none;
+}
+.lesson-balloon-game__cloud::before,
+.lesson-balloon-game__cloud::after {
+  position: absolute;
+  bottom: 5px;
+  content: "";
+  border-radius: 50%;
+  background: inherit;
+}
+.lesson-balloon-game__cloud::before { inset-inline-start: 13px; width: 29px; height: 29px; }
+.lesson-balloon-game__cloud::after { inset-inline-end: 13px; width: 22px; height: 22px; }
+.lesson-balloon-game__cloud--one { inset-inline-start: 8%; top: 19%; }
+.lesson-balloon-game__cloud--two { inset-inline-end: 8%; bottom: 18%; transform: scale(.8); opacity: .75; }
+.lesson-balloon-game__balloon-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 190px;
+  height: 250px;
+  align-items: flex-start;
+  justify-content: center;
+}
+.lesson-balloon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 154px;
+  height: 178px;
+  flex: 0 0 auto;
+  place-items: center;
+  margin: 0;
+  padding: 0 10px 5px;
+  overflow: visible;
+  border: 2px solid rgba(166, 39, 87, 0.22);
+  border-radius: 50% 50% 47% 47% / 43% 43% 57% 57%;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 30% 22%, rgba(255, 255, 255, 0.55) 0 4%, transparent 20%),
+    linear-gradient(145deg, #ff92b1 0%, #ec5b8b 48%, #ce3470 100%);
+  box-shadow: inset -12px -14px 20px rgba(135, 28, 72, 0.18), inset 8px 7px 14px rgba(255, 255, 255, 0.16), 0 15px 24px rgba(173, 56, 103, 0.22);
+  cursor: pointer;
+  animation: lesson-balloon-float 2.8s ease-in-out infinite;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+.lesson-balloon:hover:not(:disabled) { filter: saturate(1.12) brightness(1.03); }
+.lesson-balloon:active:not(:disabled) { transform: scale(.95); }
+.lesson-balloon:disabled { opacity: 1; cursor: default; }
+.lesson-balloon__shine {
+  position: absolute;
+  top: 25px;
+  left: 27px;
+  width: 14px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.43);
+  transform: rotate(23deg);
+  pointer-events: none;
+}
+.lesson-balloon__sign {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+  font: 900 clamp(3.3rem, 11vw, 4.5rem)/1.1 var(--font-round);
+  text-shadow: 0 3px 5px rgba(120, 25, 64, 0.2);
+  user-select: none;
+}
+.lesson-balloon__sign.is-long { font-size: clamp(2.2rem, 8vw, 3.2rem); }
+.lesson-balloon__string {
+  position: absolute;
+  top: 174px;
+  left: 50%;
+  width: 2px;
+  height: 68px;
+  border-radius: 2px;
+  background: linear-gradient(#c93570, #c2a27f);
+  transform: translateX(-50%) rotate(3deg);
+  transform-origin: top center;
+}
+.lesson-balloon__string::before {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 15px;
+  height: 14px;
+  content: "";
+  background: #d84478;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: translateX(-50%);
+}
+.lesson-balloon-game__stage.is-won .lesson-balloon {
+  animation: lesson-balloon-win .45s ease-out forwards;
+}
+.lesson-balloon-game__status {
+  min-height: 1.8em;
+  margin: 8px 0 14px;
+  color: #8a3558;
+  font-size: 0.94rem;
+  font-weight: 800;
+  text-align: center;
+}
+.lesson-balloon-game__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+}
+.lesson-balloon-game__controls button { min-width: 140px; }
+.lesson-balloon-game__controls [hidden] { display: none !important; }
+
+@keyframes lesson-balloon-float {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-9px) rotate(1deg); }
+}
+@keyframes lesson-balloon-win {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12) rotate(4deg); filter: brightness(1.12); }
+  100% { transform: scale(1.08); filter: saturate(1.15); }
+}
+
 .lesson-sign-highlight { color: #c62828; font-weight: 900; }
 
 .lesson-sentence {
@@ -2015,4 +2293,19 @@ tbody tr:hover td { background: #fdfbf7; }
   .syllabus-lesson-card__open { transition: none; }
   .syllabus-lesson-card__open:hover,
   .syllabus-lesson-card__open:active { transform: none; }
+}
+
+@media (max-width: 560px) {
+  .lesson-balloon-launch { width: 100%; }
+  .lesson-balloon-launch__hint { display: none; }
+  .lesson-balloon-game { padding: 14px; border-radius: 20px; }
+  .lesson-balloon-game__stage { min-height: 265px; }
+  .lesson-balloon-game__controls button { flex: 1 1 130px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson-balloon-launch { transition: none; }
+  .lesson-balloon-launch:hover,
+  .lesson-balloon-launch:active { transform: none; }
+  .lesson-balloon { animation: none; transition: none; }
+  .lesson-balloon-game__stage.is-won .lesson-balloon { animation: none; transform: scale(1.04); }
 }

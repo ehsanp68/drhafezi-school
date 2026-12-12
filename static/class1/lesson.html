@@ -7,7 +7,7 @@
   <meta name="description" content="تمرین نشانه‌ها، کلمه‌ها و جمله‌های هر درس کتاب فارسی اول دبستان.">
   <meta name="theme-color" content="#0fb5a6">
   <link rel="icon" href="assets/media/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=class1-lesson-cards-redesign-2">
+  <link rel="stylesheet" href="assets/css/style.css?v=class1-lesson-balloon-game-1">
 </head>
 <body data-page="lesson">
   <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
@@ -67,6 +67,53 @@
           </h2>
         </div>
         <div class="letters-row" id="lessonLetters"></div>
+      </section>
+
+      <section class="lesson-block lesson-balloon-block" id="lessonBalloonBlock" aria-labelledby="lessonBalloonSectionTitle" hidden>
+        <div class="lesson-block-head">
+          <h2 id="lessonBalloonSectionTitle">
+            <span class="lesson-heading-icon lesson-heading-icon--balloon" aria-hidden="true">🎈</span>
+            بازی ۱: بادکنک نشانه‌ها
+          </h2>
+        </div>
+        <p class="lesson-block-note">نشانه‌ی تازه‌ی همین درس را انتخاب کن؛ نشانه‌های درس‌های قبل هم بین بادکنک‌ها می‌آیند. هر وقت نشانه‌ی هدف را دیدی، روی بادکنک بزن.</p>
+        <button class="lesson-balloon-launch" type="button" id="startLessonBalloonGame" aria-expanded="false" aria-controls="lessonBalloonGame">
+          <span aria-hidden="true">🎈</span>
+          <span>شروع بازی بادکنک</span>
+          <span class="lesson-balloon-launch__hint" aria-hidden="true">بزن بریم!</span>
+        </button>
+
+        <div class="lesson-balloon-game" id="lessonBalloonGame" hidden role="region" aria-labelledby="lessonBalloonGameTitle">
+          <div class="lesson-balloon-game__head">
+            <div>
+              <p class="lesson-balloon-game__kicker">بازی نشانه‌یابی · نشانه‌های همین درس</p>
+              <h3 id="lessonBalloonGameTitle">بادکنک نشانه‌ها</h3>
+            </div>
+            <button class="lesson-balloon-game__close" type="button" data-balloon-action="close" aria-label="بستن بازی">×</button>
+          </div>
+
+          <p class="lesson-balloon-game__prompt" data-balloon-prompt>نشانه‌ی هدف را انتخاب کن و بعد بازی را شروع کن.</p>
+          <div class="lesson-balloon-game__targets" id="lessonBalloonTargets" role="group" aria-label="انتخاب نشانه‌ی هدف"></div>
+          <p class="lesson-balloon-game__target-label"><span data-balloon-target-caption>نشانه‌ی هدف:</span> <strong data-balloon-target-label>آ</strong></p>
+
+          <div class="lesson-balloon-game__stage" data-balloon-stage>
+            <span class="lesson-balloon-game__cloud lesson-balloon-game__cloud--one" aria-hidden="true"></span>
+            <span class="lesson-balloon-game__cloud lesson-balloon-game__cloud--two" aria-hidden="true"></span>
+            <div class="lesson-balloon-game__balloon-wrap">
+              <button class="lesson-balloon" type="button" data-balloon-button aria-label="بادکنک آماده‌ی بازی است" disabled>
+                <span class="lesson-balloon__shine" aria-hidden="true"></span>
+                <span class="lesson-balloon__sign" data-balloon-sign>؟</span>
+              </button>
+              <span class="lesson-balloon__string" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <p class="lesson-balloon-game__status" data-balloon-status role="status" aria-live="polite">برای شروع، نشانه‌ی هدف را انتخاب کن.</p>
+          <div class="lesson-balloon-game__controls">
+            <button class="btn btn--primary" type="button" data-balloon-action="start">شروع بازی</button>
+            <button class="btn btn--sun" type="button" data-balloon-action="restart" hidden>یک دور دیگر 🎈</button>
+          </div>
+        </div>
       </section>
 
       <section class="lesson-block" aria-labelledby="wordsTitle">
@@ -134,6 +181,7 @@
   <script src="assets/js/app.js?v=class1-nav-current-page-1"></script>
   <script src="assets/js/lesson-word-audio.js?v=lesson-05-tenor-removed-1"></script>
   <script src="assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29"></script>
-  <script src="assets/js/lesson-app.js?v=lesson-cards-button-only-2"></script>
+  <script src="assets/js/lesson-balloon-game.js?v=lesson1-balloon-game-1"></script>
+  <script src="assets/js/lesson-app.js?v=lesson-cards-button-only-3"></script>
 </body>
 </html>
