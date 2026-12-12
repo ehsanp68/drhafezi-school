@@ -66,6 +66,7 @@
   justify-content: center;
   gap: 7px;
   padding: 7px 12px;
+  appearance: none;
   border: 1px solid #b91c1c;
   border-radius: 13px;
   background: linear-gradient(140deg, #ef4444, #c92323);
@@ -100,6 +101,28 @@
 }
 
 .pwa-exit-button:active { transform: translateY(2px); box-shadow: 0 1px 0 #991b1b; }
+
+.pwa-exit-help {
+  position: fixed;
+  z-index: 1000;
+  inset-inline: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  width: min(620px, calc(100vw - 28px));
+  margin: 0 auto;
+  padding: 12px 15px;
+  border: 1px solid #f0a3a3;
+  border-radius: 16px;
+  background: #fff4f4;
+  box-shadow: 0 12px 32px -18px rgba(127, 29, 29, .62);
+  color: #7f1d1d;
+  font-family: var(--font, "Vazirmatn", sans-serif);
+  font-size: .92rem;
+  font-weight: 750;
+  line-height: 1.85;
+  text-align: start;
+}
+
+.pwa-exit-help[hidden] { display: none !important; }
 
 @media (max-width: 560px) {
   .home-install-button { width: 100%; min-height: 56px; }
