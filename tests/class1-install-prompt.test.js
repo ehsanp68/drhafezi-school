@@ -8,7 +8,8 @@ const root = path.join(__dirname, '..');
 const class1 = path.join(root, 'static/class1');
 const installSource = fs.readFileSync(path.join(class1, 'assets/js/install-prompt.js'), 'utf8');
 const choiceKey = 'drhafezi.class1.installPromptChoice.v1';
-const sessionKey = 'drhafezi.class1.installPromptSeen.v1';
+const declineCountKey = 'drhafezi.class1.installPromptDeclines.v1';
+const sessionKey = 'drhafezi.class1.installPromptShown.v2';
 
 function memoryStorage(initial = {}) {
   const data = { ...initial };
@@ -65,11 +66,14 @@ function loadPrompt(options = {}) {
     children: [],
     appendChild(element) { this.children.push(element); return element; }
   };
+  const homeInstallButton = options.homepage ? createElement('button') : null;
+  if (homeInstallButton) homeInstallButton.hidden = true;
   const document = {
     readyState: 'complete',
     visibilityState: 'visible',
     body,
     createElement,
+    querySelector(selector) { return selector === '[data-install-app]' ? homeInstallButton : null; },
     addEventListener(type, callback) { (documentListeners[type] ||= []).push(callback); }
   };
   const window = {
@@ -100,6 +104,7 @@ function loadPrompt(options = {}) {
     sessionStorage,
     timers,
     windowListeners,
+    homeInstallButton,
     get dialog() { return body.children[0]; },
     show() { timers[0]?.callback(); },
     async fire(type, event = {}) {
@@ -145,9 +150,22 @@ test('every class-one page links the PWA manifest, phone icon, prompt styles and
     assert.match(html, /<link rel="apple-touch-icon" sizes="180x180" href="assets\/media\/class1-app-icon-180\.png">/, `${page} should provide the iPhone icon`);
     assert.match(html, /<meta name="apple-mobile-web-app-capable" content="yes">/, `${page} should support iOS standalone mode`);
     assert.match(html, /<meta name="apple-mobile-web-app-title" content="کلاس اولی">/);
-    assert.match(html, /assets\/css\/install-prompt\.css\?v=class1-pwa-install-1/);
-    assert.match(html, /<script src="assets\/js\/install-prompt\.js\?v=class1-pwa-install-1" defer><\/script>/);
+    assert.match(html, /assets\/css\/install-prompt\.css\?v=class1-pwa-install-2/);
+    assert.match(html, /<script src="assets\/js\/install-prompt\.js\?v=class1-pwa-install-2" defer><\/script>/);
   }
+});
+
+test('the homepage has a persistent install control that is hidden until a mobile visitor can use it', () => {
+  const html = fs.readFileSync(path.join(class1, 'index.html'), 'utf8');
+  const heroActions = html.match(/<div class="hero-actions">[\s\S]*?<\/div>/)?.[0];
+  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/install-prompt.css'), 'utf8');
+
+  assert.ok(heroActions);
+  assert.match(heroActions, /<button class="home-install-button" id="installAppHomeButton" type="button" data-install-app hidden>/);
+  assert.match(heroActions, /<span>نصب برنامه<\/span>/);
+  assert.match(heroActions, /viewBox="0 0 24 24"/);
+  assert.match(stylesheet, /\.home-install-button\[hidden\]\s*\{\s*display:\s*none\s*!important;/);
+  assert.match(stylesheet, /\.home-install-button\s*\{[^}]*min-height:\s*58px;/s);
 });
 
 test('the mobile prompt shows the requested Persian message and both choices', () => {
@@ -163,6 +181,41 @@ test('the mobile prompt shows the requested Persian message and both choices', (
   assert.match(harness.dialog.innerHTML, /نمی‌خواهم برنامه نصب شود و اینجا سایت را می‌بینم/);
   assert.equal((harness.dialog.innerHTML.match(/<button\b/g) || []).length, 2);
   assert.equal(harness.sessionStorage.getItem(sessionKey), '1');
+});
+
+test('after the first refusal, the next page visit offers a second chance and it can install', async () => {
+  const localStorage = memoryStorage();
+  const sessionStorage = memoryStorage();
+  const firstVisit = loadPrompt({
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel) Mobile',
+    localStorage,
+    sessionStorage
+  });
+  firstVisit.show();
+  await firstVisit.dialog.querySelector('#class1InstallDecline').dispatch('click');
+  assert.equal(localStorage.getItem(declineCountKey), '1');
+  assert.equal(sessionStorage.getItem(sessionKey), '1');
+
+  const secondVisit = loadPrompt({
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel) Mobile',
+    localStorage,
+    sessionStorage
+  });
+  secondVisit.show();
+  assert.equal(secondVisit.dialog.open, true);
+  assert.equal(sessionStorage.getItem(sessionKey), '2');
+
+  let promptCalls = 0;
+  await secondVisit.fire('beforeinstallprompt', {
+    preventDefault() {},
+    prompt() { promptCalls += 1; return Promise.resolve(); },
+    userChoice: Promise.resolve({ outcome: 'accepted' })
+  });
+  await secondVisit.dialog.querySelector('#class1InstallNow').dispatch('click');
+
+  assert.equal(promptCalls, 1);
+  assert.equal(secondVisit.dialog.open, false);
+  assert.equal(localStorage.getItem(choiceKey), 'installed');
 });
 
 test('Android install choice calls the native install prompt and records acceptance', async () => {
@@ -185,7 +238,7 @@ test('Android install choice calls the native install prompt and records accepta
 });
 
 test('iPhone install fallback explains the iOS Add to Home Screen steps', async () => {
-  const harness = loadPrompt({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)' });
+  const harness = loadPrompt({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', homepage: true });
   harness.show();
   const installButton = harness.dialog.querySelector('#class1InstallNow');
   const helpText = harness.dialog.querySelector('#class1InstallHelp');
@@ -201,25 +254,64 @@ test('iPhone install fallback explains the iOS Add to Home Screen steps', async 
   await installButton.dispatch('click');
   assert.equal(harness.dialog.open, false);
   assert.equal(harness.localStorage.getItem(choiceKey), null);
+  assert.equal(harness.homeInstallButton.hidden, false);
 });
 
-test('declining the prompt remembers the choice and installed or desktop visitors never see it', async () => {
-  const declinedStorage = memoryStorage();
-  const declined = loadPrompt({
-    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel) Mobile',
-    localStorage: declinedStorage
+test('the homepage install button works even after automatic prompts are declined twice', async () => {
+  const localStorage = memoryStorage({
+    [choiceKey]: 'declined-twice',
+    [declineCountKey]: '2'
   });
-  declined.show();
-  await declined.dialog.querySelector('#class1InstallDecline').dispatch('click');
-  assert.equal(declined.localStorage.getItem(choiceKey), 'declined');
-  assert.equal(declined.dialog.open, false);
+  const harness = loadPrompt({
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel) Mobile',
+    localStorage,
+    homepage: true
+  });
 
-  const declinedAgain = loadPrompt({
-    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel) Mobile',
-    localStorage: declinedStorage
+  assert.equal(harness.timers.length, 0, 'the automatic prompt should stop after two refusals');
+  assert.equal(harness.homeInstallButton.hidden, false, 'the homepage install button should remain available');
+  let promptCalls = 0;
+  await harness.fire('beforeinstallprompt', {
+    preventDefault() {},
+    prompt() { promptCalls += 1; return Promise.resolve(); },
+    userChoice: Promise.resolve({ outcome: 'accepted' })
   });
-  assert.equal(declinedAgain.dialog, undefined);
-  assert.equal(declinedAgain.timers.length, 0);
+  await harness.homeInstallButton.dispatch('click', { preventDefault() {} });
+
+  assert.equal(promptCalls, 1);
+  assert.equal(localStorage.getItem(choiceKey), 'installed');
+  assert.equal(harness.homeInstallButton.hidden, true);
+});
+
+test('the old one-time refusal gives an existing visitor one more chance', () => {
+  const harness = loadPrompt({
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel) Mobile',
+    localStorage: memoryStorage({ [choiceKey]: 'declined' })
+  });
+  harness.show();
+  assert.equal(harness.dialog.open, true);
+});
+
+test('declining twice stops automatic prompts while installed and desktop visitors never see them', async () => {
+  const localStorage = memoryStorage();
+  const sessionStorage = memoryStorage();
+  for (let refusal = 0; refusal < 2; refusal += 1) {
+    const visit = loadPrompt({
+      userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel) Mobile',
+      localStorage,
+      sessionStorage
+    });
+    visit.show();
+    await visit.dialog.querySelector('#class1InstallDecline').dispatch('click');
+    assert.equal(localStorage.getItem(declineCountKey), String(refusal + 1));
+  }
+
+  const afterTwoRefusals = loadPrompt({
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel) Mobile',
+    localStorage,
+    sessionStorage
+  });
+  assert.equal(afterTwoRefusals.timers.length, 0);
 
   const desktop = loadPrompt({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
   assert.equal(desktop.dialog, undefined);

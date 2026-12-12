@@ -2,7 +2,9 @@
   "use strict";
 
   const CHOICE_KEY = "drhafezi.class1.installPromptChoice.v1";
-  const SESSION_KEY = "drhafezi.class1.installPromptSeen.v1";
+  const DECLINE_COUNT_KEY = "drhafezi.class1.installPromptDeclines.v1";
+  const SESSION_KEY = "drhafezi.class1.installPromptShown.v2";
+  const MAX_AUTOMATIC_PROMPTS = 2;
   const INITIAL_INSTALL_LABEL = "اکنون روی گوشی من نصب شود";
   const DISMISS_LABEL = "نمی‌خواهم برنامه نصب شود و اینجا سایت را می‌بینم";
   const ua = navigator.userAgent || "";
@@ -23,6 +25,7 @@
   let installButton = null;
   let dismissButton = null;
   let helpText = null;
+  let homeInstallButton = null;
 
   function readStorage(storage, key) {
     try {
@@ -40,8 +43,40 @@
     }
   }
 
+  function countFromStorage(storage, key) {
+    const stored = readStorage(storage, key);
+    const count = stored === null ? 0 : Number.parseInt(stored, 10);
+    return Number.isFinite(count) ? Math.max(0, count) : 0;
+  }
+
+  function getDeclineCount() {
+    const storedCount = readStorage(window.localStorage, DECLINE_COUNT_KEY);
+    if (storedCount !== null) return Math.min(MAX_AUTOMATIC_PROMPTS, countFromStorage(window.localStorage, DECLINE_COUNT_KEY));
+
+    // Give users who declined before this update one more automatic chance.
+    const previousChoice = readStorage(window.localStorage, CHOICE_KEY);
+    if (previousChoice === "declined-twice") return MAX_AUTOMATIC_PROMPTS;
+    if (previousChoice === "declined" || previousChoice === "declined-once") return 1;
+    return 0;
+  }
+
   function saveChoice(value) {
     writeStorage(window.localStorage, CHOICE_KEY, value);
+  }
+
+  function recordDecline() {
+    const nextCount = Math.min(MAX_AUTOMATIC_PROMPTS, getDeclineCount() + 1);
+    writeStorage(window.localStorage, DECLINE_COUNT_KEY, String(nextCount));
+    saveChoice(nextCount >= MAX_AUTOMATIC_PROMPTS ? "declined-twice" : "declined-once");
+  }
+
+  function getSessionPromptCount() {
+    return Math.min(MAX_AUTOMATIC_PROMPTS, countFromStorage(window.sessionStorage, SESSION_KEY));
+  }
+
+  function canShowAutomaticPrompt() {
+    return getDeclineCount() < MAX_AUTOMATIC_PROMPTS
+      && getSessionPromptCount() < MAX_AUTOMATIC_PROMPTS;
   }
 
   function closeDialog() {
@@ -50,12 +85,23 @@
     else dialog.removeAttribute("open");
   }
 
+  function openDialog() {
+    if (!dialog || dialog.open) return;
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+  }
+
+  function ensureDialog() {
+    if (!dialog) createDialog();
+  }
+
   function dismissPrompt() {
-    saveChoice("declined");
+    recordDecline();
     closeDialog();
   }
 
-  function showInstallHelp() {
+  function showInstallHelp(openIfClosed = false) {
+    ensureDialog();
     helpText.hidden = false;
     if (isAppleMobile) {
       helpText.textContent = "در گوشی‌های iPhone، صفحه را در Safari باز کنید، دکمهٔ «اشتراک‌گذاری» را بزنید و «افزودن به صفحهٔ اصلی» را انتخاب کنید.";
@@ -66,6 +112,7 @@
     }
     installButton.dataset.helpShown = "true";
     installButton.textContent = "متوجه شدم";
+    if (openIfClosed) openDialog();
     installButton.focus();
   }
 
@@ -103,44 +150,69 @@
     });
   }
 
-  async function handleInstallClick() {
-    if (installButton.dataset.helpShown === "true") {
-      closeDialog();
-      return;
-    }
-
+  async function requestNativeInstall(showHelpIfUnavailable = false) {
     if (!deferredInstallPrompt) {
-      showInstallHelp();
-      return;
+      if (showHelpIfUnavailable) showInstallHelp(true);
+      return false;
     }
 
     const installEvent = deferredInstallPrompt;
     deferredInstallPrompt = null;
-    installButton.disabled = true;
-    installButton.setAttribute("aria-busy", "true");
+    if (installButton) {
+      installButton.disabled = true;
+      installButton.setAttribute("aria-busy", "true");
+    }
 
     try {
       await installEvent.prompt();
       const choice = await installEvent.userChoice;
       if (choice?.outcome === "accepted") {
         saveChoice("installed");
+        if (homeInstallButton) homeInstallButton.hidden = true;
       } else if (choice?.outcome === "dismissed") {
-        saveChoice("declined");
+        recordDecline();
       }
       closeDialog();
+      return true;
     } catch (error) {
-      showInstallHelp();
+      if (showHelpIfUnavailable || dialog?.open) showInstallHelp(showHelpIfUnavailable);
+      return false;
     } finally {
-      installButton.disabled = false;
-      installButton.removeAttribute("aria-busy");
+      if (installButton) {
+        installButton.disabled = false;
+        installButton.removeAttribute("aria-busy");
+      }
     }
+  }
+
+  async function handleInstallClick() {
+    if (installButton.dataset.helpShown === "true") {
+      closeDialog();
+      return;
+    }
+    if (!deferredInstallPrompt) {
+      showInstallHelp();
+      return;
+    }
+    await requestNativeInstall();
+  }
+
+  async function handleHomeInstallClick(event) {
+    event?.preventDefault?.();
+    if (deferredInstallPrompt) {
+      closeDialog();
+      await requestNativeInstall(true);
+      return;
+    }
+    showInstallHelp(true);
   }
 
   function showDialog() {
     if (!dialog || dialog.open || document.visibilityState === "hidden") return;
-    writeStorage(window.sessionStorage, SESSION_KEY, "1");
-    if (typeof dialog.showModal === "function") dialog.showModal();
-    else dialog.setAttribute("open", "");
+    if (readStorage(window.localStorage, CHOICE_KEY) === "installed" || !canShowAutomaticPrompt()) return;
+    const nextCount = Math.min(MAX_AUTOMATIC_PROMPTS, getSessionPromptCount() + 1);
+    writeStorage(window.sessionStorage, SESSION_KEY, String(nextCount));
+    openDialog();
   }
 
   window.addEventListener("beforeinstallprompt", event => {
@@ -155,12 +227,21 @@
 
   window.addEventListener("appinstalled", () => {
     saveChoice("installed");
+    if (homeInstallButton) homeInstallButton.hidden = true;
     closeDialog();
   });
 
   function initInstallPrompt() {
-    if (readStorage(window.localStorage, CHOICE_KEY) || readStorage(window.sessionStorage, SESSION_KEY)) return;
-    createDialog();
+    if (readStorage(window.localStorage, CHOICE_KEY) === "installed") return;
+
+    homeInstallButton = document.querySelector("[data-install-app]");
+    if (homeInstallButton) {
+      homeInstallButton.hidden = false;
+      homeInstallButton.addEventListener("click", handleHomeInstallClick);
+    }
+
+    if (!canShowAutomaticPrompt()) return;
+    ensureDialog();
     window.setTimeout(showDialog, 850);
   }
 
