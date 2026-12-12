@@ -7,7 +7,7 @@
   <meta name="description" content="تمرین نشانه‌ها، کلمه‌ها و جمله‌های هر درس کتاب فارسی اول دبستان.">
   <meta name="theme-color" content="#0fb5a6">
   <link rel="icon" href="assets/media/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=class1-lesson-balloon-game-1">
+  <link rel="stylesheet" href="assets/css/style.css?v=class1-lesson-balloon-game-2">
 </head>
 <body data-page="lesson">
   <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
@@ -76,12 +76,8 @@
             بازی ۱: بادکنک نشانه‌ها
           </h2>
         </div>
-        <p class="lesson-block-note">نشانه‌ی تازه‌ی همین درس را انتخاب کن؛ نشانه‌های درس‌های قبل هم بین بادکنک‌ها می‌آیند. هر وقت نشانه‌ی هدف را دیدی، روی بادکنک بزن.</p>
-        <button class="lesson-balloon-launch" type="button" id="startLessonBalloonGame" aria-expanded="false" aria-controls="lessonBalloonGame">
-          <span aria-hidden="true">🎈</span>
-          <span>شروع بازی بادکنک</span>
-          <span class="lesson-balloon-launch__hint" aria-hidden="true">بزن بریم!</span>
-        </button>
+        <p class="lesson-block-note">برای هر نشانه یک دکمه‌ی جداست؛ نشانه‌های درس‌های قبل هم بین بادکنک‌ها می‌آیند. هر وقت نشانه‌ی هدف را دیدی، روی بادکنک بزن.</p>
+        <div class="lesson-balloon-launchers" id="lessonBalloonLaunchers" role="group" aria-label="شروع بازی بادکنک برای نشانه‌های این درس"></div>
 
         <div class="lesson-balloon-game" id="lessonBalloonGame" hidden role="region" aria-labelledby="lessonBalloonGameTitle">
           <div class="lesson-balloon-game__head">
@@ -92,8 +88,7 @@
             <button class="lesson-balloon-game__close" type="button" data-balloon-action="close" aria-label="بستن بازی">×</button>
           </div>
 
-          <p class="lesson-balloon-game__prompt" data-balloon-prompt>نشانه‌ی هدف را انتخاب کن و بعد بازی را شروع کن.</p>
-          <div class="lesson-balloon-game__targets" id="lessonBalloonTargets" role="group" aria-label="انتخاب نشانه‌ی هدف"></div>
+          <p class="lesson-balloon-game__prompt" data-balloon-prompt>با دقت نگاه کن؛ نشانه‌ی هدف داخل بادکنک ظاهر می‌شود.</p>
           <p class="lesson-balloon-game__target-label"><span data-balloon-target-caption>نشانه‌ی هدف:</span> <strong data-balloon-target-label>آ</strong></p>
 
           <div class="lesson-balloon-game__stage" data-balloon-stage>
@@ -108,9 +103,8 @@
             </div>
           </div>
 
-          <p class="lesson-balloon-game__status" data-balloon-status role="status" aria-live="polite">برای شروع، نشانه‌ی هدف را انتخاب کن.</p>
+          <p class="lesson-balloon-game__status" data-balloon-status role="status" aria-live="polite">نشانه‌ی هدف را پیدا کن و روی بادکنک بزن!</p>
           <div class="lesson-balloon-game__controls">
-            <button class="btn btn--primary" type="button" data-balloon-action="start">شروع بازی</button>
             <button class="btn btn--sun" type="button" data-balloon-action="restart" hidden>یک دور دیگر 🎈</button>
           </div>
         </div>
@@ -181,7 +175,7 @@
   <script src="assets/js/app.js?v=class1-nav-current-page-1"></script>
   <script src="assets/js/lesson-word-audio.js?v=lesson-05-tenor-removed-1"></script>
   <script src="assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29"></script>
-  <script src="assets/js/lesson-balloon-game.js?v=lesson1-balloon-game-1"></script>
+  <script src="assets/js/lesson-balloon-game.js?v=lesson1-balloon-game-2"></script>
   <script src="assets/js/lesson-app.js?v=lesson-cards-button-only-3"></script>
 </body>
 </html>

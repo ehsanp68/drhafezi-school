@@ -1,7 +1,7 @@
 /* =========================================================
    بازی بادکنک نشانه‌ها — بازی اول در صفحه‌ی هر درس
-   نشانه‌های هدف از درس جاری و حواس‌پرت‌کن‌ها از نشانه‌های
-   همین درس و درس‌های پیشین انتخاب می‌شوند.
+   هر نشانه‌ی تازه دکمه‌ی شروع جداگانه دارد؛ حواس‌پرت‌کن‌ها
+   از نشانه‌های همین درس و درس‌های پیشین انتخاب می‌شوند.
    ========================================================= */
 
 const LESSON_BALLOON_CHANGE_MS = 1100;
@@ -76,23 +76,26 @@ function initLessonBalloonGame(lesson) {
   const section = document.querySelector("#lessonBalloonBlock");
   if (!section || !lesson?.letters?.length) return;
 
-  const launcher = document.querySelector("#startLessonBalloonGame");
+  const launchers = document.querySelector("#lessonBalloonLaunchers");
   const game = document.querySelector("#lessonBalloonGame");
-  const targets = document.querySelector("#lessonBalloonTargets");
-  if (!launcher || !game || !targets) return;
+  if (!launchers || !game) return;
 
   const targetSigns = [...new Set(lesson.letters.map(({ g }) => String(g).trim()).filter(Boolean))];
   const signs = getLessonBalloonSigns(lesson);
   if (!targetSigns.length || !signs.length) return;
 
   section.hidden = false;
-  targets.innerHTML = targetSigns.map((sign) => {
+  launchers.innerHTML = targetSigns.map((sign) => {
     const display = lessonBalloonDisplaySign(sign, lesson);
-    const accessibleName = lessonBalloonSignDescription(sign, lesson);
-    const isLong = Array.from(display).length > 2;
+    const accessibleName = sign === "ّ"
+      ? `شروع بازی بادکنک تشدید روی ${display}`
+      : `شروع بازی بادکنک نشانه‌ی ${display}`;
+    const buttonText = sign === "ّ" ? "شروع بازی بادکنک تشدید روی" : "شروع بازی بادکنک نشانه‌ی";
     return `
-      <button class="lesson-balloon-game__target ${isLong ? "is-long" : ""}" type="button" data-target-sign="${escapeLessonBalloonHtml(sign)}" aria-label="${escapeLessonBalloonHtml(accessibleName)}" aria-pressed="false">
-        ${escapeLessonBalloonHtml(display)}
+      <button class="lesson-balloon-launch" type="button" data-balloon-launch-sign="${escapeLessonBalloonHtml(sign)}" aria-label="${escapeLessonBalloonHtml(accessibleName)}" aria-expanded="false" aria-controls="lessonBalloonGame">
+        <span class="lesson-balloon-launch__icon" aria-hidden="true">🎈</span>
+        <span class="lesson-balloon-launch__text">${buttonText} <b>${escapeLessonBalloonHtml(display)}</b></span>
+        <span class="lesson-balloon-launch__hint" aria-hidden="true">بزن بریم!</span>
       </button>`;
   }).join("");
 
@@ -103,9 +106,8 @@ function initLessonBalloonGame(lesson) {
   const balloonSign = game.querySelector("[data-balloon-sign]");
   const status = game.querySelector("[data-balloon-status]");
   const stage = game.querySelector("[data-balloon-stage]");
-  const startButton = game.querySelector('[data-balloon-action="start"]');
   const restartButton = game.querySelector('[data-balloon-action="restart"]');
-  if (!prompt || !targetLabel || !targetCaption || !balloonButton || !balloonSign || !status || !stage || !startButton || !restartButton) return;
+  if (!prompt || !targetLabel || !targetCaption || !balloonButton || !balloonSign || !status || !stage || !restartButton) return;
 
   let targetSign = targetSigns[0];
   let currentSign = "";
@@ -113,6 +115,7 @@ function initLessonBalloonGame(lesson) {
   let intervalId = null;
   let isRunning = false;
   let hasWon = false;
+  let activeLauncher = null;
 
   const stopTimer = () => {
     if (intervalId !== null) clearInterval(intervalId);
@@ -127,11 +130,11 @@ function initLessonBalloonGame(lesson) {
     ? `نشانه‌ی تشدید (${lessonBalloonDisplaySign(targetSign, lesson)})`
     : `نشانه‌ی «${lessonBalloonDisplaySign(targetSign, lesson)}»`;
 
-  const updateTargetButtons = () => {
-    targets.querySelectorAll("[data-target-sign]").forEach((button) => {
-      const isSelected = button.dataset.targetSign === targetSign;
-      button.classList.toggle("is-selected", isSelected);
-      button.setAttribute("aria-pressed", String(isSelected));
+  const updateLauncherButtons = () => {
+    launchers.querySelectorAll("[data-balloon-launch-sign]").forEach((button) => {
+      const isSelected = button.dataset.balloonLaunchSign === targetSign && !game.hidden;
+      button.setAttribute("aria-expanded", String(isSelected));
+      button.classList.toggle("is-active", isSelected);
     });
   };
 
@@ -149,10 +152,9 @@ function initLessonBalloonGame(lesson) {
       "aria-label",
       currentSign ? `بادکنک؛ ${lessonBalloonSignDescription(currentSign, lesson)} داخل آن است` : "بادکنک آماده‌ی بازی است"
     );
-    startButton.hidden = isRunning || hasWon;
     restartButton.hidden = !hasWon;
     stage.classList.toggle("is-won", hasWon);
-    updateTargetButtons();
+    updateLauncherButtons();
   };
 
   const showNextSign = () => {
@@ -188,53 +190,46 @@ function initLessonBalloonGame(lesson) {
     stopTimer();
     isRunning = false;
     game.hidden = true;
-    launcher.setAttribute("aria-expanded", "false");
-    launcher.focus();
+    if (activeLauncher) {
+      activeLauncher.setAttribute("aria-expanded", "false");
+      activeLauncher.classList.toggle("is-active", false);
+      activeLauncher.focus();
+    }
+    activeLauncher = null;
   };
 
-  launcher.addEventListener("click", () => {
-    if (!game.hidden) {
-      closeGame();
-      return;
-    }
+  const launchForSign = (button) => {
+    const selectedSign = button.dataset.balloonLaunchSign;
+    if (!targetSigns.includes(selectedSign)) return;
 
-    targetSign = targetSigns[0];
+    if (activeLauncher && activeLauncher !== button) {
+      activeLauncher.setAttribute("aria-expanded", "false");
+      activeLauncher.classList.toggle("is-active", false);
+    }
+    activeLauncher = button;
+    targetSign = selectedSign;
     currentSign = "";
     signCycle = [];
     isRunning = false;
     hasWon = false;
     game.hidden = false;
-    launcher.setAttribute("aria-expanded", "true");
-    setStatus(`${goalText()} را انتخاب کردیم؛ اگر خواستی نشانه‌ی دیگری را بزن و بعد شروع کن.`);
     updateGame();
-    startButton.focus();
     if (typeof game.scrollIntoView === "function") {
       game.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
+    startRound();
+  };
+
+  launchers.addEventListener("click", (event) => {
+    const launchButton = event.target.closest("[data-balloon-launch-sign]");
+    if (launchButton) launchForSign(launchButton);
   });
 
   game.addEventListener("click", (event) => {
     const actionButton = event.target.closest("[data-balloon-action]");
     if (actionButton) {
       if (actionButton.dataset.balloonAction === "close") closeGame();
-      if (actionButton.dataset.balloonAction === "start" || actionButton.dataset.balloonAction === "restart") startRound();
-      return;
-    }
-
-    const targetButton = event.target.closest("[data-target-sign]");
-    if (targetButton) {
-      const nextTarget = targetButton.dataset.targetSign;
-      if (!targetSigns.includes(nextTarget) || nextTarget === targetSign) return;
-      targetSign = nextTarget;
-      currentSign = "";
-      signCycle = [];
-      hasWon = false;
-      if (isRunning) {
-        startRound();
-      } else {
-        setStatus(`${goalText()} را انتخاب کردی؛ برای دیدن بادکنک‌ها شروع کن.`);
-        updateGame();
-      }
+      if (actionButton.dataset.balloonAction === "restart") startRound();
       return;
     }
 

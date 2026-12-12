@@ -43,23 +43,22 @@ function makeGameHarness() {
   const timers = new Map();
   const section = makeNode();
   section.hidden = true;
-  const launcher = makeNode();
-  const game = makeNode();
-  game.hidden = true;
-  const targetButtons = [];
-  const targets = makeNode();
-  Object.defineProperty(targets, 'innerHTML', {
+  const launchers = makeNode();
+  const launchButtons = [];
+  Object.defineProperty(launchers, 'innerHTML', {
     get() { return this._html || ''; },
     set(html) {
       this._html = html;
-      targetButtons.length = 0;
-      for (const [, sign] of html.matchAll(/data-target-sign="([^"]+)"/g)) {
-        targetButtons.push(makeNode({ targetSign: sign }));
+      launchButtons.length = 0;
+      for (const [, sign] of html.matchAll(/data-balloon-launch-sign="([^"]+)"/g)) {
+        launchButtons.push(makeNode({ balloonLaunchSign: sign }));
       }
     }
   });
-  targets.querySelectorAll = selector => selector === '[data-target-sign]' ? targetButtons : [];
+  launchers.querySelectorAll = selector => selector === '[data-balloon-launch-sign]' ? launchButtons : [];
 
+  const game = makeNode();
+  game.hidden = true;
   const prompt = makeNode();
   const targetLabel = makeNode();
   const targetCaption = makeNode();
@@ -67,9 +66,9 @@ function makeGameHarness() {
   const balloonSign = makeNode();
   const status = makeNode();
   const stage = makeNode();
-  const startButton = makeNode({ balloonAction: 'start' });
   const restartButton = makeNode({ balloonAction: 'restart' });
   restartButton.hidden = true;
+  const closeButton = makeNode({ balloonAction: 'close' });
   const nodes = new Map([
     ['[data-balloon-prompt]', prompt],
     ['[data-balloon-target-label]', targetLabel],
@@ -78,16 +77,14 @@ function makeGameHarness() {
     ['[data-balloon-sign]', balloonSign],
     ['[data-balloon-status]', status],
     ['[data-balloon-stage]', stage],
-    ['[data-balloon-action="start"]', startButton],
     ['[data-balloon-action="restart"]', restartButton]
   ]);
   game.querySelector = selector => nodes.get(selector) || null;
 
   const elements = new Map([
     ['#lessonBalloonBlock', section],
-    ['#startLessonBalloonGame', launcher],
-    ['#lessonBalloonGame', game],
-    ['#lessonBalloonTargets', targets]
+    ['#lessonBalloonLaunchers', launchers],
+    ['#lessonBalloonGame', game]
   ]);
   const document = { querySelector: selector => elements.get(selector) || null };
   let nextTimer = 0;
@@ -103,40 +100,44 @@ function makeGameHarness() {
   vm.runInContext(lessonDataSource, context, { filename: 'lessons.js' });
   vm.runInContext(gameSource, context, { filename: 'lesson-balloon-game.js' });
 
-  const click = (matcher, element) => game.handlers.click({
-    target: {
-      closest(selector) { return selector === matcher ? element : null; }
-    }
-  });
+  const clickLauncher = sign => {
+    const button = launchButtons.find(item => item.dataset.balloonLaunchSign === sign);
+    assert.ok(button, `there should be a separate launcher for ${sign}`);
+    launchers.handlers.click({
+      target: { closest: selector => selector === '[data-balloon-launch-sign]' ? button : null }
+    });
+    return button;
+  };
   const clickAction = action => {
-    const button = action === 'start' ? startButton : action === 'restart' ? restartButton : makeNode({ balloonAction: 'close' });
-    click('[data-balloon-action]', button);
+    const button = action === 'restart' ? restartButton : closeButton;
+    game.handlers.click({
+      target: { closest: selector => selector === '[data-balloon-action]' ? button : null }
+    });
   };
-  const chooseTarget = sign => {
-    const button = targetButtons.find(item => item.dataset.targetSign === sign);
-    assert.ok(button, `target ${sign} should be an option`);
-    click('[data-target-sign]', button);
-  };
-  const clickBalloon = () => click('[data-balloon-button]', balloonButton);
+  const clickBalloon = () => game.handlers.click({
+    target: { closest: selector => selector === '[data-balloon-button]' ? balloonButton : null }
+  });
   const advance = () => [...timers.values()][0]?.callback();
 
   return {
-    context, section, launcher, game, targets, targetButtons, prompt, targetLabel, targetCaption,
-    balloonButton, balloonSign, status, stage, startButton, restartButton, timers,
-    clickAction, chooseTarget, clickBalloon, advance
+    context, section, launchers, launchButtons, game, prompt, targetLabel, targetCaption,
+    balloonButton, balloonSign, status, stage, restartButton, timers,
+    clickLauncher, clickAction, clickBalloon, advance
   };
 }
 
-test('the lesson page offers the balloon game and loads its script before lesson initialization', () => {
+test('the lesson page offers one balloon-game launcher per sign and loads its script before lesson initialization', () => {
   assert.match(lessonHtml, /id="lessonBalloonBlock"[^>]*hidden/);
   assert.match(lessonHtml, /بازی ۱: بادکنک نشانه‌ها/);
-  assert.match(lessonHtml, /id="startLessonBalloonGame"[^>]*aria-expanded="false"[^>]*aria-controls="lessonBalloonGame"/);
+  assert.match(lessonHtml, /id="lessonBalloonLaunchers"[^>]*role="group"/);
+  assert.doesNotMatch(lessonHtml, /id="startLessonBalloonGame"|id="lessonBalloonTargets"/);
   assert.match(lessonHtml, /id="lessonBalloonGame" hidden role="region" aria-labelledby="lessonBalloonGameTitle"/);
   assert.match(lessonHtml, /data-balloon-button/);
-  assert.match(lessonHtml, /درس‌های قبل هم بین بادکنک‌ها می‌آیند/);
-  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-game-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-cards-button-only-3'));
-  assert.match(lessonHtml, /style\.css\?v=class1-lesson-balloon-game-1/);
+  assert.match(lessonHtml, /برای هر نشانه یک دکمه‌ی جداست/);
+  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-game-2') < lessonHtml.indexOf('lesson-app.js?v=lesson-cards-button-only-3'));
+  assert.match(lessonHtml, /style\.css\?v=class1-lesson-balloon-game-2/);
   assert.match(lessonAppSource, /initWordBuilder\(lesson\);\s*if \(typeof initLessonBalloonGame === "function"\) initLessonBalloonGame\(lesson\);/);
+  assert.match(stylesheet, /\.lesson-balloon-launchers\s*\{/);
   assert.match(stylesheet, /\.lesson-balloon-game__stage\s*\{/);
   assert.match(stylesheet, /@keyframes lesson-balloon-float/);
   assert.match(stylesheet, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.lesson-balloon\s*\{ animation: none;/);
@@ -171,7 +172,7 @@ test('balloons use current and recently taught signs, with the target appearing 
   assert.equal(vm.runInContext('LESSON_BALLOON_CHANGE_MS', context), 1100, 'the sign should change at a steady, child-friendly pace');
 });
 
-test('the game appears in all lessons and only offers that lesson’s new signs as targets', () => {
+test('every lesson gets one separate launcher per newly learned sign', () => {
   for (const lesson of lessons) {
     const harness = makeGameHarness();
     harness.context.lessonInput = lesson;
@@ -179,31 +180,34 @@ test('the game appears in all lessons and only offers that lesson’s new signs 
 
     assert.equal(harness.section.hidden, false, `lesson ${lesson.n} should show its balloon game`);
     assert.deepEqual(
-      harness.targetButtons.map(button => button.dataset.targetSign),
+      harness.launchButtons.map(button => button.dataset.balloonLaunchSign),
       lesson.letters.map(letter => letter.g),
-      `lesson ${lesson.n} should target its own newly learned signs`
+      `lesson ${lesson.n} needs a separate game launcher for each sign`
     );
-    assert.ok(harness.targets.innerHTML.includes('aria-label='), `lesson ${lesson.n} choices should have accessible names`);
+    for (const { g } of lesson.letters) {
+      const display = g === 'ّ' ? 'چّ' : g;
+      const description = g === 'ّ' ? 'تشدید روی' : 'نشانه‌ی';
+      assert.ok(harness.launchers.innerHTML.includes(`شروع بازی بادکنک ${description} <b>${display}</b>`));
+      assert.ok(harness.launchers.innerHTML.includes(`data-balloon-launch-sign="${g}"`));
+    }
   }
+
+  const lessonFive = makeGameHarness();
+  lessonFive.context.lessonInput = lessons.find(lesson => lesson.n === 5);
+  vm.runInContext('initLessonBalloonGame(lessonInput)', lessonFive.context);
+  assert.match(lessonFive.launchers.innerHTML, /شروع بازی بادکنک نشانه‌ی <b>ر<\/b>/);
+  assert.match(lessonFive.launchers.innerHTML, /شروع بازی بادکنک نشانه‌ی <b>ن<\/b>/);
 });
 
-test('a correct click wins, a wrong click is encouraging, and closing stops the timer', () => {
+test('clicking a sign-specific launcher starts the matching round and a correct click wins', () => {
   const harness = makeGameHarness();
-  const lessonOne = lessons.find(lesson => lesson.n === 1);
-  harness.context.lessonInput = lessonOne;
+  harness.context.lessonInput = lessons.find(lesson => lesson.n === 1);
   vm.runInContext('initLessonBalloonGame(lessonInput)', harness.context);
 
-  harness.launcher.handlers.click();
+  const meemLauncher = harness.clickLauncher('ب');
   assert.equal(harness.game.hidden, false);
-  assert.equal(harness.launcher.getAttribute('aria-expanded'), 'true');
-  assert.equal(harness.startButton.focused, true);
-  assert.equal(harness.targetLabel.textContent, 'آ');
-
-  harness.chooseTarget('ب');
+  assert.equal(meemLauncher.getAttribute('aria-expanded'), 'true');
   assert.equal(harness.targetLabel.textContent, 'ب');
-  assert.equal(harness.targetButtons.find(button => button.dataset.targetSign === 'ب').getAttribute('aria-pressed'), 'true');
-
-  harness.clickAction('start');
   assert.equal(harness.balloonButton.disabled, false);
   assert.equal(harness.balloonButton.focused, true);
   assert.equal(harness.timers.size, 1);
@@ -226,28 +230,30 @@ test('a correct click wins, a wrong click is encouraging, and closing stops the 
   assert.equal(harness.timers.size, 0, 'a win should stop the changing signs');
   assert.equal(harness.balloonButton.disabled, true);
   assert.equal(harness.restartButton.hidden, false);
-  assert.equal(harness.restartButton.focused, true);
   assert.equal(harness.stage.classList.contains('is-won'), true);
 
-  harness.clickAction('restart');
+  const alefLauncher = harness.clickLauncher('آ');
   assert.equal(harness.restartButton.hidden, true);
-  assert.equal(harness.timers.size, 1, 'the child can play another round');
+  assert.equal(harness.targetLabel.textContent, 'آ');
+  assert.equal(alefLauncher.getAttribute('aria-expanded'), 'true');
+  assert.equal(meemLauncher.getAttribute('aria-expanded'), 'false');
+  assert.equal(harness.timers.size, 1, 'choosing another sign should start its own round');
+
   harness.clickAction('close');
   assert.equal(harness.game.hidden, true);
-  assert.equal(harness.launcher.getAttribute('aria-expanded'), 'false');
-  assert.equal(harness.launcher.focused, true);
+  assert.equal(alefLauncher.getAttribute('aria-expanded'), 'false');
+  assert.equal(alefLauncher.focused, true);
   assert.equal(harness.timers.size, 0, 'closing should clean up the timer');
 });
 
-test('single-sign lessons still have prior signs to catch and the shadda target is visible', () => {
-  const secondLesson = lessons.find(lesson => lesson.n === 2);
+test('single-sign lessons use prior signs as decoys and tashdid has its own labeled launcher', () => {
   const lessonTwo = makeGameHarness();
-  lessonTwo.context.lessonInput = secondLesson;
+  lessonTwo.context.lessonInput = lessons.find(lesson => lesson.n === 2);
   vm.runInContext('initLessonBalloonGame(lessonInput)', lessonTwo.context);
-  assert.deepEqual(lessonTwo.targetButtons.map(button => button.dataset.targetSign), ['د']);
+  assert.deepEqual(lessonTwo.launchButtons.map(button => button.dataset.balloonLaunchSign), ['د']);
 
-  lessonTwo.launcher.handlers.click();
-  lessonTwo.clickAction('start');
+  lessonTwo.clickLauncher('د');
+  assert.equal(lessonTwo.targetLabel.textContent, 'د');
   assert.notEqual(lessonTwo.balloonSign.textContent, 'د');
   let advances = 0;
   while (lessonTwo.balloonSign.textContent !== 'د' && advances < 8) {
@@ -256,11 +262,9 @@ test('single-sign lessons still have prior signs to catch and the shadda target 
   }
   assert.equal(lessonTwo.balloonSign.textContent, 'د');
 
-  const shaddaLesson = lessons.find(lesson => lesson.n === 16);
   const lessonSixteen = makeGameHarness();
-  lessonSixteen.context.lessonInput = shaddaLesson;
+  lessonSixteen.context.lessonInput = lessons.find(lesson => lesson.n === 16);
   vm.runInContext('initLessonBalloonGame(lessonInput)', lessonSixteen.context);
-  assert.match(lessonSixteen.targets.innerHTML, /تشدید روی چ/);
-  assert.match(lessonSixteen.targets.innerHTML, />\s*چّ\s*<\/button>/);
-  assert.equal(lessonSixteen.targetButtons[0].dataset.targetSign, 'ّ');
+  assert.equal(lessonSixteen.launchButtons[0].dataset.balloonLaunchSign, 'ّ');
+  assert.match(lessonSixteen.launchers.innerHTML, /شروع بازی بادکنک تشدید روی <b>چّ<\/b>/);
 });
