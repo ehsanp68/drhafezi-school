@@ -12,13 +12,31 @@ const lessonDataSource = fs.readFileSync(path.join(class1, 'assets/js/lessons.js
 const { LESSONS, LESSON_PARTS } = new Function(`${lessonDataSource}\nreturn { LESSONS, LESSON_PARTS };`)();
 const lessonLockMessage = 'هنوز این نشانه رو بهتون آموزش ندادیم، به زودی به این نشانه می رسیم';
 const sectionLockMessage = 'به زودی این نشانه ها رو یاد می گیری';
-const isLockedLessonNumber = number => Number(number) >= 8 && Number(number) <= 15;
+const isLockedLessonNumber = number => Number(number) >= 7 && Number(number) <= 15;
 
 function extractFunction(source, name) {
   const match = source.match(new RegExp(`function ${name}\\([^)]*\\) \\{[\\s\\S]*?\\n\\}`));
   assert.ok(match, `function ${name} should exist`);
   return match[0];
 }
+
+test('lesson 7 is locked in the actual course rule while lesson 6 remains open', () => {
+  const firstMatch = lessonAppSource.match(/const LOCKED_LESSON_FIRST = (\d+);/);
+  const lastMatch = lessonAppSource.match(/const LOCKED_LESSON_LAST = (\d+);/);
+  assert.ok(firstMatch, 'the first locked lesson should be configured');
+  assert.ok(lastMatch, 'the last locked lesson should be configured');
+
+  const isLocked = new Function(
+    'LOCKED_LESSON_FIRST',
+    'LOCKED_LESSON_LAST',
+    `${extractFunction(lessonAppSource, 'isLockedLessonNumber')}\nreturn isLockedLessonNumber;`
+  )(Number(firstMatch[1]), Number(lastMatch[1]));
+
+  assert.equal(isLocked(6), false);
+  assert.equal(isLocked(7), true);
+  assert.equal(isLocked(15), true);
+  assert.equal(isLocked(16), false);
+});
 
 function makeElement() {
   const attributes = {};
@@ -75,16 +93,16 @@ function runSectionPage(partId) {
   return { list, empty, main, document, notices };
 }
 
-test('lessons 8 through 15 use red no-entry buttons and never link directly to lesson pages', () => {
+test('lessons 7 through 15 use red no-entry buttons and never link directly to lesson pages', () => {
   const { list, notices } = runSectionPage('p1');
   const lockedLinks = [...list.innerHTML.matchAll(/<a class="syllabus-lesson-card__open syllabus-lesson-card__open--locked" href="#locked-lesson-(\d+)"([^>]*)>/g)];
-  assert.deepEqual(lockedLinks.map(([, number]) => Number(number)), [8, 9, 10, 11, 12, 13, 14, 15]);
-  assert.equal((list.innerHTML.match(/syllabus-lesson-card--locked"/g) || []).length, 8);
-  assert.equal((list.innerHTML.match(/class="syllabus-lesson-card__no-entry-icon"/g) || []).length, 8);
-  assert.equal((list.innerHTML.match(/<circle cx="12" cy="12" r="8\.5"\/>/g) || []).length, 8);
-  assert.equal((list.innerHTML.match(/<path d="M5\.5 12h13"\/>/g) || []).length, 8);
-  assert.equal((list.innerHTML.match(/> این درس قفل است/g) || []).length, 8);
-  assert.doesNotMatch(list.innerHTML, /lesson\.html\?n=(?:8|9|10|11|12|13|14|15)(?:&|&amp;)/);
+  assert.deepEqual(lockedLinks.map(([, number]) => Number(number)), [7, 8, 9, 10, 11, 12, 13, 14, 15]);
+  assert.equal((list.innerHTML.match(/syllabus-lesson-card--locked"/g) || []).length, 9);
+  assert.equal((list.innerHTML.match(/class="syllabus-lesson-card__no-entry-icon"/g) || []).length, 9);
+  assert.equal((list.innerHTML.match(/<circle cx="12" cy="12" r="8\.5"\/>/g) || []).length, 9);
+  assert.equal((list.innerHTML.match(/<path d="M5\.5 12h13"\/>/g) || []).length, 9);
+  assert.equal((list.innerHTML.match(/> این درس قفل است/g) || []).length, 9);
+  assert.doesNotMatch(list.innerHTML, /lesson\.html\?n=(?:7|8|9|10|11|12|13|14|15)(?:&|&amp;)/);
 
   for (const [, number, attributes] of lockedLinks) {
     assert.match(attributes, new RegExp(`data-locked-lesson="${number}"`));
@@ -92,7 +110,7 @@ test('lessons 8 through 15 use red no-entry buttons and never link directly to l
     assert.match(attributes, /aria-disabled="true"/);
   }
 
-  const link = { dataset: { lockedLesson: '8' } };
+  const link = { dataset: { lockedLesson: '7' } };
   let prevented = false;
   list.handlers.click({
     target: { closest(selector) { return selector === 'a[data-locked-lesson]' ? link : null; } },
@@ -101,7 +119,7 @@ test('lessons 8 through 15 use red no-entry buttons and never link directly to l
   assert.equal(prevented, true);
   assert.deepEqual(notices, [{
     lockedPage: false,
-    options: { message: lessonLockMessage, title: 'درس 8 فعلاً قفل است' }
+    options: { message: lessonLockMessage, title: 'درس 7 فعلاً قفل است' }
   }]);
 });
 
@@ -145,6 +163,7 @@ test('direct access to locked lessons and the second section hides lesson conten
   const initLessonPage = extractFunction(lessonAppSource, 'initLessonPage');
 
   for (const [lessonNumber, expectedMessage, expectedTitle, expectedReturn] of [
+    [7, lessonLockMessage, 'درس 7 فعلاً قفل است', 'section.html?part=p1'],
     [8, lessonLockMessage, 'درس 8 فعلاً قفل است', 'section.html?part=p1'],
     [16, sectionLockMessage, 'بخش دوم نشانه‌ها فعلاً قفل است', 'lessons.html']
   ]) {

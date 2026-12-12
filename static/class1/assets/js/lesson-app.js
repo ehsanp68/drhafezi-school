@@ -8,7 +8,7 @@
    ========================================================= */
 
 const TOTAL_LESSONS = 22;
-const LOCKED_LESSON_FIRST = 8;
+const LOCKED_LESSON_FIRST = 7;
 const LOCKED_LESSON_LAST = 15;
 const LOCKED_LESSON_MESSAGE = "هنوز این نشانه رو بهتون آموزش ندادیم، به زودی به این نشانه می رسیم";
 const LOCKED_PART_TWO_MESSAGE = "به زودی این نشانه ها رو یاد می گیری";
