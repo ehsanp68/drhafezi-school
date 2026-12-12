@@ -47,9 +47,10 @@ const LESSON_BALLOON_POSITIONAL_FORMS = {
 };
 
 function lessonBalloonSignForms(sign, lesson) {
-  if (sign === "ّ") return [lessonBalloonDisplaySign(sign, lesson)];
-
   const display = lessonBalloonDisplaySign(sign, lesson);
+  const lessonSign = (lesson.letters || []).find((letter) => letter.g === sign);
+  if (sign === "ّ" || sign === "اَ" || lessonSign?.joinable === false) return [display];
+
   const combiningMarkPattern = /[\u064B-\u065F\u0670\u06D6-\u06ED]/;
   const baseLetters = Array.from(display).filter((character) => !combiningMarkPattern.test(character));
   if (baseLetters.length !== 1) return [display];
@@ -100,10 +101,7 @@ function getLessonBalloonSigns(lesson, lessonCatalog = typeof LESSONS !== "undef
 }
 
 function lessonBalloonDisplaySign(sign, lesson) {
-  if (sign !== "ّ") {
-    const lessonSign = (lesson.letters || []).find((letter) => letter.g === sign);
-    return String(lessonSign?.gameTarget || sign);
-  }
+  if (sign !== "ّ") return String(sign);
 
   const example = (lesson.letters || []).find((letter) => letter.g === sign)?.ex || "بّ";
   const characters = Array.from(String(example));
