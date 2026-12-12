@@ -618,6 +618,7 @@ function initLessonPage() {
 
   initWordBuilder(lesson);
   if (typeof initLessonBalloonGame === "function") initLessonBalloonGame(lesson);
+  if (typeof initLessonTextHuntGame === "function") initLessonTextHuntGame(lesson);
 
   /* جمله‌سازی */
   const sentencesWrap = $("#lessonSentences");
