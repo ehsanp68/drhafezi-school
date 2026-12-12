@@ -116,8 +116,17 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.match(html, /<span class="word-builder-launch__hint" aria-hidden="true">شروع کن<\/span>/);
   assert.match(html, /<p class="lesson-word-audio-hint">با کلیک روی هر کلمه صدای آن را بشنوید<\/p>/);
   assert.match(html, /id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"/);
-  assert.ok(html.indexOf('بازی ۳: نشانه‌نویسی') < html.indexOf('بازی ۴: کلمه‌سازی'));
-  assert.ok(html.indexOf('بازی ۴: کلمه‌سازی') < html.indexOf('id="wordsTitle"'));
+  const sectionOrder = [
+    'id="lettersBlock"',
+    'id="wordsTitle"',
+    'id="sentencesTitle"',
+    'id="lessonBalloonBlock"',
+    'id="lessonTextHuntBlock"',
+    'id="lessonSignWritingBlock"',
+    'id="lessonWordBuilderBlock"'
+  ].map(marker => html.indexOf(marker));
+  assert.ok(sectionOrder.every((position, index) => position >= 0 && (index === 0 || sectionOrder[index - 1] < position)), 'lesson sections should appear as signs, words, sentences, then games');
+  assert.ok(sectionOrder.at(-1) < html.indexOf('id="lessonTextBlock"'), 'the optional reading passage should follow the games');
   assert.doesNotMatch(html, /پاسخ درست تیک سبز و پاسخ اشتباه ضربدر قرمز می‌گیرد|برای هر نشانه یک دکمه‌ی جداست|نشانه را روی کارت ببین|یک نشانه را انتخاب کن و شکل کم‌رنگش/);
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
   assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-locks-through-7-1-lesson-03-selective-silence-1/);
