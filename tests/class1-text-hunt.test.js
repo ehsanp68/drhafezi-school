@@ -300,7 +300,8 @@ test('clicking text occurrences updates progress, finishes, restarts, and return
   assert.equal(harness.text.occurrences[0].focused, true);
   assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '0');
   assert.equal(harness.progressBar.getAttribute('aria-valuemax'), String(occurrenceCount));
-  assert.match(harness.progressText.textContent, new RegExp(`۰ از ${'۰۱۲۳۴۵۶۷۸۹'[occurrenceCount]} نشانه`));
+  const occurrenceNumber = String(occurrenceCount).replace(/\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]);
+  assert.ok(harness.progressText.textContent.includes(`۰ از ${occurrenceNumber} نشانه`));
 
   const first = harness.clickOccurrence(0);
   assert.equal(first.getAttribute('aria-pressed'), 'true');

@@ -541,7 +541,7 @@ test('lesson 4 sentence buttons play the matching local Persian recordings', () 
   });
 });
 
-test('lesson 5 sentence buttons play all six dedicated recordings', () => {
+test('lesson 5 sentence buttons play all seven dedicated recordings', () => {
   const lesson = LESSONS.find(item => item.n === 5);
   const audio = practiceAudioIndex[5];
   const expectedSources = [
@@ -550,7 +550,8 @@ test('lesson 5 sentence buttons play all six dedicated recordings', () => {
     'assets/audio/lesson-05/sentence-03.mp3',
     'assets/audio/lesson-05/sentence-04.mp3',
     'assets/audio/lesson-05/sentence-05.mp3',
-    'assets/audio/lesson-05/sentence-06.mp3'
+    'assets/audio/lesson-05/sentence-06.mp3',
+    'assets/audio/lesson-05/sentence-07.mp3'
   ];
 
   assert.deepEqual(lesson.sentences, [
@@ -559,7 +560,8 @@ test('lesson 5 sentence buttons play all six dedicated recordings', () => {
     'مادَر نان داد.',
     'نان دَر تَنور اَست.',
     'ماست سَرد اَست.',
-    'بابا با مادَر اَست.'
+    'بابا با مادَر اَست.',
+    'باران، نَم‌نَم، می‌بارید.'
   ]);
   assert.equal(audio.sentences.length, lesson.sentences.length);
   assert.deepEqual(audio.sentences.map(clip => clip.src), expectedSources);
@@ -587,7 +589,7 @@ test('lesson 6 sentence buttons play all eleven dedicated recordings', () => {
     'assets/audio/lesson-06/sentence-05.mp3',
     'assets/audio/lesson-06/sentence-06.mp3',
     'assets/audio/lesson-06/sentence-07.mp3?v=lesson-06-added-sentences-2',
-    'assets/audio/lesson-06/sentence-08.mp3?v=lesson-06-sentence-08-pauses-1',
+    'assets/audio/lesson-06/sentence-08.mp3?v=lesson-06-sentence-08-volume-2',
     'assets/audio/lesson-06/sentence-09.mp3?v=lesson-06-added-sentences-2',
     'assets/audio/lesson-06/sentence-10.mp3?v=lesson-06-added-sentences-2',
     'assets/audio/lesson-06/sentence-11.mp3?v=lesson-06-added-sentences-2'
@@ -647,9 +649,9 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-sentences-3'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-standalone-clips-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-33'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-05-content-audio-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-05-word-removal-volume-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-34'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-word-silence-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-game-launch-labels-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
@@ -792,13 +794,15 @@ test('lesson 5 has an isolated standalone recording for every displayed word', (
   const lesson = LESSONS.find(item => item.n === 5);
   const audio = audioIndex[5];
   const overrides = audio.wordOverrides;
-  const expectedWords = ['نان', 'باران', 'نور', 'آرام', 'مَرد', 'مادَر', 'مَردم', 'نَرم', 'سَرد', 'دانا', 'دور', 'اَنار', 'تابان', 'نام', 'بار', 'دار', 'دَرمان'];
-  const sourceFiles = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19];
+  const expectedWords = ['نان', 'باران', 'نور', 'آرام', 'مَرد', 'مادَر', 'مَردم', 'نَرم', 'سَرد', 'دانا', 'دور', 'اَنار', 'تابان', 'نام', 'دَرمان'];
+  const sourceFiles = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 19];
 
   assert.deepEqual(lesson.words, expectedWords);
   assert.ok(!lesson.words.includes('نانوا'), 'نانوا should be removed from lesson 5 word chips');
   assert.ok(!Object.values(overrides).some(override => override.word === 'نانوا'), 'نانوا should not keep a standalone word-audio mapping');
   assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-05/word-15.wav')), false, 'the standalone نانوا audio file should be removed');
+  assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-05/word-17.wav')), false, 'the removed بار audio should not remain');
+  assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-05/word-18.wav')), false, 'the removed دار audio should not remain');
   assert.equal(audio.src, undefined, 'lesson 5 should no longer play from the shared words recording');
   assert.equal(audio.segments, undefined, 'lesson 5 should not seek through shared word ranges');
   assert.deepEqual(Object.keys(overrides), expectedWords.map((_, index) => String(index)));
@@ -810,7 +814,8 @@ test('lesson 5 has an isolated standalone recording for every displayed word', (
 
   for (const [wordIndex, override] of Object.entries(overrides)) {
     assert.equal(lesson.words[Number(wordIndex)], override.word);
-    const expectedSource = `assets/audio/lesson-05/word-${String(sourceFiles[Number(wordIndex)]).padStart(2, '0')}.wav`;
+    const cacheVersion = override.word === 'دَرمان' ? '?v=lesson-05-word-19-volume-1' : '';
+    const expectedSource = `assets/audio/lesson-05/word-${String(sourceFiles[Number(wordIndex)]).padStart(2, '0')}.wav${cacheVersion}`;
     assert.equal(override.src, expectedSource);
     const wavPath = override.src.split('?')[0];
     const wav = fs.readFileSync(path.join(root, 'static/class1', wavPath));
@@ -830,6 +835,9 @@ test('lesson 5 has an isolated standalone recording for every displayed word', (
     assert.ok(frameCount / sampleRate > 0.25, `${override.word} should have a clear standalone recording`);
     assert.ok(frameCount / sampleRate < 2, `${override.word} clip should contain only one word`);
     assert.ok(Math.sqrt(squareSum / frameCount) > 100, `${override.word} recording should contain audible speech`);
+    if (override.word === 'دَرمان') {
+      assert.ok(Math.sqrt(squareSum / frameCount) > 2500, 'دَرمان should be normalized to a clearly audible level');
+    }
 
     if (sourceFiles[Number(wordIndex)] <= 16) {
       const trailingSilenceFrames = Math.round(sampleRate * 0.2);
