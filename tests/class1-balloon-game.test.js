@@ -126,6 +126,24 @@ function makeGameHarness() {
   };
 }
 
+function getBalloonForms(harness, sign) {
+  harness.context.formTarget = sign;
+  return JSON.parse(vm.runInContext(
+    'JSON.stringify(lessonBalloonSignForms(formTarget, lessonInput))',
+    harness.context
+  ));
+}
+
+function waitForBalloonForm(harness, expectedForm, maxAdvances = 12) {
+  let advances = 0;
+  while (harness.balloonSign.textContent !== expectedForm && advances < maxAdvances) {
+    harness.advance();
+    advances += 1;
+  }
+  assert.equal(harness.balloonSign.textContent, expectedForm, 'the requested sign form should arrive after a short wait');
+  return advances;
+}
+
 test('the lesson page offers one balloon-game launcher per sign and loads its script before lesson initialization', () => {
   assert.match(lessonHtml, /id="lessonBalloonBlock"[^>]*hidden/);
   assert.match(lessonHtml, /بازی ۱: بادکنک نشانه‌ها/);
@@ -134,7 +152,8 @@ test('the lesson page offers one balloon-game launcher per sign and loads its sc
   assert.match(lessonHtml, /id="lessonBalloonGame" hidden role="region" aria-labelledby="lessonBalloonGameTitle"/);
   assert.match(lessonHtml, /data-balloon-button/);
   assert.match(lessonHtml, /برای هر نشانه یک دکمه‌ی جداست/);
-  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-game-2') < lessonHtml.indexOf('lesson-app.js?v=lesson-cards-button-only-3'));
+  assert.match(lessonHtml, /چهار راند بازی می‌کنی/);
+  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-game-3') < lessonHtml.indexOf('lesson-app.js?v=lesson-cards-button-only-3'));
   assert.match(lessonHtml, /style\.css\?v=class1-lesson-balloon-game-2/);
   assert.match(lessonAppSource, /initWordBuilder\(lesson\);\s*if \(typeof initLessonBalloonGame === "function"\) initLessonBalloonGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-balloon-launchers\s*\{/);
@@ -170,6 +189,28 @@ test('balloons use current and recently taught signs, with the target appearing 
   context.lessonInput = shaddaLesson;
   assert.equal(vm.runInContext('lessonBalloonDisplaySign("ّ", lessonInput)', context), 'چّ');
   assert.equal(vm.runInContext('LESSON_BALLOON_CHANGE_MS', context), 1100, 'the sign should change at a steady, child-friendly pace');
+  assert.equal(vm.runInContext('LESSON_BALLOON_ROUND_COUNT', context), 4, 'each game should have four rounds');
+
+  const lessonFive = lessons.find(lesson => lesson.n === 5);
+  context.lessonInput = lessonFive;
+  const noonForms = JSON.parse(vm.runInContext('JSON.stringify(lessonBalloonSignForms("ن", lessonInput))', context));
+  assert.deepEqual(noonForms.map(form => form.codePointAt(0)), [0xFEE5, 0xFEE6, 0xFEE7, 0xFEE8]);
+  assert.notEqual(noonForms[0], noonForms[1], 'noon should have different isolated and final forms');
+  const alifForms = JSON.parse(vm.runInContext('JSON.stringify(lessonBalloonSignForms("اُ", lessonInput))', context));
+  assert.deepEqual(alifForms.map(form => Array.from(form)[0].codePointAt(0)), [0xFE8D, 0xFE8E]);
+
+  const positionalEntries = JSON.parse(vm.runInContext('JSON.stringify(Object.entries(LESSON_BALLOON_POSITIONAL_FORMS))', context));
+  const twoFormLetters = new Set(['آ', 'ا', 'د', 'ذ', 'ر', 'ز', 'و', 'ژ']);
+  for (const [sign, forms] of positionalEntries) {
+    assert.equal(forms.length, twoFormLetters.has(sign) ? 2 : 4, `${sign} should expose every joining form`);
+    assert.equal(new Set(forms).size, forms.length, `${sign} should not repeat a form`);
+  }
+  const lessonSigns = [...new Set(lessons.flatMap(lesson => lesson.letters.map(letter => letter.g)))];
+  for (const sign of lessonSigns.filter(sign => sign !== 'ّ' && sign !== 'خوا')) {
+    context.formTarget = sign;
+    const forms = JSON.parse(vm.runInContext('JSON.stringify(lessonBalloonSignForms(formTarget, lessonInput))', context));
+    assert.ok(forms.length > 1, `the game should expose all positional forms of ${sign}`);
+  }
 });
 
 test('every lesson gets one separate launcher per newly learned sign', () => {
@@ -199,7 +240,7 @@ test('every lesson gets one separate launcher per newly learned sign', () => {
   assert.match(lessonFive.launchers.innerHTML, /شروع بازی بادکنک نشانه‌ی <b>ن<\/b>/);
 });
 
-test('clicking a sign-specific launcher starts the matching round and a correct click wins', () => {
+test('clicking a sign-specific launcher starts the matching game and four correct rounds win', () => {
   const harness = makeGameHarness();
   harness.context.lessonInput = lessons.find(lesson => lesson.n === 1);
   vm.runInContext('initLessonBalloonGame(lessonInput)', harness.context);
@@ -213,37 +254,75 @@ test('clicking a sign-specific launcher starts the matching round and a correct 
   assert.equal(harness.timers.size, 1);
   assert.equal([...harness.timers.values()][0].delay, 1100);
   assert.notEqual(harness.balloonSign.textContent, 'ب');
+  assert.match(harness.prompt.textContent, /دور 1 از 4/);
 
   harness.clickBalloon();
   assert.match(harness.status.textContent, /منتظر نشانه‌ی «ب» بمان/);
   assert.equal(harness.timers.size, 1, 'a miss should not end the game');
 
-  let advances = 0;
-  while (harness.balloonSign.textContent !== 'ب' && advances < 8) {
-    harness.advance();
-    advances += 1;
-  }
-  assert.equal(harness.balloonSign.textContent, 'ب', 'the target should arrive after a short wait');
-  harness.clickBalloon();
+  const meemForms = getBalloonForms(harness, 'ب');
+  assert.equal(meemForms.length, 4);
+  for (const [index, form] of meemForms.entries()) {
+    waitForBalloonForm(harness, form);
+    harness.clickBalloon();
 
-  assert.match(harness.status.textContent, /آفرین! درست روی نشانه‌ی «ب» زدی/);
-  assert.equal(harness.timers.size, 0, 'a win should stop the changing signs');
+    if (index < 3) {
+      assert.match(harness.prompt.textContent, new RegExp(`دور ${index + 2} از 4`));
+      assert.equal(harness.restartButton.hidden, true, 'the restart button should wait until all four rounds are complete');
+      assert.equal(harness.timers.size, 1, 'the next round should begin automatically');
+    }
+  }
+
+  assert.match(harness.status.textContent, /آفرین! هر چهار دور را کامل کردی/);
+  assert.match(harness.prompt.textContent, /هر چهار دور/);
+  assert.equal(harness.timers.size, 0, 'finishing the fourth round should stop the changing signs');
   assert.equal(harness.balloonButton.disabled, true);
   assert.equal(harness.restartButton.hidden, false);
   assert.equal(harness.stage.classList.contains('is-won'), true);
 
+  harness.clickAction('restart');
+  assert.match(harness.prompt.textContent, /دور 1 از 4/);
+  assert.equal(harness.restartButton.hidden, true);
+  assert.equal(harness.timers.size, 1, 'restarting should begin a fresh four-round game');
+
   const alefLauncher = harness.clickLauncher('آ');
   assert.equal(harness.restartButton.hidden, true);
   assert.equal(harness.targetLabel.textContent, 'آ');
+  assert.match(harness.prompt.textContent, /دور 1 از 4/);
   assert.equal(alefLauncher.getAttribute('aria-expanded'), 'true');
   assert.equal(meemLauncher.getAttribute('aria-expanded'), 'false');
-  assert.equal(harness.timers.size, 1, 'choosing another sign should start its own round');
+  assert.equal(harness.timers.size, 1, 'choosing another sign should start a fresh four-round game');
 
   harness.clickAction('close');
   assert.equal(harness.game.hidden, true);
   assert.equal(alefLauncher.getAttribute('aria-expanded'), 'false');
   assert.equal(alefLauncher.focused, true);
   assert.equal(harness.timers.size, 0, 'closing should clean up the timer');
+});
+
+test('the noon launcher shows every positional shape across its four rounds', () => {
+  const harness = makeGameHarness();
+  harness.context.lessonInput = lessons.find(lesson => lesson.n === 5);
+  vm.runInContext('initLessonBalloonGame(lessonInput)', harness.context);
+
+  const noonLauncher = harness.clickLauncher('ن');
+  assert.equal(harness.targetLabel.textContent, 'ن');
+  assert.equal(noonLauncher.getAttribute('aria-expanded'), 'true');
+  const forms = getBalloonForms(harness, 'ن');
+  assert.deepEqual(forms.map(form => form.codePointAt(0)), [0xFEE5, 0xFEE6, 0xFEE7, 0xFEE8]);
+
+  for (const [index, form] of forms.entries()) {
+    waitForBalloonForm(harness, form);
+    harness.clickBalloon();
+    if (index < forms.length - 1) {
+      assert.match(harness.status.textContent, new RegExp(`دور ${index + 1} از 4 کامل شد`));
+      assert.equal(harness.restartButton.hidden, true);
+    }
+  }
+
+  assert.match(harness.status.textContent, /هر چهار دور را کامل کردی/);
+  assert.equal(harness.restartButton.hidden, false);
+  assert.equal(harness.timers.size, 0);
 });
 
 test('single-sign lessons use prior signs as decoys and tashdid has its own labeled launcher', () => {
@@ -254,13 +333,9 @@ test('single-sign lessons use prior signs as decoys and tashdid has its own labe
 
   lessonTwo.clickLauncher('د');
   assert.equal(lessonTwo.targetLabel.textContent, 'د');
-  assert.notEqual(lessonTwo.balloonSign.textContent, 'د');
-  let advances = 0;
-  while (lessonTwo.balloonSign.textContent !== 'د' && advances < 8) {
-    lessonTwo.advance();
-    advances += 1;
-  }
-  assert.equal(lessonTwo.balloonSign.textContent, 'د');
+  const dalForms = getBalloonForms(lessonTwo, 'د');
+  assert.notEqual(lessonTwo.balloonSign.textContent, dalForms[0]);
+  waitForBalloonForm(lessonTwo, dalForms[0]);
 
   const lessonSixteen = makeGameHarness();
   lessonSixteen.context.lessonInput = lessons.find(lesson => lesson.n === 16);
