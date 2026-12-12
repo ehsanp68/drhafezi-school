@@ -62,7 +62,6 @@ function defaultState() {
     lessonsDone: {},      // درس‌های خوانده‌شده‌ی کتاب
     lessonSentences: {},  // جمله‌های خوانده‌شده در صفحه‌ی هر درس
     wordSet: "easy",
-    autoSpeak: true,
     fontScale: "md"
   };
 }
@@ -367,6 +366,12 @@ function initLetters() {
 
 /* ---------- ۵) صفحه‌ی کلمه‌ها ---------- */
 function initWords() {
+  showLockedPracticeNotice(false, {
+    title: "یادآوری",
+    message: "دانش اموز عزیز ممکنه همه کلمه هایی که توی این صفحه میبینی رو هنوز نتونی بخونی چون هنوز به درس اون کلمه نرسیدی",
+    buttonText: "متوجه ام"
+  });
+
   const chipsWrap = $("#setChips");
   const wordEl = $("#flashWord");
   if (!chipsWrap || !wordEl || typeof WORD_SETS === "undefined") return;
@@ -378,7 +383,6 @@ function initWords() {
   const counter = $("#wordCounter");
   const bar = $("#wordProgress");
   const hint = $("#toneHint");
-  const autoSpeakBtn = $("#toggleAutoSpeak");
 
   function buildOrder() {
     order = WORD_SETS[setIndex].words.map((_, i) => i);
@@ -403,8 +407,6 @@ function initWords() {
     counter.textContent = `${faNum(index + 1)} از ${faNum(set.words.length)}`;
     hint.textContent = set.hint;
     bar.style.width = `${((index + 1) / set.words.length) * 100}%`;
-
-    if (appState.autoSpeak) speak(word, 0.75);
   }
 
   function step(delta) {
@@ -438,18 +440,6 @@ function initWords() {
     render();
     toast("کلمه‌ها به‌هم ریخته شد 🎲");
   });
-
-  if (autoSpeakBtn) {
-    const sync = () => {
-      autoSpeakBtn.classList.toggle("is-on", !!appState.autoSpeak);
-      autoSpeakBtn.setAttribute("aria-pressed", String(!!appState.autoSpeak));
-    };
-    sync();
-    autoSpeakBtn.addEventListener("click", () => {
-      updateState({ autoSpeak: !appState.autoSpeak });
-      sync();
-    });
-  }
 
   document.addEventListener("keydown", (e) => {
     if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
