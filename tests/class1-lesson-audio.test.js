@@ -664,8 +664,8 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-single-form-a-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-adab-volume-1-lesson-03-words-voice-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-03-word-list-2'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-adab-volume-1-lesson-03-fa-pronunciation-2'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-34'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-locks-through-7-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-game-launch-labels-1'));
@@ -685,24 +685,32 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   assert.ok(appSource.includes('speakExampleWords'));
 });
 
-test('lesson 3 has a separate recording for each word and preserves its sentence audio', () => {
+test('lesson 3 removes اسم, re-records only سَبَد and سام, and preserves the other audio', () => {
   const lesson = LESSONS.find(item => item.n === 3);
   const audio = audioIndex[3];
   const sharedAudioPath = path.join(assets, 'audio/lesson-03-words.wav');
+  const removedWordAudioPath = path.join(assets, 'audio/lesson-03/word-04.mp3');
   const sentenceAudio = practiceAudioIndex[3]?.sentences || [];
 
-  assert.deepEqual(lesson.words, ['بادام', 'سَبَد', 'آدَم', 'اسم', 'سام', 'ماما']);
+  assert.deepEqual(lesson.words, ['بادام', 'سَبَد', 'آدَم', 'سام', 'ماما']);
+  assert.doesNotMatch(JSON.stringify(lesson), /اسم/);
   assert.notEqual(audio.silent, true);
   assert.equal(audio.src, undefined);
   assert.equal(audio.segments, undefined);
   assert.equal(fs.existsSync(sharedAudioPath), false, 'lesson 3 should use the individual word files');
+  assert.equal(fs.existsSync(removedWordAudioPath), false, 'the removed اسم recording should not remain in the assets');
   assert.deepEqual(Object.keys(audio.wordOverrides), lesson.words.map((_, index) => String(index)));
-  assert.deepEqual(Object.values(audio.wordOverrides).map(override => override.word), lesson.words);
+  assert.deepEqual(Object.entries(audio.wordOverrides).map(([index, override]) => [index, override.word, override.src]), [
+    ['0', 'بادام', 'assets/audio/lesson-03/word-01.mp3?v=lesson-03-words-voice-1'],
+    ['1', 'سَبَد', 'assets/audio/lesson-03/word-02.mp3?v=lesson-03-fa-pronunciation-2'],
+    ['2', 'آدَم', 'assets/audio/lesson-03/word-03.mp3?v=lesson-03-words-voice-1'],
+    ['3', 'سام', 'assets/audio/lesson-03/word-05.mp3?v=lesson-03-fa-pronunciation-2'],
+    ['4', 'ماما', 'assets/audio/lesson-03/word-06.mp3?v=lesson-03-words-voice-1']
+  ]);
   assert.equal(sentenceAudio.length, lesson.sentences.length, 'sentence recordings should remain available');
 
   for (const [wordIndex, override] of Object.entries(audio.wordOverrides)) {
     assert.equal(override.word, lesson.words[Number(wordIndex)]);
-    assert.match(override.src, /^assets\/audio\/lesson-03\/word-\d{2}\.mp3\?v=lesson-03-words-voice-1$/);
     const filePath = path.join(root, 'static/class1', override.src.split('?')[0]);
     assert.ok(fs.existsSync(filePath), `${override.word} recording should exist`);
   }
