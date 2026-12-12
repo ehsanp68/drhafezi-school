@@ -142,14 +142,14 @@ function initLessonBalloonGame(lesson) {
   launchers.innerHTML = targetSigns.map((sign) => {
     const display = lessonBalloonDisplaySign(sign, lesson);
     const accessibleName = sign === "ّ"
-      ? `شروع بازی بادکنک تشدید روی ${display}`
-      : `شروع بازی بادکنک نشانه‌ی ${display}`;
-    const buttonText = sign === "ّ" ? "شروع بازی بادکنک تشدید روی" : "شروع بازی بادکنک نشانه‌ی";
+      ? `بازی بادکنک تشدید روی ${display}`
+      : `بازی بادکنک نشانه‌ی ${display}`;
+    const buttonText = sign === "ّ" ? "بازی بادکنک تشدید روی" : "بازی بادکنک نشانه‌ی";
     return `
       <button class="lesson-balloon-launch" type="button" data-balloon-launch-sign="${escapeLessonBalloonHtml(sign)}" aria-label="${escapeLessonBalloonHtml(accessibleName)}" aria-expanded="false" aria-controls="lessonBalloonGame">
         <span class="lesson-balloon-launch__icon" aria-hidden="true">🎈</span>
         <span class="lesson-balloon-launch__text">${buttonText} <b>${escapeLessonBalloonHtml(display)}</b></span>
-        <span class="lesson-balloon-launch__hint" aria-hidden="true">بزن بریم!</span>
+        <span class="lesson-balloon-launch__hint" aria-hidden="true">شروع کن</span>
       </button>`;
   }).join("");
 

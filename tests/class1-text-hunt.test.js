@@ -165,7 +165,7 @@ test('lesson page includes the chalkboard text hunt with one launcher per sign a
   assert.match(lessonHtml, /data-hunt-snail[^>]*aria-hidden="true"[^>]*>\s*<svg viewBox="0 0 84 58" focusable="false">/s);
   assert.doesNotMatch(lessonHtml, /data-hunt-snail[^>]*>\s*🐌/);
   assert.match(lessonHtml, /data-hunt-text dir="rtl"/);
-  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-3') < lessonHtml.indexOf('lesson-app.js?v=lesson-locked-entry-red-1'));
+  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-launch-4') < lessonHtml.indexOf('lesson-app.js?v=lesson-locked-entry-red-1'));
   assert.match(lessonAppSource, /if \(typeof initLessonTextHuntGame === "function"\) initLessonTextHuntGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-text-hunt-board__surface\s*\{/);
   assert.match(stylesheet, /\.lesson-text-hunt-board__content\s*\{[^}]*grid-template-columns:\s*116px minmax\(0, 1fr\);/s);
@@ -275,8 +275,11 @@ test('each lesson gets a separate text-hunt launcher for every newly learned sig
     for (const { g } of lesson.letters) {
       assert.ok(harness.launchers.innerHTML.includes(`data-hunt-launch-sign="${g}"`));
       assert.ok(harness.launchers.innerHTML.includes('<b>'));
+      assert.ok(harness.launchers.innerHTML.includes('<span class="lesson-text-hunt-launch__hint" aria-hidden="true">شروع کن</span>'));
     }
   }
+  assert.doesNotMatch(gameSource, /lesson-text-hunt-launch__hint[\s\S]*?بزن بریم!/);
+  assert.doesNotMatch(stylesheet, /\.lesson-balloon-launch__hint,\s*\.lesson-text-hunt-launch__hint\s*\{\s*display:\s*none;/);
 });
 
 test('clicking text occurrences updates progress, finishes, restarts, and returns focus when closed', () => {

@@ -198,8 +198,8 @@ test('lesson pages include a pointer-based handwriting board with accessible lau
   assert.match(lessonHtml, /class="lesson-sign-writing-tool__eraser" viewBox="0 0 48 48"/);
   assert.match(lessonHtml, /data-writing-next-label>شکل بعدی<\/small>/);
   assert.match(lessonHtml, /data-writing-action="next"/);
-  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-game-5') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-sign-writing-2'));
-  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-sign-writing-2') < lessonHtml.indexOf('lesson-app.js?v=lesson-locked-entry-red-1'));
+  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson1-balloon-launch-6') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-sign-writing-launch-3'));
+  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-sign-writing-launch-3') < lessonHtml.indexOf('lesson-app.js?v=lesson-locked-entry-red-1'));
   assert.match(lessonAppSource, /if \(typeof initLessonSignWritingGame === "function"\) initLessonSignWritingGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-sign-writing-board__canvas\s*\{[^}]*touch-action:\s*none;/s);
   assert.match(stylesheet, /\.lesson-sign-writing-board__guide\s*\{/);
@@ -215,6 +215,7 @@ test('every lesson gets one writing launcher per new sign, with all forms availa
     const harness = makeWritingHarness(lesson);
     const targetSigns = [...new Set(lesson.letters.map(letter => String(letter.g).trim()).filter(Boolean))];
     assert.deepEqual(harness.launcherButtons.map(button => button.dataset.writingLaunchSign), targetSigns, `lesson ${lesson.n} should expose every sign once`);
+    assert.ok(harness.launchers.innerHTML.includes('<span class="lesson-sign-writing-launch__hint" aria-hidden="true">شروع کن</span>'));
 
     for (const sign of targetSigns) {
       const expectedForms = JSON.parse(vm.runInContext('JSON.stringify(lessonSignWritingForms(signInput, lessonInput))', Object.assign(harness.context, { signInput: sign, lessonInput: lesson })));

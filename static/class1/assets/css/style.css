@@ -1498,13 +1498,22 @@ body.has-locked-practice-dialog { overflow: hidden; }
   background: linear-gradient(145deg, #faf8ff, #ebe7ff);
 }
 .lesson-word-builder-launch-wrap {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
   margin-top: 12px;
 }
 .lesson-word-builder-launch-wrap .word-builder-launch {
-  width: min(100%, 340px);
-  flex: 0 1 340px;
+  width: 100%;
+  min-height: 54px;
+  justify-content: flex-start;
+  padding: 7px 14px;
+  font: 800 0.94rem var(--font);
+}
+.word-builder-launch__text {
+  flex: 1;
+  text-align: center;
+  line-height: 1.45;
 }
 .lesson-word-audio-hint {
   width: min(100%, 620px);
@@ -2358,8 +2367,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   .lesson-hero .actions { margin-inline-start: 0; }
   .word-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .word-chip { font-size: 1.45rem; }
-  .word-builder-launch { flex: 1; }
-  .word-builder-launch__hint { display: none; }
+  .lesson-word-builder-launch-wrap { grid-template-columns: 1fr; }
   .word-builder-game { padding: 15px; border-radius: 20px; }
   .word-builder-sound { min-width: 48px; height: 52px; }
   .word-builder-slot { width: 40px; height: 44px; }
@@ -2781,8 +2789,6 @@ body.has-locked-practice-dialog { overflow: hidden; }
   .lesson-text-hunt-launchers { grid-template-columns: 1fr; }
   .lesson-balloon-launch,
   .lesson-text-hunt-launch { width: 100%; }
-  .lesson-balloon-launch__hint,
-  .lesson-text-hunt-launch__hint { display: none; }
   .lesson-balloon-game,
   .lesson-text-hunt-game { padding: 14px; border-radius: 20px; }
   .lesson-balloon-game__stage { min-height: 265px; }

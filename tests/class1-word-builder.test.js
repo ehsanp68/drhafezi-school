@@ -111,8 +111,9 @@ test('word-builder button and panel are available in every lesson page', () => {
 
   assert.match(html, /<section class="lesson-block lesson-word-builder-block" id="lessonWordBuilderBlock" aria-labelledby="wordBuilderSectionTitle">/);
   assert.match(html, /id="wordBuilderSectionTitle"[\s\S]*?بازی ۴: کلمه‌سازی/);
-  assert.match(html, /id="startWordBuilder"[^>]*aria-expanded="false"[^>]*aria-controls="wordBuilderGame"/);
-  assert.match(html, /بازی کلمه‌سازی/);
+  assert.match(html, /id="startWordBuilder"[^>]*aria-label="شروع بازی کلمه‌سازی"[^>]*aria-expanded="false"[^>]*aria-controls="wordBuilderGame"/);
+  assert.match(html, /<span class="word-builder-launch__text">بازی کلمه‌سازی<\/span>/);
+  assert.match(html, /<span class="word-builder-launch__hint" aria-hidden="true">شروع کن<\/span>/);
   assert.match(html, /<p class="lesson-word-audio-hint">با کلیک روی هر کلمه صدای آن را بشنوید<\/p>/);
   assert.match(html, /id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"/);
   assert.ok(html.indexOf('بازی ۳: نشانه‌نویسی') < html.indexOf('بازی ۴: کلمه‌سازی'));
@@ -121,11 +122,15 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
   assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-locked-entry-red-1/);
   assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-practice-audio-30/);
-  assert.match(html, /assets\/css\/style\.css\?v=class1-locked-lessons-red-1/);
+  assert.match(html, /assets\/css\/style\.css\?v=class1-game-launch-labels-1/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
   assert.match(stylesheet, /\.word-builder-launch\s*\{/);
-  assert.match(stylesheet, /\.lesson-word-builder-launch-wrap\s*\{[^}]*justify-content:\s*center;[^}]*margin-top:\s*12px;/s);
+  assert.match(stylesheet, /\.lesson-word-builder-launch-wrap\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(240px,\s*1fr\)\);/s);
+  assert.match(stylesheet, /\.lesson-word-builder-launch-wrap \.word-builder-launch\s*\{[^}]*width:\s*100%;[^}]*min-height:\s*54px;[^}]*font:\s*800 0\.94rem var\(--font\);/s);
+  assert.match(stylesheet, /\.word-builder-launch__text\s*\{[^}]*flex:\s*1;[^}]*text-align:\s*center;/s);
+  assert.match(stylesheet, /\.lesson-sign-writing-launch\s*\{[^}]*min-height:\s*54px;/s);
   assert.match(stylesheet, /\.lesson-word-audio-hint\s*\{[^}]*font-family:\s*var\(--font-round\);[^}]*font-size:\s*clamp\([^;]+;[^}]*text-align:\s*center;/s);
+  assert.doesNotMatch(stylesheet, /\.word-builder-launch__hint\s*\{\s*display:\s*none;/);
   assert.match(stylesheet, /\.word-builder-game\s*\{/);
   assert.match(stylesheet, /\.word-builder-built-word\s*\{/);
 });
