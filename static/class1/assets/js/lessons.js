@@ -44,7 +44,7 @@ const LESSONS = [
     n: 2, part: "p1", title: "د",
     letters: [
       { g: "د", ex: "داد" },
-      { g: "ا", ex: "اَبر و اَسب", image: "assets/media/lesson-02-alef-short-a.jpg", imageAlt: "حرف ا با صدای کوتاه اَ" }
+      { g: "ا", gameTarget: "اَ", ex: "اَبر و اَسب", image: "assets/media/lesson-02-alef-short-a.jpg", imageAlt: "حرف ا با صدای کوتاه اَ" }
     ],
     words: ["باد", "داد", "اَدَب", "آباد", "دادا", "آداب"],
     sentences: ["بابا آب داد.", "دادا آب داد."]

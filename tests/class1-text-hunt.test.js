@@ -165,7 +165,7 @@ test('lesson page includes the chalkboard text hunt with one launcher per sign a
   assert.match(lessonHtml, /data-hunt-snail[^>]*aria-hidden="true"[^>]*>\s*<svg viewBox="0 0 84 58" focusable="false">/s);
   assert.doesNotMatch(lessonHtml, /data-hunt-snail[^>]*>\s*🐌/);
   assert.match(lessonHtml, /data-hunt-text dir="rtl"/);
-  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-launch-4') < lessonHtml.indexOf('lesson-app.js?v=lesson-locks-through-7-1'));
+  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-02-short-a-games-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-locks-through-7-1'));
   assert.match(lessonAppSource, /if \(typeof initLessonTextHuntGame === "function"\) initLessonTextHuntGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-text-hunt-board__surface\s*\{/);
   assert.match(stylesheet, /\.lesson-text-hunt-board__content\s*\{[^}]*grid-template-columns:\s*116px minmax\(0, 1fr\);/s);
@@ -224,6 +224,42 @@ test('text hunt uses lesson reading text, includes natural sign forms, and suppl
   const shaddaRanges = JSON.parse(vm.runInContext('JSON.stringify(lessonTextHuntRanges(huntLines.join(" "), targetSign))', context));
   assert.ok(shaddaRanges.length > 0);
   assert.ok(shaddaRanges.every(range => Array.from(shaddaLines.join(' ').slice(range.start, range.end)).length === 2), 'shadda is clickable together with its base letter');
+});
+
+test('lesson 2 displays and hunts the short-a alif sound in its launchers and game', () => {
+  const lesson = lessons.find(item => item.n === 2);
+  const context = vm.createContext({});
+  vm.runInContext(lessonDataSource, context, { filename: 'lessons.js' });
+  vm.runInContext(gameSource, context, { filename: 'lesson-text-hunt-game.js' });
+  context.lessonInput = lesson;
+  context.targetSign = 'ا';
+
+  assert.equal(vm.runInContext('lessonTextHuntDisplaySign(targetSign, lessonInput)', context), 'اَ');
+  assert.equal(vm.runInContext('lessonTextHuntSearchSign(targetSign, lessonInput)', context), 'اَ');
+  const lines = JSON.parse(vm.runInContext('JSON.stringify(lessonTextHuntLines(lessonInput, targetSign))', context));
+  assert.ok(lines.includes('اَبر و اَسب'), 'the game should use the short-a example from the lesson card');
+  assert.ok(lines.some(line => line.includes('اَدَب')), 'the short-a word should remain searchable');
+  context.huntLines = lines;
+  const rendered = JSON.parse(vm.runInContext('JSON.stringify(renderLessonTextHuntLines(huntLines, targetSign, lessonInput))', context));
+  assert.equal(rendered.occurrenceCount, 3, 'only the three short-a alif occurrences should be targets');
+
+  const harness = makeTextHuntHarness();
+  harness.context.lessonInput = lesson;
+  vm.runInContext('initLessonTextHuntGame(lessonInput)', harness.context);
+  assert.match(harness.launchers.innerHTML, /شکار نشانه‌ی <b>اَ<\/b> در متن/);
+  assert.match(harness.launchers.innerHTML, /aria-label="شروع بازی پیدا کردن نشانه‌ی اَ در متن"/);
+  harness.clickLauncher('ا');
+  assert.equal(harness.targetLabel.textContent, 'اَ');
+  assert.match(harness.boardTarget.innerHTML, /اَ/);
+  assert.match(harness.boardTarget.innerHTML, /ـاَ/);
+  const flattenedHuntText = harness.text.innerHTML.replace(/<[^>]+>/g, '');
+  assert.ok(flattenedHuntText.includes('اَبر و اَسب'));
+  assert.ok(flattenedHuntText.includes('اَدَب'));
+  const displayedTargets = [...harness.text.innerHTML.matchAll(/<span class="lesson-text-hunt__occurrence"[^>]*>([^<]*)<\/span>/g)]
+    .map(([, target]) => target);
+  assert.deepEqual(displayedTargets, ['اَ', 'اَ', 'اَ']);
+  assert.match(harness.prompt.textContent, /اَ/);
+  assert.match(harness.status.textContent, /اَ/);
 });
 
 test('target cards show final and non-final forms for every multi-form lesson sign', () => {

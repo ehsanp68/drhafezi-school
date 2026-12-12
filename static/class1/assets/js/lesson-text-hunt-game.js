@@ -15,7 +15,10 @@ function escapeLessonTextHuntHtml(value) {
 }
 
 function lessonTextHuntDisplaySign(sign, lesson) {
-  if (sign !== "ّ") return String(sign);
+  if (sign !== "ّ") {
+    const lessonSign = (lesson.letters || []).find((letter) => letter.g === sign);
+    return String(lessonSign?.gameTarget || sign);
+  }
 
   const example = (lesson.letters || []).find((letter) => letter.g === sign)?.ex || "بّ";
   const characters = Array.from(String(example));
@@ -29,6 +32,11 @@ const LESSON_TEXT_HUNT_DUAL_JOINING_SIGNS = new Set([
   "ع", "غ", "ف", "ق", "ک", "گ", "ل", "م", "ن", "ه", "ی"
 ]);
 const LESSON_TEXT_HUNT_RIGHT_JOINING_SIGNS = new Set(["ا", "آ", "د", "ذ", "ر", "ز", "ژ", "و"]);
+
+function lessonTextHuntSearchSign(sign, lesson) {
+  const lessonSign = (lesson.letters || []).find((letter) => letter.g === sign);
+  return String(lessonSign?.gameTarget || sign);
+}
 
 function lessonTextHuntTargetForms(sign, lesson) {
   const display = lessonTextHuntDisplaySign(sign, lesson);
@@ -87,8 +95,9 @@ function lessonTextHuntLines(lesson, targetSign) {
   const sentences = (lesson.sentences || []).map((sentence) => String(sentence).trim()).filter(Boolean);
   const shortText = String(lesson.text || "").trim();
   const sourceLines = [...sentences, ...(shortText ? [shortText] : [])];
+  const searchSign = lessonTextHuntSearchSign(targetSign, lesson);
   const sourceMatches = sourceLines.reduce(
-    (count, line) => count + lessonTextHuntRanges(line, targetSign).length,
+    (count, line) => count + lessonTextHuntRanges(line, searchSign).length,
     0
   );
   if (sourceMatches > 0) return sourceLines;
@@ -96,18 +105,28 @@ function lessonTextHuntLines(lesson, targetSign) {
   if (targetSign === "اُ") {
     const example = (lesson.letters || []).find((letter) => letter.g === targetSign)?.ex || "اردک";
     const markedExample = String(example).replace(/^ا/, "اُ");
-    if (lessonTextHuntRanges(markedExample, targetSign).length) {
+    if (lessonTextHuntRanges(markedExample, searchSign).length) {
       return [...sourceLines, `${markedExample} در آب است.`];
     }
   }
 
+  const targetLetter = (lesson.letters || []).find((letter) => letter.g === targetSign);
+  const example = String(targetLetter?.ex || "").trim();
+  const examples = targetLetter?.gameTarget && example && lessonTextHuntRanges(example, searchSign).length
+    ? [example]
+    : [];
   const words = (lesson.words || [])
     .map((word) => String(word).trim())
-    .filter((word) => word && lessonTextHuntRanges(word, targetSign).length);
-  if (words.length) return [...sourceLines, words.slice(0, 12).join("  ") + "."];
+    .filter((word) => word && lessonTextHuntRanges(word, searchSign).length);
+  if (examples.length || words.length) {
+    return [
+      ...sourceLines,
+      ...examples,
+      ...(words.length ? [words.slice(0, 12).join("  ") + "."] : [])
+    ];
+  }
 
-  const example = (lesson.letters || []).find((letter) => letter.g === targetSign)?.ex || lessonTextHuntDisplaySign(targetSign, lesson);
-  return [...sourceLines, String(example)];
+  return [...sourceLines, String(targetLetter?.ex || lessonTextHuntDisplaySign(targetSign, lesson))];
 }
 
 function renderLessonTextHuntLine(text, targetSign, accessibleName, firstIndex) {
@@ -128,13 +147,14 @@ function renderLessonTextHuntLine(text, targetSign, accessibleName, firstIndex) 
 
 function renderLessonTextHuntLines(lines, targetSign, lesson) {
   const display = lessonTextHuntDisplaySign(targetSign, lesson);
+  const searchSign = lessonTextHuntSearchSign(targetSign, lesson);
   const accessibleName = targetSign === "ّ"
     ? `پیدا کردن تشدید روی ${Array.from(display)[0]}`
     : `پیدا کردن نشانه‌ی ${display}`;
   let nextIndex = 0;
 
   const html = lines.map((line) => {
-    const rendered = renderLessonTextHuntLine(line, targetSign, accessibleName, nextIndex);
+    const rendered = renderLessonTextHuntLine(line, searchSign, accessibleName, nextIndex);
     nextIndex += rendered.occurrenceCount;
     return `<p class="lesson-text-hunt__line">${rendered.html}</p>`;
   }).join("");
