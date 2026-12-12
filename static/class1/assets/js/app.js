@@ -109,6 +109,122 @@ function toast(message) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
 }
 
+/* گزینه‌های جمله‌ها و روان‌خوانی تا رسیدن به درس مناسب قفل می‌مانند. */
+const LOCKED_PRACTICE_MESSAGE = "هنوز درسمون به اینجا نرسیده وقتی درسمون به اینجا رسید،قفل این گزینه هم باز میشه";
+let lockedPracticeNotice = null;
+let lockedPracticeReturnFocus = null;
+
+function lockedPracticeFromHref(href) {
+  if (!href) return "";
+  try {
+    const target = new URL(href, window.location.href);
+    if (target.origin !== window.location.origin) return "";
+    const page = target.pathname.replace(/\/+$/, "").split("/").pop().toLowerCase();
+    if (page === "sentences" || page === "sentences.html") return "sentences";
+    if (page === "passages" || page === "passages.html") return "passages";
+  } catch (error) {
+    return "";
+  }
+  return "";
+}
+
+function markLockedPracticeLink(link, page) {
+  if (!link || !page) return;
+  link.dataset.lockedPractice = page;
+  link.setAttribute("aria-disabled", "true");
+  link.setAttribute("aria-haspopup", "dialog");
+  link.classList.add("is-locked-practice-link");
+  if (lockedPracticeFromHref(link.getAttribute("href"))) {
+    link.setAttribute("href", `#locked-${page}`);
+  }
+  link.removeAttribute("target");
+}
+
+function hideLockedPracticeNotice() {
+  if (!lockedPracticeNotice || lockedPracticeNotice.dataset.lockedPage === "true") return;
+  lockedPracticeNotice.hidden = true;
+  lockedPracticeNotice.classList.remove("is-visible");
+  document.body.classList.remove("has-locked-practice-dialog");
+  if (lockedPracticeReturnFocus?.isConnected) lockedPracticeReturnFocus.focus();
+  lockedPracticeReturnFocus = null;
+}
+
+function showLockedPracticeNotice(lockedPage = false) {
+  if (!lockedPracticeNotice) {
+    lockedPracticeNotice = document.createElement("div");
+    lockedPracticeNotice.id = "lockedPracticeNotice";
+    lockedPracticeNotice.className = "locked-practice-overlay";
+    lockedPracticeNotice.hidden = true;
+    lockedPracticeNotice.innerHTML = `
+      <section class="locked-practice-card" role="alertdialog" aria-modal="true" aria-labelledby="lockedPracticeTitle" aria-describedby="lockedPracticeMessage" tabindex="-1">
+        <span class="locked-practice-card__spark locked-practice-card__spark--one" aria-hidden="true">✦</span>
+        <span class="locked-practice-card__spark locked-practice-card__spark--two" aria-hidden="true">✧</span>
+        <div class="locked-practice-card__badge" aria-hidden="true">
+          <svg viewBox="0 0 96 96" focusable="false">
+            <path class="locked-practice-card__book" d="M16 27c13-5 24-3 32 5 8-8 19-10 32-5v42c-13-5-24-3-32 5-8-8-19-10-32-5Z"/>
+            <path class="locked-practice-card__book-fold" d="M48 32v42M23 37c8-2 15-1 20 3M73 37c-8-2-15-1-20 3"/>
+            <path class="locked-practice-card__lock" d="M34 32v-6a14 14 0 0 1 28 0v6"/>
+            <rect class="locked-practice-card__lock-body" x="29" y="31" width="38" height="30" rx="9"/>
+            <circle class="locked-practice-card__keyhole" cx="48" cy="43" r="3.2"/>
+            <path class="locked-practice-card__keyhole" d="M48 46v6"/>
+          </svg>
+        </div>
+        <h2 class="locked-practice-card__title" id="lockedPracticeTitle">این گزینه فعلاً قفل است</h2>
+        <p class="locked-practice-card__message" id="lockedPracticeMessage">${LOCKED_PRACTICE_MESSAGE}</p>
+        <button class="locked-practice-card__button" type="button" data-locked-practice-dismiss>متوجه شدم</button>
+      </section>`;
+    document.body.appendChild(lockedPracticeNotice);
+
+    lockedPracticeNotice.querySelector("[data-locked-practice-dismiss]").addEventListener("click", () => {
+      if (lockedPracticeNotice.dataset.lockedPage === "true") {
+        window.location.replace("index.html");
+        return;
+      }
+      hideLockedPracticeNotice();
+    });
+    lockedPracticeNotice.addEventListener("click", (event) => {
+      if (event.target === lockedPracticeNotice && lockedPracticeNotice.dataset.lockedPage !== "true") {
+        hideLockedPracticeNotice();
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (lockedPracticeNotice.hidden) return;
+      if (event.key === "Escape" && lockedPracticeNotice.dataset.lockedPage !== "true") {
+        hideLockedPracticeNotice();
+      } else if (event.key === "Tab") {
+        event.preventDefault();
+        lockedPracticeNotice.querySelector("[data-locked-practice-dismiss]").focus();
+      }
+    });
+  }
+
+  lockedPracticeNotice.dataset.lockedPage = String(lockedPage);
+  const button = lockedPracticeNotice.querySelector("[data-locked-practice-dismiss]");
+  button.textContent = lockedPage ? "بازگشت به صفحه‌ی اصلی" : "متوجه شدم";
+  lockedPracticeReturnFocus = lockedPage ? null : document.activeElement;
+  lockedPracticeNotice.hidden = false;
+  lockedPracticeNotice.classList.add("is-visible");
+  document.body.classList.add("has-locked-practice-dialog");
+  button.focus();
+}
+
+function initLockedPracticeNavigation() {
+  document.querySelectorAll("a[href]").forEach((link) => {
+    const page = link.dataset.lockedPractice || lockedPracticeFromHref(link.getAttribute("href"));
+    if (page) markLockedPracticeLink(link, page);
+  });
+
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (!link) return;
+    const page = link.dataset.lockedPractice || lockedPracticeFromHref(link.getAttribute("href"));
+    if (!page) return;
+    event.preventDefault();
+    markLockedPracticeLink(link, page);
+    showLockedPracticeNotice();
+  });
+}
+
 /* ---------- ۲) خواندن صوتی ---------- */
 let ttsVoices = [];
 let ttsWarned = false;
@@ -168,8 +284,8 @@ function initHeader() {
     lesson: "lessons.html",
     section: "lessons.html",
     words: "words.html",
-    sentences: "sentences.html",
-    passages: "passages.html"
+    sentences: "#locked-sentences",
+    passages: "#locked-passages"
   };
   const currentLink = currentLinkByPage[document.body.dataset.page];
   $$("#siteNav a").forEach((a) => {
@@ -642,7 +758,7 @@ function initProgress() {
         <div class="empty-state">
           <span class="emoji">📒</span>
           <p>کارنامه‌ی شما هنوز خالی است.</p>
-          <a class="btn btn--primary" href="passages.html">شروع اولین تمرین</a>
+          <a class="btn btn--primary is-locked-practice-link" href="#locked-passages" data-locked-practice="passages" aria-haspopup="dialog" aria-disabled="true">شروع اولین تمرین</a>
         </div>`;
       return;
     }
@@ -692,9 +808,20 @@ function initProgress() {
 
 /* ---------- ۹) راه‌اندازی ---------- */
 function boot() {
+  initLockedPracticeNavigation();
   initHeader();
 
   const page = document.body.dataset.page;
+  if (page === "sentences" || page === "passages") {
+    const main = $("main");
+    if (main) {
+      main.hidden = true;
+      main.setAttribute("aria-hidden", "true");
+    }
+    showLockedPracticeNotice(true);
+    return;
+  }
+
   if (page === "letters") initLetters();
   if (page === "words") initWords();
   if (page === "sentences") initSentences();
