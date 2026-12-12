@@ -158,10 +158,11 @@ function initLessonBalloonGame(lesson) {
   const targetCaption = game.querySelector("[data-balloon-target-caption]");
   const balloonButton = game.querySelector("[data-balloon-button]");
   const balloonSign = game.querySelector("[data-balloon-sign]");
+  const feedback = game.querySelector("[data-balloon-feedback]");
   const status = game.querySelector("[data-balloon-status]");
   const stage = game.querySelector("[data-balloon-stage]");
   const restartButton = game.querySelector('[data-balloon-action="restart"]');
-  if (!prompt || !targetLabel || !targetCaption || !balloonButton || !balloonSign || !status || !stage || !restartButton) return;
+  if (!prompt || !targetLabel || !targetCaption || !balloonButton || !balloonSign || !feedback || !status || !stage || !restartButton) return;
 
   let targetSign = targetSigns[0];
   let targetForms = lessonBalloonSignForms(targetSign, lesson);
@@ -182,6 +183,20 @@ function initLessonBalloonGame(lesson) {
 
   const setStatus = (message) => {
     status.textContent = message;
+  };
+
+  const setFeedback = (isCorrect) => {
+    feedback.textContent = isCorrect ? "✓" : "✕";
+    feedback.hidden = false;
+    feedback.classList.toggle("is-correct", isCorrect);
+    feedback.classList.toggle("is-incorrect", !isCorrect);
+  };
+
+  const clearFeedback = () => {
+    feedback.textContent = "";
+    feedback.hidden = true;
+    feedback.classList.toggle("is-correct", false);
+    feedback.classList.toggle("is-incorrect", false);
   };
 
   const goalText = () => targetSign === "ّ"
@@ -216,6 +231,7 @@ function initLessonBalloonGame(lesson) {
 
   const showNextSign = () => {
     if (!isRunning) return;
+    clearFeedback();
     if (!signCycle.length) signCycle = buildLessonBalloonCycle(signs, targetSign);
 
     let nextSign = signCycle.shift();
@@ -254,12 +270,14 @@ function initLessonBalloonGame(lesson) {
     stopTimer();
     roundIndex = 0;
     hasWon = false;
+    clearFeedback();
     startNextRound();
   };
 
   const closeGame = () => {
     stopTimer();
     isRunning = false;
+    clearFeedback();
     game.hidden = true;
     if (activeLauncher) {
       activeLauncher.setAttribute("aria-expanded", "false");
@@ -315,6 +333,7 @@ function initLessonBalloonGame(lesson) {
       roundIndex += 1;
       if (roundIndex < LESSON_BALLOON_ROUND_COUNT) {
         startNextRound();
+        setFeedback(true);
         return;
       }
 
@@ -323,10 +342,12 @@ function initLessonBalloonGame(lesson) {
       hasWon = true;
       setStatus(`آفرین! هر چهار دور را کامل کردی؛ بادکنک را گرفتی! 🎉`);
       updateGame();
+      setFeedback(true);
       restartButton.focus();
       return;
     }
 
+    setFeedback(false);
     setStatus(`این بار ${lessonBalloonSignDescription(currentSign, lesson)} بود؛ منتظر ${goalText()} بمان. فرصت بعدی می‌آید!`);
   });
 }
