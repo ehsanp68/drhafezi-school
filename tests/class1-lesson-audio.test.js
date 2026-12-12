@@ -14,10 +14,53 @@ const { LESSONS } = new Function(`${lessonDataSource}\nreturn { LESSONS };`)();
 const audioIndex = new Function(`${audioIndexSource}\nreturn LESSON_WORD_AUDIO;`)();
 const practiceAudioIndex = new Function(`${practiceAudioIndexSource}\nreturn LESSON_PRACTICE_AUDIO;`)();
 
+function inspectMp3(bytes) {
+  const mpeg1Bitrates = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+  const mpeg2Bitrates = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+  const sampleRates = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
+  let offset = 0;
+  if (bytes.toString('ascii', 0, 3) === 'ID3') {
+    const tagSize = ((bytes[6] & 0x7f) << 21)
+      | ((bytes[7] & 0x7f) << 14)
+      | ((bytes[8] & 0x7f) << 7)
+      | (bytes[9] & 0x7f);
+    offset = 10 + tagSize + ((bytes[5] & 0x10) ? 10 : 0);
+  }
+
+  let frameCount = 0;
+  let duration = 0;
+  while (offset + 4 <= bytes.length) {
+    if (bytes[offset] !== 0xff || (bytes[offset + 1] & 0xe0) !== 0xe0) {
+      offset += 1;
+      continue;
+    }
+    const version = (bytes[offset + 1] >> 3) & 0x03;
+    const layer = (bytes[offset + 1] >> 1) & 0x03;
+    const bitrateIndex = (bytes[offset + 2] >> 4) & 0x0f;
+    const sampleRateIndex = (bytes[offset + 2] >> 2) & 0x03;
+    const padding = (bytes[offset + 2] >> 1) & 0x01;
+    if (version === 1 || layer !== 1 || bitrateIndex === 0 || bitrateIndex === 15 || sampleRateIndex === 3) {
+      offset += 1;
+      continue;
+    }
+
+    const sampleRate = sampleRates[version][sampleRateIndex];
+    const bitrateTable = version === 3 ? mpeg1Bitrates : mpeg2Bitrates;
+    const bitrate = bitrateTable[bitrateIndex] * 1000;
+    const frameBytes = Math.floor((version === 3 ? 144 : 72) * bitrate / sampleRate + padding);
+    if (frameBytes < 4 || offset + frameBytes > bytes.length) break;
+
+    frameCount += 1;
+    duration += (version === 3 ? 1152 : 576) / sampleRate;
+    offset += frameBytes;
+  }
+  return { frameCount, duration };
+}
+
 class MockAudio {
   constructor(instances) {
     instances.push(this);
-    this.src = '';
+    this._src = '';
     this.duration = 120;
     this.readyState = 0;
     this._currentTime = 0;
@@ -30,17 +73,31 @@ class MockAudio {
     this.onerror = null;
   }
 
+  get src() {
+    return this._src;
+  }
+
+  set src(value) {
+    if (value === this._src) return;
+    this._src = value;
+    this.readyState = 0;
+    this.duration = Number.NaN;
+    this.seeking = false;
+  }
+
   get currentTime() {
     return this._currentTime;
   }
 
   set currentTime(value) {
     // Browsers can expose the target currentTime before the asynchronous seek is complete.
+    if (this.readyState >= 1 && Math.abs(this._currentTime - value) > 0.02) this.seeking = true;
     this._currentTime = value;
   }
 
   load() {
     this.readyState = 1;
+    this.duration = 120;
     if (this.onloadedmetadata) this.onloadedmetadata();
   }
 
@@ -244,6 +301,108 @@ test('word audio stays at 80% while sentence playback slows to 72% in every less
     } else {
       assert.equal(audioPlayers.length, 0, `lesson ${lesson.n} should use the speech fallback`);
       assert.deepEqual(speechCalls, [{ text: lesson.sentences[0], rate: 0.72 }]);
+    }
+  }
+});
+
+test('a lesson primes its shared word track and its first click plays immediately', () => {
+  assert.match(lessonAppSource, /preloadLessonWordTrack\(n\)/, 'lesson initialization should prime the active lesson audio');
+  const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+  vm.runInContext('preloadLessonWordTrack(8)', context);
+
+  assert.equal(audioPlayers.length, 1);
+  const player = audioPlayers[0];
+  assert.equal(player.src, 'https://school.example/class1/assets/audio/words-07-08.mp3');
+  assert.equal(player.preload, 'auto');
+  assert.equal(player.readyState, 1, 'the lesson track should be requested as the page opens');
+
+  vm.runInContext('playLessonWord(8, 1, "شهری")', context);
+  const firstClickPlayer = audioPlayers[0];
+  assert.equal(firstClickPlayer.playCount, 1, 'play() should be called synchronously on the first word click');
+  assert.equal(firstClickPlayer.muted, true, 'the player should stay muted until the requested word seek completes');
+  assert.equal(firstClickPlayer.currentTime, audioIndex[8].segments[1][0]);
+  assert.equal(firstClickPlayer.seeking, true, 'the browser should finish positioning on the selected word asynchronously');
+  firstClickPlayer.seeking = false;
+  firstClickPlayer.dispatch('seeked');
+  assert.equal(firstClickPlayer.muted, false, 'the preloaded track should unmute only after seeking');
+  assert.deepEqual(speechCalls, []);
+});
+
+test('a segmented word starts muted on the click and becomes audible only after its seek completes', () => {
+  const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+  vm.runInContext('playLessonWord(3, 1, "سبد")', context);
+
+  const player = audioPlayers[0];
+  const [start, end] = audioIndex[3].segments[1];
+  assert.equal(player.playCount, 1, 'the browser must receive play() in the click gesture');
+  assert.equal(player.muted, true, 'the beginning of the shared track must not leak before seeking');
+
+  player.readyState = 1;
+  player.duration = 120;
+  player.seeking = true;
+  player.onloadedmetadata();
+  assert.equal(player.listeners.get('seeked')?.size, 1, 'the word should wait for the actual seeked event');
+  assert.equal(player.muted, true);
+
+  player.currentTime = start - 1;
+  player.seeking = false;
+  player.dispatch('seeked');
+  assert.equal(player.muted, true, 'a stale seek event must not unmute the wrong part of the track');
+  assert.equal(player.listeners.get('seeked')?.size, 1, 'the listener should keep waiting for the requested position');
+
+  player.currentTime = start;
+  player.seeking = false;
+  player.dispatch('seeked');
+  assert.equal(player.muted, false, 'the selected word should become audible once the seek completes');
+  assert.deepEqual(speechCalls, []);
+
+  player.currentTime = end;
+  player.seeking = false;
+  player.dispatch('timeupdate');
+  assert.equal(player.paused, true, 'the selected segment should stop before the following word');
+});
+
+test('unusable end-of-track word ranges fall back to the displayed Persian word', () => {
+  for (const lessonNumber of [8, 10, 18, 20, 22]) {
+    const lesson = LESSONS.find(item => item.n === lessonNumber);
+    const wordIndex = lesson.words.length - 1;
+    const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+    const word = lesson.words[wordIndex];
+
+    vm.runInContext(`playLessonWord(${lessonNumber}, ${wordIndex}, ${JSON.stringify(word)})`, context);
+
+    assert.equal(audioPlayers.length, 0, `lesson ${lessonNumber}'s ${word} clip is too short to play`);
+    assert.deepEqual(speechCalls, [{ text: word, rate: 0.72 }]);
+  }
+});
+
+test('clicking every displayed word routes to its matching recording or safe speech fallback', () => {
+  for (const lesson of LESSONS) {
+    const lessonAudio = audioIndex[lesson.n];
+    for (const [wordIndex, word] of lesson.words.entries()) {
+      const override = lessonAudio.wordOverrides?.[wordIndex];
+      const segment = lessonAudio.segments?.[wordIndex];
+      const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+
+      vm.runInContext(`playLessonWord(${lesson.n}, ${wordIndex}, ${JSON.stringify(word)})`, context);
+
+      if (override?.src) {
+        assert.equal(audioPlayers.length, 1, `lesson ${lesson.n} word ${word} should use its standalone recording`);
+        assert.equal(audioPlayers[0].src, `https://school.example/class1/${override.src}`);
+        assert.equal(audioPlayers[0].currentTime, 0);
+        assert.equal(audioPlayers[0].playCount, 1);
+        assert.deepEqual(speechCalls, []);
+      } else if (segment[1] - segment[0] < 0.18) {
+        assert.equal(audioPlayers.length, 0, `lesson ${lesson.n} word ${word} should not play a truncated clip`);
+        assert.deepEqual(speechCalls, [{ text: word, rate: 0.72 }]);
+      } else {
+        assert.equal(audioPlayers.length, 1, `lesson ${lesson.n} word ${word} should use its mapped track`);
+        assert.equal(audioPlayers[0].src, `https://school.example/class1/${lessonAudio.src}`);
+        assert.equal(audioPlayers[0].currentTime, segment[0], `lesson ${lesson.n} word ${word} should seek to its own start`);
+        assert.equal(audioPlayers[0].playCount, 1);
+        assert.equal(audioPlayers[0].playbackRate, 0.8);
+        assert.deepEqual(speechCalls, []);
+      }
     }
   }
 });
@@ -498,10 +657,10 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-05-word-15-removed-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-05-word-15-removed-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-new-words-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-audio-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-course-lock-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-word-audio-first-play-2'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-course-lock-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
   assert.ok(!lessonHtml.includes('روی هر نشانه بزنید تا صدا را بشنوید'));
@@ -711,7 +870,7 @@ test('clicking every lesson 5 word starts only its matching standalone file', ()
 test('lessons 6 and 7 have one audible standalone recording for every displayed word', () => {
   const lessonSix = LESSONS.find(item => item.n === 6);
   const lessonSixAudio = audioIndex[6];
-  const lessonSixSourceFiles = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 27];
+  const lessonSixSourceFiles = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 27, 28, 29, 30, 31, 32, 33, 34];
   assert.equal(lessonSixAudio.src, undefined, 'lesson 6 should not retain the shared audio containing removed words');
   assert.equal(lessonSixAudio.segments, undefined, 'lesson 6 should use only its standalone word clips');
   assert.deepEqual(Object.keys(lessonSixAudio.wordOverrides), lessonSix.words.map((_, index) => String(index)));
@@ -731,24 +890,31 @@ test('lessons 6 and 7 have one audible standalone recording for every displayed 
     lesson.words.forEach((word, wordIndex) => {
       const override = overrides[wordIndex];
       assert.equal(override.word, word);
-      assert.equal(
-        override.src,
-        `assets/audio/lesson-${String(lessonNumber).padStart(2, '0')}/word-${String(sourceFiles[wordIndex]).padStart(2, '0')}.wav`
-      );
+      const sourceFileNumber = sourceFiles[wordIndex];
+      const extension = lessonNumber === 6 && sourceFileNumber >= 28 ? 'mp3' : 'wav';
+      const expectedSrc = `assets/audio/lesson-${String(lessonNumber).padStart(2, '0')}/word-${String(sourceFileNumber).padStart(2, '0')}.${extension}`;
+      assert.equal(override.src, expectedSrc);
 
-      const wav = fs.readFileSync(path.join(root, 'static/class1', override.src));
-      const dataChunk = wav.indexOf(Buffer.from('data'));
-      assert.ok(dataChunk >= 36, `${word} should have a valid WAV data chunk`);
-      const sampleRate = wav.readUInt32LE(24);
-      const frameCount = wav.readUInt32LE(dataChunk + 4) / 2;
-      let squareSum = 0;
-      for (let frame = 0; frame < frameCount; frame += 1) {
-        const sample = wav.readInt16LE(dataChunk + 8 + frame * 2);
-        squareSum += sample * sample;
+      const recording = fs.readFileSync(path.join(root, 'static/class1', override.src));
+      if (extension === 'wav') {
+        const dataChunk = recording.indexOf(Buffer.from('data'));
+        assert.ok(dataChunk >= 36, `${word} should have a valid WAV data chunk`);
+        const sampleRate = recording.readUInt32LE(24);
+        const frameCount = recording.readUInt32LE(dataChunk + 4) / 2;
+        let squareSum = 0;
+        for (let frame = 0; frame < frameCount; frame += 1) {
+          const sample = recording.readInt16LE(dataChunk + 8 + frame * 2);
+          squareSum += sample * sample;
+        }
+        assert.ok(frameCount / sampleRate > 0.25, `${word} should have a clear one-word recording`);
+        assert.ok(frameCount / sampleRate < 2, `${word} should not include multiple words`);
+        assert.ok(Math.sqrt(squareSum / frameCount) > 100, `${word} recording should contain audible speech`);
+      } else {
+        assert.ok(recording.length > 1000, `${word} MP3 should contain audio frames`);
+        const { frameCount, duration } = inspectMp3(recording);
+        assert.ok(frameCount >= 8, `${word} MP3 should contain several valid frames`);
+        assert.ok(duration > 0.25 && duration < 2, `${word} MP3 should contain a short one-word recording`);
       }
-      assert.ok(frameCount / sampleRate > 0.25, `${word} should have a clear one-word recording`);
-      assert.ok(frameCount / sampleRate < 2, `${word} should not include multiple words`);
-      assert.ok(Math.sqrt(squareSum / frameCount) > 100, `${word} recording should contain audible speech`);
     });
   }
 });
@@ -794,14 +960,17 @@ test('every lesson 3 word click plays only its matching clip after its seek comp
     assert.equal(player.src, `https://school.example/class1/${audio.src}`);
     assert.equal(player.currentTime, start, `${word} should seek to its own clip start`);
     assert.ok(end > start, `${word} should have its own non-empty clip`);
+    assert.equal(player.playCount, 1, `${word} should request playback immediately within the click gesture`);
 
-    if (start > 0.02) {
-      assert.equal(player.playCount, 0, `${word} must wait for the browser seek event`);
-      assert.equal(player.seeking, false, `${word} must not play just because currentTime reports the target`);
-      player.dispatch('seeked');
-    }
+    player.readyState = 1;
+    player.duration = 120;
+    player.seeking = true;
+    player.onloadedmetadata();
+    assert.equal(player.muted, true, `${word} must remain muted until the browser completes its seek`);
+    player.seeking = false;
+    player.dispatch('seeked');
 
-    assert.equal(player.playCount, 1, `clicking ${word} should start exactly one clip`);
+    assert.equal(player.muted, false, `${word} should become audible after the matching seek completes`);
     assert.equal(player.paused, false);
     player.currentTime = end;
     player.seeking = false;
