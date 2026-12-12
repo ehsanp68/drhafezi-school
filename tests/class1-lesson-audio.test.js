@@ -586,11 +586,11 @@ test('lesson 6 sentence buttons play all eleven dedicated recordings', () => {
     'assets/audio/lesson-06/sentence-04.mp3',
     'assets/audio/lesson-06/sentence-05.mp3',
     'assets/audio/lesson-06/sentence-06.mp3',
-    'assets/audio/lesson-06/sentence-07.mp3?v=lesson-06-added-sentences-1',
-    'assets/audio/lesson-06/sentence-08.mp3?v=lesson-06-added-sentences-1',
-    'assets/audio/lesson-06/sentence-09.mp3?v=lesson-06-added-sentences-1',
-    'assets/audio/lesson-06/sentence-10.mp3?v=lesson-06-added-sentences-1',
-    'assets/audio/lesson-06/sentence-11.mp3?v=lesson-06-added-sentences-1'
+    'assets/audio/lesson-06/sentence-07.mp3?v=lesson-06-added-sentences-2',
+    'assets/audio/lesson-06/sentence-08.mp3?v=lesson-06-added-sentences-2',
+    'assets/audio/lesson-06/sentence-09.mp3?v=lesson-06-added-sentences-2',
+    'assets/audio/lesson-06/sentence-10.mp3?v=lesson-06-added-sentences-2',
+    'assets/audio/lesson-06/sentence-11.mp3?v=lesson-06-added-sentences-2'
   ];
 
   assert.deepEqual(lesson.sentences, [
@@ -600,11 +600,11 @@ test('lesson 6 sentence buttons play all eleven dedicated recordings', () => {
     'ما سیب داریم.',
     'زیبا سیب دارَد.',
     'مَن سیب دارَم.',
-    'در سبد سیب بود.',
-    'آسمان ابری است.',
-    'سیما، سیب با انار در سینی می‌بیند.',
-    'ایرانی بیدار است.',
-    'نسرین، بیمار است.'
+    'دَر سَبَد سیب بود.',
+    'آسمان، اَبری اَست.',
+    'سیما، سیب با اَنار دَر سینی می‌بینَد.',
+    'ایرانی بیدار اَست.',
+    'نَسرین، بیمار اَست.'
   ]);
   assert.equal(audio.sentences.length, lesson.sentences.length);
   assert.deepEqual(audio.sentences.map(clip => clip.src), expectedSources);
@@ -647,9 +647,9 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-sentences-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-sentences-2'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-standalone-clips-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-31'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-32'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-word-silence-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-game-launch-labels-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
