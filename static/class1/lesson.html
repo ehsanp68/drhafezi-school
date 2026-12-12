@@ -7,7 +7,7 @@
   <meta name="description" content="تمرین نشانه‌ها، کلمه‌ها و جمله‌های هر درس کتاب فارسی اول دبستان.">
   <meta name="theme-color" content="#0fb5a6">
   <link rel="icon" href="assets/media/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=class1-balloon-feedback-1">
+  <link rel="stylesheet" href="assets/css/style.css?v=class1-word-builder-layout-1">
 </head>
 <body data-page="lesson">
   <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
@@ -76,7 +76,6 @@
             بازی ۱: بادکنک نشانه‌ها
           </h2>
         </div>
-        <p class="lesson-block-note">برای هر نشانه یک دکمه‌ی جداست. هر بار که بازی را شروع کنی، چهار راند بازی می‌کنی؛ نشانه‌ی داخل بادکنک هر ۱.۳ ثانیه عوض می‌شود و شکل‌های نشانه هم نمایش داده می‌شوند. پاسخ درست تیک سبز و پاسخ اشتباه ضربدر قرمز می‌گیرد.</p>
         <div class="lesson-balloon-launchers" id="lessonBalloonLaunchers" role="group" aria-label="شروع بازی بادکنک برای نشانه‌های این درس"></div>
 
         <div class="lesson-balloon-game" id="lessonBalloonGame" hidden role="region" aria-labelledby="lessonBalloonGameTitle">
@@ -118,7 +117,6 @@
             بازی ۲: شکار نشانه در متن
           </h2>
         </div>
-        <p class="lesson-block-note">برای هر نشانه یک دکمه‌ی جداست. نشانه را روی کارت ببین، متن را بگرد و روی همه‌ی شکل‌هایی که پیدا می‌کنی بزن.</p>
         <div class="lesson-text-hunt-launchers" id="lessonTextHuntLaunchers" role="group" aria-label="شروع بازی پیدا کردن نشانه در متن"></div>
 
         <div class="lesson-text-hunt-game" id="lessonTextHuntGame" hidden role="region" aria-labelledby="lessonTextHuntGameTitle">
@@ -196,7 +194,6 @@
             بازی ۳: نشانه‌نویسی
           </h2>
         </div>
-        <p class="lesson-block-note">یک نشانه را انتخاب کن و شکل کم‌رنگش را روی تخته با انگشت یا با نگه‌داشتن دکمه‌ی ماوس بکش.</p>
         <div class="lesson-sign-writing-launchers" id="lessonSignWritingLaunchers" role="group" aria-label="شروع بازی نوشتن نشانه‌های این درس"></div>
 
         <div class="lesson-sign-writing-game" id="lessonSignWritingGame" hidden role="region" aria-labelledby="lessonSignWritingGameTitle">
@@ -242,20 +239,29 @@
         </div>
       </section>
 
+      <section class="lesson-block lesson-word-builder-block" id="lessonWordBuilderBlock" aria-labelledby="wordBuilderSectionTitle">
+        <div class="lesson-block-head">
+          <h2 id="wordBuilderSectionTitle">
+            <span class="lesson-heading-icon lesson-heading-icon--word-builder" aria-hidden="true">🧩</span>
+            بازی ۴: کلمه‌سازی
+          </h2>
+        </div>
+        <div class="lesson-word-builder-launch-wrap">
+          <button class="word-builder-launch" type="button" id="startWordBuilder" aria-expanded="false" aria-controls="wordBuilderGame">
+            <span class="word-builder-launch__icon" aria-hidden="true">🎮</span>
+            <span>بازی کلمه‌سازی</span>
+            <span class="word-builder-launch__hint" aria-hidden="true">بزن بریم!</span>
+          </button>
+        </div>
+        <p class="lesson-word-audio-hint">با کلیک روی هر کلمه صدای آن را بشنوید</p>
+        <div class="word-builder-game" id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"></div>
+      </section>
+
       <section class="lesson-block" aria-labelledby="wordsTitle">
         <div class="lesson-block-head">
           <h2 id="wordsTitle">🃏 کلمه‌ها</h2>
-          <div class="lesson-word-tools">
-            <button class="word-builder-launch" type="button" id="startWordBuilder" aria-expanded="false" aria-controls="wordBuilderGame">
-              <span class="word-builder-launch__icon" aria-hidden="true">🎮</span>
-              <span>بازی کلمه‌سازی</span>
-              <span class="word-builder-launch__hint" aria-hidden="true">بزن بریم!</span>
-            </button>
-          </div>
         </div>
-        <p class="lesson-block-note">با کلیک روی هر کلمه صدای آن را بشنوید</p>
         <div class="word-grid" id="lessonWords"></div>
-        <div class="word-builder-game" id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"></div>
       </section>
 
       <section class="lesson-block" aria-labelledby="sentencesTitle">

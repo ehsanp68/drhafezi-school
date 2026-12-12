@@ -109,15 +109,23 @@ test('word-builder button and panel are available in every lesson page', () => {
   const html = fs.readFileSync(path.join(root, 'static/class1/lesson.html'), 'utf8');
   const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
 
+  assert.match(html, /<section class="lesson-block lesson-word-builder-block" id="lessonWordBuilderBlock" aria-labelledby="wordBuilderSectionTitle">/);
+  assert.match(html, /id="wordBuilderSectionTitle"[\s\S]*?بازی ۴: کلمه‌سازی/);
   assert.match(html, /id="startWordBuilder"[^>]*aria-expanded="false"[^>]*aria-controls="wordBuilderGame"/);
   assert.match(html, /بازی کلمه‌سازی/);
+  assert.match(html, /<p class="lesson-word-audio-hint">با کلیک روی هر کلمه صدای آن را بشنوید<\/p>/);
   assert.match(html, /id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"/);
+  assert.ok(html.indexOf('بازی ۳: نشانه‌نویسی') < html.indexOf('بازی ۴: کلمه‌سازی'));
+  assert.ok(html.indexOf('بازی ۴: کلمه‌سازی') < html.indexOf('id="wordsTitle"'));
+  assert.doesNotMatch(html, /پاسخ درست تیک سبز و پاسخ اشتباه ضربدر قرمز می‌گیرد|برای هر نشانه یک دکمه‌ی جداست|نشانه را روی کارت ببین|یک نشانه را انتخاب کن و شکل کم‌رنگش/);
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
   assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-word-audio-first-play-2/);
   assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-practice-audio-30/);
-  assert.match(html, /assets\/css\/style\.css\?v=class1-balloon-feedback-1/);
+  assert.match(html, /assets\/css\/style\.css\?v=class1-word-builder-layout-1/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
   assert.match(stylesheet, /\.word-builder-launch\s*\{/);
+  assert.match(stylesheet, /\.lesson-word-builder-launch-wrap\s*\{[^}]*justify-content:\s*center;[^}]*margin-top:\s*12px;/s);
+  assert.match(stylesheet, /\.lesson-word-audio-hint\s*\{[^}]*font-family:\s*var\(--font-round\);[^}]*font-size:\s*clamp\([^;]+;[^}]*text-align:\s*center;/s);
   assert.match(stylesheet, /\.word-builder-game\s*\{/);
   assert.match(stylesheet, /\.word-builder-built-word\s*\{/);
 });
