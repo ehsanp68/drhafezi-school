@@ -670,8 +670,8 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-03-word-list-2'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-03-fa-pronunciation-5'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-04-word-list-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-04-volume-boost-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-34'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-locks-through-7-1-lesson-03-selective-silence-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-game-launch-labels-1'));
@@ -725,27 +725,34 @@ test('lesson 3 maps dedicated Persian recordings for every word and preserves it
   }
 });
 
-test('lesson 4 has an isolated recording for every displayed word and preserves existing word samples', () => {
+test('lesson 4 removes two word chips and boosts the requested word recordings', () => {
   const lesson = LESSONS.find(item => item.n === 4);
   const audio = audioIndex[4];
-  const expectedWords = ['تاب', 'توت', 'تو', 'مو', 'ماست', 'دَست', 'دوست', 'دود', 'اَست', 'سود', 'بَست', 'بود'];
+  const expectedWords = ['تاب', 'توت', 'ماست', 'دَست', 'دوست', 'دود', 'اَست', 'سود', 'بَست', 'بود'];
+  const sourceWordIndexes = [0, 1, 4, 5, 6, 7, 8, 9, 10, 11];
+  const boostedSourceWordIndexes = new Set([0, 1, 5, 6, 8, 9, 10]);
   const sharedWav = fs.readFileSync(path.join(root, 'static/class1/assets/audio/lesson-04-words.wav'));
   const sharedDataStart = sharedWav.indexOf(Buffer.from('data')) + 8;
   const sharedSampleRate = sharedWav.readUInt32LE(24);
   const sharedSegments = [[0, 0.58], [0.83, 1.42], [1.67, 2.2], [2.45, 3.02], [3.27, 4.03], [4.28, 4.81], [5.06, 5.57], [5.82, 6.47], [6.72, 7.21], [7.46, 7.92], [8.17, 8.71]];
 
   assert.deepEqual(lesson.words, expectedWords);
+  assert.ok(lesson.sentences.includes('او با تو اَست.'), 'sentence practice should remain unchanged');
   assert.deepEqual(Object.keys(audio.wordOverrides), expectedWords.map((_, index) => String(index)));
   assert.deepEqual(Object.values(audio.wordOverrides).map(override => override.word), expectedWords);
-  for (const removedWord of ['آداب', 'او', 'بو', 'تا', 'دوتا']) {
-    assert.ok(!lesson.words.includes(removedWord), `${removedWord} should be removed from lesson 4`);
-    assert.ok(!Object.values(audio.wordOverrides).some(override => override.word === removedWord));
+  for (const removedWord of ['آداب', 'او', 'بو', 'تا', 'دوتا', 'تو', 'مو']) {
+    assert.ok(!lesson.words.includes(removedWord), `${removedWord} should be removed from lesson 4 words`);
+    assert.ok(!Object.values(audio.wordOverrides).some(override => override.word === removedWord), `${removedWord} should not have a lesson-4 word-audio mapping`);
   }
 
   for (const [index, word] of expectedWords.entries()) {
+    const sourceWordIndex = sourceWordIndexes[index];
+    const sourceFileNumber = sourceWordIndex + 1;
+    const isBoosted = boostedSourceWordIndexes.has(sourceWordIndex);
+    const version = isBoosted ? '?v=lesson-04-volume-boost-1' : '';
     const override = audio.wordOverrides[index];
-    assert.equal(override.src, `assets/audio/lesson-04/word-${String(index + 1).padStart(2, '0')}.wav`);
-    const wav = fs.readFileSync(path.join(root, 'static/class1', override.src));
+    assert.equal(override.src, `assets/audio/lesson-04/word-${String(sourceFileNumber).padStart(2, '0')}.wav${version}`);
+    const wav = fs.readFileSync(path.join(root, 'static/class1', override.src.split('?')[0]));
     const dataChunk = wav.indexOf(Buffer.from('data'));
     assert.ok(dataChunk >= 36, `${word} should have a valid WAV data chunk`);
     assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
@@ -763,13 +770,32 @@ test('lesson 4 has an isolated recording for every displayed word and preserves 
 
     const clipPcm = wav.subarray(dataStart, dataStart + dataLength);
     let speechPcm = clipPcm;
-    if (index < sharedSegments.length) {
-      const [start, end] = sharedSegments[index];
+    if (sourceWordIndex < sharedSegments.length) {
+      const [start, end] = sharedSegments[sourceWordIndex];
       const startFrame = Math.round(start * sharedSampleRate);
       const endFrame = Math.round(end * sharedSampleRate);
       const expectedPcm = sharedWav.subarray(sharedDataStart + startFrame * 2, sharedDataStart + endFrame * 2);
       speechPcm = clipPcm.subarray(0, expectedPcm.length);
-      assert.deepEqual(speechPcm, expectedPcm, `${word}'s original speech samples must remain unchanged`);
+      if (isBoosted) {
+        let sourceSquareSum = 0;
+        let boostedSquareSum = 0;
+        let boostedPeak = 0;
+        const samples = expectedPcm.length / 2;
+        for (let frame = 0; frame < samples; frame += 1) {
+          const sourceValue = expectedPcm.readInt16LE(frame * 2);
+          const boostedValue = speechPcm.readInt16LE(frame * 2);
+          sourceSquareSum += sourceValue * sourceValue;
+          boostedSquareSum += boostedValue * boostedValue;
+          boostedPeak = Math.max(boostedPeak, Math.abs(boostedValue));
+        }
+        const sourceRms = Math.sqrt(sourceSquareSum / samples);
+        const boostedRms = Math.sqrt(boostedSquareSum / samples);
+        assert.ok(boostedRms > sourceRms * 3, `${word} should be substantially louder than its original sample`);
+        assert.ok(boostedRms >= 2500 && boostedRms <= 2700, `${word} should be normalized near -22 dBFS without clipping`);
+        assert.ok(boostedPeak <= 30000, `${word} should retain peak headroom`);
+      } else {
+        assert.deepEqual(speechPcm, expectedPcm, `${word}'s original speech samples should remain unchanged`);
+      }
       const silence = clipPcm.subarray(expectedPcm.length);
       assert.equal(silence.length, Math.round(0.25 * sampleRate) * 2, `${word} should have isolated trailing silence`);
       assert.ok(silence.every(sample => sample === 0), `${word} should not include any following word`);
