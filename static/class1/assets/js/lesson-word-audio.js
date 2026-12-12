@@ -26,41 +26,14 @@ const LESSON_WORD_AUDIO = {
     "wordOverrides": {
       "0": { "word": "باد", "src": "assets/audio/lesson-02/word-01.mp3" },
       "1": { "word": "داد", "src": "assets/audio/lesson-02/word-02.mp3?v=lesson-02-pronunciation-fix-1" },
-      "2": { "word": "اَدَب", "src": "assets/audio/lesson-02/word-03.mp3?v=lesson-02-pronunciation-fix-2" },
+      "2": { "word": "اَدَب", "src": "assets/audio/lesson-02/word-03.mp3?v=lesson-02-volume-boost-1" },
       "3": { "word": "آباد", "src": "assets/audio/lesson-02/word-04.mp3" },
       "4": { "word": "دادا", "src": "assets/audio/lesson-02/word-05.mp3?v=lesson-02-pronunciation-fix-1" },
       "5": { "word": "آداب", "src": "assets/audio/lesson-02/word-06.mp3" }
     }
   },
   "3": {
-    "src": "assets/audio/lesson-03-words.wav",
-    "wordLabels": ["بادام", "سَبَد", "آدَم", "اسم", "سام", "ماما"],
-    "segments": [
-      [
-        0,
-        1.03
-      ],
-      [
-        1.28,
-        2.19
-      ],
-      [
-        2.44,
-        3.2
-      ],
-      [
-        3.45,
-        4.23
-      ],
-      [
-        4.48,
-        5.16
-      ],
-      [
-        5.41,
-        6.203968
-      ]
-    ]
+    "silent": true
   },
   "4": {
     "wordOverrides": {
