@@ -120,7 +120,14 @@ const LESSON_WORD_AUDIO = {
       "17": { "word": "سیمین", "src": "assets/audio/lesson-06/word-23.wav" },
       "18": { "word": "ساری", "src": "assets/audio/lesson-06/word-24.wav" },
       "19": { "word": "آستین", "src": "assets/audio/lesson-06/word-25.wav" },
-      "20": { "word": "دینی", "src": "assets/audio/lesson-06/word-27.wav" }
+      "20": { "word": "دینی", "src": "assets/audio/lesson-06/word-27.wav" },
+      "21": { "word": "ایرانی", "src": "assets/audio/lesson-06/word-28.mp3" },
+      "22": { "word": "سینی", "src": "assets/audio/lesson-06/word-29.mp3" },
+      "23": { "word": "اَبری", "src": "assets/audio/lesson-06/word-30.mp3" },
+      "24": { "word": "بَستَنی", "src": "assets/audio/lesson-06/word-31.mp3" },
+      "25": { "word": "می‌بارَد", "src": "assets/audio/lesson-06/word-32.mp3" },
+      "26": { "word": "می‌داند", "src": "assets/audio/lesson-06/word-33.mp3" },
+      "27": { "word": "بَرمی‌دارَد", "src": "assets/audio/lesson-06/word-34.mp3" }
     }
   },
   "7": {

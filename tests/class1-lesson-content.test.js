@@ -8,6 +8,7 @@ const source = fs.readFileSync(path.join(root, 'static/class1/assets/js/lessons.
 const { LESSONS } = new Function(`${source}\nreturn { LESSONS };`)();
 const nonShaddaMarkPattern = /[\u064B-\u0650\u0652-\u065F\u0670]/;
 const shaddaPattern = /\u0651/;
+const pronunciationMarkedWords = new Set(['اَبری', 'بَستَنی', 'می‌بارَد', 'بَرمی‌دارَد']);
 
 function lessonTextEntries(lesson) {
   return [
@@ -58,7 +59,7 @@ test('lesson sign tiles omit small example captions and display the sign forms s
   assert.doesNotMatch(stylesheet, /\.letter-tile small/);
   assert.match(stylesheet, /\.letter-tile b\s*\{[^}]*font-size:\s*2\.7rem;/s);
   assert.match(stylesheet, /\.letter-tile-image\s*\{[^}]*width:\s*min\(100%,\s*240px\);/s);
-  assert.match(lessonHtml, /lesson-app\.js\?v=lesson-course-lock-1/);
+  assert.match(lessonHtml, /lesson-app\.js\?v=lesson-word-audio-first-play-2/);
 });
 
 test('lesson 3 uses the supplied images for both م and س forms without text labels', () => {
@@ -148,11 +149,13 @@ test('lesson words and reading text keep shadda only where it supports decoding'
   for (const lesson of LESSONS) {
     for (const value of lessonTextEntries(lesson)) {
       assert.doesNotMatch(value, /[أإ]/, `lesson ${lesson.n} should use plain alef: ${value}`);
-      assert.doesNotMatch(
-        value,
-        nonShaddaMarkPattern,
-        `lesson ${lesson.n} should omit unnecessary vowel marks: ${value}`
-      );
+      if (!pronunciationMarkedWords.has(value)) {
+        assert.doesNotMatch(
+          value,
+          nonShaddaMarkPattern,
+          `lesson ${lesson.n} should omit unnecessary vowel marks: ${value}`
+        );
+      }
       if (shaddaPattern.test(value)) shaddaEntries += 1;
     }
   }
@@ -172,7 +175,7 @@ test('lesson words and reading text keep shadda only where it supports decoding'
 
 test('lesson 6 lists all four Persian ی forms, removes the requested words, and adds the new words', () => {
   const lesson = LESSONS.find(item => item.n === 6);
-  const expectedWords = ['زبان', 'زیبا', 'یار', 'زور', 'سیب', 'دنیا', 'زیارت', 'زرد', 'زود', 'زمان', 'ایران', 'زیر', 'زیاد', 'آزاد', 'راز', 'ریز', 'آواز', 'سیمین', 'ساری', 'آستین', 'دینی'];
+  const expectedWords = ['زبان', 'زیبا', 'یار', 'زور', 'سیب', 'دنیا', 'زیارت', 'زرد', 'زود', 'زمان', 'ایران', 'زیر', 'زیاد', 'آزاد', 'راز', 'ریز', 'آواز', 'سیمین', 'ساری', 'آستین', 'دینی', 'ایرانی', 'سینی', 'اَبری', 'بَستَنی', 'می‌بارَد', 'می‌داند', 'بَرمی‌دارَد'];
 
   assert.equal(lesson.title, 'ای، یـ، ـیـ، ـی ـ ز');
   for (const form of ['ای', 'یـ', 'ـیـ', 'ـی']) {

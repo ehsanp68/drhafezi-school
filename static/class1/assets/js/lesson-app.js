@@ -338,38 +338,73 @@ function initWordBuilder(lesson) {
 
 const LESSON_WORD_PLAYBACK_RATE = 0.8;
 const LESSON_SENTENCE_READ_RATE = 0.72;
+const MIN_WORD_AUDIO_CLIP_SECONDS = 0.18;
 let lessonWordPlayer = null;
 let lessonWordPlayRequest = 0;
 let lessonWordStopTimer = null;
+let lessonWordLoadTimer = null;
 let lessonWordStopHandler = null;
 let lessonWordSeekHandler = null;
 
 function stopLessonWordAudio() {
   lessonWordPlayRequest += 1;
   if (lessonWordStopTimer) clearTimeout(lessonWordStopTimer);
+  if (lessonWordLoadTimer) clearTimeout(lessonWordLoadTimer);
   lessonWordStopTimer = null;
+  lessonWordLoadTimer = null;
   if (lessonWordPlayer) {
     lessonWordPlayer.onloadedmetadata = null;
     lessonWordPlayer.onerror = null;
     if (lessonWordSeekHandler) lessonWordPlayer.removeEventListener("seeked", lessonWordSeekHandler);
     if (lessonWordStopHandler) lessonWordPlayer.removeEventListener("timeupdate", lessonWordStopHandler);
     lessonWordPlayer.pause();
+    lessonWordPlayer.muted = false;
   }
   lessonWordStopHandler = null;
   lessonWordSeekHandler = null;
 }
 
+function preloadLessonWordTrack(lessonNumber) {
+  if (typeof Audio === "undefined" || typeof LESSON_WORD_AUDIO === "undefined") return;
+  const lessonAudio = LESSON_WORD_AUDIO[lessonNumber];
+  if (!lessonAudio?.src || !Array.isArray(lessonAudio.segments) || Object.keys(lessonAudio.wordOverrides || {}).length) return;
+
+  const sourceUrl = new URL(lessonAudio.src, document.baseURI).href;
+  const player = lessonWordPlayer || (lessonWordPlayer = new Audio());
+  if (player.src === sourceUrl) return;
+
+  stopLessonWordAudio();
+  player.preload = "auto";
+  player.src = sourceUrl;
+  try {
+    player.load();
+  } catch (error) {
+    /* پخش در کلیک اول دوباره بارگذاری را آغاز می‌کند. */
+  }
+}
+
 function playLessonAudioRange(src, start, end, fallbackText, rate = 0.72) {
-  if (!src || typeof Audio === "undefined") return speak(fallbackText, rate);
+  if (!src || typeof Audio === "undefined") {
+    stopLessonWordAudio();
+    return speak(fallbackText, rate);
+  }
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end - start < MIN_WORD_AUDIO_CLIP_SECONDS) {
+    stopLessonWordAudio();
+    return speak(fallbackText, rate);
+  }
 
   stopLessonWordAudio();
   const request = ++lessonWordPlayRequest;
   const player = lessonWordPlayer || (lessonWordPlayer = new Audio());
   const sourceUrl = new URL(src, document.baseURI).href;
+  const sourceChanged = player.src !== sourceUrl;
+  let rangeEnd = end;
+  let rangeReady = false;
 
   if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
   player.preload = "auto";
   player.playbackRate = LESSON_WORD_PLAYBACK_RATE;
+  player.muted = true;
 
   const fallback = () => {
     if (request !== lessonWordPlayRequest) return;
@@ -377,55 +412,63 @@ function playLessonAudioRange(src, start, end, fallbackText, rate = 0.72) {
     speak(fallbackText, rate);
   };
 
-  const startPlayback = () => {
+  const finishIfReady = () => {
+    if (request !== lessonWordPlayRequest || !rangeReady || player.currentTime < rangeEnd) return;
+    player.pause();
+    player.onerror = null;
+    player.muted = false;
+    if (lessonWordStopTimer) clearTimeout(lessonWordStopTimer);
+    lessonWordStopTimer = null;
+    if (lessonWordStopHandler) player.removeEventListener("timeupdate", lessonWordStopHandler);
+    lessonWordStopHandler = null;
+  };
+
+  const monitorPlayback = () => {
+    if (request !== lessonWordPlayRequest || !rangeReady || player.paused) return;
+    finishIfReady();
+    if (request === lessonWordPlayRequest && !player.paused && !lessonWordStopTimer) {
+      lessonWordStopTimer = setTimeout(() => {
+        lessonWordStopTimer = null;
+        monitorPlayback();
+      }, 60);
+    }
+  };
+
+  const markRangeReady = () => {
+    if (request !== lessonWordPlayRequest) return;
+    if (lessonWordSeekHandler) player.removeEventListener("seeked", lessonWordSeekHandler);
+    lessonWordSeekHandler = null;
+    if (lessonWordLoadTimer) clearTimeout(lessonWordLoadTimer);
+    lessonWordLoadTimer = null;
+    rangeReady = true;
+    player.muted = false;
+    lessonWordStopHandler = finishIfReady;
+    player.addEventListener("timeupdate", lessonWordStopHandler);
+    monitorPlayback();
+  };
+
+  const seekToWord = () => {
     if (request !== lessonWordPlayRequest) return;
     player.onloadedmetadata = null;
 
     const duration = player.duration;
-    const rangeEnd = Math.min(end, duration);
-    if (!Number.isFinite(duration) || rangeEnd <= start) {
+    rangeEnd = Math.min(end, duration);
+    if (!Number.isFinite(duration) || rangeEnd - start < MIN_WORD_AUDIO_CLIP_SECONDS) {
       fallback();
       return;
     }
 
     const startTime = Math.max(0, Math.min(start, duration - 0.02));
-    const beginSegmentPlayback = () => {
-      if (request !== lessonWordPlayRequest) return;
-      if (lessonWordSeekHandler) player.removeEventListener("seeked", lessonWordSeekHandler);
-      lessonWordSeekHandler = null;
-
-      const finishIfReady = () => {
-        if (request !== lessonWordPlayRequest || player.currentTime < rangeEnd) return;
-        player.pause();
-        player.onerror = null;
-        if (lessonWordStopTimer) clearTimeout(lessonWordStopTimer);
-        lessonWordStopTimer = null;
-        if (lessonWordStopHandler) player.removeEventListener("timeupdate", lessonWordStopHandler);
-        lessonWordStopHandler = null;
-      };
-      lessonWordStopHandler = finishIfReady;
-      player.addEventListener("timeupdate", finishIfReady);
-
-      const monitorPlayback = () => {
-        if (request !== lessonWordPlayRequest) return;
-        finishIfReady();
-        if (request === lessonWordPlayRequest && !player.paused) {
-          lessonWordStopTimer = setTimeout(monitorPlayback, 60);
-        }
-      };
-
-      const playback = player.play();
-      if (playback && typeof playback.then === "function") playback.then(monitorPlayback).catch(fallback);
-      else monitorPlayback();
-    };
-
-    if (Math.abs(player.currentTime - startTime) <= 0.02) {
-      beginSegmentPlayback();
+    if (!player.seeking && Math.abs(player.currentTime - startTime) <= 0.02) {
+      markRangeReady();
       return;
     }
 
-    lessonWordSeekHandler = beginSegmentPlayback;
-    player.addEventListener("seeked", lessonWordSeekHandler, { once: true });
+    lessonWordSeekHandler = () => {
+      if (request !== lessonWordPlayRequest || player.seeking || Math.abs(player.currentTime - startTime) > 0.08) return;
+      markRangeReady();
+    };
+    player.addEventListener("seeked", lessonWordSeekHandler);
     try {
       player.currentTime = startTime;
     } catch (error) {
@@ -433,16 +476,35 @@ function playLessonAudioRange(src, start, end, fallbackText, rate = 0.72) {
       return;
     }
 
+    if (!player.seeking && Math.abs(player.currentTime - startTime) <= 0.02) markRangeReady();
   };
 
-  const sourceChanged = player.src !== sourceUrl;
+  player.onerror = fallback;
+  player.onloadedmetadata = seekToWord;
   if (sourceChanged) player.src = sourceUrl;
-  if (!sourceChanged && player.readyState >= 1) {
-    startPlayback();
+
+  if (player.readyState >= 1 && Number.isFinite(player.duration)) {
+    seekToWord();
   } else {
-    player.onloadedmetadata = startPlayback;
-    player.onerror = fallback;
-    if (sourceChanged) player.load();
+    /* Setting currentTime before metadata queues the seek on browsers that support it. */
+    try {
+      player.currentTime = Math.max(0, start);
+    } catch (error) {
+      /* The metadata callback below applies the seek when duration becomes known. */
+    }
+    lessonWordLoadTimer = setTimeout(fallback, 8000);
+  }
+
+  /* Request playback inside the click gesture; waiting for metadata first is blocked by mobile browsers. */
+  try {
+    const playback = player.play();
+    if (playback && typeof playback.then === "function") {
+      playback.then(monitorPlayback).catch(fallback);
+    } else {
+      monitorPlayback();
+    }
+  } catch (error) {
+    fallback();
   }
 }
 
@@ -628,6 +690,7 @@ function initLessonPage() {
   const selectedSign = params.get("sign");
   const n = lesson.n;
   const part = LESSON_PARTS.find((item) => item.id === lesson.part) || LESSON_PARTS[0];
+  preloadLessonWordTrack(n);
 
   document.title = `درس ${faNum(n)} — ${lesson.title} | روان‌خوانی کلاس اول`;
 
