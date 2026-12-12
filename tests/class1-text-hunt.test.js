@@ -165,7 +165,7 @@ test('lesson page includes the chalkboard text hunt with one launcher per sign a
   assert.match(lessonHtml, /data-hunt-snail[^>]*aria-hidden="true"[^>]*>\s*<svg viewBox="0 0 84 58" focusable="false">/s);
   assert.doesNotMatch(lessonHtml, /data-hunt-snail[^>]*>\s*🐌/);
   assert.match(lessonHtml, /data-hunt-text dir="rtl"/);
-  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-2') < lessonHtml.indexOf('lesson-app.js?v=lesson-sign-writing-1'));
+  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-2') < lessonHtml.indexOf('lesson-app.js?v=lesson-sign-writing-2'));
   assert.match(lessonAppSource, /if \(typeof initLessonTextHuntGame === "function"\) initLessonTextHuntGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-text-hunt-board__surface\s*\{/);
   assert.match(stylesheet, /\.lesson-text-hunt-board__content\s*\{[^}]*grid-template-columns:\s*116px minmax\(0, 1fr\);/s);

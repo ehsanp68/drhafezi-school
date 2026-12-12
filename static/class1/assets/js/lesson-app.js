@@ -318,6 +318,7 @@ function initWordBuilder(lesson) {
 }
 
 const LESSON_WORD_PLAYBACK_RATE = 0.8;
+const LESSON_SENTENCE_READ_RATE = 0.72;
 let lessonWordPlayer = null;
 let lessonWordPlayRequest = 0;
 let lessonWordStopTimer = null;
@@ -464,15 +465,22 @@ function playLessonWord(lessonNumber, wordIndex, fallbackText) {
   return playLessonAudioRange(lessonAudio.src, segment[0], segment[1], fallbackText, 0.72);
 }
 
-function playLessonPracticeAudio(lessonNumber, kind, itemIndex, fallbackText, rate = 0.72) {
+function playLessonPracticeAudio(lessonNumber, kind, itemIndex, fallbackText, rate = 0.72, playbackRate = 1) {
   const lessonAudio = typeof LESSON_PRACTICE_AUDIO === "undefined" ? null : LESSON_PRACTICE_AUDIO[lessonNumber];
   const clip = lessonAudio?.[kind]?.[itemIndex];
   if (!clip?.src) return speak(fallbackText, rate);
-  return playLessonAudioFile(clip.src, clip.text || fallbackText, rate);
+  return playLessonAudioFile(clip.src, clip.text || fallbackText, rate, playbackRate);
 }
 
 function playLessonSentence(lessonNumber, sentenceIndex, fallbackText) {
-  return playLessonPracticeAudio(lessonNumber, "sentences", sentenceIndex, fallbackText, 0.78);
+  return playLessonPracticeAudio(
+    lessonNumber,
+    "sentences",
+    sentenceIndex,
+    fallbackText,
+    LESSON_SENTENCE_READ_RATE,
+    LESSON_SENTENCE_READ_RATE
+  );
 }
 
 /* ---------- صفحه‌ی انتخاب بخش‌ها ---------- */

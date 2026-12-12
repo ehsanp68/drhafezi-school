@@ -222,7 +222,7 @@ test('local word audio covers every lesson word with isolated ranges or standalo
   }
 });
 
-test('word audio in every lesson is slightly slower while sentence playback stays unchanged', () => {
+test('word audio stays at 80% while sentence playback slows to 72% in every lesson', () => {
   for (const lesson of LESSONS) {
     const { context, audioPlayers, speechCalls } = createLessonAudioContext();
     vm.runInContext(`playLessonWord(${lesson.n}, 0, ${JSON.stringify(lesson.words[0])})`, context);
@@ -232,13 +232,20 @@ test('word audio in every lesson is slightly slower while sentence playback stay
     assert.deepEqual(speechCalls, []);
   }
 
-  const lesson = LESSONS.find(item => item.n === 6);
-  const { context, audioPlayers, speechCalls } = createLessonAudioContext();
-  vm.runInContext(`playLessonSentence(6, 0, ${JSON.stringify(lesson.sentences[0])})`, context);
+  for (const lesson of LESSONS) {
+    const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+    vm.runInContext(`playLessonSentence(${lesson.n}, 0, ${JSON.stringify(lesson.sentences[0])})`, context);
+    const localClip = practiceAudioIndex[lesson.n]?.sentences?.[0]?.src;
 
-  assert.equal(audioPlayers.length, 1);
-  assert.equal(audioPlayers[0].playbackRate, 1, 'sentence audio should keep its normal speed');
-  assert.deepEqual(speechCalls, []);
+    if (localClip) {
+      assert.equal(audioPlayers.length, 1, `lesson ${lesson.n} should play its local sentence recording`);
+      assert.equal(audioPlayers[0].playbackRate, 0.72, `lesson ${lesson.n} sentence recording should play at 72% speed`);
+      assert.deepEqual(speechCalls, []);
+    } else {
+      assert.equal(audioPlayers.length, 0, `lesson ${lesson.n} should use the speech fallback`);
+      assert.deepEqual(speechCalls, [{ text: lesson.sentences[0], rate: 0.72 }]);
+    }
+  }
 });
 
 test('lesson 1 keeps local audio for sentence practice without sign recordings', () => {
@@ -327,7 +334,7 @@ test('lesson 2 sentence buttons play their dedicated recordings and use speech a
     assert.equal(audioPlayers[0].src, `https://school.example/class1/${clip.src}`);
     assert.equal(audioPlayers[0].playCount, 1);
     audioPlayers[0].onerror();
-    assert.deepEqual(speechCalls, [{ text: clip.text, rate: 0.78 }]);
+    assert.deepEqual(speechCalls, [{ text: clip.text, rate: 0.72 }]);
   }
 });
 
@@ -340,7 +347,7 @@ test('lesson 1 sentence buttons play their dedicated recordings and use speech a
     assert.equal(audioPlayers[0].src, `https://school.example/class1/${clip.src}`);
     assert.equal(audioPlayers[0].playCount, 1);
     audioPlayers[0].onerror();
-    assert.deepEqual(speechCalls, [{ text: clip.text, rate: 0.78 }]);
+    assert.deepEqual(speechCalls, [{ text: clip.text, rate: 0.72 }]);
   }
 });
 
@@ -483,7 +490,7 @@ test('lessons without local sentence clips retain the browser speech fallback', 
   vm.runInContext('playLessonSentence(8, 0, "دیوار را دیدم.")', context);
 
   assert.equal(audioPlayers.length, 0);
-  assert.deepEqual(speechCalls, [{ text: 'دیوار را دیدم.', rate: 0.78 }]);
+  assert.deepEqual(speechCalls, [{ text: 'دیوار را دیدم.', rate: 0.72 }]);
 });
 
 test('lesson pages keep sign cards silent while sentence practice uses local audio', () => {
@@ -494,8 +501,8 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-05-word-15-removed-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-05-word-15-removed-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-sign-writing-1'));
-  assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-sign-writing-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-sign-writing-2'));
+  assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-sign-writing-2'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
   assert.ok(!lessonHtml.includes('روی هر نشانه بزنید تا صدا را بشنوید'));
   assert.ok(lessonAppSource.includes('<div class="letter-tile'));
