@@ -165,7 +165,7 @@ test('lesson page includes the chalkboard text hunt with one launcher per sign a
   assert.match(lessonHtml, /data-hunt-snail[^>]*aria-hidden="true"[^>]*>\s*<svg viewBox="0 0 84 58" focusable="false">/s);
   assert.doesNotMatch(lessonHtml, /data-hunt-snail[^>]*>\s*🐌/);
   assert.match(lessonHtml, /data-hunt-text dir="rtl"/);
-  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-2') < lessonHtml.indexOf('lesson-app.js?v=lesson-word-audio-first-play-2'));
+  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-text-hunt-3') < lessonHtml.indexOf('lesson-app.js?v=lesson-word-audio-first-play-2'));
   assert.match(lessonAppSource, /if \(typeof initLessonTextHuntGame === "function"\) initLessonTextHuntGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-text-hunt-board__surface\s*\{/);
   assert.match(stylesheet, /\.lesson-text-hunt-board__content\s*\{[^}]*grid-template-columns:\s*116px minmax\(0, 1fr\);/s);
@@ -201,8 +201,15 @@ test('text hunt uses lesson reading text, includes natural sign forms, and suppl
   context.lessonInput = lessons.find(lesson => lesson.n === 3);
   context.targetSign = 'س';
   const seenLines = JSON.parse(vm.runInContext('JSON.stringify(lessonTextHuntLines(lessonInput, targetSign))', context));
-  assert.ok(seenLines.some(line => line.includes('سبد')));
+  assert.ok(seenLines.some(line => line.includes('سَبَد')));
   assert.ok(seenLines.some(line => line.includes('سام')));
+
+  context.huntText = 'سَبَد';
+  context.targetSign = 'س';
+  const markedSeenRange = JSON.parse(vm.runInContext('JSON.stringify(lessonTextHuntRanges(huntText, targetSign))', context));
+  assert.deepEqual(markedSeenRange, [{ start: 0, end: 2 }], 'the searchable occurrence should include its attached fatha');
+  const markedSeenHtml = vm.runInContext('renderLessonTextHuntLine(huntText, targetSign, "seen", 0).html', context);
+  assert.ok(markedSeenHtml.includes('>سَ</span>بَد'), 'the game should keep a marked sign and its fatha together');
 
   context.lessonInput = lessons.find(lesson => lesson.n === 8);
   context.targetSign = 'اُ';
