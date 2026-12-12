@@ -220,7 +220,7 @@ test('lesson cards have one entry link and display their signs without making th
     { title: '' },
     value => String(value),
     escapeHtml,
-    n => Number(n) >= 8 && Number(n) <= 15,
+    n => Number(n) >= 7 && Number(n) <= 15,
     () => {},
     () => {}
   );
