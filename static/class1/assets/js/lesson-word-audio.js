@@ -92,11 +92,10 @@ const LESSON_WORD_AUDIO = {
       "10": { "word": "دور", "src": "assets/audio/lesson-05/word-12.wav" },
       "11": { "word": "انار", "src": "assets/audio/lesson-05/word-13.wav" },
       "12": { "word": "تابان", "src": "assets/audio/lesson-05/word-14.wav" },
-      "13": { "word": "نانوا", "src": "assets/audio/lesson-05/word-15.wav" },
-      "14": { "word": "نام", "src": "assets/audio/lesson-05/word-16.wav" },
-      "15": { "word": "بار", "src": "assets/audio/lesson-05/word-17.wav" },
-      "16": { "word": "دار", "src": "assets/audio/lesson-05/word-18.wav" },
-      "17": { "word": "درمان", "src": "assets/audio/lesson-05/word-19.wav" }
+      "13": { "word": "نام", "src": "assets/audio/lesson-05/word-16.wav" },
+      "14": { "word": "بار", "src": "assets/audio/lesson-05/word-17.wav" },
+      "15": { "word": "دار", "src": "assets/audio/lesson-05/word-18.wav" },
+      "16": { "word": "درمان", "src": "assets/audio/lesson-05/word-19.wav" }
     }
   },
   "6": {

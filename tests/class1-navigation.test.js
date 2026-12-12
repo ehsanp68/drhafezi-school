@@ -60,7 +60,7 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav\s*\{[^}]*flex:\s*1 0 100%;/s);
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
-    const version = page === 'lesson.html' ? 'class1-lesson-text-hunt-1' : 'class1-lesson-balloon-game-2';
+    const version = page === 'lesson.html' ? 'class1-lesson-text-hunt-2' : 'class1-lesson-balloon-game-2';
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${version}"`), `${page} should load its current styles`);
   }
 });
@@ -117,14 +117,14 @@ test('each page keeps its matching menu option marked current in pale green', ()
 
 test('homepage displays the total number of lesson words and loads lesson data before app initialization', () => {
   const html = readPage('index.html');
-  const lessonsScript = 'assets/js/lessons.js?v=home-lesson-word-count-1';
+  const lessonsScript = 'assets/js/lessons.js?v=home-lesson-word-count-2';
   const appScript = 'assets/js/app.js';
   const lessonSource = fs.readFileSync(path.join(class1, 'assets/js/lessons.js'), 'utf8');
   const { LESSONS } = new Function(`${lessonSource}\nreturn { LESSONS };`)();
   const totalWords = LESSONS.reduce((sum, lesson) => sum + lesson.words.length, 0);
 
-  assert.equal(totalWords, 405);
-  assert.ok(html.includes('<b id="countWords">۴۰۵</b> کلمه'));
+  assert.equal(totalWords, 404);
+  assert.ok(html.includes('<b id="countWords">۴۰۴</b> کلمه'));
   assert.ok(html.includes(lessonsScript), 'the homepage should load lesson word data');
   assert.ok(html.indexOf(lessonsScript) < html.indexOf(appScript), 'lesson data should load before app.js counts words');
 });
@@ -152,7 +152,7 @@ test('the homepage welcomes students and directs them to the signs list', () => 
   assert.match(hero, /<b id="countNegareh">۱۰<\/b> نگاره/);
   assert.match(hero, /<b id="countLetters">۳۳<\/b> نشانه/);
   assert.match(hero, /<div class="hero-stats" role="group" aria-label="آمار مسیر یادگیری">/);
-  assert.match(hero, /<b id="countWords">۴۰۵<\/b> کلمه/);
+  assert.match(hero, /<b id="countWords">۴۰۴<\/b> کلمه/);
   assert.match(hero, /class="hero-illustration" viewBox="0 0 360 280"/);
   assert.doesNotMatch(hero, /class="hero-art__badge/);
 });
