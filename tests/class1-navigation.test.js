@@ -16,9 +16,14 @@ test('every class-one page has a top-menu entry for reading-fluency practice', (
     const menu = menuFrom(readPage(page));
     assert.ok(menu, `${page} should have the class-one top menu`);
     assert.equal(
-      (menu.match(/<a href="passages\.html"(?: aria-current="page")?>تمرین روان‌خوانی<\/a>/g) || []).length,
+      (menu.match(/<a href="#locked-sentences" data-locked-practice="sentences"[^>]*>جمله‌ها<\/a>/g) || []).length,
       1,
-      `${page} should have one reading-practice menu entry`
+      `${page} should have one locked sentence menu entry`
+    );
+    assert.equal(
+      (menu.match(/<a href="#locked-passages" data-locked-practice="passages"[^>]*>تمرین روان‌خوانی<\/a>/g) || []).length,
+      1,
+      `${page} should have one locked reading-practice menu entry`
     );
     assert.doesNotMatch(menu, /href="letters\.html"/, `${page} should not list signs in the top menu`);
     assert.doesNotMatch(menu, /href="progress\.html"|کارنامه/, `${page} should not list the report card in the top menu`);
@@ -60,8 +65,7 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav\s*\{[^}]*flex:\s*1 0 100%;/s);
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
-    const version = page === 'lesson.html' ? 'class1-lesson-sign-writing-2' : 'class1-lesson-balloon-game-2';
-    assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${version}"`), `${page} should load its current styles`);
+    assert.ok(readPage(page).includes('href="assets/css/style.css?v=class1-locked-practice-1"'), `${page} should load its current styles`);
   }
 });
 
@@ -76,8 +80,8 @@ test('each page keeps its matching menu option marked current in pale green', ()
     'lesson.html': 'lessons.html',
     'section.html': 'lessons.html',
     'words.html': 'words.html',
-    'sentences.html': 'sentences.html',
-    'passages.html': 'passages.html',
+    'sentences.html': '#locked-sentences',
+    'passages.html': '#locked-passages',
     'about.html': null,
     'letters.html': null,
     'progress.html': null
@@ -108,7 +112,7 @@ test('each page keeps its matching menu option marked current in pale green', ()
 
     assert.deepEqual(staticCurrent, expected, `${page} should render its current menu destination in the markup`);
     assert.deepEqual(currentLinks, expected, `${page} should keep only its matching menu destination current`);
-    assert.match(html, /src="assets\/js\/app\.js\?v=class1-nav-current-page-1"/, `${page} should load the current-page navigation behavior`);
+    assert.match(html, /src="assets\/js\/app\.js\?v=class1-locked-practice-1"/, `${page} should load the current-page navigation behavior`);
   }
 
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
@@ -138,8 +142,9 @@ test('the homepage welcomes students and directs them to the signs list', () => 
 
   assert.ok(menu);
   assert.ok(hero);
-  assert.match(menu, /<a href="passages\.html">تمرین روان‌خوانی<\/a>/);
-  assert.doesNotMatch(nonMenuHtml, /href="passages\.html"/);
+  assert.match(menu, /<a href="#locked-passages" data-locked-practice="passages"[^>]*>تمرین روان‌خوانی<\/a>/);
+  assert.match(nonMenuHtml, /<a class="tile tile--coral" href="#locked-sentences" data-locked-practice="sentences"[^>]*>/);
+  assert.doesNotMatch(nonMenuHtml, /href="#locked-passages"/);
   assert.match(hero, /مطابق کتاب فارسی اول دبستان/);
   assert.match(hero, /<h1 id="heroTitle" class="visually-hidden">روان‌خوانی کلاس اول<\/h1>/);
   assert.match(hero, /دانش آموز عزیز، با هم نشانه‌ها را کشف می‌کنیم، کلمه می‌سازیم و جمله می‌خوانیم\. هر روز چند دقیقه کافی است؛ از همین‌جا قدم‌به‌قدم پیش برو\./);

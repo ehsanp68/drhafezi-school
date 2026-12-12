@@ -7,7 +7,7 @@
   <meta name="description" content="روان‌خوانی متن‌های کوتاه فارسی با تایمر، محاسبه‌ی سرعت خواندن و درصد دقت برای کلاس اول.">
   <meta name="theme-color" content="#0fb5a6">
   <link rel="icon" href="assets/media/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=class1-lesson-balloon-game-2">
+  <link rel="stylesheet" href="assets/css/style.css?v=class1-locked-practice-1">
 </head>
 <body data-page="passages">
   <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
@@ -24,14 +24,14 @@
           <li><a href="index.html">خانه</a></li>
           <li><a href="lessons.html">درس‌ها</a></li>
           <li><a href="words.html">کلمه‌ها</a></li>
-          <li><a href="sentences.html">جمله‌ها</a></li>
-          <li><a href="passages.html" aria-current="page">تمرین روان‌خوانی</a></li>
+          <li><a href="#locked-sentences" data-locked-practice="sentences" aria-haspopup="dialog" aria-disabled="true">جمله‌ها</a></li>
+          <li><a href="#locked-passages" data-locked-practice="passages" aria-haspopup="dialog" aria-disabled="true" aria-current="page">تمرین روان‌خوانی</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" hidden>
     <div class="container">
       <div class="page-title">
         <span class="icon-bubble" aria-hidden="true">⏱️</span>
@@ -113,6 +113,6 @@
   </footer>
 
   <script src="assets/js/data.js"></script>
-  <script src="assets/js/app.js?v=class1-nav-current-page-1"></script>
+  <script src="assets/js/app.js?v=class1-locked-practice-1"></script>
 </body>
 </html>

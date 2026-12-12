@@ -502,7 +502,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-05-word-15-removed-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-29'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-sign-writing-2'));
-  assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-sign-writing-2'));
+  assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-locked-practice-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
   assert.ok(!lessonHtml.includes('روی هر نشانه بزنید تا صدا را بشنوید'));
   assert.ok(lessonAppSource.includes('<div class="letter-tile'));
@@ -512,7 +512,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
 
   assert.ok(!lettersHtml.includes('روی هر نشانه بزنید تا صدای آن را بشنوید'));
   assert.ok(!lettersHtml.includes('برای شنیدن، کلیک کنید'));
-  assert.ok(lettersHtml.includes('app.js?v=class1-nav-current-page-1'));
+  assert.ok(lettersHtml.includes('app.js?v=class1-locked-practice-1'));
   assert.ok(!appSource.includes('speakLetters'));
   assert.ok(appSource.includes('speakExampleWords'));
 });
