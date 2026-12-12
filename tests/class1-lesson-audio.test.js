@@ -576,7 +576,7 @@ test('lesson 5 sentence buttons play all six dedicated recordings', () => {
   });
 });
 
-test('lesson 6 sentence buttons play all six dedicated recordings', () => {
+test('lesson 6 sentence buttons play all eleven dedicated recordings', () => {
   const lesson = LESSONS.find(item => item.n === 6);
   const audio = practiceAudioIndex[6];
   const expectedSources = [
@@ -585,7 +585,12 @@ test('lesson 6 sentence buttons play all six dedicated recordings', () => {
     'assets/audio/lesson-06/sentence-03.mp3?v=lesson-06-est-separated-2',
     'assets/audio/lesson-06/sentence-04.mp3',
     'assets/audio/lesson-06/sentence-05.mp3',
-    'assets/audio/lesson-06/sentence-06.mp3'
+    'assets/audio/lesson-06/sentence-06.mp3',
+    'assets/audio/lesson-06/sentence-07.mp3?v=lesson-06-added-sentences-1',
+    'assets/audio/lesson-06/sentence-08.mp3?v=lesson-06-added-sentences-1',
+    'assets/audio/lesson-06/sentence-09.mp3?v=lesson-06-added-sentences-1',
+    'assets/audio/lesson-06/sentence-10.mp3?v=lesson-06-added-sentences-1',
+    'assets/audio/lesson-06/sentence-11.mp3?v=lesson-06-added-sentences-1'
   ];
 
   assert.deepEqual(lesson.sentences, [
@@ -594,14 +599,32 @@ test('lesson 6 sentence buttons play all six dedicated recordings', () => {
     'ایران زیبا اَست.',
     'ما سیب داریم.',
     'زیبا سیب دارَد.',
-    'مَن سیب دارَم.'
+    'مَن سیب دارَم.',
+    'در سبد سیب بود.',
+    'آسمان ابری است.',
+    'سیما، سیب با انار در سینی می‌بیند.',
+    'ایرانی بیدار است.',
+    'نسرین، بیمار است.'
   ]);
   assert.equal(audio.sentences.length, lesson.sentences.length);
   assert.deepEqual(audio.sentences.map(clip => clip.src), expectedSources);
 
   audio.sentences.forEach((clip, index) => {
     assert.equal(clip.text, lesson.sentences[index]);
-    assert.ok(fs.readFileSync(path.join(root, 'static/class1', clip.src.split('?')[0])).length > 1000, `${clip.text} should have a local audio file`);
+    const audioFile = fs.readFileSync(path.join(root, 'static/class1', clip.src.split('?')[0]));
+    assert.ok(audioFile.length > 1000, `${clip.text} should have a local audio file`);
+    if (index >= 6) {
+      let frameOffset = 0;
+      if (audioFile.toString('ascii', 0, 3) === 'ID3') {
+        const tagSize = ((audioFile[6] & 0x7f) << 21)
+          | ((audioFile[7] & 0x7f) << 14)
+          | ((audioFile[8] & 0x7f) << 7)
+          | (audioFile[9] & 0x7f);
+        frameOffset = 10 + tagSize;
+      }
+      assert.equal(audioFile[frameOffset], 0xff, `${clip.text} should start with an MP3 frame`);
+      assert.equal(audioFile[frameOffset + 1] & 0xe0, 0xe0, `${clip.text} should have a valid MP3 frame`);
+    }
     const { context, audioPlayers, speechCalls } = createLessonAudioContext();
     vm.runInContext(`playLessonSentence(6, ${index}, ${JSON.stringify(clip.text)})`, context);
     assert.equal(audioPlayers.length, 1);
@@ -624,9 +647,9 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-01-07-fatha-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-sentences-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-standalone-clips-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-30'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-31'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-word-silence-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-game-launch-labels-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
