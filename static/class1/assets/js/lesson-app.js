@@ -626,12 +626,10 @@ function initSectionPage() {
       ? `data-locked-lesson="${lesson.n}" aria-haspopup="dialog" aria-disabled="true" aria-label="درس ${faNum(lesson.n)} قفل است"`
       : "";
     const actionMarkup = locked
-      ? `<span class="syllabus-lesson-card__lock-icon" aria-hidden="true">
+      ? `<span class="syllabus-lesson-card__no-entry-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" focusable="false">
-              <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3"/>
-              <rect x="4.5" y="10" width="15" height="11" rx="2.5"/>
-              <circle cx="12" cy="15" r="1"/>
-              <path d="M12 16v2"/>
+              <circle cx="12" cy="12" r="8.5"/>
+              <path d="M5.5 12h13"/>
             </svg>
           </span> این درس قفل است`
       : `ورود به درس <span aria-hidden="true">←</span>`;

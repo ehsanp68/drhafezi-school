@@ -2676,31 +2676,43 @@ body.has-locked-practice-dialog { overflow: hidden; }
   box-shadow: 0 2px 0 #07584f;
 }
 .syllabus-lesson-card--locked {
-  border-color: #efd987;
-  background: linear-gradient(145deg, #fff 58%, #fff9e4);
+  border-color: #fecaca;
+  background: linear-gradient(145deg, #fff 58%, #fff1f2);
 }
 .syllabus-lesson-card__open--locked {
-  border-color: #8b681b;
-  background: linear-gradient(135deg, #98752a, #755418);
-  box-shadow: 0 4px 0 #62450e, 0 9px 17px -14px rgba(117, 84, 24, .72);
+  border-color: #b91c1c;
+  background: linear-gradient(135deg, #ef4444, #dc2626 62%, #b91c1c);
+  box-shadow: 0 4px 0 #991b1b, 0 9px 17px -14px rgba(185, 28, 28, .72);
 }
 .syllabus-lesson-card__open--locked:hover {
-  background: linear-gradient(135deg, #85651f, #65480f);
-  box-shadow: 0 6px 0 #62450e, 0 12px 20px -14px rgba(117, 84, 24, .75);
+  background: linear-gradient(135deg, #dc2626, #b91c1c);
+  box-shadow: 0 6px 0 #991b1b, 0 12px 20px -14px rgba(153, 27, 27, .75);
 }
-.syllabus-lesson-card__open--locked:active { box-shadow: 0 2px 0 #62450e; }
+.syllabus-lesson-card__open--locked:active { box-shadow: 0 2px 0 #991b1b; }
 .syllabus-lesson-card__open--locked span {
-  border-color: rgba(139, 104, 27, .16);
-  color: #846116;
+  border-color: rgba(255, 255, 255, .28);
+  color: #fff;
+  background: rgba(255, 255, 255, .16);
 }
-.syllabus-lesson-card__lock-icon svg {
-  width: 18px;
-  height: 18px;
+.syllabus-lesson-card__open--locked .syllabus-lesson-card__no-entry-icon {
+  border-color: #fff;
+  color: #dc2626;
+  background: #fff;
+}
+.syllabus-lesson-card__no-entry-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.syllabus-lesson-card__no-entry-icon circle {
+  fill: #dc2626;
+  stroke: #b91c1c;
+  stroke-width: .8;
+}
+.syllabus-lesson-card__no-entry-icon path {
   fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
+  stroke: #fff;
+  stroke-width: 3.2;
   stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .syllabus-sign-list {
   display: flex;

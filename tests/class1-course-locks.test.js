@@ -75,12 +75,15 @@ function runSectionPage(partId) {
   return { list, empty, main, document, notices };
 }
 
-test('lessons 8 through 15 show a lock icon and never link directly to lesson pages', () => {
+test('lessons 8 through 15 use red no-entry buttons and never link directly to lesson pages', () => {
   const { list, notices } = runSectionPage('p1');
   const lockedLinks = [...list.innerHTML.matchAll(/<a class="syllabus-lesson-card__open syllabus-lesson-card__open--locked" href="#locked-lesson-(\d+)"([^>]*)>/g)];
   assert.deepEqual(lockedLinks.map(([, number]) => Number(number)), [8, 9, 10, 11, 12, 13, 14, 15]);
   assert.equal((list.innerHTML.match(/syllabus-lesson-card--locked"/g) || []).length, 8);
-  assert.equal((list.innerHTML.match(/class="syllabus-lesson-card__lock-icon"/g) || []).length, 8);
+  assert.equal((list.innerHTML.match(/class="syllabus-lesson-card__no-entry-icon"/g) || []).length, 8);
+  assert.equal((list.innerHTML.match(/<circle cx="12" cy="12" r="8\.5"\/>/g) || []).length, 8);
+  assert.equal((list.innerHTML.match(/<path d="M5\.5 12h13"\/>/g) || []).length, 8);
+  assert.equal((list.innerHTML.match(/> این درس قفل است/g) || []).length, 8);
   assert.doesNotMatch(list.innerHTML, /lesson\.html\?n=(?:8|9|10|11|12|13|14|15)(?:&|&amp;)/);
 
   for (const [, number, attributes] of lockedLinks) {
@@ -209,6 +212,10 @@ test('locked notices preserve the new copy and use the existing accessible dialo
   assert.match(appSource, /role="alertdialog" aria-modal="true"/);
   assert.match(stylesheet, /\.lesson-choice__lock-badge\s*\{/);
   assert.match(stylesheet, /\.lesson-choice__arrow--locked svg\s*\{/);
-  assert.match(stylesheet, /\.syllabus-lesson-card--locked\s*\{/);
-  assert.match(stylesheet, /\.syllabus-lesson-card__open--locked\s*\{/);
+  assert.match(stylesheet, /\.syllabus-lesson-card--locked\s*\{[^}]*border-color:\s*#fecaca;[^}]*background:\s*linear-gradient\(145deg,\s*#fff 58%,\s*#fff1f2\);/s);
+  assert.match(stylesheet, /\.syllabus-lesson-card__open--locked\s*\{[^}]*border-color:\s*#b91c1c;[^}]*background:\s*linear-gradient\(135deg,\s*#ef4444,\s*#dc2626 62%,\s*#b91c1c\);/s);
+  assert.match(stylesheet, /\.syllabus-lesson-card__open--locked:hover\s*\{[^}]*background:\s*linear-gradient\(135deg,\s*#dc2626,\s*#b91c1c\);/s);
+  assert.match(stylesheet, /\.syllabus-lesson-card__no-entry-icon circle\s*\{[^}]*fill:\s*#dc2626;/s);
+  assert.match(stylesheet, /\.syllabus-lesson-card__no-entry-icon path\s*\{[^}]*stroke:\s*#fff;/s);
+  assert.doesNotMatch(stylesheet, /\.syllabus-lesson-card__open--locked[^}]*#(?:8b681b|98752a|755418|62450e)/);
 });
