@@ -30,22 +30,66 @@
     }
   }
 
+  function getExitInstructions() {
+    if (isAppleMobile) {
+      return "اگر برنامه بسته نشد، مرورگر اجازهٔ بستن آن از داخل صفحه را نداده است. نمای تعویض برنامه‌ها را باز کنید و کارت «کلاس اولی» را به بالا بکشید.";
+    }
+    if (isAndroid) {
+      return "اگر برنامه بسته نشد، مرورگر اجازهٔ بستن آن از داخل صفحه را نداده است. «برنامه‌های اخیر» را باز کنید و کارت «کلاس اولی» را به بالا بکشید.";
+    }
+    return "اگر پنجره بسته نشد، مرورگر اجازهٔ بستن آن از داخل صفحه را نداده است. دکمهٔ × پنجره را بزنید؛ در Windows/Linux از Alt+F4 و در macOS از ⌘+Q هم می‌توانید استفاده کنید.";
+  }
+
+  function showExitInstructions() {
+    let help = document.querySelector("[data-pwa-exit-help]");
+    if (!help) {
+      help = document.createElement("p");
+      help.className = "pwa-exit-help";
+      help.setAttribute("data-pwa-exit-help", "");
+      help.setAttribute("role", "status");
+      help.setAttribute("aria-live", "polite");
+      document.body.appendChild(help);
+    }
+    help.textContent = getExitInstructions();
+    help.hidden = false;
+  }
+
+  function closeAppFromClick(event) {
+    event?.preventDefault?.();
+
+    if (typeof window.close === "function") {
+      try {
+        window.close();
+      } catch (error) {
+        // Browsers can refuse to close a PWA window that was not opened by a script.
+      }
+    }
+
+    if (window.closed) return;
+    if (typeof window.setTimeout === "function") {
+      window.setTimeout(() => {
+        if (!window.closed) showExitInstructions();
+      }, 350);
+    } else {
+      showExitInstructions();
+    }
+  }
+
   function addExitButton() {
     const headerInner = document.querySelector(".header-inner");
     if (!headerInner || headerInner.querySelector("[data-pwa-exit]")) return;
 
-    const exitLink = document.createElement("a");
-    exitLink.className = "pwa-exit-button";
-    exitLink.href = "/";
-    exitLink.target = "_blank";
-    exitLink.rel = "noopener";
-    exitLink.setAttribute("data-pwa-exit", "");
-    exitLink.setAttribute("aria-label", "خروج از برنامه و بازگشت به سایت مدرسه");
-    exitLink.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M10 8l4 4-4 4m4-4H4"/></svg><span>خروج از برنامه</span>';
+    const exitButton = document.createElement("button");
+    exitButton.type = "button";
+    exitButton.className = "pwa-exit-button";
+    exitButton.setAttribute("data-pwa-exit", "");
+    exitButton.setAttribute("aria-label", "خروج از برنامه کلاس اولی");
+    exitButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M10 8l4 4-4 4m4-4H4"/></svg><span>خروج از برنامه</span>';
+    exitButton.addEventListener("click", closeAppFromClick);
 
     const navToggle = headerInner.querySelector(".nav-toggle");
-    if (navToggle && typeof headerInner.insertBefore === "function") headerInner.insertBefore(exitLink, navToggle);
-    else headerInner.appendChild(exitLink);
+    if (navToggle && typeof headerInner.insertBefore === "function") headerInner.insertBefore(exitButton, navToggle);
+    else headerInner.appendChild(exitButton);
   }
 
   function showInstallHelp() {

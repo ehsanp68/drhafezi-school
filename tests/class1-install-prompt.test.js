@@ -22,10 +22,12 @@ function createElement(tag) {
   const listeners = {};
   return {
     tagName: tag,
+    type: '',
     id: '',
     className: '',
     attributes: {},
     dataset: {},
+    children: [],
     hidden: false,
     disabled: false,
     textContent: '',
@@ -34,6 +36,7 @@ function createElement(tag) {
     async dispatch(type, event = {}) {
       return Promise.all((listeners[type] || []).map(callback => callback(event)));
     },
+    appendChild(element) { this.children.push(element); return element; },
     setAttribute(name, value) { this.attributes[name] = String(value); },
     getAttribute(name) { return this.attributes[name] ?? null; },
     removeAttribute(name) { delete this.attributes[name]; },
@@ -75,20 +78,29 @@ function loadInstallScript(options = {}) {
   const installHelp = options.homepage ? createElement('p') : null;
   if (homeInstallButton) homeInstallButton.setAttribute('aria-expanded', 'false');
   if (installHelp) installHelp.hidden = true;
+  const body = createElement('body');
   const document = {
     readyState: 'complete',
-    body: createElement('body'),
+    body,
     createElement(tag) { createdTags.push(tag); return createElement(tag); },
     querySelector(selector) {
       if (selector === '.header-inner') return header;
       if (selector === '[data-install-app]') return homeInstallButton;
       if (selector === '#installAppHelp') return installHelp;
+      if (selector === '[data-pwa-exit-help]') return body.children.find(child => child.attributes['data-pwa-exit-help'] !== undefined) || null;
       return null;
     },
     addEventListener() {}
   };
   const window = {
     localStorage,
+    closed: false,
+    closeCalls: 0,
+    close() {
+      this.closeCalls += 1;
+      if (options.closeAllowed) this.closed = true;
+    },
+    setTimeout(callback) { callback(); return 1; },
     addEventListener(type, callback) { (windowListeners[type] ||= []).push(callback); },
     matchMedia(query) { return { matches: query.includes(`display-mode: ${options.displayMode || 'standalone'}`) && Boolean(options.standalone) }; }
   };
@@ -109,7 +121,8 @@ function loadInstallScript(options = {}) {
     header,
     homeInstallButton,
     installHelp,
-    exitLink: header.querySelector('[data-pwa-exit]'),
+    exitButton: header.querySelector('[data-pwa-exit]'),
+    get exitHelp() { return document.querySelector('[data-pwa-exit-help]'); },
     async fire(type, event = {}) {
       return Promise.all((windowListeners[type] || []).map(callback => callback(event)));
     }
@@ -153,8 +166,8 @@ test('every class-one page loads the app metadata and standalone controls', () =
     assert.match(html, /<link rel="apple-touch-icon" sizes="180x180" href="assets\/media\/class1-app-icon-180\.png">/, `${page} should provide the iPhone icon`);
     assert.match(html, /<meta name="apple-mobile-web-app-capable" content="yes">/, `${page} should support iOS standalone mode`);
     assert.match(html, /<meta name="apple-mobile-web-app-title" content="کلاس اولی">/);
-    assert.match(html, /assets\/css\/install-prompt\.css\?v=class1-pwa-install-3/);
-    assert.match(html, /<script src="assets\/js\/install-prompt\.js\?v=class1-pwa-install-3" defer><\/script>/);
+    assert.match(html, /assets\/css\/install-prompt\.css\?v=class1-pwa-install-4/);
+    assert.match(html, /<script src="assets\/js\/install-prompt\.js\?v=class1-pwa-install-4" defer><\/script>/);
   }
 });
 
@@ -174,7 +187,7 @@ test('the homepage offers a visible green install button and only reveals help a
   assert.equal(harness.homeInstallButton.getAttribute('aria-expanded'), 'false');
   assert.equal(harness.installHelp.hidden, true);
   assert.deepEqual(harness.createdTags, [], 'no dialog or popup should be created when the page opens');
-  assert.doesNotMatch(installSource, /سلام دانش‌آموز و اولیای گرامی|class1InstallDialog|showModal|setTimeout/);
+  assert.doesNotMatch(installSource, /سلام دانش‌آموز و اولیای گرامی|class1InstallDialog|showModal/);
 });
 
 test('the install button invokes the browser-native prompt when available', async () => {
@@ -219,7 +232,7 @@ test('Android browsers without the install event show their menu instructions on
   assert.match(harness.installHelp.textContent, /افزودن به صفحهٔ اصلی/);
 });
 
-test('standalone mode adds a red exit link in the top header on every class-one page', () => {
+test('standalone mode adds a red close button in the top header on every class-one page', () => {
   const pages = fs.readdirSync(class1).filter(name => name.endsWith('.html'));
   for (const page of pages) {
     const harness = loadInstallScript({
@@ -227,38 +240,87 @@ test('standalone mode adds a red exit link in the top header on every class-one 
       standalone: true,
       homepage: page === 'index.html'
     });
-    const exitLink = harness.exitLink;
-    assert.ok(exitLink, `${page} should have an exit control in standalone mode`);
-    assert.equal(exitLink.className, 'pwa-exit-button');
-    assert.equal(exitLink.href, '/');
-    assert.equal(exitLink.target, '_blank');
-    assert.equal(exitLink.rel, 'noopener');
-    assert.match(exitLink.innerHTML, /خروج از برنامه/);
-    assert.match(exitLink.innerHTML, /<svg/);
+    const exitButton = harness.exitButton;
+    assert.ok(exitButton, `${page} should have an exit control in standalone mode`);
+    assert.equal(exitButton.tagName, 'button');
+    assert.equal(exitButton.type, 'button');
+    assert.equal(exitButton.className, 'pwa-exit-button');
+    assert.equal(exitButton.href, undefined, 'exit must not navigate to the school homepage');
+    assert.equal(exitButton.target, undefined);
+    assert.match(exitButton.innerHTML, /خروج از برنامه/);
+    assert.match(exitButton.innerHTML, /<svg/);
+    assert.equal(harness.window.closeCalls, 0, 'the app must not close before the user clicks');
+    assert.equal(harness.exitHelp, null);
     if (page === 'index.html') assert.equal(harness.homeInstallButton.hidden, true, 'installed apps should not show the install button');
   }
 });
 
-test('iOS standalone and minimal-ui installations also receive the exit link', () => {
+test('the exit button tries to close the app and never opens the school website', async () => {
+  const android = loadInstallScript({
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel) Mobile',
+    standalone: true
+  });
+  let prevented = false;
+  await android.exitButton.dispatch('click', { preventDefault() { prevented = true; } });
+
+  assert.equal(prevented, true);
+  assert.equal(android.window.closeCalls, 1);
+  assert.equal(android.window.location, undefined);
+  assert.ok(android.exitHelp);
+  assert.equal(android.exitHelp.getAttribute('role'), 'status');
+  assert.match(android.exitHelp.textContent, /برنامه‌های اخیر/);
+  assert.match(android.exitHelp.textContent, /کارت «کلاس اولی» را به بالا بکشید/);
+});
+
+test('iOS and desktop get device-specific close help if the browser refuses to close', async () => {
   const iphone = loadInstallScript({
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)',
     appleStandalone: true
   });
-  assert.ok(iphone.exitLink);
-  assert.equal(iphone.exitLink.href, '/');
+  await iphone.exitButton.dispatch('click', { preventDefault() {} });
+  assert.match(iphone.exitHelp.textContent, /نمای تعویض برنامه‌ها/);
+  assert.match(iphone.exitHelp.textContent, /کارت «کلاس اولی» را به بالا بکشید/);
+
+  const desktop = loadInstallScript({
+    userAgent: 'Mozilla/5.0 (X11; Linux x86_64)',
+    standalone: true
+  });
+  await desktop.exitButton.dispatch('click', { preventDefault() {} });
+  assert.match(desktop.exitHelp.textContent, /دکمهٔ × پنجره/);
+  assert.match(desktop.exitHelp.textContent, /Alt\+F4/);
+  assert.match(desktop.exitHelp.textContent, /⌘\+Q/);
+});
+
+test('a browser that permits window.close leaves without showing fallback instructions', async () => {
+  const harness = loadInstallScript({
+    userAgent: 'Mozilla/5.0 (X11; Linux x86_64)',
+    standalone: true,
+    closeAllowed: true
+  });
+  await harness.exitButton.dispatch('click', { preventDefault() {} });
+  assert.equal(harness.window.closed, true);
+  assert.equal(harness.window.closeCalls, 1);
+  assert.equal(harness.exitHelp, null);
+});
+
+test('iOS standalone and minimal-ui installations also receive the close button', () => {
+  const iphone = loadInstallScript({
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)',
+    appleStandalone: true
+  });
+  assert.ok(iphone.exitButton);
 
   const minimalUi = loadInstallScript({
     userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel) Mobile',
     standalone: true,
     displayMode: 'minimal-ui'
   });
-  assert.ok(minimalUi.exitLink);
-  assert.equal(minimalUi.exitLink.href, '/');
+  assert.ok(minimalUi.exitButton);
 });
 
 test('normal browser visits have no exit button; installed state hides install action', () => {
   const browser = loadInstallScript({ userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel) Mobile', homepage: true });
-  assert.equal(browser.exitLink, null);
+  assert.equal(browser.exitButton, null);
   assert.equal(browser.homeInstallButton.hidden, false);
 
   const alreadyInstalled = loadInstallScript({
@@ -266,6 +328,6 @@ test('normal browser visits have no exit button; installed state hides install a
     homepage: true,
     localStorage: memoryStorage({ [installedKey]: 'installed' })
   });
-  assert.equal(alreadyInstalled.exitLink, null);
+  assert.equal(alreadyInstalled.exitButton, null);
   assert.equal(alreadyInstalled.homeInstallButton.hidden, true);
 });
