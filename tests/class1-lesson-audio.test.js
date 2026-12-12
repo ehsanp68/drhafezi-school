@@ -170,7 +170,7 @@ test('clicking lesson words highlights the last selected button in green', () =>
   assert.match(stylesheet, /\.lesson-sign-highlight\s*\{[^}]*color:\s*#c62828;/);
 });
 
-test('word audio covers the recorded lessons while lesson 2 stays silent', () => {
+test('word audio covers every lesson and maps each displayed word to a recording', () => {
   assert.equal(Object.keys(audioIndex).length, 22);
   const silentLessons = [];
 
@@ -185,11 +185,6 @@ test('word audio covers the recorded lessons while lesson 2 stays silent', () =>
       assert.equal(audio.src, undefined, `lesson ${lessonNumber} should not have a shared word recording`);
       assert.equal(audio.segments, undefined, `lesson ${lessonNumber} should not have word segments`);
       assert.deepEqual(overrides, {}, `lesson ${lessonNumber} should not map standalone word recordings`);
-      assert.deepEqual(
-        fs.readdirSync(path.join(assets, 'audio/lesson-02')).filter(file => /^word-\d+\.mp3$/.test(file)),
-        [],
-        'lesson 2 should not ship dedicated word-audio files'
-      );
       continue;
     }
     assert.notEqual(audio.silent, true, `lesson ${lessonNumber} should not leave its words silent`);
@@ -250,7 +245,7 @@ test('word audio covers the recorded lessons while lesson 2 stays silent', () =>
     }
   }
 
-  assert.deepEqual(silentLessons, [2], 'lesson 2 should be the only lesson without word audio');
+  assert.deepEqual(silentLessons, [], 'every lesson should have recorded word audio');
 });
 
 test('word audio stays at 80% while sentence playback slows to 72% in every lesson', () => {
@@ -429,26 +424,37 @@ test('lesson 2 keeps the two remaining sentence prompts and removes the standalo
   });
 });
 
-test('lesson 2 word buttons stay silent and have no dedicated recordings', () => {
+test('lesson 2 word buttons play their six dedicated recordings', () => {
   const lesson = LESSONS.find(item => item.n === 2);
   const audio = audioIndex[2];
+  const recordingDirectory = path.join(assets, 'audio/lesson-02');
+  const expectedFiles = lesson.words.map((_, index) => `word-${String(index + 1).padStart(2, '0')}.mp3`);
 
   assert.deepEqual(lesson.words, ['باد', 'داد', 'اَدَب', 'آباد', 'دادا', 'آداب']);
-  assert.equal(audio.silent, true);
+  assert.equal(audio.silent, undefined);
   assert.equal(audio.src, undefined);
   assert.equal(audio.segments, undefined);
-  assert.deepEqual(audio.wordOverrides || {}, {});
+  assert.deepEqual(audio.wordLabels, lesson.words);
+  assert.deepEqual(Object.keys(audio.wordOverrides), lesson.words.map((_, index) => String(index)));
   assert.deepEqual(
-    fs.readdirSync(path.join(assets, 'audio/lesson-02')).filter(file => /^word-\d+\.mp3$/.test(file)),
-    [],
-    'all standalone lesson 2 word recordings should be removed'
+    fs.readdirSync(recordingDirectory).filter(file => /^word-\d+\.mp3$/.test(file)).sort(),
+    expectedFiles,
+    'lesson 2 should include one standalone recording for each displayed word'
   );
 
   for (const [wordIndex, word] of lesson.words.entries()) {
+    const override = audio.wordOverrides[wordIndex];
+    const expectedSource = `assets/audio/lesson-02/${expectedFiles[wordIndex]}`;
+    assert.deepEqual(override, { word, src: expectedSource });
+
     const { context, audioPlayers, speechCalls } = createLessonAudioContext();
     vm.runInContext(`playLessonWord(2, ${wordIndex}, ${JSON.stringify(word)})`, context);
-    assert.equal(audioPlayers.length, 0, `${word} should not start an audio file`);
-    assert.deepEqual(speechCalls, [], `${word} should not use browser speech synthesis either`);
+    assert.equal(audioPlayers.length, 1, `${word} should start its own recording`);
+    assert.equal(audioPlayers[0].src, `https://school.example/class1/${expectedSource}`);
+    assert.equal(audioPlayers[0].currentTime, 0);
+    assert.equal(audioPlayers[0].playbackRate, 0.8);
+    assert.equal(audioPlayers[0].playCount, 1);
+    assert.deepEqual(speechCalls, []);
   }
 });
 
@@ -651,7 +657,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
   assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-single-form-a-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-words-silent-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-word-recordings-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-34'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-locks-through-7-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-game-launch-labels-1'));
