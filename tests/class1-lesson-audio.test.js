@@ -432,9 +432,9 @@ test('lesson 2 word buttons play their six dedicated recordings', () => {
   const expectedSources = [
     'assets/audio/lesson-02/word-01.mp3',
     'assets/audio/lesson-02/word-02.mp3?v=lesson-02-pronunciation-fix-1',
-    'assets/audio/lesson-02/word-03.mp3?v=lesson-02-pronunciation-fix-1',
+    'assets/audio/lesson-02/word-03.mp3?v=lesson-02-pronunciation-fix-2',
     'assets/audio/lesson-02/word-04.mp3',
-    'assets/audio/lesson-02/word-05.mp3',
+    'assets/audio/lesson-02/word-05.mp3?v=lesson-02-pronunciation-fix-1',
     'assets/audio/lesson-02/word-06.mp3'
   ];
 
@@ -665,7 +665,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
   assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-02-single-form-a-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-word-recordings-2'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-02-word-recordings-3'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-practice-audio-34'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-locks-through-7-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-game-launch-labels-1'));
