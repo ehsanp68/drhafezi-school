@@ -76,7 +76,7 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav\s*\{[^}]*flex:\s*1 0 100%;/s);
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
-    assert.ok(readPage(page).includes('href="assets/css/style.css?v=class1-balloon-feedback-1"'), `${page} should load its current styles`);
+    assert.ok(readPage(page).includes('href="assets/css/style.css?v=class1-word-builder-layout-1"'), `${page} should load its current styles`);
   }
 });
 
