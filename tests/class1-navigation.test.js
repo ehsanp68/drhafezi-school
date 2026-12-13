@@ -84,7 +84,7 @@ test('the Mj_Faraz textbook font is bundled and loaded on every class-one page',
   assert.ok(stylesheet.includes('--font-round: "Mj_Faraz"'));
 
   for (const page of pages) {
-    assert.ok(readPage(page).includes('mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-2"'), `${page} should request the current class-one stylesheet`);
+    assert.ok(readPage(page).includes('mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1"'), `${page} should request the current class-one stylesheet`);
   }
 });
 
@@ -201,6 +201,18 @@ test('class-one homepage uses Lalezar for body text and headings', () => {
   assert.match(readPage('index.html'), /<body data-page="home">/);
 });
 
+test('the first-section chooser and section lesson lists use Lalezar, including the future second section', () => {
+  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
+  const sectionPageFontRule = stylesheet.match(/body\[data-page="lessons"\],\s*body\[data-page="section"\]\s*\{([^}]*)\}/)?.[1];
+  assert.ok(sectionPageFontRule, 'both section-selection pages should have a shared font override');
+  assert.match(sectionPageFontRule, /--font:\s*var\(--font-site-ui\);/);
+  assert.match(sectionPageFontRule, /--font-round:\s*var\(--font-site-ui\);/);
+  assert.match(readPage('lessons.html'), /<body data-page="lessons">/);
+  assert.match(readPage('section.html'), /<body data-page="section">/);
+  assert.match(readPage('lessons.html'), /aria-label="نشانه‌ها - بخش اول"/);
+  assert.match(readPage('lessons.html'), /aria-label="نشانه‌ها بخش دوم، به زودی در دسترس است"/);
+});
+
 test('class-one mobile navigation is always visible in the sticky top header', () => {
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
   const mobileStart = stylesheet.indexOf('@media (max-width: 1024px) {');
@@ -221,10 +233,10 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
     const stylesheetVersion = page === 'index.html'
-      ? 'class1-storybook-home-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-2'
+      ? 'class1-storybook-home-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1'
       : page === 'lesson.html'
-        ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-2'
-        : 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-2';
+        ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1'
+        : 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1';
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
 });

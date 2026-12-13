@@ -69,6 +69,13 @@ body[data-page="home"] {
   --font-round: var(--font-site-ui);
 }
 
+/* The sign-section chooser and each section's lesson list are UI pages. This also covers p2 once it unlocks. */
+body[data-page="lessons"],
+body[data-page="section"] {
+  --font: var(--font-site-ui);
+  --font-round: var(--font-site-ui);
+}
+
 /* ---------- ۳) پایه ---------- */
 *,
 *::before,
