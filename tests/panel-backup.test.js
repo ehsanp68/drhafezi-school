@@ -248,7 +248,8 @@ test('restoration requires confirmation and sends the selected backup with panel
   await window.handleBackupFileSelected({ files: [{ name: 'news.json', size: 100, text: async () => JSON.stringify(backup) }] });
 
   let prompt = '';
-  window.confirm = message => { prompt = message; return true; };
+  let confirmLabel = '';
+  window.confirmPanelAction = async (message, label) => { prompt = message; confirmLabel = label; return true; };
   await window.restoreBackup();
 
   const restoreRequest = requests.find(request => request.url === '/api/restore');
@@ -258,6 +259,7 @@ test('restoration requires confirmation and sends the selected backup with panel
   assert.equal(JSON.parse(restoreRequest.options.body).mode, 'replace');
   assert.equal(JSON.parse(restoreRequest.options.body).backup.meta.kind, 'news');
   assert.match(prompt, /خبرهای فعلی/);
+  assert.equal(confirmLabel, 'بله، بازگردانی شود');
   assert.equal(elements.backupRestoreBtn.disabled, true);
   assert.equal(elements.backupRestoreFile.value, '');
   assert.match(elements.backupAlert.textContent, /بازیابی انجام شد/);
@@ -268,7 +270,7 @@ test('canceling the restore confirmation does not contact the server', async () 
   const { window, elements } = loadPanelController(fetchMock);
   const backup = { meta: { kind: 'news', version: 1 }, news: [] };
   await window.handleBackupFileSelected({ files: [{ name: 'news.json', size: 20, text: async () => JSON.stringify(backup) }] });
-  window.confirm = () => false;
+  window.confirmPanelAction = async () => false;
 
   const result = await window.restoreBackup();
   assert.equal(result, false);

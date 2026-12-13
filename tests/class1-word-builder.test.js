@@ -133,14 +133,14 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
   assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-locks-through-7-1-lesson-03-selective-silence-1/);
   assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-03-sentence-volume-boost-1/);
-  assert.match(html, /assets\/css\/style\.css\?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-1/);
+  assert.match(html, /assets\/css\/style\.css\?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
   assert.match(stylesheet, /\.word-builder-launch\s*\{/);
   assert.match(stylesheet, /\.lesson-word-builder-launch-wrap\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(240px,\s*1fr\)\);/s);
   assert.match(stylesheet, /\.lesson-word-builder-launch-wrap \.word-builder-launch\s*\{[^}]*width:\s*100%;[^}]*min-height:\s*54px;[^}]*font:\s*800 0\.94rem var\(--font-site-ui\);/s);
   assert.match(stylesheet, /\.word-builder-launch__text\s*\{[^}]*flex:\s*1;[^}]*text-align:\s*center;/s);
   assert.match(stylesheet, /\.lesson-sign-writing-launch\s*\{[^}]*min-height:\s*54px;/s);
-  assert.match(stylesheet, /\.lesson-word-audio-hint\s*\{[^}]*font-family:\s*var\(--font-round\);[^}]*font-size:\s*clamp\([^;]+;[^}]*text-align:\s*center;/s);
+  assert.match(stylesheet, /\.lesson-word-audio-hint\s*\{[^}]*font-family:\s*var\(--font-site-ui\);[^}]*font-size:\s*clamp\([^;]+;[^}]*text-align:\s*center;/s);
   assert.doesNotMatch(stylesheet, /\.word-builder-launch__hint\s*\{\s*display:\s*none;/);
   assert.match(stylesheet, /\.word-builder-game\s*\{/);
   assert.match(stylesheet, /\.word-builder-built-word\s*\{/);

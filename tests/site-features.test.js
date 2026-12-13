@@ -151,6 +151,28 @@ test('main-site homepage welcome title and subtitle use the Lalezar font', () =>
   assert.doesNotMatch(css, /DigiMadasi/);
 });
 
+test('public home, navigation, and live messages share the verified Lalezar face', () => {
+  const css = read('assets/css/extended/custom.css');
+  assert.match(css, /body\s*\{[^}]*font-family:\s*'Lalezar', Tahoma, sans-serif !important;/s);
+  const blockStart = css.indexOf('/* Match the Lalezar face seen in PR #155');
+  assert.ok(blockStart >= 0, 'the shared homepage, menu, and message font rule should exist');
+  const fontBlock = css.slice(blockStart);
+  for (const selector of [
+    '.welcome-banner',
+    '.site-header .desktop-nav',
+    '.site-header .mobile-nav',
+    '.alert',
+    '.notice',
+    '.toast',
+    '[role="alert"]',
+    '[role="status"]',
+    '[aria-live]'
+  ]) {
+    assert.ok(fontBlock.includes(selector), `${selector} should use the verified Lalezar font`);
+  }
+  assert.match(fontBlock, /font-family:\s*'Lalezar', Tahoma, sans-serif !important;/);
+});
+
 test('admin-panel alerts, status text and notices use the Lalezar font', () => {
   const html = read('static/panel/index.html');
   assert.match(html, /href="https:\/\/fonts\.googleapis\.com\/css2\?family=Lalezar&display=swap"/);
@@ -164,11 +186,15 @@ test('admin-panel alerts, status text and notices use the Lalezar font', () => {
     '.notice',
     '.notice *',
     '.loading',
+    '.menu-item',
+    '.menu-item *',
     '.home-hint',
     '.backup-meta',
     '.backup-meta *',
     '.aev2-toast',
     '.aev2-loading',
+    '.panel-confirm-dialog',
+    '.panel-confirm-dialog *',
     '.shamsi-date-error',
     '.upload-status-hint',
     '#loginError',
@@ -179,6 +205,27 @@ test('admin-panel alerts, status text and notices use the Lalezar font', () => {
     assert.ok(messageStyles.includes(selector), `${selector} should use Lalezar in the panel`);
   }
   assert.ok(html.includes("font-family: 'Lalezar', Tahoma, Arial, sans-serif !important;", start));
+});
+
+test('panel confirmation prompts use the styled site dialog instead of browser confirm', () => {
+  const html = read('static/panel/index.html');
+  assert.match(html, /<dialog id="panelConfirmDialog" class="panel-confirm-dialog"/);
+  assert.match(html, /window\.confirmPanelAction = function \(message, confirmLabel\)/);
+  assert.match(html, /await window\.confirmPanelAction\(restoreConfirmation\(/);
+  assert.match(html, /await window\.confirmPanelAction\('آیا از حذف این خبر/);
+  assert.match(html, /await window\.confirmPanelAction\('آیا از حذف این تصویر/);
+  assert.doesNotMatch(html, /\bconfirm\s*\(/);
+});
+
+test('legacy dashboard menu and messages use Lalezar with styled confirmations and no native popups', () => {
+  const dashboard = read('layouts/dashboard/list.html');
+  assert.match(dashboard, /fonts\.googleapis\.com\/css2\?family=Lalezar&display=swap/);
+  assert.match(dashboard, /\*\s*\{[^}]*font-family:\s*'Lalezar', Tahoma, Arial, sans-serif;/s);
+  assert.match(dashboard, /id="dashboardToast" class="dashboard-toast" role="status"/);
+  assert.match(dashboard, /<dialog id="dashboardConfirmDialog" class="dashboard-confirm"/);
+  assert.match(dashboard, /function showDashboardConfirm\(message\)/);
+  assert.match(dashboard, /showDashboardToast\('✅ تصویر به گالری اضافه شد!'/);
+  assert.doesNotMatch(dashboard, /\b(?:alert|confirm)\s*\(/);
 });
 
 test('header marks the current section active on desktop and mobile (template)', () => {

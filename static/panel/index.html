@@ -57,12 +57,14 @@
     .home-live-updated, .home-live-updated *,
     .home-live-error, .home-live-error *,
     .home-storage-warning, .home-storage-warning *,
+    .menu-item, .menu-item *,
     .home-hint, .home-hint *,
     .shamsi-date-hint, .shamsi-date-hint *,
     .shamsi-date-error, .shamsi-date-error *,
     .upload-status-hint, .upload-status-hint *,
     .aev2-toast, .aev2-toast *,
     .aev2-loading, .aev2-loading *,
+    .panel-confirm-dialog, .panel-confirm-dialog *,
     .backup-card-count, .backup-card-count *,
     .backup-meta, .backup-meta *,
     .backup-restore-preview, .backup-restore-preview *,
@@ -72,6 +74,40 @@
     [role="status"], [role="status"] *,
     [aria-live], [aria-live] * {
       font-family: 'Lalezar', Tahoma, Arial, sans-serif !important;
+    }
+    .panel-confirm-dialog {
+      width: min(520px, calc(100vw - 32px));
+      max-width: none;
+      max-height: min(86vh, 760px);
+      padding: 0;
+      overflow: auto;
+      border: 0;
+      border-radius: 25px;
+      background: transparent;
+      color: #1e293b;
+      box-shadow: none;
+      font-family: 'Lalezar', Tahoma, Arial, sans-serif;
+    }
+    .panel-confirm-dialog::backdrop { background: rgba(15, 23, 42, .62); backdrop-filter: blur(5px); }
+    .panel-confirm-card {
+      padding: clamp(22px, 5vw, 32px);
+      border: 1px solid rgba(255, 255, 255, .9);
+      border-radius: 25px;
+      background: linear-gradient(155deg, #fff, #fffdf8 68%, #fff4d8);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, .28);
+      text-align: center;
+    }
+    .panel-confirm-card__icon { display: block; margin-bottom: 8px; font-size: 2.3rem; }
+    .panel-confirm-card h2 { margin: 0 0 10px; color: #765612; font-size: 1.45rem; }
+    .panel-confirm-card p { margin: 0 0 22px; color: #475569; line-height: 1.95; white-space: pre-line; }
+    .panel-confirm-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .panel-confirm-actions button { min-width: 140px; min-height: 46px; padding: 9px 18px; border: 1px solid transparent; border-radius: 999px; font-family: 'Lalezar', Tahoma, Arial, sans-serif; font-size: 1rem; cursor: pointer; }
+    .panel-confirm-cancel { border-color: #d4dae3 !important; background: #fff; color: #475569; }
+    .panel-confirm-accept { background: linear-gradient(135deg, #e54856, #b42332); color: #fff; box-shadow: 0 4px 0 #8f1c29; }
+    .panel-confirm-actions button:focus-visible { outline: 3px solid #818cf8; outline-offset: 3px; }
+    @media (max-width: 480px) {
+      .panel-confirm-actions { display: grid; grid-template-columns: 1fr; }
+      .panel-confirm-actions button { width: 100%; }
     }
     .loading { text-align: center; padding: 20px; color: #666; }
     .status-badge { display: inline-block; padding: 4px 10px; border-radius: 10px; font-size: 12px; margin-right: 10px; }
@@ -904,6 +940,18 @@
     </div>
   </div>
 
+  <dialog id="panelConfirmDialog" class="panel-confirm-dialog" aria-labelledby="panelConfirmTitle" aria-describedby="panelConfirmMessage">
+    <div class="panel-confirm-card">
+      <span class="panel-confirm-card__icon" aria-hidden="true">⚠️</span>
+      <h2 id="panelConfirmTitle">تأیید عملیات</h2>
+      <p id="panelConfirmMessage"></p>
+      <div class="panel-confirm-actions">
+        <button class="panel-confirm-cancel" id="panelConfirmCancel" type="button">انصراف</button>
+        <button class="panel-confirm-accept" id="panelConfirmAccept" type="button">ادامه</button>
+      </div>
+    </div>
+  </dialog>
+
   <script>
     const API_BASE = '/api';
     let authToken = null;
@@ -985,6 +1033,38 @@
       box.style.display = 'block';
       setTimeout(() => box.style.display = 'none', 5000);
     }
+
+    window.confirmPanelAction = function (message, confirmLabel) {
+      var dialog = document.getElementById('panelConfirmDialog');
+      var messageEl = document.getElementById('panelConfirmMessage');
+      var cancelButton = document.getElementById('panelConfirmCancel');
+      var acceptButton = document.getElementById('panelConfirmAccept');
+      if (!dialog || !messageEl || !cancelButton || !acceptButton || typeof dialog.showModal !== 'function' || dialog.open) {
+        return Promise.resolve(false);
+      }
+      messageEl.textContent = String(message || '');
+      acceptButton.textContent = confirmLabel || 'ادامه';
+      if (!dialog.dataset.actionsBound) {
+        dialog.addEventListener('click', function (event) {
+          if (event.target === cancelButton) dialog.close('cancel');
+          else if (event.target === acceptButton) dialog.close('accept');
+          else if (event.target === dialog) dialog.close('cancel');
+        });
+        dialog.addEventListener('cancel', function (event) {
+          event.preventDefault();
+          dialog.close('cancel');
+        });
+        dialog.dataset.actionsBound = 'true';
+      }
+      return new Promise(function (resolve) {
+        dialog.addEventListener('close', function () {
+          resolve(dialog.returnValue === 'accept');
+        }, { once: true });
+        dialog.returnValue = '';
+        dialog.showModal();
+        cancelButton.focus();
+      });
+    };
 
     async function apiCall(endpoint, method = 'GET', body = null) {
       const opts = {
@@ -1137,12 +1217,12 @@
           </div>
         `).join('');
       } catch (e) {
-        listEl.innerHTML = '<p style="color:red;">خطا در بارگذاری لیست: ' + e.message + '</p>';
+        listEl.innerHTML = '<p role="alert" style="color:red;">خطا در بارگذاری لیست: ' + e.message + '</p>';
       }
     }
 
     async function deleteNews(filename) {
-      if (!confirm('آیا از حذف این خبر مطمئن هستید؟\n\nاین عمل قابل بازگشت نیست.')) return;
+      if (!await window.confirmPanelAction('آیا از حذف این خبر مطمئن هستید؟\n\nاین عمل قابل بازگشت نیست.', 'بله، حذف شود')) return;
       
       try {
         const result = await apiCall('/news?file=' + encodeURIComponent(filename), 'DELETE');
@@ -1281,12 +1361,12 @@
           </div>
         `).join('');
       } catch (e) {
-        listEl.innerHTML = '<p style="color:red;">خطا: ' + e.message + '</p>';
+        listEl.innerHTML = '<p role="alert" style="color:red;">خطا: ' + e.message + '</p>';
       }
     }
 
     async function deleteGallery(filename) {
-      if (!confirm('آیا از حذف این تصویر مطمئن هستید؟')) return;
+      if (!await window.confirmPanelAction('آیا از حذف این تصویر مطمئن هستید؟', 'بله، حذف شود')) return;
 
       try {
         const result = await apiCall('/gallery?file=' + encodeURIComponent(filename), 'DELETE');
@@ -2871,13 +2951,13 @@
       return '⚠️ آیا مطمئن هستید؟\n\n' + messages[kind] + '\n\nفایل‌های عکس و کد سایت از این JSON بازیابی نمی‌شوند. ادامه می‌دهید؟';
     }
 
-    window.restoreBackup = function () {
+    window.restoreBackup = async function () {
       if (!pendingBackupRestore) {
         showPanelAlert('backupAlert', '❌ ابتدا یک فایل JSON معتبر انتخاب کنید.', 'error');
-        return Promise.resolve(false);
+        return false;
       }
-      if (typeof window.confirm !== 'function' || !window.confirm(restoreConfirmation(pendingBackupRestore.meta.kind))) {
-        return Promise.resolve(false);
+      if (!await window.confirmPanelAction(restoreConfirmation(pendingBackupRestore.meta.kind), 'بله، بازگردانی شود')) {
+        return false;
       }
 
       var button = document.getElementById('backupRestoreBtn');
