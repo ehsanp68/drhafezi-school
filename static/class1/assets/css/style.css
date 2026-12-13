@@ -3,6 +3,8 @@
    استایل اصلی سایت  |  assets/css/style.css
    ========================================================= */
 
+@import url('https://fonts.googleapis.com/css2?family=Lalezar&display=swap');
+
 /* ---------- ۱) فونت ---------- */
 /* Mj_Faraz metadata credits Hamoon Soft (original) and Mojtaba Kia (conversion/modification). */
 @font-face {
@@ -47,6 +49,7 @@
   --grape: #7b61ff;
   --grape-tint: #eeeaff;
   --mint: #34d399;
+  --font-site-ui: "Lalezar", Tahoma, sans-serif;
 
   --radius-s: 12px;
   --radius: 20px;
@@ -220,6 +223,7 @@ ul { padding-inline-start: 1.2em; }
   color: var(--ink-soft);
   font-weight: 700;
   font-size: 0.91rem;
+  font-family: var(--font-site-ui);
   white-space: nowrap;
   transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
@@ -1495,7 +1499,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   border-radius: 16px;
   padding: 14px 10px;
   font-family: var(--font-round);
-  font-size: 1.65rem;
+  font-size: 1.75rem;
   font-weight: 800;
   color: var(--ink);
   cursor: pointer;
@@ -1525,7 +1529,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   color: #fff;
   background: linear-gradient(120deg, #7b61ff 0%, #624be7 55%, #0fb5a6 100%);
   box-shadow: 0 4px 0 -1px #4937b9, 0 9px 18px rgba(91, 71, 202, 0.2);
-  font: 800 0.92rem var(--font);
+  font: 800 0.92rem var(--font-site-ui);
   cursor: pointer;
   transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
 }
@@ -1568,7 +1572,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   min-height: 54px;
   justify-content: flex-start;
   padding: 7px 14px;
-  font: 800 0.94rem var(--font);
+  font: 800 0.94rem var(--font-site-ui);
 }
 .word-builder-launch__text {
   flex: 1;
@@ -1780,7 +1784,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   color: #fff;
   background: linear-gradient(120deg, #f2749a, #d94378 62%, #8d5ade);
   box-shadow: 0 4px 0 -1px #b22b60, 0 9px 18px rgba(201, 54, 112, 0.18);
-  font: 800 0.94rem var(--font);
+  font: 800 0.94rem var(--font-site-ui);
   cursor: pointer;
   transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
 }
@@ -2079,7 +2083,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   color: #fff;
   background: linear-gradient(120deg, #9c6de0, #754bbb 62%, #ca4b9c);
   box-shadow: 0 4px 0 -1px #60399e, 0 9px 18px rgba(103, 66, 170, 0.18);
-  font: 800 0.94rem var(--font);
+  font: 800 0.94rem var(--font-site-ui);
   cursor: pointer;
   transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
 }
@@ -2304,7 +2308,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   color: #fff;
   background: linear-gradient(120deg, #67bf78, #36985b 62%, #2789a7);
   box-shadow: 0 4px 0 -1px #287749, 0 9px 18px rgba(54, 152, 91, 0.18);
-  font: 800 0.94rem var(--font);
+  font: 800 0.94rem var(--font-site-ui);
   cursor: pointer;
   transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
 }
@@ -2358,6 +2362,10 @@ body.has-locked-practice-dialog { overflow: hidden; }
 .lesson-sign-writing-tool small { font-size: 0.76rem; font-weight: 800; line-height: 1.35; text-align: center; }
 .lesson-sign-writing-tool--next { border-color: #32854b; color: #fff; background: linear-gradient(145deg, #62c76f, #2a9655); }
 .lesson-sign-writing-tool:disabled { cursor: not-allowed; opacity: 0.45; box-shadow: none; }
+.word-builder-controls button,
+.lesson-balloon-game__controls button,
+.lesson-text-hunt-game__controls button,
+.lesson-sign-writing-tool { font-family: var(--font-site-ui); }
 .lesson-sign-writing-game__status { min-height: 1.8em; margin: 12px 0 2px; color: #287749; font-size: 0.94rem; font-weight: 800; text-align: center; }
 
 @media (max-width: 720px) {
@@ -2387,7 +2395,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
 .lesson-sentence .txt {
   flex: 1;
   font-family: var(--font-round);
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-weight: 800;
   line-height: 1.75;
 }
@@ -2427,7 +2435,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   .lesson-hero .big-num { width: 58px; height: 58px; font-size: 1.5rem; border-radius: 18px; }
   .lesson-hero .actions { margin-inline-start: 0; }
   .word-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .word-chip { font-size: 1.6rem; }
+  .word-chip { font-size: 1.7rem; }
   .lesson-word-builder-launch-wrap { grid-template-columns: 1fr; }
   .word-builder-game { padding: 15px; border-radius: 20px; }
   .word-builder-sound { min-width: 48px; height: 52px; }
