@@ -84,7 +84,7 @@ test('the Mj_Faraz textbook font is bundled and loaded on every class-one page',
   assert.ok(stylesheet.includes('--font-round: "Mj_Faraz"'));
 
   for (const page of pages) {
-    assert.ok(readPage(page).includes('mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1"'), `${page} should request the current class-one stylesheet`);
+    assert.ok(readPage(page).includes('mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-1"'), `${page} should request the current class-one stylesheet`);
   }
 });
 
@@ -129,6 +129,46 @@ test('class-one navigation and game-button text use the main-site Lalezar font',
   assert.match(stylesheet, /\.word-builder-controls button,\s*\.lesson-balloon-game__controls button,\s*\.lesson-text-hunt-game__controls button,\s*\.lesson-sign-writing-tool \{\s*font-family: var\(--font-site-ui\);/);
 });
 
+test('class-one notifications and game feedback use Lalezar while lesson text keeps Mj_Faraz', () => {
+  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
+  for (const selector of [
+    '.toast',
+    '.locked-practice-card__title',
+    '.locked-practice-card__message',
+    '.word-builder-feedback',
+    '.lesson-balloon-game__status',
+    '.lesson-text-hunt-game__status',
+    '.lesson-sign-writing-game__status'
+  ]) {
+    const start = stylesheet.indexOf(`${selector} {`);
+    const end = stylesheet.indexOf('}', start);
+    assert.ok(start >= 0 && end > start, `${selector} should have a style rule`);
+    assert.match(stylesheet.slice(start, end), /font-family:\s*var\(--font-site-ui\);/);
+  }
+
+  const messageRuleStart = stylesheet.indexOf('/* Status and feedback copy is interface text');
+  const messageRuleEnd = stylesheet.indexOf('}', messageRuleStart);
+  assert.ok(messageRuleStart >= 0 && messageRuleEnd > messageRuleStart, 'the remaining UI messages should have a shared font rule');
+  const messageRule = stylesheet.slice(messageRuleStart, messageRuleEnd);
+  for (const selector of [
+    '.home-install-help',
+    '.placeholder-note',
+    '.section-empty',
+    '.empty-state',
+    '.word-builder-kicker',
+    '.word-builder-finish h3',
+    '.word-builder-finish__note'
+  ]) {
+    assert.ok(messageRule.includes(selector), `${selector} should use Lalezar`);
+  }
+  assert.match(messageRule, /font-family:\s*var\(--font-site-ui\);/);
+
+  const rootStart = stylesheet.indexOf(':root {');
+  const rootEnd = stylesheet.indexOf('}', rootStart);
+  assert.ok(rootStart >= 0 && rootEnd > rootStart, 'the lesson font variables should remain defined');
+  assert.match(stylesheet.slice(rootStart, rootEnd), /--font:\s*"Mj_Faraz"/);
+});
+
 test('class-one homepage uses Lalezar for body text and headings', () => {
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
   const homeFontRule = stylesheet.match(/body\[data-page="home"\]\s*\{([^}]*)\}/)?.[1];
@@ -159,10 +199,10 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
     const stylesheetVersion = page === 'index.html'
-      ? 'class1-storybook-home-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1'
+      ? 'class1-storybook-home-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-1'
       : page === 'lesson.html'
-        ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1'
-        : 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1';
+        ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-1'
+        : 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-1';
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
 });

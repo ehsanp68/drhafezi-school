@@ -1142,6 +1142,7 @@ tbody tr:hover td { background: #fdfbf7; }
   box-shadow: var(--shadow);
   font-size: 0.92rem;
   font-weight: 600;
+  font-family: var(--font-site-ui);
   z-index: 90;
   transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
   max-width: min(92vw, 520px);
@@ -1199,8 +1200,8 @@ body.has-locked-practice-dialog { overflow: hidden; }
 .locked-practice-card__lock { fill: none; stroke: #7859c4; stroke-width: 6; stroke-linecap: round; }
 .locked-practice-card__lock-body { fill: #ffd65e; stroke: #956c24; stroke-width: 2.6; }
 .locked-practice-card__keyhole { fill: #7859c4; stroke: #7859c4; stroke-width: 2; stroke-linecap: round; }
-.locked-practice-card__title { margin: 0 0 12px; color: #6449ae; font-size: clamp(1.3rem, 4vw, 1.65rem); }
-.locked-practice-card__message { margin: 0 0 20px; padding: 15px 17px; border: 1px dashed #edca62; border-radius: 20px; color: #594925; background: rgba(255, 255, 255, 0.76); font-family: var(--font-round); font-size: clamp(1rem, 3.6vw, 1.18rem); font-weight: 800; line-height: 2.05; }
+.locked-practice-card__title { margin: 0 0 12px; color: #6449ae; font-size: clamp(1.3rem, 4vw, 1.65rem); font-family: var(--font-site-ui); }
+.locked-practice-card__message { margin: 0 0 20px; padding: 15px 17px; border: 1px dashed #edca62; border-radius: 20px; color: #594925; background: rgba(255, 255, 255, 0.76); font-family: var(--font-site-ui); font-size: clamp(1rem, 3.6vw, 1.18rem); font-weight: 800; line-height: 2.05; }
 .locked-practice-card__button { min-width: 150px; min-height: 48px; padding: 8px 22px; border: 1px solid #7051c5; border-radius: 999px; color: #fff; background: linear-gradient(135deg, #8768e6, #6546bf); box-shadow: 0 5px 0 #4f379f, 0 12px 20px rgba(101, 70, 191, 0.2); font: 800 0.96rem var(--font); cursor: pointer; transition: transform 0.16s ease, box-shadow 0.16s ease; }
 .locked-practice-card__button:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #4f379f, 0 16px 24px rgba(101, 70, 191, 0.25); }
 .locked-practice-card__button:active { transform: translateY(3px); box-shadow: 0 2px 0 #4f379f; }
@@ -1742,6 +1743,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   min-height: 1.6em;
   margin: 4px 0 12px;
   color: var(--brand-deep);
+  font-family: var(--font-site-ui);
   font-size: 0.9rem;
   font-weight: 800;
   text-align: center;
@@ -2042,6 +2044,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   min-height: 1.8em;
   margin: 8px 0 14px;
   color: #8a3558;
+  font-family: var(--font-site-ui);
   font-size: 0.94rem;
   font-weight: 800;
   text-align: center;
@@ -2288,7 +2291,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   text-decoration: underline solid #9dec85 2px;
   cursor: default;
 }
-.lesson-text-hunt-game__status { min-height: 1.8em; margin: 12px 0 8px; color: #744aa9; font-size: 0.94rem; font-weight: 800; text-align: center; }
+.lesson-text-hunt-game__status { min-height: 1.8em; margin: 12px 0 8px; color: #744aa9; font-family: var(--font-site-ui); font-size: 0.94rem; font-weight: 800; text-align: center; }
 .lesson-text-hunt-game__controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
 .lesson-text-hunt-game__controls [hidden] { display: none !important; }
 
@@ -2372,7 +2375,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
 .lesson-balloon-game__controls button,
 .lesson-text-hunt-game__controls button,
 .lesson-sign-writing-tool { font-family: var(--font-site-ui); }
-.lesson-sign-writing-game__status { min-height: 1.8em; margin: 12px 0 2px; color: #287749; font-size: 0.94rem; font-weight: 800; text-align: center; }
+.lesson-sign-writing-game__status { min-height: 1.8em; margin: 12px 0 2px; color: #287749; font-family: var(--font-site-ui); font-size: 0.94rem; font-weight: 800; text-align: center; }
 
 @media (max-width: 720px) {
   .lesson-sign-writing-game__workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: "board" "forms" "tools"; gap: 11px; }
@@ -2898,4 +2901,15 @@ body.has-locked-practice-dialog { overflow: hidden; }
   .lesson-text-hunt-board__track-line > span,
   .lesson-text-hunt-board__snail,
   .lesson-text-hunt__occurrence { transition: none; }
+}
+
+/* Status and feedback copy is interface text; leave lesson reading material in Mj_Faraz. */
+.home-install-help,
+.placeholder-note,
+.section-empty,
+.empty-state,
+.word-builder-kicker,
+.word-builder-finish h3,
+.word-builder-finish__note {
+  font-family: var(--font-site-ui);
 }

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>پنل مدیریت وب سایت دبستان دکتر حافظی</title>
   <link rel="stylesheet" href="/fonts/iransans.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap">
   <link rel="stylesheet" href="/panel/dashboard-home.css">
   <link rel="stylesheet" href="/panel/shamsi-date.css">
   <style>
@@ -48,6 +49,30 @@
     .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
     .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
     .alert-info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    /* پیام‌های نمایشی پنل از همان فونت Lalezar استفاده می‌کنند. */
+    .alert, .alert *,
+    .notice, .notice *,
+    .loading, .loading *,
+    .status-badge, .status-badge *,
+    .home-live-updated, .home-live-updated *,
+    .home-live-error, .home-live-error *,
+    .home-storage-warning, .home-storage-warning *,
+    .home-hint, .home-hint *,
+    .shamsi-date-hint, .shamsi-date-hint *,
+    .shamsi-date-error, .shamsi-date-error *,
+    .upload-status-hint, .upload-status-hint *,
+    .aev2-toast, .aev2-toast *,
+    .aev2-loading, .aev2-loading *,
+    .backup-card-count, .backup-card-count *,
+    .backup-meta, .backup-meta *,
+    .backup-restore-preview, .backup-restore-preview *,
+    .backup-restore-warning, .backup-restore-warning *,
+    #loginError, #loginError *,
+    [role="alert"], [role="alert"] *,
+    [role="status"], [role="status"] *,
+    [aria-live], [aria-live] * {
+      font-family: 'Lalezar', Tahoma, Arial, sans-serif !important;
+    }
     .loading { text-align: center; padding: 20px; color: #666; }
     .status-badge { display: inline-block; padding: 4px 10px; border-radius: 10px; font-size: 12px; margin-right: 10px; }
     .status-success { background: #d4edda; color: #155724; }
