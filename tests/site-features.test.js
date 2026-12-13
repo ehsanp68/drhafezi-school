@@ -127,6 +127,18 @@ test('contact section uses the requested title and label', () => {
   assert.match(html, /<h3>ویرایش اطلاعات تماس مدرسه<\/h3>/);
 });
 
+test('main-site desktop and mobile menus use the existing Lalezar font', () => {
+  const css = read('assets/css/extended/custom.css');
+  assert.match(css, /@import url\('https:\/\/fonts\.googleapis\.com\/css2\?family=Lalezar&display=swap'\);/);
+
+  for (const selector of ['.desktop-nav a', '.mobile-nav a']) {
+    const start = css.indexOf(`${selector} {`);
+    const end = css.indexOf('\n}', start);
+    assert.ok(start >= 0 && end > start, `${selector} should have a style rule`);
+    assert.match(css.slice(start, end), /font-family:\s*'Lalezar', sans-serif !important;/);
+  }
+});
+
 test('header marks the current section active on desktop and mobile (template)', () => {
   const header = read('layouts/partials/header.html');
   assert.equal((header.match(/\$isHome/g) || []).length, 3);

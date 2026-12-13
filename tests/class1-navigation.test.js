@@ -84,7 +84,7 @@ test('the Mj_Faraz textbook font is bundled and loaded on every class-one page',
   assert.ok(stylesheet.includes('--font-round: "Mj_Faraz"'));
 
   for (const page of pages) {
-    assert.ok(readPage(page).includes('mj-faraz-1-readability-1"'), `${page} should request the current class-one stylesheet`);
+    assert.ok(readPage(page).includes('mj-faraz-1-readability-2-lalezar-ui-1"'), `${page} should request the current class-one stylesheet`);
   }
 });
 
@@ -99,10 +99,34 @@ test('lesson word chips and sentence prompts use larger text for readability', (
   const wordChipRule = ruleFor('.word-chip');
   const sentenceTextRule = ruleFor('.lesson-sentence .txt');
 
-  assert.ok(wordChipRule.includes('font-size: 1.65rem;'));
-  assert.ok(stylesheet.includes('.word-chip { font-size: 1.6rem; }'), 'mobile word chips should also be enlarged');
-  assert.ok(sentenceTextRule.includes('font-size: 1.5rem;'));
+  assert.ok(wordChipRule.includes('font-size: 1.75rem;'));
+  assert.ok(stylesheet.includes('.word-chip { font-size: 1.7rem; }'), 'mobile word chips should also be enlarged');
+  assert.ok(sentenceTextRule.includes('font-size: 1.6rem;'));
   assert.ok(sentenceTextRule.includes('font-weight: 800;'));
+});
+
+test('class-one navigation and game-button text use the main-site Lalezar font', () => {
+  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
+  assert.ok(stylesheet.includes("@import url('https://fonts.googleapis.com/css2?family=Lalezar&display=swap');"));
+  assert.ok(stylesheet.includes('--font-site-ui: "Lalezar", Tahoma, sans-serif;'));
+
+  const ruleFor = selector => {
+    const start = stylesheet.indexOf(`${selector} {`);
+    const end = stylesheet.indexOf('\n}', start);
+    assert.ok(start >= 0 && end > start, `${selector} should have a style rule`);
+    return stylesheet.slice(start, end);
+  };
+  assert.match(ruleFor('.nav a'), /font-family:\s*var\(--font-site-ui\);/);
+  for (const selector of [
+    '.word-builder-launch',
+    '.lesson-word-builder-launch-wrap .word-builder-launch',
+    '.lesson-balloon-launch',
+    '.lesson-text-hunt-launch',
+    '.lesson-sign-writing-launch'
+  ]) {
+    assert.match(ruleFor(selector), /font:\s*800\s+0\.\d+rem\s+var\(--font-site-ui\);/);
+  }
+  assert.match(stylesheet, /\.word-builder-controls button,\s*\.lesson-balloon-game__controls button,\s*\.lesson-text-hunt-game__controls button,\s*\.lesson-sign-writing-tool \{\s*font-family: var\(--font-site-ui\);/);
 });
 
 test('class-one mobile navigation is always visible in the sticky top header', () => {
@@ -125,10 +149,10 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
     const stylesheetVersion = page === 'index.html'
-      ? 'class1-storybook-home-1-mj-faraz-1-readability-1'
+      ? 'class1-storybook-home-1-mj-faraz-1-readability-2-lalezar-ui-1'
       : page === 'lesson.html'
-        ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-1'
-        : 'class1-game-launch-labels-1-mj-faraz-1-readability-1';
+        ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1'
+        : 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1';
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
 });
