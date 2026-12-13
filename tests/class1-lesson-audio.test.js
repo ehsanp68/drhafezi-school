@@ -673,8 +673,8 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-03-revised-content-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-03-word-volume-boost-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-03-revised-content-2-adamas-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-03-adamas-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-03-sentence-volume-boost-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-locks-through-7-1-lesson-03-selective-silence-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-1'));
@@ -700,7 +700,7 @@ test('lesson 3 maps dedicated Persian recordings for every word and preserves it
   const sharedAudioPath = path.join(assets, 'audio/lesson-03-words.wav');
   const sentenceAudio = practiceAudioIndex[3]?.sentences || [];
 
-  assert.deepEqual(lesson.words, ['بادام', 'سَبَد', 'آدَم', 'سام', 'اَسباب', 'داس', 'اَسَد']);
+  assert.deepEqual(lesson.words, ['بادام', 'سَبَد', 'آدَم', 'سام', 'اَسباب', 'داس', 'اَسَد', 'آدامس']);
   assert.ok(!lesson.words.includes('ماما'));
   assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-03/word-06.mp3')), false, 'the removed ماما recording should not remain');
   assert.doesNotMatch(JSON.stringify(lesson), /اسم/);
@@ -716,7 +716,8 @@ test('lesson 3 maps dedicated Persian recordings for every word and preserves it
     ['3', 'سام', 'assets/audio/lesson-03/word-05.mp3?v=lesson-03-fa-pronunciation-5'],
     ['4', 'اَسباب', 'assets/audio/lesson-03/word-07.mp3?v=lesson-03-word-volume-boost-1'],
     ['5', 'داس', 'assets/audio/lesson-03/word-08.mp3?v=lesson-03-added-words-1'],
-    ['6', 'اَسَد', 'assets/audio/lesson-03/word-09.mp3?v=lesson-03-word-volume-boost-1']
+    ['6', 'اَسَد', 'assets/audio/lesson-03/word-09.mp3?v=lesson-03-word-volume-boost-1'],
+    ['7', 'آدامس', 'assets/audio/lesson-03/word-10.mp3?v=lesson-03-adamas-1']
   ]);
   assert.equal(sentenceAudio.length, lesson.sentences.length, 'sentence recordings should remain available');
 
