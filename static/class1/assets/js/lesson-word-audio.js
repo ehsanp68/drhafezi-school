@@ -40,7 +40,8 @@ const LESSON_WORD_AUDIO = {
       "3": { "word": "سام", "src": "assets/audio/lesson-03/word-05.mp3?v=lesson-03-fa-pronunciation-5" },
       "4": { "word": "اَسباب", "src": "assets/audio/lesson-03/word-07.mp3?v=lesson-03-word-volume-boost-1" },
       "5": { "word": "داس", "src": "assets/audio/lesson-03/word-08.mp3?v=lesson-03-added-words-1" },
-      "6": { "word": "اَسَد", "src": "assets/audio/lesson-03/word-09.mp3?v=lesson-03-word-volume-boost-1" }
+      "6": { "word": "اَسَد", "src": "assets/audio/lesson-03/word-09.mp3?v=lesson-03-word-volume-boost-1" },
+      "7": { "word": "آدامس", "src": "assets/audio/lesson-03/word-10.mp3?v=lesson-03-adamas-1" }
     }
   },
   "4": {
