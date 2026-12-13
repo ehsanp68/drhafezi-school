@@ -30,7 +30,7 @@ test('the words page opens the requested reminder and provides its acknowledgeme
     message: introMessage,
     buttonText: 'متوجه ام'
   }]]);
-  assert.match(wordsHtml, /app\.js\?v=class1-words-intro-1/);
+  assert.match(wordsHtml, /app\.js\?v=class1-words-intro-1-lalezar-confirm/);
 });
 
 test('the automatic-read control and behavior are removed while manual reading stays available', () => {

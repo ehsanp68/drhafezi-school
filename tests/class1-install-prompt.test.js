@@ -179,8 +179,18 @@ test('every class-one page loads the app metadata and standalone controls', () =
     assert.match(html, /<link rel="apple-touch-icon" sizes="180x180" href="assets\/media\/class1-app-icon-180\.png">/, `${page} should provide the iPhone icon`);
     assert.match(html, /<meta name="apple-mobile-web-app-capable" content="yes">/, `${page} should support iOS standalone mode`);
     assert.match(html, /<meta name="apple-mobile-web-app-title" content="کلاس اولی">/);
-    assert.match(html, /assets\/css\/install-prompt\.css\?v=class1-pwa-install-5/);
+    assert.match(html, /assets\/css\/install-prompt\.css\?v=class1-pwa-install-6-lalezar/);
     assert.match(html, /<script src="assets\/js\/install-prompt\.js\?v=class1-pwa-install-5" defer><\/script>/);
+  }
+});
+
+test('install and exit-guide messages use the Lalezar interface font on every class-one page', () => {
+  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/install-prompt.css'), 'utf8');
+  for (const selector of ['.home-install-button', '.pwa-exit-button', '.pwa-exit-guide', '.pwa-exit-guide__title', '.pwa-exit-guide__done']) {
+    const start = stylesheet.indexOf(`${selector} {`);
+    const end = stylesheet.indexOf('}', start);
+    assert.ok(start >= 0 && end > start, `${selector} should have a style rule`);
+    assert.match(stylesheet.slice(start, end), /font-family:\s*var\(--font-site-ui,/);
   }
 });
 

@@ -108,6 +108,63 @@ function toast(message) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
 }
 
+/* تأییدهای مهم هم در پنجره‌ی خود سایت نمایش داده می‌شوند تا فونت و دسترس‌پذیری هماهنگ بماند. */
+function showClass1Confirm(message) {
+  return new Promise((resolve) => {
+    const previousFocus = document.activeElement;
+    const overlay = document.createElement("div");
+    overlay.className = "app-confirm-overlay";
+    overlay.innerHTML = `
+      <section class="app-confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="appConfirmTitle" aria-describedby="appConfirmMessage" tabindex="-1">
+        <span class="app-confirm-card__icon" aria-hidden="true">⚠️</span>
+        <h2 id="appConfirmTitle">تأیید پاک‌کردن کارنامه</h2>
+        <p id="appConfirmMessage"></p>
+        <div class="app-confirm-card__actions">
+          <button class="app-confirm-card__cancel" type="button" data-app-confirm-cancel>نه، انصراف</button>
+          <button class="app-confirm-card__accept" type="button" data-app-confirm-accept>بله، پاک شود</button>
+        </div>
+      </section>`;
+    overlay.querySelector("#appConfirmMessage").textContent = message;
+
+    const cancelButton = overlay.querySelector("[data-app-confirm-cancel]");
+    const acceptButton = overlay.querySelector("[data-app-confirm-accept]");
+    let settled = false;
+    const finish = (confirmed) => {
+      if (settled) return;
+      settled = true;
+      document.removeEventListener("keydown", handleKeydown);
+      overlay.remove();
+      document.body.classList.remove("has-app-confirm");
+      if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
+      resolve(confirmed);
+    };
+    const handleKeydown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        finish(false);
+      } else if (event.key === "Tab") {
+        if (event.shiftKey && document.activeElement === cancelButton) {
+          event.preventDefault();
+          acceptButton.focus();
+        } else if (!event.shiftKey && document.activeElement === acceptButton) {
+          event.preventDefault();
+          cancelButton.focus();
+        }
+      }
+    };
+
+    cancelButton.addEventListener("click", () => finish(false));
+    acceptButton.addEventListener("click", () => finish(true));
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) finish(false);
+    });
+    document.addEventListener("keydown", handleKeydown);
+    document.body.classList.add("has-app-confirm");
+    document.body.appendChild(overlay);
+    cancelButton.focus();
+  });
+}
+
 /* گزینه‌های جمله‌ها و روان‌خوانی تا رسیدن به درس مناسب قفل می‌مانند. */
 const LOCKED_PRACTICE_MESSAGE = "هنوز درسمون به اینجا نرسیده وقتی درسمون به اینجا رسید،قفل این گزینه هم باز میشه";
 let lockedPracticeNotice = null;
@@ -792,12 +849,12 @@ function initProgress() {
   }
 
   if (reset) {
-    reset.addEventListener("click", () => {
+    reset.addEventListener("click", async () => {
       if (!appState.records.length) {
         toast("کارنامه از قبل خالی است.");
         return;
       }
-      if (confirm("همه‌ی نتیجه‌های کارنامه پاک شود؟ این کار برگشت‌پذیر نیست.")) {
+      if (await showClass1Confirm("همه‌ی نتیجه‌های کارنامه پاک شود؟ این کار برگشت‌پذیر نیست.")) {
         updateState({ records: [] });
         render();
         toast("کارنامه پاک شد.");

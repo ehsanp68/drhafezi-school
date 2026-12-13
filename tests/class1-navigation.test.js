@@ -84,7 +84,7 @@ test('the Mj_Faraz textbook font is bundled and loaded on every class-one page',
   assert.ok(stylesheet.includes('--font-round: "Mj_Faraz"'));
 
   for (const page of pages) {
-    assert.ok(readPage(page).includes('mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-1"'), `${page} should request the current class-one stylesheet`);
+    assert.ok(readPage(page).includes('mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-2"'), `${page} should request the current class-one stylesheet`);
   }
 });
 
@@ -105,7 +105,7 @@ test('lesson word chips and sentence prompts use larger text for readability', (
   assert.ok(sentenceTextRule.includes('font-weight: 800;'));
 });
 
-test('class-one navigation and game-button text use the main-site Lalezar font', () => {
+test('class-one navigation, sign lists and game-button text use the main-site Lalezar font', () => {
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
   assert.ok(stylesheet.includes("@import url('https://fonts.googleapis.com/css2?family=Lalezar&display=swap');"));
   assert.ok(stylesheet.includes('--font-site-ui: "Lalezar", Tahoma, sans-serif;'));
@@ -116,7 +116,9 @@ test('class-one navigation and game-button text use the main-site Lalezar font',
     assert.ok(start >= 0 && end > start, `${selector} should have a style rule`);
     return stylesheet.slice(start, end);
   };
-  assert.match(ruleFor('.nav a'), /font-family:\s*var\(--font-site-ui\);/);
+  for (const selector of ['.brand', '.nav a', '.letter-btn', '.syllabus-sign-chip']) {
+    assert.match(ruleFor(selector), /font-family:\s*var\(--font-site-ui\);/);
+  }
   for (const selector of [
     '.word-builder-launch',
     '.lesson-word-builder-launch-wrap .word-builder-launch',
@@ -135,6 +137,7 @@ test('class-one notifications and game feedback use Lalezar while lesson text ke
     '.toast',
     '.locked-practice-card__title',
     '.locked-practice-card__message',
+    '.lesson-word-audio-hint',
     '.word-builder-feedback',
     '.lesson-balloon-game__status',
     '.lesson-text-hunt-game__status',
@@ -146,7 +149,7 @@ test('class-one notifications and game feedback use Lalezar while lesson text ke
     assert.match(stylesheet.slice(start, end), /font-family:\s*var\(--font-site-ui\);/);
   }
 
-  const messageRuleStart = stylesheet.indexOf('/* Status and feedback copy is interface text');
+  const messageRuleStart = stylesheet.indexOf('/* Interface prompts and feedback use Lalezar');
   const messageRuleEnd = stylesheet.indexOf('}', messageRuleStart);
   assert.ok(messageRuleStart >= 0 && messageRuleEnd > messageRuleStart, 'the remaining UI messages should have a shared font rule');
   const messageRule = stylesheet.slice(messageRuleStart, messageRuleEnd);
@@ -155,7 +158,15 @@ test('class-one notifications and game feedback use Lalezar while lesson text ke
     '.placeholder-note',
     '.section-empty',
     '.empty-state',
+    '.lesson-block-note',
     '.word-builder-kicker',
+    '.word-builder-launch__hint',
+    '.word-builder-prompt',
+    '.lesson-balloon-game__prompt',
+    '.lesson-text-hunt-game__prompt',
+    '.lesson-sign-writing-game__prompt',
+    '[role="alert"]',
+    '[role="status"]',
     '.word-builder-finish h3',
     '.word-builder-finish__note'
   ]) {
@@ -167,6 +178,17 @@ test('class-one notifications and game feedback use Lalezar while lesson text ke
   const rootEnd = stylesheet.indexOf('}', rootStart);
   assert.ok(rootStart >= 0 && rootEnd > rootStart, 'the lesson font variables should remain defined');
   assert.match(stylesheet.slice(rootStart, rootEnd), /--font:\s*"Mj_Faraz"/);
+});
+
+test('class-one destructive confirmations use a Lalezar-styled custom dialog, not browser confirm', () => {
+  const app = fs.readFileSync(path.join(class1, 'assets/js/app.js'), 'utf8');
+  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
+
+  assert.match(app, /function showClass1Confirm\(message\)[\s\S]*?role="alertdialog" aria-modal="true"/);
+  assert.match(app, /await showClass1Confirm\("همه‌ی نتیجه‌های کارنامه پاک شود؟/);
+  assert.doesNotMatch(app, /\bconfirm\s*\(/);
+  assert.match(stylesheet, /\.app-confirm-card\s*\{[^}]*font-family:\s*var\(--font-site-ui\);/s);
+  assert.match(stylesheet, /\.app-confirm-card__actions button\s*\{[^}]*font-family:\s*var\(--font-site-ui\);/s);
 });
 
 test('class-one homepage uses Lalezar for body text and headings', () => {
@@ -199,10 +221,10 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
     const stylesheetVersion = page === 'index.html'
-      ? 'class1-storybook-home-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-1'
+      ? 'class1-storybook-home-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-2'
       : page === 'lesson.html'
-        ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-1'
-        : 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-1';
+        ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-2'
+        : 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-2';
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
 });
@@ -250,7 +272,7 @@ test('each page keeps its matching menu option marked current in pale green', ()
 
     assert.deepEqual(staticCurrent, expected, `${page} should render its current menu destination in the markup`);
     assert.deepEqual(currentLinks, expected, `${page} should keep only its matching menu destination current`);
-    const appVersion = page === 'words.html' ? 'class1-words-intro-1' : 'class1-course-lock-1';
+    const appVersion = page === 'words.html' ? 'class1-words-intro-1-lalezar-confirm' : 'class1-course-lock-2-lalezar-confirm';
     assert.ok(html.includes(`src="assets/js/app.js?v=${appVersion}"`), `${page} should load the current-page navigation behavior`);
   }
 
