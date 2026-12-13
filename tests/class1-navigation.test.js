@@ -84,7 +84,7 @@ test('the Mj_Faraz textbook font is bundled and loaded on every class-one page',
   assert.ok(stylesheet.includes('--font-round: "Mj_Faraz"'));
 
   for (const page of pages) {
-    assert.ok(readPage(page).includes('mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1"'), `${page} should request the current class-one stylesheet`);
+    assert.ok(readPage(page).includes('mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1"'), `${page} should request the current class-one stylesheet`);
   }
 });
 
@@ -103,6 +103,18 @@ test('lesson word chips and sentence prompts use larger text for readability', (
   assert.ok(stylesheet.includes('.word-chip { font-size: 1.7rem; }'), 'mobile word chips should also be enlarged');
   assert.ok(sentenceTextRule.includes('font-size: 1.6rem;'));
   assert.ok(sentenceTextRule.includes('font-weight: 800;'));
+});
+
+test('lesson pages show an accessible floating zoom reminder with the requested text', () => {
+  const lessonPage = readPage('lesson.html');
+  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
+  const reminder = lessonPage.match(/<aside class="lesson-zoom-tip" role="note" aria-label="راهنمای بزرگ‌نمایی">([\s\S]*?)<\/aside>/)?.[1];
+
+  assert.ok(reminder, 'the shared lesson page should include the floating note on every lesson');
+  assert.match(reminder, /اگر کلمات و جملات کوچک هستند لطفا زوم کنید/);
+  assert.match(reminder, /class="lesson-zoom-tip__icon" aria-hidden="true"/);
+  assert.match(stylesheet, /\.lesson-zoom-tip\s*\{[^}]*position:\s*fixed;[^}]*font-family:\s*var\(--font-site-ui\);[^}]*pointer-events:\s*none;/s);
+  assert.match(stylesheet, /@media print\s*\{[^}]*\.lesson-zoom-tip\s*\{\s*display:\s*none\s*!important;/s);
 });
 
 test('class-one navigation, sign lists and game-button text use the main-site Lalezar font', () => {
@@ -233,10 +245,10 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
     const stylesheetVersion = page === 'index.html'
-      ? 'class1-storybook-home-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1'
+      ? 'class1-storybook-home-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1'
       : page === 'lesson.html'
-        ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1'
-        : 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1';
+        ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1'
+        : 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1';
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
 });

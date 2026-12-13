@@ -1264,7 +1264,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
 
 /* ---------- ۱۲) چاپ ---------- */
 @media print {
-  .site-header, .site-footer, .toolbar, .timer-panel, .btn { display: none !important; }
+  .site-header, .site-footer, .toolbar, .timer-panel, .btn, .lesson-zoom-tip { display: none !important; }
   body { background: #fff; }
   .passage-box { box-shadow: none; border: none; }
 }
@@ -1415,6 +1415,50 @@ body.has-locked-practice-dialog { overflow: hidden; }
 }
 
 /* صفحه‌ی درس */
+.lesson-zoom-tip {
+  position: fixed;
+  z-index: 80;
+  inset-inline-start: max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(300px, calc(100vw - 24px));
+  padding: 8px 12px;
+  border: 1px solid rgba(15, 143, 132, 0.25);
+  border-radius: 15px;
+  color: #276d5d;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 8px 24px rgba(31, 47, 74, 0.18);
+  font-family: var(--font-site-ui);
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.6;
+  pointer-events: none;
+}
+.lesson-zoom-tip__icon {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--brand-tint);
+  color: var(--brand-deep);
+  font-size: 1rem;
+}
+@media (max-width: 560px) {
+  .lesson-zoom-tip {
+    inset-inline-start: max(10px, env(safe-area-inset-right, 0px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: min(270px, calc(100vw - 20px));
+    padding: 7px 10px;
+    border-radius: 13px;
+    font-size: 0.77rem;
+  }
+  .lesson-zoom-tip__icon { width: 26px; height: 26px; flex-basis: 26px; }
+}
+
 .lesson-hero {
   display: flex;
   flex-wrap: wrap;
