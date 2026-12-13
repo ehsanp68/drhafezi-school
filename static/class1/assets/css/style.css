@@ -63,6 +63,12 @@
   --container: 1080px;
 }
 
+/* Keep the class-one landing page in the same Lalezar face as the main site. */
+body[data-page="home"] {
+  --font: var(--font-site-ui);
+  --font-round: var(--font-site-ui);
+}
+
 /* ---------- ۳) پایه ---------- */
 *,
 *::before,
