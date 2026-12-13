@@ -2379,7 +2379,11 @@ body.has-locked-practice-dialog { overflow: hidden; }
   .lesson-sign-writing-tool { width: 116px; min-height: 76px; }
 }
 
-.lesson-sign-highlight { color: #c62828; font-weight: 900; }
+.lesson-sign-highlight {
+  color: #c62828;
+  font-family: inherit;
+  font-weight: inherit;
+}
 
 .lesson-sentence {
   display: flex;
