@@ -95,9 +95,14 @@ test('every lesson sign is highlighted across all displayed lesson content', () 
   }
 });
 
-test('highlighted signs use a red text color', () => {
+test('highlighted signs keep the surrounding font and weight so Arabic letters still join', () => {
   const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
-  assert.match(stylesheet, /\.lesson-sign-highlight\s*\{[^}]*color:\s*#c62828;/);
+  const rule = stylesheet.match(/\.lesson-sign-highlight\s*\{([^}]*)\}/)?.[1];
+
+  assert.ok(rule, 'highlighted signs should have a shared style rule');
+  assert.match(rule, /color:\s*#c62828;/);
+  assert.match(rule, /font-family:\s*inherit;/);
+  assert.match(rule, /font-weight:\s*inherit;/);
 });
 
 test('highlighting escapes lesson text before adding red spans', () => {
