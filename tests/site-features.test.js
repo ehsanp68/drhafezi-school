@@ -139,6 +139,18 @@ test('main-site desktop and mobile menus use the existing Lalezar font', () => {
   }
 });
 
+test('main-site homepage welcome title and subtitle use the Lalezar font', () => {
+  const css = read('assets/css/extended/custom.css');
+
+  for (const selector of ['.welcome-text h1', '.welcome-text p']) {
+    const start = css.indexOf(`${selector} {`);
+    const end = css.indexOf('\n}', start);
+    assert.ok(start >= 0 && end > start, `${selector} should have a style rule`);
+    assert.match(css.slice(start, end), /font-family:\s*'Lalezar', sans-serif !important;/);
+  }
+  assert.doesNotMatch(css, /DigiMadasi/);
+});
+
 test('header marks the current section active on desktop and mobile (template)', () => {
   const header = read('layouts/partials/header.html');
   assert.equal((header.match(/\$isHome/g) || []).length, 3);

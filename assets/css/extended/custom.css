@@ -1,16 +1,6 @@
 /* Import فونت Lalezar */
 @import url('https://fonts.googleapis.com/css2?family=Lalezar&display=swap');
 
-/* ===== فونت Digi Madasi فقط برای بنر ===== */
-@font-face {
-  font-family: 'DigiMadasi';
-  src: url('/fonts/Digi Madasi Bold (ver 1.1-2025).ttf') format('truetype'),
-       url('/fonts/Digi Madasi Bold (ver 1.1-2025).otf') format('opentype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   --blue-primary: #1e40af;
   --blue-dark: #1e3a8a;
@@ -264,7 +254,7 @@ main {
   padding-bottom: 80px;
 }
 
-/* ===== بنر خوش‌آمدگویی با فونت Digi Madasi ===== */
+/* ===== بنر خوش‌آمدگویی ===== */
 .welcome-banner {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border-radius: 1.5rem;
@@ -296,20 +286,20 @@ main {
   text-align: center;
 }
 
-/* ✅ فقط بنر با فونت Digi Madasi */
+/* ✅ بنر صفحهٔ اصلی هم با فونت Lalezar نمایش داده می‌شود */
 .welcome-text h1 {
   font-size: 2.2rem;
   color: white;
   margin-bottom: 0.5rem;
   text-shadow: 0 2px 10px rgba(0,0,0,0.2);
-  font-family: 'DigiMadasi', sans-serif !important;
+  font-family: 'Lalezar', sans-serif !important;
   line-height: 1.4;
 }
 
 .welcome-text p {
   font-size: 1.3rem;
   color: rgba(255,255,255,0.95);
-  font-family: 'DigiMadasi', sans-serif !important;
+  font-family: 'Lalezar', sans-serif !important;
   line-height: 1.6;
 }
 
