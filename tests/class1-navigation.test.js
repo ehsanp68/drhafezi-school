@@ -72,6 +72,22 @@ test('the four learning paths use coordinated custom vector icons instead of emo
   assert.match(stylesheet, /\.path-icon__paper\s*\{[^}]*stroke:\s*var\(--path-color\);/s);
 });
 
+test('the Mj_Faraz textbook font is bundled and loaded on every class-one page', () => {
+  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
+  const font = fs.readFileSync(path.join(class1, 'assets/fonts/Mj_Faraz.ttf'));
+  const pages = fs.readdirSync(class1).filter(name => name.endsWith('.html'));
+
+  assert.equal(font.readUInt32BE(0), 0x00010000, 'the bundled font should be a valid TrueType file');
+  assert.ok(stylesheet.includes('font-family: "Mj_Faraz";'));
+  assert.ok(stylesheet.includes('src: url("../fonts/Mj_Faraz.ttf") format("truetype");'));
+  assert.ok(stylesheet.includes('--font: "Mj_Faraz"'));
+  assert.ok(stylesheet.includes('--font-round: "Mj_Faraz"'));
+
+  for (const page of pages) {
+    assert.ok(readPage(page).includes('mj-faraz-1"'), `${page} should request the refreshed font stylesheet`);
+  }
+});
+
 test('class-one mobile navigation is always visible in the sticky top header', () => {
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
   const mobileStart = stylesheet.indexOf('@media (max-width: 1024px) {');
@@ -92,10 +108,10 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
     const stylesheetVersion = page === 'index.html'
-      ? 'class1-storybook-home-1'
+      ? 'class1-storybook-home-1-mj-faraz-1'
       : page === 'lesson.html'
-        ? 'class1-lesson-word-hint-spacing-1'
-        : 'class1-game-launch-labels-1';
+        ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1'
+        : 'class1-game-launch-labels-1-mj-faraz-1';
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
 });
