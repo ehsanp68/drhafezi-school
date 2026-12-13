@@ -151,6 +151,36 @@ test('main-site homepage welcome title and subtitle use the Lalezar font', () =>
   assert.doesNotMatch(css, /DigiMadasi/);
 });
 
+test('admin-panel alerts, status text and notices use the Lalezar font', () => {
+  const html = read('static/panel/index.html');
+  assert.match(html, /href="https:\/\/fonts\.googleapis\.com\/css2\?family=Lalezar&display=swap"/);
+
+  const start = html.indexOf('/* پیام‌های نمایشی پنل از همان فونت Lalezar استفاده می‌کنند. */');
+  const end = html.indexOf("font-family: 'Lalezar', Tahoma, Arial, sans-serif !important;", start);
+  assert.ok(start >= 0 && end > start, 'the panel should define a dedicated message font rule');
+  const messageStyles = html.slice(start, end);
+  for (const selector of [
+    '.alert',
+    '.notice',
+    '.notice *',
+    '.loading',
+    '.home-hint',
+    '.backup-meta',
+    '.backup-meta *',
+    '.aev2-toast',
+    '.aev2-loading',
+    '.shamsi-date-error',
+    '.upload-status-hint',
+    '#loginError',
+    '[role="alert"]',
+    '[role="status"]',
+    '[aria-live]'
+  ]) {
+    assert.ok(messageStyles.includes(selector), `${selector} should use Lalezar in the panel`);
+  }
+  assert.ok(html.includes("font-family: 'Lalezar', Tahoma, Arial, sans-serif !important;", start));
+});
+
 test('header marks the current section active on desktop and mobile (template)', () => {
   const header = read('layouts/partials/header.html');
   assert.equal((header.match(/\$isHome/g) || []).length, 3);
