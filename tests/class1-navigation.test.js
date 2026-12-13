@@ -84,7 +84,7 @@ test('the Mj_Faraz textbook font is bundled and loaded on every class-one page',
   assert.ok(stylesheet.includes('--font-round: "Mj_Faraz"'));
 
   for (const page of pages) {
-    assert.ok(readPage(page).includes('mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1"'), `${page} should request the current class-one stylesheet`);
+    assert.ok(readPage(page).includes('mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-1"'), `${page} should request the current class-one stylesheet`);
   }
 });
 
@@ -117,7 +117,7 @@ test('lesson pages show an accessible floating zoom reminder with the requested 
   assert.match(stylesheet, /@media print\s*\{[^}]*\.lesson-zoom-tip\s*\{\s*display:\s*none\s*!important;/s);
 });
 
-test('class-one navigation, sign lists and game-button text use the main-site Lalezar font', () => {
+test('class-one navigation, sign lists and game-launch controls use the main-site Lalezar font', () => {
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
   assert.ok(stylesheet.includes("@import url('https://fonts.googleapis.com/css2?family=Lalezar&display=swap');"));
   assert.ok(stylesheet.includes('--font-site-ui: "Lalezar", Tahoma, sans-serif;'));
@@ -140,56 +140,73 @@ test('class-one navigation, sign lists and game-button text use the main-site La
   ]) {
     assert.match(ruleFor(selector), /font:\s*800\s+0\.\d+rem\s+var\(--font-site-ui\);/);
   }
-  assert.match(stylesheet, /\.word-builder-controls button,\s*\.lesson-balloon-game__controls button,\s*\.lesson-text-hunt-game__controls button,\s*\.lesson-sign-writing-tool \{\s*font-family: var\(--font-site-ui\);/);
+  assert.match(stylesheet, /\.word-builder-controls button,\s*\.lesson-balloon-game__controls button,\s*\.lesson-text-hunt-game__controls button,\s*\.lesson-sign-writing-tool \{\s*font-family: var\(--font-textbook\);/);
 });
 
-test('class-one notifications and game feedback use Lalezar while lesson text keeps Mj_Faraz', () => {
+test('lesson interface defaults to Lalezar while spoken content and game copy use Mj_Faraz', () => {
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
-  for (const selector of [
-    '.toast',
-    '.locked-practice-card__title',
-    '.locked-practice-card__message',
-    '.lesson-word-audio-hint',
-    '.word-builder-feedback',
-    '.lesson-balloon-game__status',
-    '.lesson-text-hunt-game__status',
-    '.lesson-sign-writing-game__status'
-  ]) {
+  const lessonPage = readPage('lesson.html');
+  const lessonFontDefaults = stylesheet.match(/body\[data-page="lesson"\]\s*\{([^}]*)\}/)?.[1];
+  const typographyStart = stylesheet.indexOf('/* Lesson typography:');
+  const typography = stylesheet.slice(typographyStart);
+
+  assert.match(lessonPage, /<body data-page="lesson">/);
+  assert.ok(lessonFontDefaults, 'the shared lesson page should have a font override');
+  assert.match(lessonFontDefaults, /--font:\s*var\(--font-site-ui\);/);
+  assert.match(lessonFontDefaults, /--font-round:\s*var\(--font-site-ui\);/);
+
+  const ruleFor = selector => {
     const start = stylesheet.indexOf(`${selector} {`);
     const end = stylesheet.indexOf('}', start);
     assert.ok(start >= 0 && end > start, `${selector} should have a style rule`);
-    assert.match(stylesheet.slice(start, end), /font-family:\s*var\(--font-site-ui\);/);
+    return stylesheet.slice(start, end);
+  };
+  for (const selector of ['.toast', '.locked-practice-card__title', '.locked-practice-card__message', '.lesson-word-audio-hint', '#lessonMeta']) {
+    assert.match(ruleFor(selector), /font-family:\s*var\(--font-site-ui\);/);
   }
+  assert.match(ruleFor('.lesson-text p'), /font-family:\s*var\(--font-round\);/);
 
-  const messageRuleStart = stylesheet.indexOf('/* Interface prompts and feedback use Lalezar');
-  const messageRuleEnd = stylesheet.indexOf('}', messageRuleStart);
-  assert.ok(messageRuleStart >= 0 && messageRuleEnd > messageRuleStart, 'the remaining UI messages should have a shared font rule');
-  const messageRule = stylesheet.slice(messageRuleStart, messageRuleEnd);
+  const spokenRuleStart = typography.indexOf('body[data-page="lesson"] #lessonTitle,');
+  const spokenRuleEnd = typography.indexOf('\n}', spokenRuleStart);
+  const spokenRule = typography.slice(spokenRuleStart, spokenRuleEnd);
+  assert.ok(spokenRuleStart >= 0 && spokenRuleEnd > spokenRuleStart, 'lesson title, signs, spoken words and sentences should have a scoped textbook-font rule');
   for (const selector of [
-    '.home-install-help',
-    '.placeholder-note',
-    '.section-empty',
-    '.empty-state',
-    '.lesson-block-note',
-    '.word-builder-kicker',
-    '.word-builder-launch__hint',
-    '.word-builder-prompt',
-    '.lesson-balloon-game__prompt',
-    '.lesson-text-hunt-game__prompt',
-    '.lesson-sign-writing-game__prompt',
-    '[role="alert"]',
-    '[role="status"]',
-    '.word-builder-finish h3',
-    '.word-builder-finish__note'
+    '#lessonTitle',
+    '#lessonLetters .letter-tile b',
+    '#lessonWords .word-chip[data-say]',
+    '#lessonSentences .lesson-sentence .txt',
+    '.lesson-balloon-launch__text b',
+    '.lesson-text-hunt-launch__text b',
+    '.lesson-sign-writing-launch__text b'
   ]) {
-    assert.ok(messageRule.includes(selector), `${selector} should use Lalezar`);
+    assert.ok(spokenRule.includes(selector), `${selector} should use Mj_Faraz`);
   }
+  assert.match(spokenRule, /font-family:\s*var\(--font-textbook\);/);
+
+  const gameRuleStart = typography.indexOf('body[data-page="lesson"] .word-builder-game,');
+  const gameRuleEnd = typography.indexOf('\n}', gameRuleStart);
+  const gameRule = typography.slice(gameRuleStart, gameRuleEnd);
+  assert.ok(gameRuleStart >= 0 && gameRuleEnd > gameRuleStart, 'the game panels should have a scoped textbook-font rule');
+  for (const gameSelector of ['.word-builder-game *', '.lesson-balloon-game *', '.lesson-text-hunt-game *', '.lesson-sign-writing-game *']) {
+    assert.ok(gameRule.includes(gameSelector), `${gameSelector} should use Mj_Faraz`);
+  }
+  assert.match(gameRule, /font-family:\s*var\(--font-textbook\)\s*!important;/);
+
+  const messageRuleStart = stylesheet.indexOf('/* General interface prompts use Lalezar');
+  const messageRuleEnd = stylesheet.indexOf('}', messageRuleStart);
+  assert.ok(messageRuleStart >= 0 && messageRuleEnd > messageRuleStart, 'general interface messages should have a shared Lalezar rule');
+  const messageRule = stylesheet.slice(messageRuleStart, messageRuleEnd);
+  for (const selector of ['.lesson-block-note', '.word-builder-launch__hint', '.lesson-balloon-launch__hint', '[role="status"]']) {
+    assert.ok(messageRule.includes(selector), `${selector} should keep Lalezar outside game overrides`);
+  }
+  assert.doesNotMatch(messageRule, /\.word-builder-prompt|\.lesson-balloon-game__prompt|\.lesson-text-hunt-game__prompt|\.lesson-sign-writing-game__prompt/);
   assert.match(messageRule, /font-family:\s*var\(--font-site-ui\);/);
 
   const rootStart = stylesheet.indexOf(':root {');
   const rootEnd = stylesheet.indexOf('}', rootStart);
-  assert.ok(rootStart >= 0 && rootEnd > rootStart, 'the lesson font variables should remain defined');
+  assert.ok(rootStart >= 0 && rootEnd > rootStart, 'the textbook font variables should remain defined');
   assert.match(stylesheet.slice(rootStart, rootEnd), /--font:\s*"Mj_Faraz"/);
+  assert.match(stylesheet.slice(rootStart, rootEnd), /--font-textbook:\s*"Mj_Faraz"/);
 });
 
 test('class-one destructive confirmations use a Lalezar-styled custom dialog, not browser confirm', () => {
@@ -245,10 +262,10 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
     const stylesheetVersion = page === 'index.html'
-      ? 'class1-storybook-home-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1'
+      ? 'class1-storybook-home-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-1'
       : page === 'lesson.html'
-        ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1'
-        : 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1';
+        ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-1'
+        : 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-1';
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
 });

@@ -50,6 +50,7 @@
   --grape-tint: #eeeaff;
   --mint: #34d399;
   --font-site-ui: "Lalezar", Tahoma, sans-serif;
+  --font-textbook: "Mj_Faraz", "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
 
   --radius-s: 12px;
   --radius: 20px;
@@ -72,6 +73,12 @@ body[data-page="home"] {
 /* The sign-section chooser and each section's lesson list are UI pages. This also covers p2 once it unlocks. */
 body[data-page="lessons"],
 body[data-page="section"] {
+  --font: var(--font-site-ui);
+  --font-round: var(--font-site-ui);
+}
+
+/* Lesson-page UI defaults to Lalezar; textbook content receives scoped Mj_Faraz rules below. */
+body[data-page="lesson"] {
   --font: var(--font-site-ui);
   --font-round: var(--font-site-ui);
 }
@@ -1794,7 +1801,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   min-height: 1.6em;
   margin: 4px 0 12px;
   color: var(--brand-deep);
-  font-family: var(--font-site-ui);
+  font-family: var(--font-textbook);
   font-size: 0.9rem;
   font-weight: 800;
   text-align: center;
@@ -2095,7 +2102,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   min-height: 1.8em;
   margin: 8px 0 14px;
   color: #8a3558;
-  font-family: var(--font-site-ui);
+  font-family: var(--font-textbook);
   font-size: 0.94rem;
   font-weight: 800;
   text-align: center;
@@ -2342,7 +2349,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   text-decoration: underline solid #9dec85 2px;
   cursor: default;
 }
-.lesson-text-hunt-game__status { min-height: 1.8em; margin: 12px 0 8px; color: #744aa9; font-family: var(--font-site-ui); font-size: 0.94rem; font-weight: 800; text-align: center; }
+.lesson-text-hunt-game__status { min-height: 1.8em; margin: 12px 0 8px; color: #744aa9; font-family: var(--font-textbook); font-size: 0.94rem; font-weight: 800; text-align: center; }
 .lesson-text-hunt-game__controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
 .lesson-text-hunt-game__controls [hidden] { display: none !important; }
 
@@ -2425,8 +2432,8 @@ body.has-locked-practice-dialog { overflow: hidden; }
 .word-builder-controls button,
 .lesson-balloon-game__controls button,
 .lesson-text-hunt-game__controls button,
-.lesson-sign-writing-tool { font-family: var(--font-site-ui); }
-.lesson-sign-writing-game__status { min-height: 1.8em; margin: 12px 0 2px; color: #287749; font-family: var(--font-site-ui); font-size: 0.94rem; font-weight: 800; text-align: center; }
+.lesson-sign-writing-tool { font-family: var(--font-textbook); }
+.lesson-sign-writing-game__status { min-height: 1.8em; margin: 12px 0 2px; color: #287749; font-family: var(--font-textbook); font-size: 0.94rem; font-weight: 800; text-align: center; }
 
 @media (max-width: 720px) {
   .lesson-sign-writing-game__workspace { grid-template-columns: minmax(0, 1fr); grid-template-areas: "board" "forms" "tools"; gap: 11px; }
@@ -2954,25 +2961,16 @@ body.has-locked-practice-dialog { overflow: hidden; }
   .lesson-text-hunt__occurrence { transition: none; }
 }
 
-/* Interface prompts and feedback use Lalezar; textbook and reading content stays in Mj_Faraz. */
+/* General interface prompts use Lalezar; lesson game surfaces are scoped to Mj_Faraz below. */
 .home-install-help,
 .placeholder-note,
 .section-empty,
 .empty-state,
 .lesson-block-note,
-.word-builder-kicker,
 .word-builder-launch__hint,
-.word-builder-prompt,
-.word-builder-finish h3,
-.word-builder-finish__note,
 .lesson-balloon-launch__hint,
-.lesson-balloon-game__prompt,
-.lesson-balloon-game__target-label,
 .lesson-text-hunt-launch__hint,
-.lesson-text-hunt-game__prompt,
 .lesson-sign-writing-launch__hint,
-.lesson-sign-writing-game__prompt,
-.lesson-sign-writing-board__hint,
 [role="alert"],
 [role="status"],
 [aria-live="polite"],
@@ -3024,4 +3022,29 @@ body.has-app-confirm { overflow: hidden; }
 @media (max-width: 480px) {
   .app-confirm-card__actions { display: grid; grid-template-columns: 1fr; }
   .app-confirm-card__actions button { width: 100%; }
+}
+
+/* Lesson typography: Lalezar for the interface, Mj_Faraz for title/signs, spoken content, and games. */
+body[data-page="lesson"] #lessonMeta {
+  font-family: var(--font-site-ui);
+}
+body[data-page="lesson"] #lessonTitle,
+body[data-page="lesson"] #lessonLetters .letter-tile b,
+body[data-page="lesson"] #lessonWords .word-chip[data-say],
+body[data-page="lesson"] #lessonSentences .lesson-sentence .txt,
+body[data-page="lesson"] .lesson-balloon-launch__text b,
+body[data-page="lesson"] .lesson-text-hunt-launch__text b,
+body[data-page="lesson"] .lesson-sign-writing-launch__text b {
+  font-family: var(--font-textbook);
+}
+
+body[data-page="lesson"] .word-builder-game,
+body[data-page="lesson"] .word-builder-game *:not(.word-builder-close),
+body[data-page="lesson"] .lesson-balloon-game,
+body[data-page="lesson"] .lesson-balloon-game *:not(.lesson-balloon-game__close):not(.lesson-balloon-game__feedback),
+body[data-page="lesson"] .lesson-text-hunt-game,
+body[data-page="lesson"] .lesson-text-hunt-game *:not(.lesson-text-hunt-game__close),
+body[data-page="lesson"] .lesson-sign-writing-game,
+body[data-page="lesson"] .lesson-sign-writing-game *:not(.lesson-sign-writing-game__close):not(.lesson-sign-writing-tool__next-icon) {
+  font-family: var(--font-textbook) !important;
 }
