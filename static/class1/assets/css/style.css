@@ -4,6 +4,14 @@
    ========================================================= */
 
 /* ---------- ۱) فونت ---------- */
+/* Mj_Faraz metadata credits Hamoon Soft (original) and Mojtaba Kia (conversion/modification). */
+@font-face {
+  font-family: "Mj_Faraz";
+  src: url("../fonts/Mj_Faraz.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
 @font-face {
   font-family: "Vazirmatn";
   src: url("../fonts/Vazirmatn-var.woff2") format("woff2-variations");
@@ -47,8 +55,8 @@
   --shadow-sm: 0 4px 14px -8px rgba(31, 47, 74, 0.35);
   --ring: 0 0 0 4px rgba(15, 181, 166, 0.22);
 
-  --font: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
-  --font-round: "Vazirmatn RD", "Vazirmatn", Tahoma, sans-serif;
+  --font: "Mj_Faraz", "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+  --font-round: "Mj_Faraz", "Vazirmatn RD", "Vazirmatn", Tahoma, sans-serif;
   --container: 1080px;
 }
 
