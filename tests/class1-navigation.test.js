@@ -84,8 +84,25 @@ test('the Mj_Faraz textbook font is bundled and loaded on every class-one page',
   assert.ok(stylesheet.includes('--font-round: "Mj_Faraz"'));
 
   for (const page of pages) {
-    assert.ok(readPage(page).includes('mj-faraz-1"'), `${page} should request the refreshed font stylesheet`);
+    assert.ok(readPage(page).includes('mj-faraz-1-readability-1"'), `${page} should request the current class-one stylesheet`);
   }
+});
+
+test('lesson word chips and sentence prompts use larger text for readability', () => {
+  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
+  const ruleFor = selector => {
+    const start = stylesheet.indexOf(`${selector} {`);
+    const end = stylesheet.indexOf('\n}', start);
+    assert.ok(start >= 0 && end > start, `${selector} should have a style rule`);
+    return stylesheet.slice(start, end);
+  };
+  const wordChipRule = ruleFor('.word-chip');
+  const sentenceTextRule = ruleFor('.lesson-sentence .txt');
+
+  assert.ok(wordChipRule.includes('font-size: 1.65rem;'));
+  assert.ok(stylesheet.includes('.word-chip { font-size: 1.6rem; }'), 'mobile word chips should also be enlarged');
+  assert.ok(sentenceTextRule.includes('font-size: 1.5rem;'));
+  assert.ok(sentenceTextRule.includes('font-weight: 800;'));
 });
 
 test('class-one mobile navigation is always visible in the sticky top header', () => {
@@ -108,10 +125,10 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
     const stylesheetVersion = page === 'index.html'
-      ? 'class1-storybook-home-1-mj-faraz-1'
+      ? 'class1-storybook-home-1-mj-faraz-1-readability-1'
       : page === 'lesson.html'
-        ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1'
-        : 'class1-game-launch-labels-1-mj-faraz-1';
+        ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-1'
+        : 'class1-game-launch-labels-1-mj-faraz-1-readability-1';
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
 });

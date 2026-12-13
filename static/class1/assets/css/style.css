@@ -1495,7 +1495,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   border-radius: 16px;
   padding: 14px 10px;
   font-family: var(--font-round);
-  font-size: 1.45rem;
+  font-size: 1.65rem;
   font-weight: 800;
   color: var(--ink);
   cursor: pointer;
@@ -2387,9 +2387,9 @@ body.has-locked-practice-dialog { overflow: hidden; }
 .lesson-sentence .txt {
   flex: 1;
   font-family: var(--font-round);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.9;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.75;
 }
 .lesson-sentence.is-done { background: #f2fdf9; border-color: #b7ecdf; }
 .lesson-sentence.is-done .txt { color: var(--brand-deep); }
@@ -2427,7 +2427,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
   .lesson-hero .big-num { width: 58px; height: 58px; font-size: 1.5rem; border-radius: 18px; }
   .lesson-hero .actions { margin-inline-start: 0; }
   .word-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .word-chip { font-size: 1.45rem; }
+  .word-chip { font-size: 1.6rem; }
   .lesson-word-builder-launch-wrap { grid-template-columns: 1fr; }
   .word-builder-game { padding: 15px; border-radius: 20px; }
   .word-builder-sound { min-width: 48px; height: 52px; }

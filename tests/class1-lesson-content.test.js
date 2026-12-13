@@ -157,7 +157,8 @@ test('lesson sentence text is bold at desktop and mobile sizes', () => {
   const sentenceTextRules = [...stylesheet.matchAll(/\.lesson-sentence \.txt\s*\{[^}]*\}/gs)];
 
   assert.equal(sentenceTextRules.length, 1, 'lesson sentences should use one viewport-independent rule');
-  assert.match(sentenceTextRules[0][0], /font-weight:\s*700;/);
+  assert.match(sentenceTextRules[0][0], /font-size:\s*1\.5rem;/);
+  assert.match(sentenceTextRules[0][0], /font-weight:\s*800;/);
 });
 
 test('lesson 3 sentence practice removes the ماما prompts and adds the requested sentences', () => {
