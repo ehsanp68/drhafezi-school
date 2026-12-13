@@ -133,7 +133,7 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
   assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-locks-through-7-1-lesson-03-selective-silence-1/);
   assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-03-sentence-volume-boost-1/);
-  assert.match(html, /assets\/css\/style\.css\?v=class1-lesson-word-hint-spacing-1-mj-faraz-1/);
+  assert.match(html, /assets\/css\/style\.css\?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-1/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
   assert.match(stylesheet, /\.word-builder-launch\s*\{/);
   assert.match(stylesheet, /\.lesson-word-builder-launch-wrap\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(240px,\s*1fr\)\);/s);
@@ -163,7 +163,7 @@ test('mobile lesson word grid shows two larger words per row', () => {
   assert.notEqual(lessonMobileStart, -1, 'lesson-specific mobile styles should exist');
   assert.ok(lessonMobileEnd > lessonMobileStart, 'lesson-specific mobile styles should be closed');
   assert.match(lessonMobileStyles, /\.word-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\);/);
-  assert.match(lessonMobileStyles, /\.word-chip\s*\{[^}]*font-size:\s*1\.45rem;/);
+  assert.match(lessonMobileStyles, /\.word-chip\s*\{[^}]*font-size:\s*1\.6rem;/);
 });
 
 test('word builder omits the full-word listen button in all 22 lessons', () => {
