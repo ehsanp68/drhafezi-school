@@ -50,6 +50,19 @@ test('the reminder acknowledgement button uses Lalezar across class-one messages
   assert.match(wordsHtml, /<body data-page="words">/);
 });
 
+test('all words-page copy, controls, and flashcards use Lalezar', () => {
+  const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
+  const wordsFontRule = stylesheet.match(/body\[data-page="words"\]\s*\{([^}]*)\}/);
+
+  assert.ok(wordsFontRule, 'the words page should have its own typography defaults');
+  assert.match(wordsFontRule[1], /--font:\s*var\(--font-site-ui\);/);
+  assert.match(wordsFontRule[1], /--font-round:\s*var\(--font-site-ui\);/);
+  assert.match(stylesheet, /body\s*\{[^}]*font-family:\s*var\(--font\);/s);
+  assert.match(stylesheet, /\.flash-word\s*\{[^}]*font-family:\s*var\(--font-round\);/s);
+  assert.ok(wordsHtml.includes('-words-page-lalezar-1'), 'the words stylesheet URL should bust the old font cache');
+  assert.ok(wordsHtml.includes('href="words.html" aria-current="page">کلمه‌ها'), 'the menu should show the words page as current');
+});
+
 test('the automatic-read control and behavior are removed while manual reading stays available', () => {
   assert.doesNotMatch(wordsHtml, /toggleAutoSpeak|خواندن خودکار/);
   assert.match(wordsHtml, /id="speakWord"[^>]*>🔊 بلند بخوان<\/button>/);
