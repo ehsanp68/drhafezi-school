@@ -30,7 +30,7 @@
       </a>
     </div>
 
-    <div class="footer-inner">
+    <div class="footer-inner{{ if .IsHome }} footer-inner--home{{ end }}">
       <section class="footer-column footer-quick" aria-labelledby="footerQuickTitle">
         <h3 class="footer-heading" id="footerQuickTitle">
           <span class="footer-heading-icon" aria-hidden="true">
@@ -122,6 +122,7 @@
         </a>
       </section>
 
+      {{ if not .IsHome }}
       <section class="footer-column footer-visits" id="siteVisits" aria-labelledby="footerVisitsTitle">
         <h3 class="footer-heading" id="footerVisitsTitle">
           <span class="footer-heading-icon" aria-hidden="true">
@@ -147,6 +148,7 @@
           <button type="button" id="siteVisitRefresh" class="footer-visits-refresh" title="به‌روزرسانی آمار بازدید" aria-label="به‌روزرسانی آمار بازدید">↻</button>
         </p>
       </section>
+      {{ end }}
     </div>
 
     <div class="footer-bottom">
