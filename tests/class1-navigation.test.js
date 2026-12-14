@@ -334,7 +334,7 @@ test('class-one mobile navigation is always visible in the sticky top header', (
         : page === 'words.html'
           ? 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-1-words-reminder-button-lalezar-1'
           : 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-1';
-    const wordsPageFontVersion = page === 'words.html' ? '-words-page-lalezar-1' : '';
+    const wordsPageFontVersion = page === 'words.html' ? '-words-page-lalezar-1-flash-word-mj-faraz-larger-1' : '';
     const stylesheetVersion = `${stylesheetBaseVersion}-all-messages-lalezar-1${wordsPageFontVersion}`;
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }

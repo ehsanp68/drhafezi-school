@@ -890,9 +890,9 @@ main { flex: 1; padding-block: 34px 60px; }
   position: relative;
 }
 .flash-word {
-  font-family: var(--font-round);
-  font-size: clamp(3rem, 12vw, 6rem);
-  font-weight: 800;
+  font-family: var(--font-textbook);
+  font-size: clamp(4rem, 15vw, 7rem);
+  font-weight: 700;
   color: var(--ink);
   text-align: center;
   line-height: 1.3;

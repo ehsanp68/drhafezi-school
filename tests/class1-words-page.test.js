@@ -50,16 +50,20 @@ test('the reminder acknowledgement button uses Lalezar across class-one messages
   assert.match(wordsHtml, /<body data-page="words">/);
 });
 
-test('all words-page copy, controls, and flashcards use Lalezar', () => {
+test('the words page uses Lalezar for its interface and larger Mj_Faraz flashcard words', () => {
   const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
   const wordsFontRule = stylesheet.match(/body\[data-page="words"\]\s*\{([^}]*)\}/);
+  const flashWordRule = stylesheet.match(/\.flash-word\s*\{([^}]*)\}/);
 
   assert.ok(wordsFontRule, 'the words page should have its own typography defaults');
   assert.match(wordsFontRule[1], /--font:\s*var\(--font-site-ui\);/);
   assert.match(wordsFontRule[1], /--font-round:\s*var\(--font-site-ui\);/);
   assert.match(stylesheet, /body\s*\{[^}]*font-family:\s*var\(--font\);/s);
-  assert.match(stylesheet, /\.flash-word\s*\{[^}]*font-family:\s*var\(--font-round\);/s);
-  assert.ok(wordsHtml.includes('-words-page-lalezar-1'), 'the words stylesheet URL should bust the old font cache');
+  assert.ok(flashWordRule, 'the displayed practice word should have a dedicated typography rule');
+  assert.match(flashWordRule[1], /font-family:\s*var\(--font-textbook\);/);
+  assert.match(flashWordRule[1], /font-size:\s*clamp\(4rem,\s*15vw,\s*7rem\);/);
+  assert.match(flashWordRule[1], /font-weight:\s*700;/);
+  assert.ok(wordsHtml.includes('-flash-word-mj-faraz-larger-1'), 'the words stylesheet URL should bust the old font cache');
   assert.ok(wordsHtml.includes('href="words.html" aria-current="page">کلمه‌ها'), 'the menu should show the words page as current');
 });
 
