@@ -151,9 +151,15 @@ test('the class-one landing page renders each live statistic from the shared vis
   }
   assert.doesNotMatch(statsCard, /siteVisitRefresh|به‌روزرسانی آمار/);
   assert.match(statsCard, /فعال در پنج دقیقهٔ اخیر/);
+  assert.match(statsCard, /class="class1-visits__art"[\s\S]*?<svg/);
+  assert.ok((statsCard.match(/<svg\b/g) || []).length >= 6, 'the stats card should include custom vector artwork and metric icons');
   assert.match(page, /<script src="\/js\/site-visits\.js" defer><\/script>/);
   assert.match(script, /var ENDPOINT = '\/api\/visit';/);
   assert.match(css, /\.class1-visits__dashboard\s*\{[\s\S]*?display:\s*grid/);
+  assert.match(css, /\.class1-visits__panel::before\s*\{/);
+  for (const period of ['today', 'week', 'month', 'total']) {
+    assert.match(css, new RegExp('\\.class1-visits__stat-card--' + period + '\\s*\\{'));
+  }
   assert.match(css, /@media \(max-width: 480px\)[\s\S]*?\.class1-visits__stats/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.class1-visits__live-dot/);
 });

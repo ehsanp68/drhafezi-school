@@ -216,57 +216,118 @@
       <section class="class1-visits" id="siteVisits" aria-labelledby="class1VisitsTitle">
         <div class="class1-visits__panel">
           <header class="class1-visits__header">
-            <div class="class1-visits__intro">
-              <span class="class1-visits__heading-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" focusable="false">
-                  <path d="M3.5 19.5h17M5.5 16V10m4.5 6V5m4.5 11v-4m4.5 4V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                  <path d="m4 8 5.5-5 4.5 4 6-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </span>
-              <div>
-                <p class="class1-visits__eyebrow">نبض زندهٔ سایت</p>
-                <h2 id="class1VisitsTitle">همراهی شما، به روایت آمار</h2>
-                <p class="class1-visits__subtitle">نگاهی زنده به حضور خانواده‌ها و همراهان دبستان دکتر حافظی</p>
+            <div class="class1-visits__copy">
+              <div class="class1-visits__topline">
+                <span class="class1-visits__eyebrow">
+                  <span class="class1-visits__eyebrow-spark" aria-hidden="true">✦</span>
+                  آمار زندهٔ دنیای نشانه‌ها
+                </span>
+                <div class="class1-visits__live-status" role="status">
+                  <span class="class1-visits__live-dot is-loading" id="siteVisitDot" aria-hidden="true"></span>
+                  <span id="siteVisitUpdated" aria-live="polite">در حال دریافت آمار…</span>
+                </div>
               </div>
+              <h2 id="class1VisitsTitle">همراهی شما، هر روز پررنگ‌تر</h2>
+              <p class="class1-visits__subtitle">نگاهی زنده به حضور خانواده‌ها در دنیای شیرین نشانه‌های کلاس اول</p>
             </div>
-            <div class="class1-visits__live-status">
-              <span class="class1-visits__live-dot is-loading" id="siteVisitDot" aria-hidden="true"></span>
-              <span id="siteVisitUpdated" aria-live="polite">در حال دریافت آمار…</span>
+            <div class="class1-visits__art" aria-hidden="true">
+              <svg viewBox="0 0 240 165" fill="none" focusable="false">
+                <circle cx="119" cy="80" r="68" fill="#FFE9A8" opacity=".72"/>
+                <circle cx="53" cy="63" r="17" fill="#DDF8F0"/>
+                <circle cx="190" cy="108" r="24" fill="#E8E2FF"/>
+                <path d="M49 126c28 8 105 10 145-2" stroke="#B8A9E8" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 7"/>
+                <ellipse cx="121" cy="137" rx="70" ry="9" fill="#8474C7" opacity=".14"/>
+                <g class="class1-visits__art-chart">
+                  <rect x="139" y="16" width="71" height="57" rx="16" fill="#fff" stroke="#E6E0F7" stroke-width="2"/>
+                  <rect x="150" y="48" width="8" height="14" rx="4" fill="#FFC857"/>
+                  <rect x="164" y="39" width="8" height="23" rx="4" fill="#61C8B8"/>
+                  <rect x="178" y="31" width="8" height="31" rx="4" fill="#8C78E8"/>
+                  <path d="m150 42 14-8 12 2 16-15" stroke="#F07D86" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="192" cy="21" r="3.5" fill="#F07D86"/>
+                </g>
+                <path d="M51 83c22-11 44-9 68 5 24-14 46-16 68-5v47c-23-9-45-7-68 7-23-14-45-16-68-7V83Z" fill="#7664D8"/>
+                <path d="M58 87c18-8 39-6 58 5v36c-19-11-40-13-58-5V87Z" fill="#FFFDF5" stroke="#E9E2CF" stroke-width="1.5"/>
+                <path d="M122 92c19-11 39-13 58-5v36c-19-8-39-6-58 5V92Z" fill="#fff" stroke="#E9E2CF" stroke-width="1.5"/>
+                <path d="M121 89v48M68 97c12-4 25-3 38 2m-38 8c12-4 25-3 38 2m28-8c12-5 25-6 37-3m-37 11c12-5 25-6 37-3" stroke="#B8B0D5" stroke-width="2" stroke-linecap="round"/>
+                <path d="m68 79 6-14 6 14-6 3-6-3Z" fill="#F47F8D"/>
+                <path d="m96 31 3.2 6.6 7.3 1.1-5.3 5.1 1.2 7.2-6.4-3.4-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1.1L96 31Z" fill="#fff" stroke="#E5B84D" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="m42 99 2 4.2 4.6.7-3.3 3.2.8 4.5-4.1-2.2-4.1 2.2.8-4.5-3.3-3.2 4.6-.7 2-4.2Z" fill="#fff" stroke="#61B9AA" stroke-width="1.3" stroke-linejoin="round"/>
+              </svg>
             </div>
           </header>
 
           <div class="class1-visits__dashboard">
             <article class="class1-visits__online-card" aria-label="بازدیدکنندگان آنلاین در پنج دقیقهٔ اخیر">
-              <span class="class1-visits__online-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" focusable="false">
-                  <circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/>
-                  <path d="M3.8 19c.4-3.1 2.1-4.7 5.2-4.7s4.8 1.6 5.2 4.7M16 5.2a3.1 3.1 0 0 1 0 5.9m1.1 3.1c2.1.4 3.2 2 3.4 4.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-                </svg>
-              </span>
-              <span class="class1-visits__online-label">همین حالا در سایت</span>
-              <div class="class1-visits__online-number">
-                <strong class="class1-visits__value" id="siteVisitOnline" aria-live="polite">—</strong>
-                <span>نفر آنلاین</span>
+              <span class="class1-visits__online-orbit class1-visits__online-orbit--one" aria-hidden="true"></span>
+              <span class="class1-visits__online-orbit class1-visits__online-orbit--two" aria-hidden="true"></span>
+              <div class="class1-visits__online-top">
+                <span class="class1-visits__online-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                    <circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/>
+                    <path d="M3.8 19c.4-3.1 2.1-4.7 5.2-4.7s4.8 1.6 5.2 4.7M16 5.2a3.1 3.1 0 0 1 0 5.9m1.1 3.1c2.1.4 3.2 2 3.4 4.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <span class="class1-visits__online-badge"><i aria-hidden="true"></i>همین لحظه</span>
               </div>
-              <span class="class1-visits__online-note">فعال در پنج دقیقهٔ اخیر</span>
+              <div class="class1-visits__online-copy">
+                <span class="class1-visits__online-label">همین حالا در سایت</span>
+                <div class="class1-visits__online-number">
+                  <strong class="class1-visits__value" id="siteVisitOnline" aria-live="polite">—</strong>
+                  <span>نفر آنلاین</span>
+                </div>
+                <span class="class1-visits__online-note">فعال در پنج دقیقهٔ اخیر</span>
+              </div>
+              <svg class="class1-visits__online-wave" viewBox="0 0 190 44" fill="none" aria-hidden="true" focusable="false">
+                <path d="M2 32c15 0 15-20 30-20s15 26 30 26 15-19 30-19 15 10 30 10 15-22 30-22 15 13 28 13 15-8 25-8" stroke="rgba(255,255,255,.74)" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M2 32c15 0 15-20 30-20s15 26 30 26 15-19 30-19 15 10 30 10 15-22 30-22 15 13 28 13 15-8 25-8v34H2V32Z" fill="url(#class1VisitsWave)" opacity=".35"/>
+                <defs><linearGradient id="class1VisitsWave" x1="95" y1="2" x2="95" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+              </svg>
             </article>
 
             <div class="class1-visits__stats" role="group" aria-label="آمار بازدیدهای سایت">
-              <article class="class1-visits__stat-card">
+              <article class="class1-visits__stat-card class1-visits__stat-card--today">
+                <div class="class1-visits__metric-top">
+                  <span class="class1-visits__metric-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" focusable="false"><rect x="4" y="5" width="16" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M8 3.5v3M16 3.5v3M4.5 9h15M8 12.5h2m4 0h2m-8 3.5h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="class1-visits__metric-period">روزانه</span>
+                </div>
                 <span class="class1-visits__stat-label">بازدید امروز</span>
                 <strong class="class1-visits__value" id="siteVisitToday" aria-live="polite">—</strong>
+                <span class="class1-visits__metric-glint" aria-hidden="true">✦</span>
               </article>
-              <article class="class1-visits__stat-card">
+              <article class="class1-visits__stat-card class1-visits__stat-card--week">
+                <div class="class1-visits__metric-top">
+                  <span class="class1-visits__metric-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M4 19.5h16M6 16v-4m4 4V7m4 9v-6m4 6V4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m5.5 9 4-4 4 2 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="class1-visits__metric-period">هفتگی</span>
+                </div>
                 <span class="class1-visits__stat-label">۷ روز اخیر</span>
                 <strong class="class1-visits__value" id="siteVisitWeek" aria-live="polite">—</strong>
+                <span class="class1-visits__metric-glint" aria-hidden="true">✦</span>
               </article>
-              <article class="class1-visits__stat-card">
+              <article class="class1-visits__stat-card class1-visits__stat-card--month">
+                <div class="class1-visits__metric-top">
+                  <span class="class1-visits__metric-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 3.5v3M16.5 3.5v3M4 9.5h16M8 13h2m4 0h2m-8 3.5h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="class1-visits__metric-period">ماهانه</span>
+                </div>
                 <span class="class1-visits__stat-label">۳۰ روز اخیر</span>
                 <strong class="class1-visits__value" id="siteVisitMonth" aria-live="polite">—</strong>
+                <span class="class1-visits__metric-glint" aria-hidden="true">✦</span>
               </article>
-              <article class="class1-visits__stat-card">
+              <article class="class1-visits__stat-card class1-visits__stat-card--total">
+                <div class="class1-visits__metric-top">
+                  <span class="class1-visits__metric-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 3.5 14.5 9l6 .8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 6-.8 2.5-5.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 21h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="class1-visits__metric-period">همهٔ زمان‌ها</span>
+                </div>
                 <span class="class1-visits__stat-label">مجموع بازدید</span>
                 <strong class="class1-visits__value" id="siteVisitTotal" aria-live="polite">—</strong>
+                <span class="class1-visits__metric-glint" aria-hidden="true">✦</span>
               </article>
             </div>
           </div>
