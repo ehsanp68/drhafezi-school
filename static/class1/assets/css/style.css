@@ -83,6 +83,12 @@ body[data-page="lesson"] {
   --font-round: var(--font-site-ui);
 }
 
+/* The words practice page uses Lalezar for all copy, controls, and flashcards. */
+body[data-page="words"] {
+  --font: var(--font-site-ui);
+  --font-round: var(--font-site-ui);
+}
+
 /* ---------- ۳) پایه ---------- */
 *,
 *::before,
