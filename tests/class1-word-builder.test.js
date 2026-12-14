@@ -133,7 +133,7 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.ok(sectionOrder.at(-1) < html.indexOf('id="lessonTextBlock"'), 'the optional reading passage should follow the games');
   assert.doesNotMatch(html, /پاسخ درست تیک سبز و پاسخ اشتباه ضربدر قرمز می‌گیرد|برای هر نشانه یک دکمه‌ی جداست|نشانه را روی کارت ببین|یک نشانه را انتخاب کن و شکل کم‌رنگش/);
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
-  assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-game-feedback-sfx-1/);
+  assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-game-celebration-sfx-1/);
   assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-03-sentence-volume-boost-1/);
   assert.match(html, /assets\/css\/style\.css\?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-2-game-ui-lalezar-all-messages-lalezar-1/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
@@ -192,8 +192,11 @@ test('word-builder sounds correct placements in every lesson without speaking in
 
     const sounds = soundsFor(context, lesson.words[0]);
     sounds.forEach((_, soundIndex) => clickSound(soundIndex));
+    const expectedSounds = Array.from({ length: sounds.length }, (_, soundIndex) =>
+      lesson.words.length === 1 && soundIndex === sounds.length - 1 ? 'celebration' : 'correct'
+    );
     assert.deepEqual(spokenSounds, [], `building a word in lesson ${lesson.n} should not speak its tiles`);
-    assert.deepEqual(feedbackSounds, Array.from({ length: sounds.length }, () => 'correct'), `lesson ${lesson.n} should chime for every correctly placed sound`);
+    assert.deepEqual(feedbackSounds, expectedSounds, `lesson ${lesson.n} should chime for correct placements and celebrate game completion`);
   }
 });
 
@@ -237,7 +240,10 @@ test('clicking sounds builds each word, supports retry and completes the lesson 
     const sounds = soundsFor(context, word);
     const feedbackStart = feedbackSounds.length;
     sounds.forEach((_, soundIndex) => clickSound(soundIndex));
-    assert.deepEqual(feedbackSounds.slice(feedbackStart), Array.from({ length: sounds.length }, () => 'correct'));
+    const expectedRoundSounds = Array.from({ length: sounds.length }, (_, soundIndex) =>
+      wordIndex === lesson.words.length - 1 && soundIndex === sounds.length - 1 ? 'celebration' : 'correct'
+    );
+    assert.deepEqual(feedbackSounds.slice(feedbackStart), expectedRoundSounds);
     assert.match(gamePanel.innerHTML, /آفرین! کلمه را درست ساختی/);
     assert.equal(gamePanel.innerHTML.match(/<span class="word-builder-built-word"[^>]*>(.*?)<\/span>/)?.[1], word);
     assert.doesNotMatch(gamePanel.innerHTML, /word-builder-piece/);
@@ -249,6 +255,7 @@ test('clicking sounds builds each word, supports retry and completes the lesson 
   });
 
   assert.match(gamePanel.innerHTML, /آفرین! همه‌ی کلمه‌ها را ساختی/);
+  assert.equal(feedbackSounds.filter(sound => sound === 'celebration').length, 1, 'finishing the final word should celebrate only once');
   clickAction('restart');
   assert.match(gamePanel.innerHTML, new RegExp(`کلمه‌ی 1 از ${lesson.words.length}`));
   clickAction('close');
@@ -256,9 +263,9 @@ test('clicking sounds builds each word, supports retry and completes the lesson 
   assert.equal(startButton.attributes['aria-expanded'], 'false');
 });
 
-test('the game can build every displayed word in all 22 lessons', () => {
+test('the game can build every displayed word and celebrates completion in all 22 lessons', () => {
   for (const lesson of lessons) {
-    const { context, gamePanel, startButton, clickSound, clickAction } = makeGameHarness();
+    const { context, gamePanel, startButton, feedbackSounds, clickSound, clickAction } = makeGameHarness();
     vm.runInContext(`initWordBuilder(LESSONS.find(lesson => lesson.n === ${lesson.n}))`, context);
     startButton.handlers.click();
 
@@ -274,5 +281,7 @@ test('the game can build every displayed word in all 22 lessons', () => {
     }
 
     assert.match(gamePanel.innerHTML, /آفرین! همه‌ی کلمه‌ها را ساختی/);
+    assert.equal(feedbackSounds.filter(sound => sound === 'celebration').length, 1, `lesson ${lesson.n} should celebrate completion exactly once`);
+    assert.equal(feedbackSounds[feedbackSounds.length - 1], 'celebration', `lesson ${lesson.n} should finish with the celebration`);
   }
 });

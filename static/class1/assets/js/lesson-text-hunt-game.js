@@ -289,9 +289,6 @@ function initLessonTextHuntGame(lesson) {
   const selectOccurrence = (occurrence) => {
     if (isComplete || occurrence.getAttribute("aria-pressed") === "true") return;
 
-    if (typeof window !== "undefined" && typeof window.playLessonGameFeedbackSound === "function") {
-      window.playLessonGameFeedbackSound("correct");
-    }
     occurrence.setAttribute("aria-pressed", "true");
     occurrence.classList.toggle("is-found", true);
     foundCount += 1;
@@ -299,12 +296,18 @@ function initLessonTextHuntGame(lesson) {
     if (foundCount >= targetCount) {
       foundCount = targetCount;
       isComplete = true;
+      if (typeof window !== "undefined" && typeof window.playLessonGameFeedbackSound === "function") {
+        window.playLessonGameFeedbackSound("celebration");
+      }
       setStatus(`آفرین! همه‌ی نمونه‌های ${goalText()} را پیدا کردی! 🎉`);
       updateGame();
       restartButton.focus();
       return;
     }
 
+    if (typeof window !== "undefined" && typeof window.playLessonGameFeedbackSound === "function") {
+      window.playLessonGameFeedbackSound("correct");
+    }
     setStatus(`آفرین! ${lessonTextHuntPersianNumber(foundCount)} از ${lessonTextHuntPersianNumber(targetCount)} را پیدا کردی؛ ادامه بده!`);
     updateGame();
   };

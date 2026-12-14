@@ -349,10 +349,11 @@ function initLessonSignWritingGame(lesson) {
     const minimumLength = Math.max(18, Math.min(48, Math.min(rect.width, rect.height) * 0.1));
     if (strokeLengths[strokeFormIndex] >= minimumLength && !completedForms.has(strokeFormIndex)) {
       completedForms.add(strokeFormIndex);
+      const allFormsCompleted = completedForms.size === forms.length;
       if (typeof window !== "undefined" && typeof window.playLessonGameFeedbackSound === "function") {
-        window.playLessonGameFeedbackSound("correct");
+        window.playLessonGameFeedbackSound(allFormsCompleted ? "celebration" : "correct");
       }
-      if (completedForms.size === forms.length) {
+      if (allFormsCompleted) {
         setStatus(`آفرین! همه‌ی شکل‌های ${targetDescription()} را نوشتی! 🎉`);
       } else {
         setStatus(`آفرین! شکل ${forms[strokeFormIndex]?.label || "نشانه"} را نوشتی؛ حالا می‌توانی ادامه بدهی.`);
