@@ -211,6 +211,71 @@
           </div>
         </div>
       </section>
+
+      <!-- آمار زندهٔ بازدید سایت -->
+      <section class="class1-visits" id="siteVisits" aria-labelledby="class1VisitsTitle">
+        <div class="class1-visits__panel">
+          <header class="class1-visits__header">
+            <div class="class1-visits__intro">
+              <span class="class1-visits__heading-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                  <path d="M3.5 19.5h17M5.5 16V10m4.5 6V5m4.5 11v-4m4.5 4V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="m4 8 5.5-5 4.5 4 6-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <div>
+                <p class="class1-visits__eyebrow">نبض زندهٔ سایت</p>
+                <h2 id="class1VisitsTitle">همراهی شما، به روایت آمار</h2>
+                <p class="class1-visits__subtitle">نگاهی زنده به حضور خانواده‌ها و همراهان دبستان دکتر حافظی</p>
+              </div>
+            </div>
+            <div class="class1-visits__live-status">
+              <span class="class1-visits__live-dot is-loading" id="siteVisitDot" aria-hidden="true"></span>
+              <span id="siteVisitUpdated" aria-live="polite">در حال دریافت آمار…</span>
+            </div>
+          </header>
+
+          <div class="class1-visits__dashboard">
+            <article class="class1-visits__online-card" aria-label="بازدیدکنندگان آنلاین در پنج دقیقهٔ اخیر">
+              <span class="class1-visits__online-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                  <circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M3.8 19c.4-3.1 2.1-4.7 5.2-4.7s4.8 1.6 5.2 4.7M16 5.2a3.1 3.1 0 0 1 0 5.9m1.1 3.1c2.1.4 3.2 2 3.4 4.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="class1-visits__online-label">همین حالا در سایت</span>
+              <div class="class1-visits__online-number">
+                <strong class="class1-visits__value" id="siteVisitOnline" aria-live="polite">—</strong>
+                <span>نفر آنلاین</span>
+              </div>
+              <span class="class1-visits__online-note">فعال در پنج دقیقهٔ اخیر</span>
+            </article>
+
+            <div class="class1-visits__stats" role="group" aria-label="آمار بازدیدهای سایت">
+              <article class="class1-visits__stat-card">
+                <span class="class1-visits__stat-label">بازدید امروز</span>
+                <strong class="class1-visits__value" id="siteVisitToday" aria-live="polite">—</strong>
+              </article>
+              <article class="class1-visits__stat-card">
+                <span class="class1-visits__stat-label">۷ روز اخیر</span>
+                <strong class="class1-visits__value" id="siteVisitWeek" aria-live="polite">—</strong>
+              </article>
+              <article class="class1-visits__stat-card">
+                <span class="class1-visits__stat-label">۳۰ روز اخیر</span>
+                <strong class="class1-visits__value" id="siteVisitMonth" aria-live="polite">—</strong>
+              </article>
+              <article class="class1-visits__stat-card">
+                <span class="class1-visits__stat-label">مجموع بازدید</span>
+                <strong class="class1-visits__value" id="siteVisitTotal" aria-live="polite">—</strong>
+              </article>
+            </div>
+          </div>
+
+          <div class="class1-visits__footer">
+            <p>آمار با داده‌های زندهٔ سایت به‌روزرسانی می‌شود.</p>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -227,5 +292,6 @@
   <script src="assets/js/data.js"></script>
   <script src="assets/js/lessons.js?v=lesson-03-revised-content-2-adamas-1"></script>
   <script src="assets/js/app.js?v=class1-course-lock-2-lalezar-confirm"></script>
+  <script src="/js/site-visits.js" defer></script>
 </body>
 </html>
