@@ -105,6 +105,22 @@ test('correct and incorrect game feedback produce distinct, short, softly envelo
   assert.ok(harness.oscillators.every(oscillator => oscillator.stopTime - oscillator.startTime <= 0.22));
 });
 
+test('completing a game plays a distinct rising congratulatory phrase', () => {
+  const harness = makeAudioHarness();
+
+  assert.equal(harness.window.playLessonGameFeedbackSound('celebration'), true);
+  assert.equal(harness.contextCount, 1);
+  assert.equal(harness.oscillators.length, 4);
+  assert.deepEqual(harness.oscillators.map(oscillator => oscillator.type), ['sine', 'sine', 'sine', 'sine']);
+  assert.deepEqual(
+    harness.oscillators.map(oscillator => oscillator.frequency.events[0].value),
+    [523.25, 659.25, 783.99, 1046.5],
+    'the victory phrase should rise in four bright steps'
+  );
+  assert.deepEqual(harness.oscillators.map(oscillator => oscillator.startTime), [7, 7.09, 7.18, 7.27]);
+  assert.ok(harness.oscillators.every(oscillator => oscillator.stopTime > oscillator.startTime));
+});
+
 test('a suspended mobile audio context resumes on the learner interaction', async () => {
   const harness = makeAudioHarness({ state: 'suspended' });
 
@@ -118,6 +134,7 @@ test('unsupported Web Audio and unknown result types fail safely without interru
   const unsupported = makeAudioHarness({ available: false });
   assert.equal(unsupported.window.playLessonGameFeedbackSound('correct'), false);
   assert.equal(unsupported.window.playLessonGameFeedbackSound('incorrect'), false);
+  assert.equal(unsupported.window.playLessonGameFeedbackSound('celebration'), false);
 
   const available = makeAudioHarness();
   assert.equal(available.window.playLessonGameFeedbackSound('neutral'), false);
@@ -126,11 +143,11 @@ test('unsupported Web Audio and unknown result types fail safely without interru
 
 test('every lesson game loads the shared sound helper before game interactions initialize', () => {
   const expectedScripts = [
-    'lesson-game-sounds.js?v=lesson-game-feedback-sfx-1',
-    'lesson-balloon-game.js?v=lesson-game-feedback-sfx-1',
-    'lesson-text-hunt-game.js?v=lesson-game-feedback-sfx-1',
-    'lesson-sign-writing-game.js?v=lesson-game-feedback-sfx-1',
-    'lesson-app.js?v=lesson-game-feedback-sfx-1'
+    'lesson-game-sounds.js?v=lesson-game-celebration-sfx-1',
+    'lesson-balloon-game.js?v=lesson-game-celebration-sfx-1',
+    'lesson-text-hunt-game.js?v=lesson-game-celebration-sfx-1',
+    'lesson-sign-writing-game.js?v=lesson-game-celebration-sfx-1',
+    'lesson-app.js?v=lesson-game-celebration-sfx-1'
   ];
   const positions = expectedScripts.map(script => lessonHtml.indexOf(script));
 

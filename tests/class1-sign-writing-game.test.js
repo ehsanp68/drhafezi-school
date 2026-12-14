@@ -204,9 +204,9 @@ test('lesson pages include a pointer-based handwriting board with accessible lau
   assert.match(lessonHtml, /class="lesson-sign-writing-tool__eraser" viewBox="0 0 48 48"/);
   assert.match(lessonHtml, /data-writing-next-label>شکل بعدی<\/small>/);
   assert.match(lessonHtml, /data-writing-action="next"/);
-  assert.ok(lessonHtml.indexOf('lesson-game-sounds.js?v=lesson-game-feedback-sfx-1') < lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-game-feedback-sfx-1'));
-  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-game-feedback-sfx-1') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-game-feedback-sfx-1'));
-  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-game-feedback-sfx-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-game-feedback-sfx-1'));
+  assert.ok(lessonHtml.indexOf('lesson-game-sounds.js?v=lesson-game-celebration-sfx-1') < lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-game-celebration-sfx-1'));
+  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-game-celebration-sfx-1') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-game-celebration-sfx-1'));
+  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-game-celebration-sfx-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-game-celebration-sfx-1'));
   assert.match(lessonAppSource, /if \(typeof initLessonSignWritingGame === "function"\) initLessonSignWritingGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-sign-writing-board__canvas\s*\{[^}]*touch-action:\s*none;/s);
   assert.match(stylesheet, /\.lesson-sign-writing-board__guide\s*\{/);
@@ -234,13 +234,16 @@ test('every lesson gets one writing launcher per new sign, with all forms availa
   }
 });
 
-test('every lesson distinguishes a short retry stroke from a registered written form', () => {
+test('every lesson distinguishes a short retry stroke from a registered form and celebrates single-form wins', () => {
   for (const lesson of lessons.filter(item => item.letters?.length)) {
     const harness = makeWritingHarness(lesson);
-    harness.clickLauncher(lesson.letters[0].g);
+    const targetSign = lesson.letters[0].g;
+    const formCount = vm.runInContext('lessonSignWritingForms(targetSignInput, lessonInput).length', Object.assign(harness.context, { targetSignInput: targetSign }));
+    harness.clickLauncher(targetSign);
     harness.drawShortStroke();
     harness.drawLongStroke();
-    assert.deepEqual(harness.feedbackSounds, ['incorrect', 'correct'], `lesson ${lesson.n} should sound the retry and registered-form outcomes`);
+    const successSound = formCount === 1 ? 'celebration' : 'correct';
+    assert.deepEqual(harness.feedbackSounds, ['incorrect', successSound], `lesson ${lesson.n} should sound the retry and correct completion outcome`);
   }
 });
 
@@ -364,6 +367,7 @@ test('all positional shapes can be completed and restarted, including single-for
     }
   }
   assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '4');
+  assert.deepEqual(harness.feedbackSounds, ['correct', 'correct', 'correct', 'celebration'], 'the last completed form should play the celebration');
   harness.clickAction('next');
   assert.match(harness.status.textContent, /همه‌ی شکل‌ها/);
   assert.match(harness.nextLabel.textContent, /دوباره/);

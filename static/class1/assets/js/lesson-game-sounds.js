@@ -8,6 +8,12 @@
       { type: "sine", start: 659.25, end: 659.25, delay: 0, duration: 0.15, volume: 0.16 },
       { type: "sine", start: 987.77, end: 987.77, delay: 0.09, duration: 0.2, volume: 0.17 }
     ],
+    celebration: [
+      { type: "sine", start: 523.25, end: 523.25, delay: 0, duration: 0.18, volume: 0.13 },
+      { type: "sine", start: 659.25, end: 659.25, delay: 0.09, duration: 0.2, volume: 0.14 },
+      { type: "sine", start: 783.99, end: 783.99, delay: 0.18, duration: 0.22, volume: 0.15 },
+      { type: "sine", start: 1046.5, end: 1046.5, delay: 0.27, duration: 0.34, volume: 0.17 }
+    ],
     incorrect: [
       { type: "triangle", start: 246.94, end: 196, delay: 0, duration: 0.17, volume: 0.12 },
       { type: "triangle", start: 185, end: 155.56, delay: 0.12, duration: 0.17, volume: 0.1 }

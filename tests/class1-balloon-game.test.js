@@ -161,10 +161,10 @@ test('the lesson page offers one balloon-game launcher per sign and loads its sc
   assert.doesNotMatch(lessonHtml, /برای هر نشانه یک دکمه‌ی جداست/);
   assert.doesNotMatch(lessonHtml, /چهار راند بازی می‌کنی/);
   assert.doesNotMatch(lessonHtml, /هر ۱\.۳ ثانیه عوض می‌شود/);
-  assert.ok(lessonHtml.indexOf('lesson-game-sounds.js?v=lesson-game-feedback-sfx-1') < lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-game-feedback-sfx-1'));
-  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-game-feedback-sfx-1') < lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-game-feedback-sfx-1'));
-  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-game-feedback-sfx-1') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-game-feedback-sfx-1'));
-  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-game-feedback-sfx-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-game-feedback-sfx-1'));
+  assert.ok(lessonHtml.indexOf('lesson-game-sounds.js?v=lesson-game-celebration-sfx-1') < lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-game-celebration-sfx-1'));
+  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-game-celebration-sfx-1') < lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-game-celebration-sfx-1'));
+  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-game-celebration-sfx-1') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-game-celebration-sfx-1'));
+  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-game-celebration-sfx-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-game-celebration-sfx-1'));
   assert.match(lessonHtml, /style\.css\?v=class1-lesson-word-hint-spacing-1/);
   assert.match(lessonAppSource, /initWordBuilder\(lesson\);\s*if \(typeof initLessonBalloonGame === "function"\) initLessonBalloonGame\(lesson\);\s*if \(typeof initLessonTextHuntGame === "function"\) initLessonTextHuntGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-balloon-launchers\s*\{/);
@@ -332,7 +332,8 @@ test('clicking a sign-specific launcher starts the matching game and four correc
     }
   }
 
-  assert.deepEqual(harness.feedbackSounds, ['incorrect', 'correct', 'correct', 'correct', 'correct']);
+  assert.deepEqual(harness.feedbackSounds, ['incorrect', 'correct', 'correct', 'correct', 'celebration']);
+  assert.equal(harness.feedbackSounds.filter(sound => sound === 'celebration').length, 1, 'the final successful round should play one celebration');
   assert.match(harness.status.textContent, /آفرین! هر چهار دور را کامل کردی/);
   assert.match(harness.prompt.textContent, /هر چهار دور/);
   assert.equal(harness.timers.size, 0, 'finishing the fourth round should stop the changing signs');

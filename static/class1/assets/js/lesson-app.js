@@ -283,10 +283,11 @@ function initWordBuilder(lesson) {
         return;
       }
 
-      if (typeof window !== "undefined" && typeof window.playLessonGameFeedbackSound === "function") {
-        window.playLessonGameFeedbackSound("correct");
-      }
       const complete = selectedSoundIndexes.length === sounds.length && assembled === word;
+      const completeGame = complete && wordIndex === lesson.words.length - 1;
+      if (typeof window !== "undefined" && typeof window.playLessonGameFeedbackSound === "function") {
+        window.playLessonGameFeedbackSound(completeGame ? "celebration" : "correct");
+      }
       feedbackType = complete ? "success" : "";
       feedback = complete
         ? "آفرین! کلمه را درست ساختی 🎉"

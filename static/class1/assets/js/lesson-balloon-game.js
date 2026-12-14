@@ -186,9 +186,9 @@ function initLessonBalloonGame(lesson) {
     status.textContent = message;
   };
 
-  const setFeedback = (isCorrect) => {
+  const setFeedback = (isCorrect, sound = isCorrect ? "correct" : "incorrect") => {
     if (typeof window !== "undefined" && typeof window.playLessonGameFeedbackSound === "function") {
-      window.playLessonGameFeedbackSound(isCorrect ? "correct" : "incorrect");
+      window.playLessonGameFeedbackSound(sound);
     }
     feedback.textContent = isCorrect ? "✓" : "✕";
     feedback.hidden = false;
@@ -346,7 +346,7 @@ function initLessonBalloonGame(lesson) {
       hasWon = true;
       setStatus(`آفرین! هر چهار دور را کامل کردی؛ بادکنک را گرفتی! 🎉`);
       updateGame();
-      setFeedback(true);
+      setFeedback(true, "celebration");
       restartButton.focus();
       return;
     }
