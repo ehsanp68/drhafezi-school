@@ -342,12 +342,16 @@ function initLessonSignWritingGame(lesson) {
     activePointerId = null;
     activeStroke = null;
     activeStrokeFormIndex = null;
-    strokeLengths[strokeFormIndex] += activeStrokeLength;
+    const finishedStrokeLength = activeStrokeLength;
+    strokeLengths[strokeFormIndex] += finishedStrokeLength;
     activeStrokeLength = 0;
     const rect = canvasRect();
     const minimumLength = Math.max(18, Math.min(48, Math.min(rect.width, rect.height) * 0.1));
     if (strokeLengths[strokeFormIndex] >= minimumLength && !completedForms.has(strokeFormIndex)) {
       completedForms.add(strokeFormIndex);
+      if (typeof window !== "undefined" && typeof window.playLessonGameFeedbackSound === "function") {
+        window.playLessonGameFeedbackSound("correct");
+      }
       if (completedForms.size === forms.length) {
         setStatus(`آفرین! همه‌ی شکل‌های ${targetDescription()} را نوشتی! 🎉`);
       } else {
@@ -358,7 +362,12 @@ function initLessonSignWritingGame(lesson) {
     }
 
     renderGame();
-    if (!completedForms.has(strokeFormIndex)) setStatus("یک مسیر بلندتر روی خط کم‌رنگ بکش تا شکل ثبت شود.");
+    if (!completedForms.has(strokeFormIndex)) {
+      if (finishedStrokeLength > 0 && typeof window !== "undefined" && typeof window.playLessonGameFeedbackSound === "function") {
+        window.playLessonGameFeedbackSound("incorrect");
+      }
+      setStatus("یک مسیر بلندتر روی خط کم‌رنگ بکش تا شکل ثبت شود.");
+    }
   };
 
   const updateLauncherButtons = () => {

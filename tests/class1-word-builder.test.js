@@ -12,6 +12,7 @@ const lessons = new Function(`${lessonsSource}\nreturn LESSONS;`)();
 function makeGameHarness() {
   const timers = [];
   const spokenSounds = [];
+  const feedbackSounds = [];
   const startButton = {
     attributes: {},
     handlers: {},
@@ -38,6 +39,7 @@ function makeGameHarness() {
         return null;
       }
     },
+    window: { playLessonGameFeedbackSound(result) { feedbackSounds.push(result); } },
     setTimeout(callback) {
       timers.push(callback);
       return timers.length;
@@ -76,7 +78,7 @@ function makeGameHarness() {
     });
   }
 
-  return { context, gamePanel, startButton, timers, spokenSounds, clickSound, clickAction };
+  return { context, gamePanel, startButton, timers, spokenSounds, feedbackSounds, clickSound, clickAction };
 }
 
 function soundsFor(context, word) {
@@ -131,7 +133,7 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.ok(sectionOrder.at(-1) < html.indexOf('id="lessonTextBlock"'), 'the optional reading passage should follow the games');
   assert.doesNotMatch(html, /پاسخ درست تیک سبز و پاسخ اشتباه ضربدر قرمز می‌گیرد|برای هر نشانه یک دکمه‌ی جداست|نشانه را روی کارت ببین|یک نشانه را انتخاب کن و شکل کم‌رنگش/);
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
-  assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-locks-through-7-1-lesson-03-selective-silence-1/);
+  assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-game-feedback-sfx-1/);
   assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-03-sentence-volume-boost-1/);
   assert.match(html, /assets\/css\/style\.css\?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-1/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
@@ -180,21 +182,38 @@ test('word builder omits the full-word listen button in all 22 lessons', () => {
   assert.doesNotMatch(lessonAppSource, /action === "listen"/, 'the removed button should not leave an unused playback handler');
 });
 
-test('word-builder game stays silent when opened and played in all 22 lessons', () => {
+test('word-builder sounds correct placements in every lesson without speaking individual tiles', () => {
   for (const lesson of lessons) {
-    const { context, startButton, spokenSounds, clickSound } = makeGameHarness();
+    const { context, startButton, spokenSounds, feedbackSounds, clickSound } = makeGameHarness();
     vm.runInContext(`initWordBuilder(LESSONS.find(lesson => lesson.n === ${lesson.n}))`, context);
     startButton.handlers.click();
-    assert.deepEqual(spokenSounds, [], `opening lesson ${lesson.n} should not play audio`);
+    assert.deepEqual(spokenSounds, [], `opening lesson ${lesson.n} should not speak`);
+    assert.deepEqual(feedbackSounds, [], `opening lesson ${lesson.n} should not play a result sound`);
 
     const sounds = soundsFor(context, lesson.words[0]);
     sounds.forEach((_, soundIndex) => clickSound(soundIndex));
-    assert.deepEqual(spokenSounds, [], `building a word in lesson ${lesson.n} should stay silent`);
+    assert.deepEqual(spokenSounds, [], `building a word in lesson ${lesson.n} should not speak its tiles`);
+    assert.deepEqual(feedbackSounds, Array.from({ length: sounds.length }, () => 'correct'), `lesson ${lesson.n} should chime for every correctly placed sound`);
+  }
+});
+
+test('out-of-order sound choices play the retry tone in every lesson', () => {
+  for (const lesson of lessons) {
+    const { context, startButton, feedbackSounds, clickSound } = makeGameHarness();
+    vm.runInContext(`initWordBuilder(LESSONS.find(lesson => lesson.n === ${lesson.n}))`, context);
+    startButton.handlers.click();
+
+    const firstWord = lesson.words[0];
+    const sounds = soundsFor(context, firstWord);
+    const wrongIndex = sounds.findIndex((sound, index) => index > 0 && !firstWord.startsWith(sound.value));
+    assert.notEqual(wrongIndex, -1, `lesson ${lesson.n} should offer a distinct out-of-order choice`);
+    clickSound(wrongIndex);
+    assert.deepEqual(feedbackSounds, ['incorrect'], `lesson ${lesson.n} should play the retry tone for a wrong placement`);
   }
 });
 
 test('clicking sounds builds each word, supports retry and completes the lesson game', () => {
-  const { context, gamePanel, startButton, timers, spokenSounds, clickSound, clickAction } = makeGameHarness();
+  const { context, gamePanel, startButton, timers, spokenSounds, feedbackSounds, clickSound, clickAction } = makeGameHarness();
   const lesson = lessons.find(item => item.n === 3);
   vm.runInContext('initWordBuilder(LESSONS.find(lesson => lesson.n === 3))', context);
 
@@ -205,6 +224,7 @@ test('clicking sounds builds each word, supports retry and completes the lesson 
 
   clickSound(1);
   assert.deepEqual(spokenSounds, [], 'selecting a sound tile should not speak it');
+  assert.deepEqual(feedbackSounds, ['incorrect'], 'an out-of-order sound should play the retry sound');
   assert.match(gamePanel.innerHTML, /ترتیب صداها درست نیست/);
   assert.equal(gamePanel.innerHTML.match(/<span class="word-builder-built-word"[^>]*>(.*?)<\/span>/)?.[1], 'ا');
   assert.doesNotMatch(gamePanel.innerHTML, /word-builder-piece/);
@@ -215,7 +235,9 @@ test('clicking sounds builds each word, supports retry and completes the lesson 
 
   lesson.words.forEach((word, wordIndex) => {
     const sounds = soundsFor(context, word);
+    const feedbackStart = feedbackSounds.length;
     sounds.forEach((_, soundIndex) => clickSound(soundIndex));
+    assert.deepEqual(feedbackSounds.slice(feedbackStart), Array.from({ length: sounds.length }, () => 'correct'));
     assert.match(gamePanel.innerHTML, /آفرین! کلمه را درست ساختی/);
     assert.equal(gamePanel.innerHTML.match(/<span class="word-builder-built-word"[^>]*>(.*?)<\/span>/)?.[1], word);
     assert.doesNotMatch(gamePanel.innerHTML, /word-builder-piece/);
