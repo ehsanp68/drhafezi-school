@@ -4486,12 +4486,17 @@ main {
 .toast,
 .toast *,
 .form-message,
+.form-message *,
 .form-error,
+.form-error *,
 .form-success,
+.form-success *,
 [role="alert"],
 [role="alert"] *,
 [role="status"],
 [role="status"] *,
+[role="alertdialog"],
+[role="alertdialog"] *,
 [aria-live],
 [aria-live] * {
   font-family: 'Lalezar', Tahoma, sans-serif !important;

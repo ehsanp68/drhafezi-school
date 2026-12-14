@@ -153,6 +153,9 @@ test('main-site homepage welcome title and subtitle use the Lalezar font', () =>
 
 test('public home, navigation, and live messages share the verified Lalezar face', () => {
   const css = read('assets/css/extended/custom.css');
+  const baseTemplate = read('layouts/_default/baseof.html');
+  assert.ok(baseTemplate.includes('href="{{ $styles.RelPermalink }}?v=all-site-messages-lalezar-1"'));
+  assert.ok(baseTemplate.includes('href="/css/extended/custom.css?v=all-site-messages-lalezar-1"'));
   assert.match(css, /body\s*\{[^}]*font-family:\s*'Lalezar', Tahoma, sans-serif !important;/s);
   const blockStart = css.indexOf('/* Match the Lalezar face seen in PR #155');
   assert.ok(blockStart >= 0, 'the shared homepage, menu, and message font rule should exist');
@@ -162,11 +165,25 @@ test('public home, navigation, and live messages share the verified Lalezar face
     '.site-header .desktop-nav',
     '.site-header .mobile-nav',
     '.alert',
+    '.alert *',
     '.notice',
+    '.notice *',
     '.toast',
+    '.toast *',
+    '.form-message',
+    '.form-message *',
+    '.form-error',
+    '.form-error *',
+    '.form-success',
+    '.form-success *',
     '[role="alert"]',
+    '[role="alert"] *',
     '[role="status"]',
-    '[aria-live]'
+    '[role="status"] *',
+    '[role="alertdialog"]',
+    '[role="alertdialog"] *',
+    '[aria-live]',
+    '[aria-live] *'
   ]) {
     assert.ok(fontBlock.includes(selector), `${selector} should use the verified Lalezar font`);
   }
