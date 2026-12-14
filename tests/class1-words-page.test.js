@@ -33,15 +33,20 @@ test('the words page opens the requested reminder and provides its acknowledgeme
   assert.match(wordsHtml, /app\.js\?v=class1-words-intro-1-lalezar-confirm/);
 });
 
-test('the words-page reminder acknowledgement button uses Lalezar', () => {
+test('the reminder acknowledgement button uses Lalezar across class-one messages', () => {
   const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
-  const selector = 'body[data-page="words"] .locked-practice-card__button {';
+  const selector = '.locked-practice-card__button {';
   const start = stylesheet.indexOf(selector);
   const end = stylesheet.indexOf('}', start);
   const buttonRule = stylesheet.slice(start, end);
+  const messageRuleStart = stylesheet.indexOf('/* All class-one system notices, dialog copy, and live status messages use Lalezar. */');
+  const messageRuleEnd = stylesheet.indexOf('}', messageRuleStart);
+  const messageRule = stylesheet.slice(messageRuleStart, messageRuleEnd);
 
-  assert.ok(start >= 0 && end > start, 'the acknowledgement button should have a words-page font override');
-  assert.ok(buttonRule.includes('font-family: var(--font-site-ui);'));
+  assert.ok(start >= 0 && end > start, 'the acknowledgement button should have a shared style rule');
+  assert.ok(buttonRule.includes('font: 800 0.96rem var(--font-site-ui);'));
+  assert.ok(messageRule.includes('[role="alertdialog"] *'), 'all message-dialog text and controls should use Lalezar');
+  assert.ok(!stylesheet.includes('body[data-page="words"] .locked-practice-card__button'));
   assert.match(wordsHtml, /<body data-page="words">/);
 });
 

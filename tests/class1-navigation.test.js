@@ -248,15 +248,25 @@ test('lesson and game interfaces use Lalezar while textbook signs and reading co
   }
   assert.match(gameUiRule, /font-family:\s*var\(--font-site-ui\)\s*!important;/);
 
-  const messageRuleStart = stylesheet.indexOf('/* General interface prompts and lesson-game copy use Lalezar. */');
+  const messageRuleStart = stylesheet.indexOf('/* All class-one system notices, dialog copy, and live status messages use Lalezar. */');
   const messageRuleEnd = stylesheet.indexOf('}', messageRuleStart);
   assert.ok(messageRuleStart >= 0 && messageRuleEnd > messageRuleStart, 'general interface messages should have a shared Lalezar rule');
   const messageRule = stylesheet.slice(messageRuleStart, messageRuleEnd);
-  for (const selector of ['.lesson-block-note', '.word-builder-launch__hint', '.lesson-balloon-launch__hint', '[role="status"]']) {
-    assert.ok(messageRule.includes(selector), `${selector} should keep Lalezar outside game overrides`);
+  for (const selector of [
+    '.lesson-block-note',
+    '.word-builder-launch__hint',
+    '.lesson-balloon-launch__hint',
+    '.locked-practice-card__button',
+    '[role="status"]',
+    '[role="status"] *',
+    '[aria-live="polite"] *',
+    '[role="alertdialog"]',
+    '[role="alertdialog"] *'
+  ]) {
+    assert.ok(messageRule.includes(selector), `${selector} should use Lalezar for all class-one notices`);
   }
   assert.doesNotMatch(messageRule, /\.word-builder-prompt|\.lesson-balloon-game__prompt|\.lesson-text-hunt-game__prompt|\.lesson-sign-writing-game__prompt/);
-  assert.match(messageRule, /font-family:\s*var\(--font-site-ui\);/);
+  assert.match(messageRule, /font-family:\s*var\(--font-site-ui\)\s*!important;/);
 
   const rootStart = stylesheet.indexOf(':root {');
   const rootEnd = stylesheet.indexOf('}', rootStart);
@@ -317,13 +327,14 @@ test('class-one mobile navigation is always visible in the sticky top header', (
   assert.match(mobileStyles, /\.nav\s*\{[^}]*flex:\s*1 0 100%;/s);
   assert.match(mobileStyles, /\.nav ul\s*\{[^}]*flex-wrap:\s*wrap;/s);
   for (const page of pages) {
-    const stylesheetVersion = page === 'index.html'
+    const stylesheetBaseVersion = page === 'index.html'
       ? 'class1-storybook-home-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-1-live-stats-art-redesign-1'
       : page === 'lesson.html'
         ? 'class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-2-game-ui-lalezar'
         : page === 'words.html'
           ? 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-1-words-reminder-button-lalezar-1'
           : 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-1';
+    const stylesheetVersion = `${stylesheetBaseVersion}-all-messages-lalezar-1`;
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
 });
