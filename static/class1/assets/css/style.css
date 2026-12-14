@@ -2991,6 +2991,11 @@ body.has-locked-practice-dialog { overflow: hidden; }
   font-family: var(--font-site-ui) !important;
 }
 
+/* The large flashcard word is instructional text, so keep its textbook font inside the live region. */
+body[data-page="words"] .flash-word[aria-live="polite"] {
+  font-family: var(--font-textbook) !important;
+}
+
 body.has-app-confirm { overflow: hidden; }
 .app-confirm-overlay {
   position: fixed;
