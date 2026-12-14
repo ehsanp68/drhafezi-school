@@ -11,6 +11,9 @@ const lessonHtml = fs.readFileSync(path.join(class1, 'lesson.html'), 'utf8');
 
 function makeAudioHarness({ state = 'running', available = true } = {}) {
   const oscillators = [];
+  const bufferSources = [];
+  const filters = [];
+  const panners = [];
   let contextCount = 0;
   let resumeCount = 0;
 
@@ -51,16 +54,67 @@ function makeAudioHarness({ state = 'running', available = true } = {}) {
     connect() {}
   }
 
+  class MockBufferSource {
+    constructor() {
+      this.buffer = null;
+      this.startTime = null;
+      this.offset = null;
+      this.duration = null;
+      this.stopTime = null;
+      bufferSources.push(this);
+    }
+
+    connect() {}
+    start(time, offset, duration) {
+      this.startTime = time;
+      this.offset = offset;
+      this.duration = duration;
+    }
+    stop(time) { this.stopTime = time; }
+  }
+
+  class MockBiquadFilter {
+    constructor() {
+      this.type = '';
+      this.frequency = { value: 0 };
+      this.Q = { value: 0 };
+      filters.push(this);
+    }
+
+    connect() {}
+  }
+
+  class MockStereoPanner {
+    constructor() {
+      this.pan = { value: 0 };
+      panners.push(this);
+    }
+
+    connect() {}
+  }
+
   class MockAudioContext {
     constructor() {
       contextCount += 1;
       this.state = state;
       this.currentTime = 7;
+      this.sampleRate = 48000;
       this.destination = {};
     }
 
     createOscillator() { return new MockOscillator(); }
     createGain() { return new MockGain(); }
+    createBufferSource() { return new MockBufferSource(); }
+    createBiquadFilter() { return new MockBiquadFilter(); }
+    createStereoPanner() { return new MockStereoPanner(); }
+    createBuffer(channelCount, frameCount, sampleRate) {
+      const channels = Array.from({ length: channelCount }, () => new Float32Array(frameCount));
+      return {
+        length: frameCount,
+        duration: frameCount / sampleRate,
+        getChannelData(channel) { return channels[channel]; }
+      };
+    }
 
     resume() {
       resumeCount += 1;
@@ -75,6 +129,9 @@ function makeAudioHarness({ state = 'running', available = true } = {}) {
   return {
     window,
     oscillators,
+    bufferSources,
+    filters,
+    panners,
     get contextCount() { return contextCount; },
     get resumeCount() { return resumeCount; }
   };
@@ -103,9 +160,10 @@ test('correct and incorrect game feedback produce distinct, short, softly envelo
     'the retry tone should be lower and descend'
   );
   assert.ok(harness.oscillators.every(oscillator => oscillator.stopTime - oscillator.startTime <= 0.22));
+  assert.equal(harness.bufferSources.length, 0, 'ordinary answers should not trigger applause');
 });
 
-test('completing a game plays a distinct rising congratulatory phrase', () => {
+test('completing a game plays a rising cheer phrase with a crowd-like applause', () => {
   const harness = makeAudioHarness();
 
   assert.equal(harness.window.playLessonGameFeedbackSound('celebration'), true);
@@ -119,6 +177,17 @@ test('completing a game plays a distinct rising congratulatory phrase', () => {
   );
   assert.deepEqual(harness.oscillators.map(oscillator => oscillator.startTime), [7, 7.09, 7.18, 7.27]);
   assert.ok(harness.oscillators.every(oscillator => oscillator.stopTime > oscillator.startTime));
+
+  assert.ok(harness.bufferSources.length >= 30, 'the applause should contain a lively sequence of claps');
+  assert.equal(harness.filters.length, harness.bufferSources.length);
+  assert.equal(harness.panners.length, harness.bufferSources.length);
+  assert.ok(harness.filters.every(filter => filter.type === 'bandpass'), 'filtered noise should create the clap texture');
+  assert.ok(harness.panners.some(panner => panner.pan.value < 0));
+  assert.ok(harness.panners.some(panner => panner.pan.value > 0));
+  assert.ok(harness.bufferSources.every(source => source.buffer?.length > 0));
+  assert.ok(harness.bufferSources.every(source => source.startTime >= 7 && source.startTime < 9.1));
+  assert.ok(harness.bufferSources.every(source => source.duration >= 0.045 && source.duration <= 0.07));
+  assert.ok(harness.bufferSources.every(source => source.stopTime > source.startTime));
 });
 
 test('a suspended mobile audio context resumes on the learner interaction', async () => {
@@ -143,11 +212,11 @@ test('unsupported Web Audio and unknown result types fail safely without interru
 
 test('every lesson game loads the shared sound helper before game interactions initialize', () => {
   const expectedScripts = [
-    'lesson-game-sounds.js?v=lesson-game-celebration-sfx-1',
-    'lesson-balloon-game.js?v=lesson-game-celebration-sfx-1',
-    'lesson-text-hunt-game.js?v=lesson-game-celebration-sfx-1',
-    'lesson-sign-writing-game.js?v=lesson-game-celebration-sfx-1',
-    'lesson-app.js?v=lesson-game-celebration-sfx-1'
+    'lesson-game-sounds.js?v=lesson-game-applause-sfx-2',
+    'lesson-balloon-game.js?v=lesson-game-applause-sfx-2',
+    'lesson-text-hunt-game.js?v=lesson-game-applause-sfx-2',
+    'lesson-sign-writing-game.js?v=lesson-game-applause-sfx-2',
+    'lesson-app.js?v=lesson-game-applause-sfx-2'
   ];
   const positions = expectedScripts.map(script => lessonHtml.indexOf(script));
 
