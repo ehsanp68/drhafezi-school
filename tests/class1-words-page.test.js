@@ -54,6 +54,7 @@ test('the words page uses Lalezar for its interface and larger Mj_Faraz flashcar
   const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
   const wordsFontRule = stylesheet.match(/body\[data-page="words"\]\s*\{([^}]*)\}/);
   const flashWordRule = stylesheet.match(/\.flash-word\s*\{([^}]*)\}/);
+  const flashWordLiveRegionRule = stylesheet.match(/body\[data-page="words"\]\s+\.flash-word\[aria-live="polite"\]\s*\{([^}]*)\}/);
 
   assert.ok(wordsFontRule, 'the words page should have its own typography defaults');
   assert.match(wordsFontRule[1], /--font:\s*var\(--font-site-ui\);/);
@@ -63,7 +64,10 @@ test('the words page uses Lalezar for its interface and larger Mj_Faraz flashcar
   assert.match(flashWordRule[1], /font-family:\s*var\(--font-textbook\);/);
   assert.match(flashWordRule[1], /font-size:\s*clamp\(4rem,\s*15vw,\s*7rem\);/);
   assert.match(flashWordRule[1], /font-weight:\s*700;/);
-  assert.ok(wordsHtml.includes('-flash-word-mj-faraz-larger-1'), 'the words stylesheet URL should bust the old font cache');
+  assert.ok(flashWordLiveRegionRule, 'the live-region rule must not override the flashcard textbook font');
+  assert.match(flashWordLiveRegionRule[1], /font-family:\s*var\(--font-textbook\)\s*!important;/);
+  assert.ok(stylesheet.indexOf('body[data-page="words"] .flash-word[aria-live="polite"]') > stylesheet.indexOf('[aria-live="polite"]'), 'the scoped textbook-font override should follow the global live-message rule');
+  assert.ok(wordsHtml.includes('-flash-word-live-region-override-1'), 'the words stylesheet URL should bust the previous cache');
   assert.ok(wordsHtml.includes('href="words.html" aria-current="page">کلمه‌ها'), 'the menu should show the words page as current');
 });
 
