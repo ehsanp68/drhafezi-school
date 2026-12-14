@@ -75,7 +75,7 @@ function memoryStorage() {
   };
 }
 
-/* ────────────── اسکریپت فوتر سایت (static/js/site-visits.js) ────────────── */
+/* ────────────── اسکریپت آمار زندهٔ سایت (static/js/site-visits.js) ────────────── */
 
 function loadFooterScript(options) {
   const dom = createDom();
@@ -105,7 +105,26 @@ function loadFooterScript(options) {
   return { window, elements: dom.elements, calls, localStorage: local, sessionStorage: session };
 }
 
-test('footer template has live visit targets instead of hard-coded numbers', () => {
+test('the homepage has a featured live-stats panel at the bottom, while inner pages keep the compact footer version', () => {
+  const home = read('layouts/index.html');
+  const footer = read('layouts/partials/footer.html');
+  const css = read('assets/css/extended/custom.css');
+  const homeCss = css.slice(css.indexOf('/* کارت ویژهٔ آمار زنده در انتهای صفحهٔ نخست */'));
+
+  assert.ok(home.indexOf('id="siteVisits"') > home.indexOf('id="homeMiddleSection"'), 'the stats panel should follow the homepage content');
+  assert.match(home, /<section class="home-visit-statistics" id="siteVisits" aria-labelledby="homeVisitStatisticsTitle">/);
+  for (const id of ['siteVisitDot', 'siteVisitUpdated', 'siteVisitOnline', 'siteVisitToday', 'siteVisitWeek', 'siteVisitMonth', 'siteVisitTotal', 'siteVisitRefresh']) {
+    assert.match(home, new RegExp('id="' + id + '"'), id);
+  }
+  assert.match(footer, /\{\{ if not \.IsHome \}\}[\s\S]*?<section class="footer-column footer-visits" id="siteVisits"[\s\S]*?<\/section>\s*\{\{ end \}\}/);
+  assert.match(footer, /footer-inner\{\{ if \.IsHome \}\} footer-inner--home\{\{ end \}\}/);
+  assert.match(homeCss, /\.home-visit-panel\s*\{[\s\S]*?border-radius:[^;]+;[\s\S]*?box-shadow:/);
+  assert.match(homeCss, /\.home-visit-dashboard\s*\{[\s\S]*?display:\s*grid/);
+  assert.match(homeCss, /@media \(max-width: 480px\)[\s\S]*?\.home-visit-stat-card/);
+  assert.match(homeCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.home-visit-statistics/);
+});
+
+test('inner-page footer keeps live visit targets instead of hard-coded numbers', () => {
   const footer = read('layouts/partials/footer.html');
   assert.match(footer, /id="siteVisits"/);
   assert.match(footer, /<script src="\/js\/site-visits\.js" defer><\/script>/);
@@ -117,7 +136,7 @@ test('footer template has live visit targets instead of hard-coded numbers', () 
   assert.match(footer, /مجموع بازدید/);
 });
 
-test('the footer script reports a visit once and shows live numbers', async () => {
+test('the site stats script reports a visit once and shows live numbers', async () => {
   const page = loadFooterScript({ path: '/gallery/' });
   await new Promise(resolve => setTimeout(resolve, 10));
 
@@ -163,7 +182,7 @@ test('each page reports a view even with the old session flag, and refresh only 
   assert.equal(page.calls[1].init.method, 'GET', 'به‌روزرسانی دستی فقط آمار را می‌خواند');
 });
 
-test('when the API is unavailable the footer shows dashes and an honest notice', async () => {
+test('when the API is unavailable the stats panel shows dashes and an honest notice', async () => {
   const page = loadFooterScript({ fetchImpl: async () => { throw new Error('offline'); } });
   await new Promise(resolve => setTimeout(resolve, 10));
 
@@ -341,7 +360,7 @@ test('refresh button forces a fresh read', async () => {
 });
 
 
-test('failed or warning API responses never render a fake zero in the footer', async () => {
+test('failed or warning API responses never render a fake zero in the homepage or footer stats', async () => {
   for (const summary of [{ ok: false, error: 'storage down', total: 0 }, { ok: true, warning: 'storage down', online: 0, today: 0, week: 0, month: 0, total: 0 }, {}]) {
     const page = loadFooterScript({ summary });
     await new Promise(resolve => setTimeout(resolve, 10));
