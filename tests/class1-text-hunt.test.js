@@ -109,7 +109,11 @@ function makeTextHuntHarness() {
     ['#lessonTextHuntLaunchers', launchers],
     ['#lessonTextHuntGame', game]
   ]);
-  const context = vm.createContext({ document: { querySelector: selector => elements.get(selector) || null } });
+  const feedbackSounds = [];
+  const context = vm.createContext({
+    document: { querySelector: selector => elements.get(selector) || null },
+    window: { playLessonGameFeedbackSound(result) { feedbackSounds.push(result); } }
+  });
   vm.runInContext(lessonDataSource, context, { filename: 'lessons.js' });
   vm.runInContext(gameSource, context, { filename: 'lesson-text-hunt-game.js' });
 
@@ -151,8 +155,13 @@ function makeTextHuntHarness() {
 
   return {
     context, section, launchers, launchButtons, game, prompt, targetLabel, targetCaption,
-    boardTarget, progressText, progressBar, progressFill, snail, text, status,
-    restartButton, clickLauncher, clickOccurrence, keyOccurrence, clickAction
+    boardTarget, progressText, progressBar, progressFill, snail, text, status, feedbackSounds,
+    restartButton, clickLauncher, clickOccurrence, keyOccurrence, clickAction,
+    clickWrongText() {
+      game.handlers.click({
+        target: { closest: selector => selector === '[data-hunt-text]' ? text : null }
+      });
+    }
   };
 }
 
@@ -165,7 +174,7 @@ test('lesson page includes the chalkboard text hunt with one launcher per sign a
   assert.match(lessonHtml, /data-hunt-snail[^>]*aria-hidden="true"[^>]*>\s*<svg viewBox="0 0 84 58" focusable="false">/s);
   assert.doesNotMatch(lessonHtml, /data-hunt-snail[^>]*>\s*🐌/);
   assert.match(lessonHtml, /data-hunt-text dir="rtl"/);
-  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-locks-through-7-1-lesson-03-selective-silence-1'));
+  assert.ok(lessonHtml.indexOf('lesson-text-hunt-game.js?v=lesson-game-feedback-sfx-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-game-feedback-sfx-1'));
   assert.match(lessonAppSource, /if \(typeof initLessonTextHuntGame === "function"\) initLessonTextHuntGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-text-hunt-board__surface\s*\{/);
   assert.match(stylesheet, /\.lesson-text-hunt-board__content\s*\{[^}]*grid-template-columns:\s*116px minmax\(0, 1fr\);/s);
@@ -350,14 +359,17 @@ test('clicking text occurrences updates progress, finishes, restarts, and return
   assert.equal(first.classList.contains('is-found'), true);
   assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '1');
   assert.equal(harness.progressFill.style.width, `${Math.round(100 / occurrenceCount)}%`);
+  assert.deepEqual(harness.feedbackSounds, ['correct'], 'a correctly found sign should play the positive sound');
   harness.clickOccurrence(0);
   assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '1', 'a found occurrence cannot be counted twice');
+  assert.deepEqual(harness.feedbackSounds, ['correct'], 'a duplicate selection should not play another sound');
 
   for (let index = 1; index < occurrenceCount; index += 1) harness.clickOccurrence(index);
   assert.equal(harness.progressBar.getAttribute('aria-valuenow'), String(occurrenceCount));
   assert.equal(harness.progressFill.style.width, '100%');
   assert.match(harness.prompt.textContent, /همه‌ی نمونه‌ها/);
   assert.match(harness.status.textContent, /همه‌ی نمونه‌ها/);
+  assert.deepEqual(harness.feedbackSounds, Array.from({ length: occurrenceCount }, () => 'correct'));
   assert.equal(harness.restartButton.hidden, false);
 
   harness.clickAction('restart');
@@ -369,6 +381,37 @@ test('clicking text occurrences updates progress, finishes, restarts, and return
   assert.equal(harness.game.hidden, true);
   assert.equal(noonLauncher.getAttribute('aria-expanded'), 'false');
   assert.equal(noonLauncher.focused, true);
+});
+
+test('wrong text clicks play the retry sound and correct pointer or keyboard selections play the positive sound', () => {
+  const harness = makeTextHuntHarness();
+  harness.context.lessonInput = lessons.find(lesson => lesson.n === 5);
+  vm.runInContext('initLessonTextHuntGame(lessonInput)', harness.context);
+  harness.clickLauncher('ن');
+
+  harness.clickWrongText();
+  assert.deepEqual(harness.feedbackSounds, ['incorrect']);
+  assert.match(harness.status.textContent, /این بخش نشانه‌ی هدف نیست/);
+
+  harness.clickOccurrence(0);
+  assert.deepEqual(harness.feedbackSounds, ['incorrect', 'correct']);
+  harness.keyOccurrence(1, 'Enter');
+  assert.deepEqual(harness.feedbackSounds, ['incorrect', 'correct', 'correct']);
+});
+
+test('right and wrong text-hunt picks sound correctly in every lesson', () => {
+  for (const lesson of lessons) {
+    const harness = makeTextHuntHarness();
+    const targetSign = lesson.letters[0].g;
+    harness.context.lessonInput = lesson;
+    vm.runInContext('initLessonTextHuntGame(lessonInput)', harness.context);
+    harness.clickLauncher(targetSign);
+
+    assert.ok(harness.text.occurrences.length > 0, `lesson ${lesson.n} should have a searchable target`);
+    harness.clickWrongText();
+    harness.clickOccurrence(0);
+    assert.deepEqual(harness.feedbackSounds, ['incorrect', 'correct'], `lesson ${lesson.n} should distinguish a miss from a correct hit`);
+  }
 });
 
 test('text occurrences support keyboard activation and the special shadda sign', () => {

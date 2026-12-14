@@ -139,10 +139,12 @@ function makeWritingHarness(lesson) {
     ['#lessonSignWritingGame', game]
   ]);
   const resizeListeners = [];
+  const feedbackSounds = [];
   const context = vm.createContext({
     document: { querySelector: selector => elements.get(selector) || null },
     window: {
       devicePixelRatio: 2,
+      playLessonGameFeedbackSound(result) { feedbackSounds.push(result); },
       addEventListener(name, handler) { resizeListeners.push({ name, handler }); }
     }
   });
@@ -177,12 +179,16 @@ function makeWritingHarness(lesson) {
     canvas.handlers.pointerup({ pointerId: 17, clientX: 250, clientY: 230, preventDefault() { prevented += 1; } });
     return prevented;
   };
+  const drawShortStroke = () => {
+    canvas.handlers.pointerdown({ pointerId: 18, clientX: 30, clientY: 40, preventDefault() {} });
+    canvas.handlers.pointerup({ pointerId: 18, clientX: 36, clientY: 44, preventDefault() {} });
+  };
 
   return {
     context, section, launchers, launcherButtons, game, formsWrap, formButtons, board, canvas,
     guide, prompt, targetLabel, formLabel, progressText, progressBar, progressFill, status,
-    clearButton, nextButton, nextLabel, closeButton, drawingContext, drawCalls,
-    resizeListeners, clickLauncher, clickForm, clickAction, drawLongStroke
+    clearButton, nextButton, nextLabel, closeButton, drawingContext, drawCalls, feedbackSounds,
+    resizeListeners, clickLauncher, clickForm, clickAction, drawLongStroke, drawShortStroke
   };
 }
 
@@ -198,8 +204,9 @@ test('lesson pages include a pointer-based handwriting board with accessible lau
   assert.match(lessonHtml, /class="lesson-sign-writing-tool__eraser" viewBox="0 0 48 48"/);
   assert.match(lessonHtml, /data-writing-next-label>شکل بعدی<\/small>/);
   assert.match(lessonHtml, /data-writing-action="next"/);
-  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-single-form-a-games-1'));
-  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-02-single-form-a-games-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-locks-through-7-1-lesson-03-selective-silence-1'));
+  assert.ok(lessonHtml.indexOf('lesson-game-sounds.js?v=lesson-game-feedback-sfx-1') < lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-game-feedback-sfx-1'));
+  assert.ok(lessonHtml.indexOf('lesson-balloon-game.js?v=lesson-game-feedback-sfx-1') < lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-game-feedback-sfx-1'));
+  assert.ok(lessonHtml.indexOf('lesson-sign-writing-game.js?v=lesson-game-feedback-sfx-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-game-feedback-sfx-1'));
   assert.match(lessonAppSource, /if \(typeof initLessonSignWritingGame === "function"\) initLessonSignWritingGame\(lesson\);/);
   assert.match(stylesheet, /\.lesson-sign-writing-board__canvas\s*\{[^}]*touch-action:\s*none;/s);
   assert.match(stylesheet, /\.lesson-sign-writing-board__guide\s*\{/);
@@ -224,6 +231,16 @@ test('every lesson gets one writing launcher per new sign, with all forms availa
       assert.equal(harness.formButtons.length, expectedForms.length, `lesson ${lesson.n} sign ${sign} should offer each positional shape`);
       assert.equal(harness.guide.textContent, expectedForms[0].glyph, `lesson ${lesson.n} sign ${sign} should show its first tracing guide`);
     }
+  }
+});
+
+test('every lesson distinguishes a short retry stroke from a registered written form', () => {
+  for (const lesson of lessons.filter(item => item.letters?.length)) {
+    const harness = makeWritingHarness(lesson);
+    harness.clickLauncher(lesson.letters[0].g);
+    harness.drawShortStroke();
+    harness.drawLongStroke();
+    assert.deepEqual(harness.feedbackSounds, ['incorrect', 'correct'], `lesson ${lesson.n} should sound the retry and registered-form outcomes`);
   }
 });
 
@@ -266,6 +283,20 @@ test('writing launchers and guide include each lesson sign with all of its posit
   assert.equal(harness.canvas.getAttribute('aria-label').includes('انگشت یا ماوس'), true);
 });
 
+test('unregistered short writing strokes play the retry sound and a completed trace plays the positive sound', () => {
+  const harness = makeWritingHarness(lessons.find(item => item.n === 5));
+  harness.clickLauncher('ن');
+
+  harness.drawShortStroke();
+  assert.equal(harness.nextButton.disabled, true);
+  assert.match(harness.status.textContent, /مسیر بلندتر/);
+  assert.deepEqual(harness.feedbackSounds, ['incorrect']);
+
+  harness.drawLongStroke();
+  assert.equal(harness.nextButton.disabled, false);
+  assert.deepEqual(harness.feedbackSounds, ['incorrect', 'correct']);
+});
+
 test('touch or mouse drawing captures the pointer, records a form, advances, clears, and closes accessibly', () => {
   const lesson = lessons.find(item => item.n === 5);
   const harness = makeWritingHarness(lesson);
@@ -277,6 +308,7 @@ test('touch or mouse drawing captures the pointer, records a form, advances, cle
   assert.equal(harness.nextButton.disabled, false);
   assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '1');
   assert.match(harness.status.textContent, /نوشتی/);
+  assert.deepEqual(harness.feedbackSounds, ['correct'], 'registering a written form should play the positive sound');
 
   harness.clickAction('next');
   assert.equal(harness.formLabel.textContent, 'آخر');
@@ -288,6 +320,7 @@ test('touch or mouse drawing captures the pointer, records a form, advances, cle
   assert.equal(harness.formLabel.textContent, 'اول');
   harness.drawLongStroke();
   assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '2');
+  assert.deepEqual(harness.feedbackSounds, ['correct', 'correct']);
   harness.clickAction('clear');
   assert.equal(harness.progressBar.getAttribute('aria-valuenow'), '1', 'clearing an already completed shape removes its progress');
   assert.equal(harness.nextButton.disabled, true);

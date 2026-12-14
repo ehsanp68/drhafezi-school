@@ -289,6 +289,9 @@ function initLessonTextHuntGame(lesson) {
   const selectOccurrence = (occurrence) => {
     if (isComplete || occurrence.getAttribute("aria-pressed") === "true") return;
 
+    if (typeof window !== "undefined" && typeof window.playLessonGameFeedbackSound === "function") {
+      window.playLessonGameFeedbackSound("correct");
+    }
     occurrence.setAttribute("aria-pressed", "true");
     occurrence.classList.toggle("is-found", true);
     foundCount += 1;
@@ -326,6 +329,9 @@ function initLessonTextHuntGame(lesson) {
     }
 
     if (!isComplete && event.target.closest("[data-hunt-text]")) {
+      if (typeof window !== "undefined" && typeof window.playLessonGameFeedbackSound === "function") {
+        window.playLessonGameFeedbackSound("incorrect");
+      }
       setStatus(`این بخش نشانه‌ی هدف نیست؛ دوباره با دقت بگرد.`);
     }
   });

@@ -267,6 +267,9 @@ function initWordBuilder(lesson) {
       selectedSoundIndexes.push(soundIndex);
       const assembled = selectedSoundIndexes.map((index) => sounds[index].value).join("");
       if (!word.startsWith(assembled)) {
+        if (typeof window !== "undefined" && typeof window.playLessonGameFeedbackSound === "function") {
+          window.playLessonGameFeedbackSound("incorrect");
+        }
         feedback = "ترتیب صداها درست نیست؛ دوباره تلاش کن!";
         feedbackType = "error";
         render('[data-builder-action="reset"]');
@@ -280,6 +283,9 @@ function initWordBuilder(lesson) {
         return;
       }
 
+      if (typeof window !== "undefined" && typeof window.playLessonGameFeedbackSound === "function") {
+        window.playLessonGameFeedbackSound("correct");
+      }
       const complete = selectedSoundIndexes.length === sounds.length && assembled === word;
       feedbackType = complete ? "success" : "";
       feedback = complete

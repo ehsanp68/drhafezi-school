@@ -187,6 +187,9 @@ function initLessonBalloonGame(lesson) {
   };
 
   const setFeedback = (isCorrect) => {
+    if (typeof window !== "undefined" && typeof window.playLessonGameFeedbackSound === "function") {
+      window.playLessonGameFeedbackSound(isCorrect ? "correct" : "incorrect");
+    }
     feedback.textContent = isCorrect ? "✓" : "✕";
     feedback.hidden = false;
     feedback.classList.toggle("is-correct", isCorrect);
