@@ -33,6 +33,18 @@ test('the words page opens the requested reminder and provides its acknowledgeme
   assert.match(wordsHtml, /app\.js\?v=class1-words-intro-1-lalezar-confirm/);
 });
 
+test('the words-page reminder acknowledgement button uses Lalezar', () => {
+  const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
+  const selector = 'body[data-page="words"] .locked-practice-card__button {';
+  const start = stylesheet.indexOf(selector);
+  const end = stylesheet.indexOf('}', start);
+  const buttonRule = stylesheet.slice(start, end);
+
+  assert.ok(start >= 0 && end > start, 'the acknowledgement button should have a words-page font override');
+  assert.ok(buttonRule.includes('font-family: var(--font-site-ui);'));
+  assert.match(wordsHtml, /<body data-page="words">/);
+});
+
 test('the automatic-read control and behavior are removed while manual reading stays available', () => {
   assert.doesNotMatch(wordsHtml, /toggleAutoSpeak|خواندن خودکار/);
   assert.match(wordsHtml, /id="speakWord"[^>]*>🔊 بلند بخوان<\/button>/);
