@@ -274,9 +274,10 @@ test('built site: active nav, footer news links and contact data (requires hugo)
   assert.match(home, /class="home-visit-statistics" id="siteVisits"/);
   assert.doesNotMatch(home, /class="footer-column footer-visits"/, 'صفحهٔ نخست از کارت بزرگ استفاده می‌کند، نه خلاصهٔ کوچک فوتر');
   assert.match(page('news/index.html'), /class="footer-column footer-visits" id="siteVisits"/, 'صفحه‌های داخلی خلاصهٔ آمار را در فوتر نگه می‌دارند');
-  for (const id of ['siteVisitDot', 'siteVisitUpdated', 'siteVisitOnline', 'siteVisitToday', 'siteVisitWeek', 'siteVisitMonth', 'siteVisitTotal', 'siteVisitRefresh']) {
+  for (const id of ['siteVisitDot', 'siteVisitUpdated', 'siteVisitOnline', 'siteVisitToday', 'siteVisitWeek', 'siteVisitMonth', 'siteVisitTotal']) {
     assert.equal((home.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1, id + ' باید فقط یک بار در صفحهٔ نخست باشد');
   }
+  assert.doesNotMatch(home, /id="siteVisitRefresh"|class="home-visit-refresh"/);
 
   const footerNews = home.slice(home.indexOf('آخرین اخبار')).split('</ul>')[0];
   const links = [...footerNews.matchAll(/<a href="([^"]+)"/g)].map(m => m[1]);

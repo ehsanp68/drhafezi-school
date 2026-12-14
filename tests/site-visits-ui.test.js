@@ -113,9 +113,10 @@ test('the homepage has a featured live-stats panel at the bottom, while inner pa
 
   assert.ok(home.indexOf('id="siteVisits"') > home.indexOf('id="homeMiddleSection"'), 'the stats panel should follow the homepage content');
   assert.match(home, /<section class="home-visit-statistics" id="siteVisits" aria-labelledby="homeVisitStatisticsTitle">/);
-  for (const id of ['siteVisitDot', 'siteVisitUpdated', 'siteVisitOnline', 'siteVisitToday', 'siteVisitWeek', 'siteVisitMonth', 'siteVisitTotal', 'siteVisitRefresh']) {
+  for (const id of ['siteVisitDot', 'siteVisitUpdated', 'siteVisitOnline', 'siteVisitToday', 'siteVisitWeek', 'siteVisitMonth', 'siteVisitTotal']) {
     assert.match(home, new RegExp('id="' + id + '"'), id);
   }
+  assert.doesNotMatch(home, /id="siteVisitRefresh"|class="home-visit-refresh"/);
   assert.match(footer, /\{\{ if not \.IsHome \}\}[\s\S]*?<section class="footer-column footer-visits" id="siteVisits"[\s\S]*?<\/section>\s*\{\{ end \}\}/);
   assert.match(footer, /footer-inner\{\{ if \.IsHome \}\} footer-inner--home\{\{ end \}\}/);
   assert.match(homeCss, /\.home-visit-panel\s*\{[\s\S]*?border-radius:[^;]+;[\s\S]*?box-shadow:/);
@@ -128,12 +129,33 @@ test('inner-page footer keeps live visit targets instead of hard-coded numbers',
   const footer = read('layouts/partials/footer.html');
   assert.match(footer, /id="siteVisits"/);
   assert.match(footer, /<script src="\/js\/site-visits\.js" defer><\/script>/);
+  assert.doesNotMatch(footer, /siteVisitRefresh|footer-visits-refresh/);
   for (const id of ['siteVisitOnline', 'siteVisitToday', 'siteVisitWeek', 'siteVisitMonth', 'siteVisitTotal', 'siteVisitUpdated']) {
     assert.match(footer, new RegExp('id="' + id + '"'), id);
   }
   assert.doesNotMatch(footer, /۲ نفر|۶۸۳|۱۹<\//, 'عددهای ساختگی قبلی باید حذف شده باشند');
   assert.match(footer, /آنلاین در سایت/);
   assert.match(footer, /مجموع بازدید/);
+});
+
+test('the class-one landing page renders each live statistic from the shared visit API', () => {
+  const page = read('static/class1/index.html');
+  const css = read('static/class1/assets/css/style.css');
+  const script = read('static/js/site-visits.js');
+  const statsCard = page.match(/<section class="class1-visits" id="siteVisits"[\s\S]*?<\/section>/)?.[0];
+
+  assert.ok(statsCard, 'the live-stats card should be present on the class-one landing page');
+  assert.ok(page.indexOf('id="siteVisits"') > page.indexOf('id="nextTitle"'), 'the card should follow the class-one page content');
+  for (const id of ['siteVisitDot', 'siteVisitUpdated', 'siteVisitOnline', 'siteVisitToday', 'siteVisitWeek', 'siteVisitMonth', 'siteVisitTotal']) {
+    assert.equal((statsCard.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1, id);
+  }
+  assert.doesNotMatch(statsCard, /siteVisitRefresh|به‌روزرسانی آمار/);
+  assert.match(statsCard, /فعال در پنج دقیقهٔ اخیر/);
+  assert.match(page, /<script src="\/js\/site-visits\.js" defer><\/script>/);
+  assert.match(script, /var ENDPOINT = '\/api\/visit';/);
+  assert.match(css, /\.class1-visits__dashboard\s*\{[\s\S]*?display:\s*grid/);
+  assert.match(css, /@media \(max-width: 480px\)[\s\S]*?\.class1-visits__stats/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.class1-visits__live-dot/);
 });
 
 test('the site stats script reports a visit once and shows live numbers', async () => {
@@ -161,7 +183,7 @@ test('the site stats script reports a visit once and shows live numbers', async 
   assert.equal(page.sessionStorage.getItem('drhafeziVisitReported'), null, 'پرچم نشست جلوی بازدید صفحه‌های بعدی را نمی‌گیرد');
 });
 
-test('each page reports a view even with the old session flag, and refresh only reads numbers', async () => {
+test('each page reports a view even with the old session flag, and manual refresh only reads numbers', async () => {
   const local = memoryStorage();
   const session = memoryStorage();
   session.setItem('drhafeziVisitReported', '1');
@@ -176,8 +198,7 @@ test('each page reports a view even with the old session flag, and refresh only 
   assert.equal(JSON.parse(page.calls[0].init.body).ping, undefined, 'هر نمایش صفحه باید درخواست ثبت بازدید بفرستد');
   assert.equal(JSON.parse(page.calls[0].init.body).visitorId, 'abc123def456');
 
-  page.elements.siteVisitRefresh.click();
-  await new Promise(resolve => setTimeout(resolve, 10));
+  await page.window.refreshSiteVisits();
   assert.equal(page.calls.length, 2);
   assert.equal(page.calls[1].init.method, 'GET', 'به‌روزرسانی دستی فقط آمار را می‌خواند');
 });
