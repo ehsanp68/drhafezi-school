@@ -393,14 +393,14 @@ test('each page keeps its matching menu option marked current in pale green', ()
 
 test('homepage displays the total number of lesson words and loads lesson data before app initialization', () => {
   const html = readPage('index.html');
-  const lessonsScript = 'assets/js/lessons.js?v=lesson-06-word-list-addition-1';
+  const lessonsScript = 'assets/js/lessons.js?v=lesson-06-word-list-removal-1';
   const appScript = 'assets/js/app.js';
   const lessonSource = fs.readFileSync(path.join(class1, 'assets/js/lessons.js'), 'utf8');
   const { LESSONS } = new Function(`${lessonSource}\nreturn { LESSONS };`)();
   const totalWords = LESSONS.reduce((sum, lesson) => sum + lesson.words.length, 0);
 
-  assert.equal(totalWords, 412);
-  assert.ok(html.includes('<b id="countWords">۴۱۲</b> کلمه'));
+  assert.equal(totalWords, 411);
+  assert.ok(html.includes('<b id="countWords">۴۱۱</b> کلمه'));
   assert.ok(html.includes(lessonsScript), 'the homepage should load lesson word data');
   assert.ok(html.indexOf(lessonsScript) < html.indexOf(appScript), 'lesson data should load before app.js counts words');
 });
@@ -433,7 +433,7 @@ test('the homepage welcomes students and directs them to the signs list', () => 
   assert.match(hero, /<b id="countNegareh">۱۰<\/b> نگاره/);
   assert.match(hero, /<b id="countLetters">۳۳<\/b> نشانه/);
   assert.match(hero, /<div class="hero-stats" role="group" aria-label="آمار مسیر یادگیری">/);
-  assert.match(hero, /<b id="countWords">۴۱۲<\/b> کلمه/);
+  assert.match(hero, /<b id="countWords">۴۱۱<\/b> کلمه/);
   assert.doesNotMatch(hero, /hero-illustration|hero-art/);
   const heroImage = fs.readFileSync(path.join(class1, 'assets/media/class1-learning-adventure.webp'));
   assert.equal(heroImage.toString('ascii', 0, 4), 'RIFF');

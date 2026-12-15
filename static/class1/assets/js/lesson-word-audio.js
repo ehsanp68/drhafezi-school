@@ -78,7 +78,7 @@ const LESSON_WORD_AUDIO = {
     }
   },
   "6": {
-    "wordLabels": ["زَبان", "زور", "سیب", "زَرد", "زود", "زَمان", "ایران", "آزاد", "راز", "آواز", "سیمین", "ساری", "آستین", "دینی", "ایرانی", "سینی", "اَبری", "بَستَنی", "می‌بارَد", "می‌دانَد", "بَرمی‌دارَد", "اَمین", "اَمیر", "دوربین", "مینا", "بیمار", "ایستاد", "تَمرین", "ایمان", "میناب", "مَتین"],
+    "wordLabels": ["زَبان", "زور", "سیب", "زَرد", "زود", "زَمان", "ایران", "آزاد", "راز", "آواز", "سیمین", "ساری", "آستین", "دینی", "ایرانی", "سینی", "اَبری", "بَستَنی", "می‌بارَد", "می‌دانَد", "بَرمی‌دارَد", "اَمین", "اَمیر", "دوربین", "مینا", "بیمار", "ایستاد", "تَمرین", "ایمان", "میناب"],
     "wordOverrides": {
       "0": { "word": "زَبان", "src": "assets/audio/lesson-06/word-01.wav?v=lesson-06-standalone-1" },
       "1": { "word": "زور", "src": "assets/audio/lesson-06/word-04.wav?v=lesson-06-standalone-1" },
@@ -109,8 +109,7 @@ const LESSON_WORD_AUDIO = {
       "26": { "word": "ایستاد", "src": "assets/audio/lesson-06/word-34.wav?v=lesson-06-standalone-1" },
       "27": { "word": "تَمرین", "src": "assets/audio/lesson-06/word-35.wav?v=lesson-06-standalone-1" },
       "28": { "word": "ایمان", "src": "assets/audio/lesson-06/word-36.wav?v=lesson-06-standalone-1" },
-      "29": { "word": "میناب", "src": "assets/audio/lesson-06/word-37.wav?v=lesson-06-standalone-1" },
-      "30": { "word": "مَتین", "src": "assets/audio/lesson-06/word-38.wav?v=lesson-06-standalone-1" }
+      "29": { "word": "میناب", "src": "assets/audio/lesson-06/word-37.wav?v=lesson-06-standalone-1" }
     }
   },
   "7": {
