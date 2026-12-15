@@ -30,7 +30,7 @@ test('the number catalog presents ten separate, correctly linked lesson cards', 
   assert.match(html, /ماجراجویی در دنیای عددها/);
   assert.match(html, /<b>۱۰<\/b> درس کوتاه/);
   assert.match(html, /<b>۴<\/b> بازی در هر درس/);
-  assert.match(html, /number-learning\.css\?v=class1-number-learning-1/);
+  assert.match(html, /number-learning\.css\?v=class1-number-learning-2-lock-layout/);
 });
 
 test('each number lesson template includes counting, tracing, star search, and sequence games', () => {
@@ -43,7 +43,7 @@ test('each number lesson template includes counting, tracing, star search, and s
   ];
 
   assert.match(html, /<body data-page="number-lesson">/);
-  assert.match(html, /assets\/js\/number-learning\.js\?v=class1-number-learning-1/);
+  assert.match(html, /assets\/js\/number-learning\.js\?v=class1-number-learning-2-lock-layout/);
   for (const id of ids) assert.ok(html.includes(`id="${id}"`), `${id} should be present in the lesson template`);
   for (const title of ['بشمار و انتخاب کن', 'عدد را با انگشت بنویس', 'شکارچی عددها در آسمان', 'جای خالی دنباله را پر کن']) {
     assert.ok(html.includes(title), `${title} should appear as a separate activity`);
@@ -85,19 +85,27 @@ test('number sequences have one missing position that is filled by the lesson nu
   }
 });
 
-test('the home hero links directly to both study paths with circular button styling', () => {
+test('the home hero keeps number learning locked and lays both circular paths side by side on mobile', () => {
   const html = readPage('index.html');
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/number-learning.css'), 'utf8');
   const hero = html.match(/<section class="hero hero--adventure[^"]*"[\s\S]*?<\/section>/)?.[0];
 
   assert.ok(hero);
   assert.match(hero, /href="lessons\.html" aria-label="آموزش نشانه‌ها"/);
-  assert.match(hero, /href="numbers\.html" aria-label="آموزش اعداد از یک تا ده"/);
+  assert.match(hero, /href="#locked-numbers" data-locked-practice="numbers" aria-label="آموزش اعداد از یک تا ده" aria-haspopup="dialog" aria-disabled="true"/);
+  assert.doesNotMatch(hero, /href="numbers\.html"/);
   assert.match(hero, /آموزش نشانه‌ها/);
   assert.match(hero, /آموزش اعداد/);
   assert.doesNotMatch(hero, /بزن بریم به لیست نشانه‌ها/);
   assert.match(stylesheet, /\.hero-actions \.hero-learning-circle\s*\{[^}]*border-radius:\s*50%;/s);
   assert.match(stylesheet, /\.hero-actions \.hero-numbers-cta\.hero-learning-circle/);
+  assert.match(stylesheet, /\.hero-actions \.hero-numbers-cta\.is-locked-practice-link::after/);
+  const mobileStart = stylesheet.indexOf('@media (max-width: 560px)');
+  const mobileEnd = stylesheet.indexOf('@media (max-width: 540px)', mobileStart);
+  const mobileRules = stylesheet.slice(mobileStart, mobileEnd);
+  assert.ok(mobileStart >= 0 && mobileEnd > mobileStart, 'the mobile layout rules should be present');
+  assert.match(mobileRules, /\.hero--storybook \.hero-actions\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s);
+  assert.match(mobileRules, /\.hero--storybook \.hero-actions \.home-install-button,[\s\S]*?grid-column:\s*1 \/ -1;/);
 });
 
 test('Persian number formatting covers one through ten and multi-digit values', () => {

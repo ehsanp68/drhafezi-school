@@ -300,7 +300,9 @@ function initSequenceGame(lesson) {
 }
 
 function bootNumberLearning() {
-  if (document.body.dataset.page === "number-lesson") initNumberLesson();
+  if (document.body.dataset.page !== "number-lesson") return;
+  if (document.getElementById("main")?.hidden) return;
+  initNumberLesson();
 }
 
 if (typeof document !== "undefined") {

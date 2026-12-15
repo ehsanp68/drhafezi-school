@@ -165,8 +165,9 @@ function showClass1Confirm(message) {
   });
 }
 
-/* گزینه‌های جمله‌ها و روان‌خوانی تا رسیدن به درس مناسب قفل می‌مانند. */
+/* گزینه‌های جمله‌ها، روان‌خوانی و آموزش اعداد موقتاً قفل می‌مانند. */
 const LOCKED_PRACTICE_MESSAGE = "هنوز درسمون به اینجا نرسیده وقتی درسمون به اینجا رسید،قفل این گزینه هم باز میشه";
+const LOCKED_NUMBER_LEARNING_MESSAGE = "عزیزم، هنوز این قسمت کامل نشده";
 let lockedPracticeNotice = null;
 let lockedPracticeReturnFocus = null;
 
@@ -178,6 +179,7 @@ function lockedPracticeFromHref(href) {
     const page = target.pathname.replace(/\/+$/, "").split("/").pop().toLowerCase();
     if (page === "sentences" || page === "sentences.html") return "sentences";
     if (page === "passages" || page === "passages.html") return "passages";
+    if (page === "numbers" || page === "numbers.html" || page === "number-lesson" || page === "number-lesson.html") return "numbers";
   } catch (error) {
     return "";
   }
@@ -289,6 +291,13 @@ function initLockedPracticeNavigation() {
     if (!page) return;
     event.preventDefault();
     markLockedPracticeLink(link, page);
+    if (page === "numbers") {
+      showLockedPracticeNotice(false, {
+        message: LOCKED_NUMBER_LEARNING_MESSAGE,
+        title: "آموزش اعداد فعلاً قفل است"
+      });
+      return;
+    }
     showLockedPracticeNotice();
   });
 }
@@ -871,13 +880,23 @@ function boot() {
   initHeader();
 
   const page = document.body.dataset.page;
-  if (page === "sentences" || page === "passages") {
+  const numberLearningLocked = page === "numbers" || page === "number-lesson";
+  if (page === "sentences" || page === "passages" || numberLearningLocked) {
     const main = $("main");
     if (main) {
       main.hidden = true;
       main.setAttribute("aria-hidden", "true");
     }
-    showLockedPracticeNotice(true);
+    if (numberLearningLocked) {
+      showLockedPracticeNotice(true, {
+        message: LOCKED_NUMBER_LEARNING_MESSAGE,
+        title: "آموزش اعداد فعلاً قفل است",
+        returnUrl: "index.html",
+        buttonText: "بازگشت به صفحه‌ی اصلی"
+      });
+    } else {
+      showLockedPracticeNotice(true);
+    }
     return;
   }
 

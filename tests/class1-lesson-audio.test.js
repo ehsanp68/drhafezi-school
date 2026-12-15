@@ -689,7 +689,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
 
   assert.ok(!lettersHtml.includes('روی هر نشانه بزنید تا صدای آن را بشنوید'));
   assert.ok(!lettersHtml.includes('برای شنیدن، کلیک کنید'));
-  assert.ok(lettersHtml.includes('app.js?v=class1-course-lock-2-lalezar-confirm'));
+  assert.ok(lettersHtml.includes('app.js?v=class1-course-lock-3-number-learning-lock'));
   assert.ok(!appSource.includes('speakLetters'));
   assert.ok(appSource.includes('speakExampleWords'));
 });
