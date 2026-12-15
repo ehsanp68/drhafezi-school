@@ -664,6 +664,7 @@ main { flex: 1; padding-block: 34px 60px; }
   gap: 18px;
   margin-top: 34px;
 }
+.tiles--paths { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tile {
   display: flex;
   flex-direction: column;
@@ -1233,6 +1234,11 @@ body.has-locked-practice-dialog { overflow: hidden; }
   .locked-practice-card__button { transition: none; }
 }
 
+/* چهار مسیر یادگیری در اندازه‌های متوسط به شکل متوازنِ دو در دو می‌مانند. */
+@media (max-width: 1100px) {
+  .tiles--paths { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* ---------- ۱۱) واکنش‌گرایی ---------- */
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; padding: 32px; }
@@ -1247,6 +1253,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
 }
 @media (max-width: 560px) {
   body { font-size: 16px; }
+  .tiles--paths { grid-template-columns: 1fr; }
   .card, .passage-box { padding: 18px; }
   .hero { gap: 10px; padding: 20px; border-radius: 28px; }
   .hero-topline { gap: 7px; margin-bottom: 13px; }
