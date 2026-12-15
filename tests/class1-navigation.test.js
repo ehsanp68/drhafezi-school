@@ -354,6 +354,8 @@ test('each page keeps its matching menu option marked current in pale green', ()
     'sentences.html': '#locked-sentences',
     'passages.html': '#locked-passages',
     'about.html': null,
+    'numbers.html': null,
+    'number-lesson.html': null,
     'letters.html': null,
     'progress.html': null
   };
@@ -393,14 +395,14 @@ test('each page keeps its matching menu option marked current in pale green', ()
 
 test('homepage displays the total number of lesson words and loads lesson data before app initialization', () => {
   const html = readPage('index.html');
-  const lessonsScript = 'assets/js/lessons.js?v=lesson-06-word-list-removal-1';
+  const lessonsScript = 'assets/js/lessons.js?v=lesson-06-word-list-ziba-1';
   const appScript = 'assets/js/app.js';
   const lessonSource = fs.readFileSync(path.join(class1, 'assets/js/lessons.js'), 'utf8');
   const { LESSONS } = new Function(`${lessonSource}\nreturn { LESSONS };`)();
   const totalWords = LESSONS.reduce((sum, lesson) => sum + lesson.words.length, 0);
 
-  assert.equal(totalWords, 411);
-  assert.ok(html.includes('<b id="countWords">۴۱۱</b> کلمه'));
+  assert.equal(totalWords, 412);
+  assert.ok(html.includes('<b id="countWords">۴۱۲</b> کلمه'));
   assert.ok(html.includes(lessonsScript), 'the homepage should load lesson word data');
   assert.ok(html.indexOf(lessonsScript) < html.indexOf(appScript), 'lesson data should load before app.js counts words');
 });
@@ -411,6 +413,7 @@ test('the homepage welcomes students and directs them to the signs list', () => 
   const hero = html.match(/<section class="hero hero--adventure[^"]*"[\s\S]*?<\/section>/)?.[0];
   const nonMenuHtml = html.replace(menu, '');
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
+  const learningStylesheet = fs.readFileSync(path.join(class1, 'assets/css/number-learning.css'), 'utf8');
 
   assert.ok(menu);
   assert.ok(hero);
@@ -424,16 +427,20 @@ test('the homepage welcomes students and directs them to the signs list', () => 
   assert.match(stylesheet, /\.hero--storybook\s*\{[^}]*display:\s*block/s);
   assert.match(stylesheet, /\.hero-banner__image\s*\{[^}]*width:\s*100%[^}]*height:\s*auto/s);
   assert.match(stylesheet, /\.hero--storybook \.hero-actions\s*\{\s*display:\s*grid/);
-  assert.equal((hero.match(/<a\b/g) || []).length, 1);
-  assert.match(hero, /<a class="hero-signs-cta" href="https:\/\/drhafezi-school\.ir\/class1\/lessons">/);
-  assert.match(hero, /بزن بریم به لیست نشانه‌ها/);
+  assert.equal((hero.match(/<a\b/g) || []).length, 2);
+  assert.match(hero, /<a class="hero-signs-cta hero-learning-circle" href="lessons\.html" aria-label="آموزش نشانه‌ها">/);
+  assert.match(hero, /آموزش نشانه‌ها/);
+  assert.match(hero, /<a class="hero-numbers-cta hero-learning-circle" href="numbers\.html" aria-label="آموزش اعداد از یک تا ده">/);
+  assert.match(hero, /آموزش اعداد/);
+  assert.match(learningStylesheet, /\.hero-actions \.hero-learning-circle[^}]*border-radius:\s*50%/s);
+  assert.match(learningStylesheet, /\.hero-actions \.hero-numbers-cta\.hero-learning-circle/);
   assert.match(stylesheet, /\.hero-signs-cta\s*\{[^}]*background:\s*linear-gradient\(135deg,\s*#087e72/);
   assert.doesNotMatch(hero, /hero-stage|مرحله‌ی <b>۱<\/b> از ۲۲|بزن بریم، <span>درس ۱!|شروع درس ۱|اولین کلمه‌مان|از بخش اول شروع می‌کنیم/);
   assert.match(hero, /<b id="countLessons">۲۲<\/b> درس کتاب/);
   assert.match(hero, /<b id="countNegareh">۱۰<\/b> نگاره/);
   assert.match(hero, /<b id="countLetters">۳۳<\/b> نشانه/);
   assert.match(hero, /<div class="hero-stats" role="group" aria-label="آمار مسیر یادگیری">/);
-  assert.match(hero, /<b id="countWords">۴۱۱<\/b> کلمه/);
+  assert.match(hero, /<b id="countWords">۴۱۲<\/b> کلمه/);
   assert.doesNotMatch(hero, /hero-illustration|hero-art/);
   const heroImage = fs.readFileSync(path.join(class1, 'assets/media/class1-learning-adventure.webp'));
   assert.equal(heroImage.toString('ascii', 0, 4), 'RIFF');

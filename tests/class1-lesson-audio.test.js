@@ -673,8 +673,8 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-word-list-removal-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-word-audio-removal-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-word-list-ziba-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-word-audio-ziba-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-03-sentence-volume-boost-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-game-custom-applause-sfx-3'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-2-game-ui-lalezar-all-messages-lalezar-1'));
@@ -920,14 +920,14 @@ test('lesson 6 keeps standalone audio for its remaining and newly added words', 
   const lesson = LESSONS.find(item => item.n === 6);
   const lessonAudio = audioIndex[6];
   const overrides = lessonAudio.wordOverrides;
-  const removedWords = ['زیبا', 'یار', 'دنیا', 'زیارَت', 'زیاد', 'زیر', 'ریز', 'مَتین'];
-  const removedAudioFiles = ['word-02.wav', 'word-03.wav', 'word-06.wav', 'word-07.wav', 'word-12.wav', 'word-13.wav', 'word-16.wav', 'word-38.wav'];
+  const removedWords = ['یار', 'دنیا', 'زیارَت', 'زیاد', 'زیر', 'ریز', 'مَتین'];
+  const removedAudioFiles = ['word-02.wav', 'word-03.wav', 'word-06.wav', 'word-07.wav', 'word-12.wav', 'word-13.wav', 'word-16.wav'];
   const expectedAudioFileNames = [
     'word-01.wav', 'word-04.wav', 'word-05.wav', 'word-08.wav', 'word-09.wav', 'word-10.wav', 'word-11.wav',
     'word-14.wav', 'word-15.wav', 'word-17.wav', 'word-18.wav', 'word-19.wav', 'word-20.wav', 'word-21.wav',
     'word-22.wav', 'word-23.wav', 'word-24.wav', 'word-25.wav', 'word-26.wav', 'word-27.wav', 'word-28.wav',
     'word-29.wav', 'word-30.wav', 'word-31.wav', 'word-32.wav', 'word-33.wav', 'word-34.wav', 'word-35.wav',
-    'word-36.wav', 'word-37.wav'
+    'word-36.wav', 'word-37.wav', 'word-38.wav'
   ];
 
   assert.equal(lessonAudio.silent, undefined);
@@ -952,7 +952,7 @@ test('lesson 6 keeps standalone audio for its remaining and newly added words', 
 
   lesson.words.forEach((word, wordIndex) => {
     const override = overrides[wordIndex];
-    const expectedSrc = `assets/audio/lesson-06/${expectedAudioFileNames[wordIndex]}?v=lesson-06-standalone-1`;
+    const expectedSrc = `assets/audio/lesson-06/${expectedAudioFileNames[wordIndex]}?v=lesson-06-standalone-2`;
     assert.equal(override.word, word, `${word} should map to its displayed word index`);
     assert.equal(override.src, expectedSrc);
 

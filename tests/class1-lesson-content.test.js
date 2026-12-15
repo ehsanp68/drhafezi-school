@@ -209,14 +209,14 @@ test('lessons 1–7 use selective fatha while other lessons retain only their us
 
 test('lesson 6 lists all four Persian ی forms, excludes removed words, and adds the new vocabulary', () => {
   const lesson = LESSONS.find(item => item.n === 6);
-  const expectedWords = ['زَبان', 'زور', 'سیب', 'زَرد', 'زود', 'زَمان', 'ایران', 'آزاد', 'راز', 'آواز', 'سیمین', 'ساری', 'آستین', 'دینی', 'ایرانی', 'سینی', 'اَبری', 'بَستَنی', 'می‌بارَد', 'می‌دانَد', 'بَرمی‌دارَد', 'اَمین', 'اَمیر', 'دوربین', 'مینا', 'بیمار', 'ایستاد', 'تَمرین', 'ایمان', 'میناب'];
+  const expectedWords = ['زَبان', 'زور', 'سیب', 'زَرد', 'زود', 'زَمان', 'ایران', 'آزاد', 'راز', 'آواز', 'سیمین', 'ساری', 'آستین', 'دینی', 'ایرانی', 'سینی', 'اَبری', 'بَستَنی', 'می‌بارَد', 'می‌دانَد', 'بَرمی‌دارَد', 'اَمین', 'اَمیر', 'دوربین', 'مینا', 'بیمار', 'ایستاد', 'تَمرین', 'ایمان', 'میناب', 'زیبا'];
 
   assert.equal(lesson.title, 'ای، یـ، ـیـ، ـی ـ ز');
   for (const form of ['ای', 'یـ', 'ـیـ', 'ـی']) {
     assert.ok(lesson.title.includes(form), `lesson 6 title should include the ی form ${form}`);
   }
   assert.deepEqual(lesson.words, expectedWords);
-  for (const word of ['روزی', 'سیر', 'یزد', 'روز', 'یاس', 'تینا', 'زیبا', 'یار', 'دنیا', 'زیارَت', 'زیاد', 'زیر', 'ریز', 'مَتین']) {
+  for (const word of ['روزی', 'سیر', 'یزد', 'روز', 'یاس', 'تینا', 'یار', 'دنیا', 'زیارَت', 'زیاد', 'زیر', 'ریز', 'مَتین']) {
     assert.ok(!lesson.words.includes(word), `lesson 6 should not include ${word}`);
   }
   for (const word of ['سیمین', 'ساری', 'آستین', 'دینی']) {

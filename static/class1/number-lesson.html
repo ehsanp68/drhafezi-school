@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>درس آموزش عدد | کلاس اول</title>
+  <meta name="description" content="در هر درس عدد را بشمار، روی الگوی آن بنویس، میان ستاره‌ها پیدایش کن و دنباله‌ی عددها را کامل کن.">
+  <meta name="theme-color" content="#0fb5a6">
+  <link rel="icon" href="assets/media/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css?v=class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-1-all-messages-lalezar-1">
+  <link rel="stylesheet" href="assets/css/number-learning.css?v=class1-number-learning-1">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/media/class1-app-icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="کلاس اولی">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="assets/css/install-prompt.css?v=class1-pwa-install-6-lalezar">
+  <script src="assets/js/install-prompt.js?v=class1-pwa-install-5" defer></script>
+</head>
+<body data-page="number-lesson">
+  <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">📖</span>
+        <span class="brand-text">آموزش نشانه ها - کلاس اول <small>دبستان دکتر حافظی</small></span>
+      </a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="نمایش منو">☰</button>
+      <nav class="nav" id="siteNav" aria-label="ناوبری اصلی">
+        <ul>
+          <li><a href="index.html">خانه</a></li>
+          <li><a href="lessons.html">درس‌ها</a></li>
+          <li><a href="words.html">کلمه‌ها</a></li>
+          <li><a href="#locked-sentences" data-locked-practice="sentences" aria-haspopup="dialog" aria-disabled="true">جمله‌ها</a></li>
+          <li><a href="#locked-passages" data-locked-practice="passages" aria-haspopup="dialog" aria-disabled="true">تمرین روان‌خوانی</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container number-page number-lesson-page">
+      <nav class="breadcrumbs" aria-label="مسیر صفحه">
+        <a href="index.html">خانه</a>
+        <span aria-hidden="true">/</span>
+        <a href="numbers.html">آموزش اعداد</a>
+        <span aria-hidden="true">/</span>
+        <span id="numberLessonBreadcrumb" aria-current="page">درس عدد</span>
+      </nav>
+
+      <div id="numberLessonError" class="number-error" role="alert" hidden>
+        <span class="number-error__icon" aria-hidden="true">🔎</span>
+        <h1>این درس پیدا نشد!</h1>
+        <p>یکی از ده درس آموزش اعداد را انتخاب کن تا بازی را شروع کنیم.</p>
+        <a class="number-action-button" href="numbers.html">دیدن ده درس اعداد ←</a>
+      </div>
+
+      <div id="numberLessonContent" class="number-lesson-content" hidden>
+        <section class="number-lesson-hero" aria-labelledby="numberLessonTitle">
+          <a class="number-back-link" href="numbers.html"><span aria-hidden="true">←</span> همه‌ی درس‌های اعداد</a>
+          <div class="number-lesson-hero__main">
+            <span class="number-lesson-hero__digit" id="numberLessonDigit" aria-label="عدد این درس">۱</span>
+            <div class="number-lesson-hero__copy">
+              <span class="number-lesson-hero__kicker" id="numberLessonKicker">ماجراجویی عدد ۱</span>
+              <h1 id="numberLessonTitle">درس عدد یک</h1>
+              <p id="numberLessonDescription">در این درس، عدد را می‌شماریم، می‌نویسیم و در بازی‌ها پیدا می‌کنیم.</p>
+            </div>
+          </div>
+          <div class="number-lesson-hero__footer">
+            <span class="number-lesson-hero__mascot" id="numberLessonIcon" aria-hidden="true">🍎</span>
+            <span class="number-lesson-progress" id="numberLessonProgress">درس ۱ از ۱۰</span>
+            <span class="number-lesson-hero__reward"><span aria-hidden="true">✦</span> چهار بازی تا ستاره‌ی امروز</span>
+          </div>
+        </section>
+
+        <div class="number-activities">
+          <section class="number-activity-card number-activity-card--count" aria-labelledby="numberCountTitle">
+            <header class="number-activity-card__heading">
+              <span class="number-activity-card__step">بازی ۱</span>
+              <div>
+                <h2 id="numberCountTitle">بشمار و انتخاب کن</h2>
+                <p>روی هر شکل یک بار بزن، با صدای بلند بشمار و جواب را پیدا کن.</p>
+              </div>
+              <span class="number-activity-card__icon" aria-hidden="true">🧮</span>
+            </header>
+            <div class="number-count-objects" id="numberCountObjects" role="group" aria-label="شکل‌ها را یکی‌یکی بشمار"></div>
+            <p class="number-activity-status" id="numberCountProgress" role="status" aria-live="polite"></p>
+            <div class="number-answer-options" id="numberCountChoices" role="group" aria-label="چند شکل می‌بینی؟"></div>
+            <p class="number-activity-feedback" id="numberCountFeedback" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="number-activity-card number-activity-card--write" aria-labelledby="numberTraceTitle">
+            <header class="number-activity-card__heading">
+              <span class="number-activity-card__step">بازی ۲</span>
+              <div>
+                <h2 id="numberTraceTitle">عدد را با انگشت بنویس</h2>
+                <p id="numberTraceHelp">روی شکل کمرنگ بکش؛ می‌توانی با انگشت یا ماوس تمرین کنی.</p>
+              </div>
+              <span class="number-activity-card__icon" aria-hidden="true">✏️</span>
+            </header>
+            <div class="number-writing-board">
+              <span class="number-trace-guide" id="numberTraceGuide" aria-hidden="true">۱</span>
+              <canvas id="numberTraceCanvas" class="number-trace-canvas" width="720" height="300" aria-describedby="numberTraceHelp">برای نوشتن عدد از راهنمای کم‌رنگ کمک بگیر.</canvas>
+            </div>
+            <div class="number-writing-actions">
+              <button class="number-action-button number-action-button--soft" id="clearNumberTrace" type="button">پاک کن و دوباره بنویس</button>
+              <button class="number-action-button" id="finishNumberTrace" type="button">تمام شد!</button>
+            </div>
+            <p class="number-activity-feedback" id="numberTraceStatus" role="status" aria-live="polite">عدد کم‌رنگ را با انگشت دنبال کن.</p>
+          </section>
+
+          <section class="number-activity-card number-activity-card--stars" aria-labelledby="numberStarTitle">
+            <header class="number-activity-card__heading">
+              <span class="number-activity-card__step">بازی ۳</span>
+              <div>
+                <h2 id="numberStarTitle">شکارچی عددها در آسمان</h2>
+                <p>سه ستاره‌ای را پیدا کن که عدد این درس روی آن‌هاست.</p>
+              </div>
+              <span class="number-activity-card__icon" aria-hidden="true">🌌</span>
+            </header>
+            <div class="number-star-field" id="numberStarField" role="group" aria-label="آسمان پرستاره‌ی بازی پیدا کردن عدد"></div>
+            <div class="number-writing-actions">
+              <p class="number-activity-feedback" id="numberStarStatus" role="status" aria-live="polite">ستاره‌های عدد این درس را پیدا کن.</p>
+              <button class="number-action-button number-action-button--soft" id="refreshNumberStars" type="button">آسمان تازه</button>
+            </div>
+          </section>
+
+          <section class="number-activity-card number-activity-card--sequence" aria-labelledby="numberSequenceTitle">
+            <header class="number-activity-card__heading">
+              <span class="number-activity-card__step">بازی ۴</span>
+              <div>
+                <h2 id="numberSequenceTitle">جای خالی دنباله را پر کن</h2>
+                <p>عددها را از راست به چپ بخوان؛ کدام عدد جا افتاده است؟</p>
+              </div>
+              <span class="number-activity-card__icon" aria-hidden="true">🧩</span>
+            </header>
+            <div class="number-sequence" id="numberSequence" role="group" aria-label="دنباله‌ی سه‌تایی عددها"></div>
+            <div class="number-answer-options" id="numberSequenceChoices" role="group" aria-label="انتخاب عدد گمشده"></div>
+            <p class="number-activity-feedback" id="numberSequenceStatus" role="status" aria-live="polite">عدد گمشده را پیدا کن.</p>
+          </section>
+        </div>
+
+        <nav class="number-lesson-navigation" aria-label="جابه‌جایی بین درس‌های اعداد">
+          <a class="number-action-button number-action-button--soft" id="previousNumberLesson" href="numbers.html">← فهرست درس‌ها</a>
+          <a class="number-action-button" id="nextNumberLesson" href="numbers.html">درس بعد ←</a>
+        </nav>
+      </div>
+
+      <noscript>
+        <p class="number-error">برای اجرای بازی‌ها، جاوااسکریپت مرورگر را روشن کن.</p>
+      </noscript>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p style="margin:0">بخش آموزش اعداد کلاس اول — دبستان دکتر حافظی</p>
+      <div class="footer-links">
+        <a href="numbers.html">فهرست درس‌های اعداد</a>
+        <a href="index.html">خانه</a>
+        <a href="about.html">درباره</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js?v=class1-course-lock-2-lalezar-confirm"></script>
+  <script src="assets/js/number-learning.js?v=class1-number-learning-1"></script>
+</body>
+</html>
