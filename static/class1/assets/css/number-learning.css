@@ -55,6 +55,13 @@ body[data-page="number-lesson"] {
   background: radial-gradient(circle at 30% 18%, #ffd86d 0, #f4a83d 48%, #ec7857 100%);
   text-align: center;
 }
+.hero-actions .hero-numbers-cta.is-locked-practice-link::after {
+  position: absolute;
+  inset-block-start: 13px;
+  inset-inline-start: 13px;
+  margin: 0;
+  font-size: 0.75rem;
+}
 .hero-actions .hero-learning-circle:hover {
   transform: translateY(-4px) rotate(-2deg);
   filter: saturate(1.08);
@@ -450,6 +457,14 @@ body[data-page="number-lesson"] {
   .number-intro { grid-template-columns: minmax(0, 1fr) 150px; gap: 3px; padding: 25px; }
   .number-intro__art { width: 150px; transform: scale(0.78); transform-origin: center; }
   .number-activities { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .hero--storybook .hero-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+  }
+  .hero--storybook .hero-actions .home-install-button,
+  .hero--storybook .hero-actions .home-install-help { grid-column: 1 / -1; }
 }
 @media (max-width: 540px) {
   .hero-actions { justify-content: center; gap: 14px; }

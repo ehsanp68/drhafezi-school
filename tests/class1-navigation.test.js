@@ -385,7 +385,7 @@ test('each page keeps its matching menu option marked current in pale green', ()
 
     assert.deepEqual(staticCurrent, expected, `${page} should render its current menu destination in the markup`);
     assert.deepEqual(currentLinks, expected, `${page} should keep only its matching menu destination current`);
-    const appVersion = page === 'words.html' ? 'class1-words-intro-1-lalezar-confirm' : 'class1-course-lock-2-lalezar-confirm';
+    const appVersion = page === 'words.html' ? 'class1-words-intro-1-lalezar-confirm' : 'class1-course-lock-3-number-learning-lock';
     assert.ok(html.includes(`src="assets/js/app.js?v=${appVersion}"`), `${page} should load the current-page navigation behavior`);
   }
 
@@ -430,7 +430,7 @@ test('the homepage welcomes students and directs them to the signs list', () => 
   assert.equal((hero.match(/<a\b/g) || []).length, 2);
   assert.match(hero, /<a class="hero-signs-cta hero-learning-circle" href="lessons\.html" aria-label="آموزش نشانه‌ها">/);
   assert.match(hero, /آموزش نشانه‌ها/);
-  assert.match(hero, /<a class="hero-numbers-cta hero-learning-circle" href="numbers\.html" aria-label="آموزش اعداد از یک تا ده">/);
+  assert.match(hero, /<a class="hero-numbers-cta hero-learning-circle" href="#locked-numbers" data-locked-practice="numbers" aria-label="آموزش اعداد از یک تا ده" aria-haspopup="dialog" aria-disabled="true">/);
   assert.match(hero, /آموزش اعداد/);
   assert.match(learningStylesheet, /\.hero-actions \.hero-learning-circle[^}]*border-radius:\s*50%/s);
   assert.match(learningStylesheet, /\.hero-actions \.hero-numbers-cta\.hero-learning-circle/);

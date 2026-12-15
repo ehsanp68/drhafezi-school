@@ -102,6 +102,47 @@ test('clicking either locked destination prevents navigation and shows the notic
   assert.deepEqual(notices, [false, false]);
 });
 
+test('number learning stays locked from the home CTA and direct number-page links', () => {
+  const home = fs.readFileSync(path.join(class1, 'index.html'), 'utf8');
+  assert.match(home, /href="#locked-numbers" data-locked-practice="numbers"[^>]*aria-haspopup="dialog" aria-disabled="true"/);
+  assert.match(appSource, /const LOCKED_NUMBER_LEARNING_MESSAGE = "عزیزم، هنوز این قسمت کامل نشده";/);
+
+  const numbers = makeLink('#locked-numbers', { lockedPractice: 'numbers' });
+  const numberCatalog = makeLink('numbers.html');
+  const numberLesson = makeLink('number-lesson.html?n=3');
+  const { context, documentHandlers } = makeNavigationHarness([numbers, numberCatalog, numberLesson]);
+  const notices = [];
+  context.showLockedPracticeNotice = (lockedPage, options) => notices.push({
+    lockedPage: Boolean(lockedPage),
+    options: JSON.parse(JSON.stringify(options || {}))
+  });
+  context.initLockedPracticeNavigation();
+
+  for (const link of [numbers, numberCatalog, numberLesson]) {
+    assert.equal(link.getAttribute('aria-disabled'), 'true');
+    assert.equal(link.getAttribute('aria-haspopup'), 'dialog');
+    assert.equal(link.getAttribute('href'), '#locked-numbers');
+    let prevented = false;
+    documentHandlers.click({
+      target: { closest(selector) { return selector === 'a[href]' ? link : null; } },
+      preventDefault() { prevented = true; }
+    });
+    assert.equal(prevented, true);
+  }
+
+  assert.deepEqual(notices, Array.from({ length: 3 }, () => ({
+    lockedPage: false,
+    options: {
+      message: 'عزیزم، هنوز این قسمت کامل نشده',
+      title: 'آموزش اعداد فعلاً قفل است'
+    }
+  })));
+  assert.match(appSource, /const numberLearningLocked = page === "numbers" \|\| page === "number-lesson";/);
+  assert.match(appSource, /if \(page === "sentences" \|\| page === "passages" \|\| numberLearningLocked\)/);
+  assert.match(appSource, /if \(numberLearningLocked\) \{[\s\S]*?showLockedPracticeNotice\(true, \{[\s\S]*?message: LOCKED_NUMBER_LEARNING_MESSAGE,[\s\S]*?returnUrl: "index.html"/);
+  assert.match(fs.readFileSync(path.join(class1, 'assets/js/number-learning.js'), 'utf8'), /if \(document\.getElementById\("main"\)\?\.hidden\) return;/);
+});
+
 test('locked notice uses the requested message with an illustrated, responsive modal', () => {
   assert.ok(appSource.includes(lockedMessage));
   assert.match(appSource, /role="alertdialog" aria-modal="true"/);
