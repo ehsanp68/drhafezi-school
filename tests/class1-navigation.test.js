@@ -58,7 +58,7 @@ test('the first signs section and lesson 2 show the requested labels', () => {
   assert.equal(lessonTwo.title, 'د و اَ');
 });
 
-test('the four learning paths use coordinated icons and a balanced responsive tile grid', () => {
+test('learning paths and parent tips use balanced responsive tile grids', () => {
   const html = readPage('index.html');
   const pathsSection = html.match(/<section aria-labelledby="partsTitle"[\s\S]*?<\/section>/)?.[0];
   const iconTypes = [...(pathsSection || '').matchAll(/class="tile-icon path-icon path-icon--(book|signs|words|sentences)" aria-hidden="true">([\s\S]*?)<\/span>/g)];
@@ -66,14 +66,15 @@ test('the four learning paths use coordinated icons and a balanced responsive ti
 
   assert.ok(pathsSection, 'the learning paths section should exist');
   assert.match(pathsSection, /<div class="tiles tiles--paths">/);
+  assert.match(html, /<div class="tiles tiles--tips" id="tipsGrid"><\/div>/);
   assert.deepEqual(iconTypes.map(([, type]) => type), ['book', 'signs', 'words', 'sentences']);
   assert.equal((pathsSection.match(/<svg\b/g) || []).length, 4);
   assert.doesNotMatch(pathsSection, /📚|🔤|🃏|💬/);
   assert.match(stylesheet, /\.tile-icon\.path-icon\s*\{[^}]*width:\s*70px;[^}]*height:\s*70px;/s);
   assert.match(stylesheet, /\.path-icon__paper\s*\{[^}]*stroke:\s*var\(--path-color\);/s);
-  assert.match(stylesheet, /\.tiles--paths\s*\{\s*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\);\s*\}/);
-  assert.match(stylesheet, /@media\s*\(max-width:\s*1100px\)[\s\S]*?\.tiles--paths\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\);\s*\}/);
-  assert.match(stylesheet, /@media\s*\(max-width:\s*560px\)[\s\S]*?\.tiles--paths\s*\{\s*grid-template-columns:\s*1fr;\s*\}/);
+  assert.match(stylesheet, /\.tiles--paths,\s*\.tiles--tips\s*\{\s*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\);\s*\}/);
+  assert.match(stylesheet, /@media\s*\(max-width:\s*1100px\)[\s\S]*?\.tiles--paths,\s*\.tiles--tips\s*\{\s*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\);\s*\}/);
+  assert.match(stylesheet, /@media\s*\(max-width:\s*560px\)[\s\S]*?\.tiles--paths,\s*\.tiles--tips\s*\{\s*grid-template-columns:\s*1fr;\s*\}/);
 });
 
 test('the Mj_Faraz textbook font is bundled and loaded on every class-one page', () => {
@@ -339,7 +340,7 @@ test('class-one mobile navigation is always visible in the sticky top header', (
           ? 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-1-words-reminder-button-lalezar-1'
           : 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-1';
     const wordsPageFontVersion = page === 'words.html' ? '-words-page-lalezar-1-flash-word-mj-faraz-larger-1-flash-word-live-region-override-1' : '';
-    const pathGridVersion = page === 'index.html' ? '-learning-path-grid-1' : '';
+    const pathGridVersion = page === 'index.html' ? '-learning-path-and-tips-grid-1' : '';
     const stylesheetVersion = `${stylesheetBaseVersion}-all-messages-lalezar-1${wordsPageFontVersion}${pathGridVersion}`;
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
