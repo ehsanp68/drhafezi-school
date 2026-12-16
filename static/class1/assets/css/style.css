@@ -1460,11 +1460,15 @@ body.has-locked-practice-dialog { overflow: hidden; }
   color: #276d5d;
   background: rgba(255, 255, 255, 0.97);
   box-shadow: 0 8px 24px rgba(31, 47, 74, 0.18);
-  font-family: "IRANSans_Bold", Tahoma, sans-serif;
+  font-family: var(--font-site-ui);
   font-size: 0.84rem;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.6;
   pointer-events: none;
+}
+.lesson-zoom-tip__text {
+  font-family: "IRANSans_Bold", Tahoma, sans-serif;
+  font-weight: 700;
 }
 .lesson-zoom-tip__icon {
   display: grid;

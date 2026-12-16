@@ -118,8 +118,10 @@ test('lesson pages show an accessible floating zoom reminder with the requested 
   assert.ok(reminder, 'the shared lesson page should include the floating note on every lesson');
   assert.match(reminder, /اگر کلمات و جملات کوچک هستند لطفا زوم کنید/);
   assert.match(reminder, /class="lesson-zoom-tip__icon" aria-hidden="true"/);
+  assert.match(reminder, /class="lesson-zoom-tip__text">اگر کلمات و جملات کوچک هستند لطفا زوم کنید<\/span>/);
   assert.match(stylesheet, /@font-face\s*\{[^}]*font-family:\s*"IRANSans_Bold";[^}]*src:\s*url\("\.\.\/fonts\/IRANSans_Bold\.ttf"\)[^}]*font-weight:\s*700;/s);
-  assert.match(stylesheet, /\.lesson-zoom-tip\s*\{[^}]*position:\s*fixed;[^}]*font-family:\s*"IRANSans_Bold",\s*Tahoma,\s*sans-serif;[^}]*pointer-events:\s*none;/s);
+  assert.match(stylesheet, /\.lesson-zoom-tip\s*\{[^}]*position:\s*fixed;[^}]*font-family:\s*var\(--font-site-ui\);[^}]*pointer-events:\s*none;/s);
+  assert.match(stylesheet, /\.lesson-zoom-tip__text\s*\{[^}]*font-family:\s*"IRANSans_Bold",\s*Tahoma,\s*sans-serif;[^}]*font-weight:\s*700;/s);
   const zoomFontPath = path.join(class1, 'assets/fonts/IRANSans_Bold.ttf');
   assert.ok(fs.existsSync(zoomFontPath), 'the supplied IRANSans Bold font should be bundled locally');
   assert.ok(fs.statSync(zoomFontPath).size > 50000, 'the local font file should contain the supplied font data');
@@ -346,7 +348,7 @@ test('class-one mobile navigation is always visible in the sticky top header', (
     const wordsPageFontVersion = page === 'words.html' ? '-words-page-lalezar-1-flash-word-mj-faraz-larger-1-flash-word-live-region-override-1' : '';
     const pathGridVersion = page === 'index.html' ? '-learning-path-and-tips-grid-1' : '';
     const wordDripVersion = page === 'lesson.html' ? '-word-drip-game-1' : '';
-    const iranSansZoomTipVersion = page === 'lesson.html' ? '-iransans-zoom-tip-1' : '';
+    const iranSansZoomTipVersion = page === 'lesson.html' ? '-iransans-zoom-tip-text-only-1' : '';
     const stylesheetVersion = `${stylesheetBaseVersion}-all-messages-lalezar-1${wordsPageFontVersion}${pathGridVersion}${wordDripVersion}${iranSansZoomTipVersion}`;
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
