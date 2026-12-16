@@ -3198,6 +3198,36 @@ body[data-page="lesson"] .lesson-sign-writing-board__hint {
   box-shadow: 0 12px 30px -18px rgba(12, 125, 148, 0.42);
 }
 .lesson-word-drip-game[hidden] { display: none !important; }
+.lesson-word-drip__topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.lesson-word-drip__topbar .lesson-word-drip__progress-row {
+  flex: 1;
+  min-width: 0;
+}
+.lesson-word-drip__close {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #e5c5c8;
+  border-radius: 50%;
+  color: #b42332;
+  background: #fff;
+  font-family: var(--font-site-ui);
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+.lesson-word-drip__close:hover { background: #fff0f1; }
+.lesson-word-drip__close:active { transform: scale(0.94); }
+.lesson-word-drip__close:focus-visible { outline: 3px solid #20a9bb; outline-offset: 3px; }
 .lesson-word-drip__progress-row,
 .lesson-word-drip__controls {
   display: flex;

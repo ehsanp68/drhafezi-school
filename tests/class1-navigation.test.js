@@ -350,7 +350,8 @@ test('class-one mobile navigation is always visible in the sticky top header', (
     const wordDripVersion = page === 'lesson.html' ? '-word-drip-game-1' : '';
     const iranSansZoomTipVersion = page === 'lesson.html' ? '-iransans-zoom-tip-text-only-1' : '';
     const dripTileMobileSizeVersion = page === 'lesson.html' ? '-drip-tile-mobile-size-1' : '';
-    const stylesheetVersion = `${stylesheetBaseVersion}-all-messages-lalezar-1${wordsPageFontVersion}${pathGridVersion}${wordDripVersion}${iranSansZoomTipVersion}${dripTileMobileSizeVersion}`;
+    const wordDripCloseVersion = page === 'lesson.html' ? '-word-drip-close-x-1' : '';
+    const stylesheetVersion = `${stylesheetBaseVersion}-all-messages-lalezar-1${wordsPageFontVersion}${pathGridVersion}${wordDripVersion}${iranSansZoomTipVersion}${dripTileMobileSizeVersion}${wordDripCloseVersion}`;
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
 });

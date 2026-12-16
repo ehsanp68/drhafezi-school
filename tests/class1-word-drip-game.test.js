@@ -35,7 +35,8 @@ function makeHarness(lessonNumber) {
     handlers: {},
     addEventListener(name, handler) { this.handlers[name] = handler; },
     setAttribute(name, value) { this.attributes[name] = value; },
-    focus() {}
+    focusCount: 0,
+    focus() { this.focusCount += 1; }
   };
   const game = {
     hidden: true,
@@ -121,13 +122,40 @@ test('the word-drip activity is available on every lesson and keeps reading word
   assert.match(lessonHtml, /بازی ۵: قطره‌چین واژه‌ها/);
   assert.match(lessonHtml, /id="startLessonWordDrip"[^>]*aria-expanded="false"[^>]*aria-controls="lessonWordDripGame"/);
   assert.match(lessonHtml, /id="lessonWordDripGame" hidden role="region" aria-labelledby="lessonWordDripTitle"/);
-  assert.ok(lessonHtml.indexOf('lesson-word-drip-game.js?v=lesson-word-drip-game-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-game-custom-applause-sfx-3'));
+  assert.ok(lessonHtml.indexOf('lesson-word-drip-game.js?v=lesson-word-drip-game-2-close-x') < lessonHtml.indexOf('lesson-app.js?v=lesson-game-custom-applause-sfx-3'));
 
   assert.match(stylesheet, /body\[data-page="lesson"\] \.lesson-word-drip__instruction,[\s\S]*?\.lesson-word-drip__controls button,[\s\S]*?\{\s*font-family:\s*var\(--font-site-ui\) !important;/);
   assert.match(stylesheet, /body\[data-page="lesson"\] \.lesson-word-drip__word,[\s\S]*?\.lesson-word-drip__drop > span\s*\{\s*font-family:\s*var\(--font-textbook\) !important;/);
   assert.match(stylesheet, /\.lesson-word-drip__drop\s*>\s*span\s*\{[^}]*font-size:\s*1\.42rem;/s);
   assert.match(stylesheet, /@media\s*\(max-width:\s*560px\)\s*\{[\s\S]*?\.lesson-word-drip__drop\s*>\s*span\s*\{\s*font-size:\s*1\.6rem;\s*\}/);
   assert.match(stylesheet, /\.lesson-word-drip__listen\s*\{[^}]*font-family:\s*var\(--font-site-ui\);/s);
+});
+
+test('the word-drip game shows an accessible close X and returns to its launcher when closed', () => {
+  const harness = makeHarness(1);
+  harness.launcher.handlers.click();
+
+  const closeButtonPattern = /<button class="lesson-word-drip__close" type="button" data-drip-action="close" aria-label="بستن بازی قطره‌چین واژه‌ها" title="بستن بازی"><span aria-hidden="true">×<\/span><\/button>/;
+  assert.equal(harness.game.hidden, false);
+  assert.match(harness.game.innerHTML, closeButtonPattern);
+  assert.match(stylesheet, /\.lesson-word-drip__close\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px;[^}]*cursor:\s*pointer;/s);
+  assert.match(stylesheet, /\.lesson-word-drip__close:focus-visible\s*\{[^}]*outline:\s*3px solid/s);
+
+  harness.clickAction('hide');
+  assert.match(harness.game.innerHTML, closeButtonPattern, 'the close X should stay available during word building');
+  harness.clickAction('close');
+  assert.equal(harness.game.hidden, true);
+  assert.equal(harness.launcher.attributes['aria-expanded'], 'false');
+  assert.equal(harness.launcher.focusCount, 1);
+
+  const endOfRoundHarness = makeHarness(1);
+  endOfRoundHarness.launcher.handlers.click();
+  let completedWords = 0;
+  while (endOfRoundHarness.currentWord() && completedWords < 5) {
+    completeCurrentWord(endOfRoundHarness);
+    completedWords += 1;
+  }
+  assert.match(endOfRoundHarness.game.innerHTML, closeButtonPattern, 'the close X should remain available between rounds or at game completion');
 });
 
 test('lesson words split into complete, readable letter drops without losing marks or joiners', () => {
