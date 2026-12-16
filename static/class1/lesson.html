@@ -7,7 +7,7 @@
   <meta name="description" content="تمرین نشانه‌ها، کلمه‌ها و جمله‌های هر درس کتاب فارسی اول دبستان.">
   <meta name="theme-color" content="#0fb5a6">
   <link rel="icon" href="assets/media/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/css/style.css?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-2-game-ui-lalezar-all-messages-lalezar-1">
+  <link rel="stylesheet" href="assets/css/style.css?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-2-game-ui-lalezar-all-messages-lalezar-1-word-drip-game-1">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/media/class1-app-icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -285,6 +285,25 @@
         <div class="word-builder-game" id="wordBuilderGame" hidden role="region" aria-labelledby="wordBuilderTitle"></div>
       </section>
 
+      <section class="lesson-block lesson-word-drip-block" id="lessonWordDripBlock" aria-labelledby="lessonWordDripSectionTitle">
+        <div class="lesson-block-head">
+          <h2 id="lessonWordDripSectionTitle">
+            <span class="lesson-heading-icon lesson-heading-icon--word-drip" aria-hidden="true">💧</span>
+            بازی ۵: قطره‌چین واژه‌ها
+          </h2>
+        </div>
+        <div class="lesson-word-drip-launch-wrap">
+          <button class="lesson-word-drip-launch" type="button" id="startLessonWordDrip" aria-label="شروع بازی قطره‌چین واژه‌ها" aria-expanded="false" aria-controls="lessonWordDripGame">
+            <span class="lesson-word-drip-launch__icon" aria-hidden="true">💧</span>
+            <span class="lesson-word-drip-launch__text">بازی قطره‌چین واژه‌ها</span>
+            <span class="lesson-word-drip-launch__hint" aria-hidden="true">شروع کن</span>
+          </button>
+        </div>
+        <div class="lesson-word-drip-game" id="lessonWordDripGame" hidden role="region" aria-labelledby="lessonWordDripTitle">
+          <h3 id="lessonWordDripTitle" class="visually-hidden">قطره‌چین واژه‌ها</h3>
+        </div>
+      </section>
+
       <section class="lesson-block" id="lessonTextBlock" aria-labelledby="textTitle" hidden>
         <div class="lesson-block-head">
           <h2 id="textTitle">📖 متن کوتاه</h2>
@@ -329,6 +348,7 @@
   <script src="assets/js/lesson-balloon-game.js?v=lesson-game-custom-applause-sfx-3"></script>
   <script src="assets/js/lesson-text-hunt-game.js?v=lesson-game-custom-applause-sfx-3"></script>
   <script src="assets/js/lesson-sign-writing-game.js?v=lesson-game-custom-applause-sfx-3"></script>
+  <script src="assets/js/lesson-word-drip-game.js?v=lesson-word-drip-game-1"></script>
   <script src="assets/js/lesson-app.js?v=lesson-game-custom-applause-sfx-3"></script>
 </body>
 </html>

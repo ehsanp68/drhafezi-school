@@ -341,7 +341,8 @@ test('class-one mobile navigation is always visible in the sticky top header', (
           : 'class1-game-launch-labels-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-1';
     const wordsPageFontVersion = page === 'words.html' ? '-words-page-lalezar-1-flash-word-mj-faraz-larger-1-flash-word-live-region-override-1' : '';
     const pathGridVersion = page === 'index.html' ? '-learning-path-and-tips-grid-1' : '';
-    const stylesheetVersion = `${stylesheetBaseVersion}-all-messages-lalezar-1${wordsPageFontVersion}${pathGridVersion}`;
+    const wordDripVersion = page === 'lesson.html' ? '-word-drip-game-1' : '';
+    const stylesheetVersion = `${stylesheetBaseVersion}-all-messages-lalezar-1${wordsPageFontVersion}${pathGridVersion}${wordDripVersion}`;
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
 });
