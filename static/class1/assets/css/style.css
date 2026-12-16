@@ -3121,6 +3121,280 @@ body[data-page="lesson"] .lesson-sign-writing-board__hint {
   font-family: var(--font-site-ui) !important;
 }
 
+/* ---------- قطره‌چین واژه‌ها ---------- */
+.lesson-heading-icon--word-drip {
+  border-color: rgba(32, 168, 199, 0.24);
+  color: #1385a0;
+  background: linear-gradient(145deg, #f3fdff, #dff6fb);
+}
+.lesson-word-drip-launch-wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.lesson-word-drip-launch {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border: 1px solid #1689a4;
+  border-radius: 17px;
+  color: #fff;
+  background: linear-gradient(120deg, #20a9bb, #16879e 57%, #48b984);
+  box-shadow: 0 4px 0 -1px #08758c, 0 9px 18px rgba(20, 134, 157, 0.18);
+  font: 800 0.96rem var(--font-site-ui);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+.lesson-word-drip-launch:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 -1px #08758c, 0 13px 22px rgba(20, 134, 157, 0.22);
+  filter: saturate(1.08);
+}
+.lesson-word-drip-launch:active { transform: translateY(2px); box-shadow: 0 1px 0 #08758c; }
+.lesson-word-drip-launch[aria-expanded="true"] { background: linear-gradient(120deg, #087f97, #168c75); }
+.lesson-word-drip-launch__icon {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.19);
+  font-size: 1.2rem;
+}
+.lesson-word-drip-launch__text { flex: 1; text-align: center; line-height: 1.45; }
+.lesson-word-drip-launch__hint {
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.lesson-word-drip-game {
+  margin-top: 16px;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid #b9e6ed;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 95% 0%, rgba(76, 201, 240, 0.15), transparent 34%),
+    radial-gradient(circle at 4% 100%, rgba(52, 211, 153, 0.12), transparent 34%),
+    linear-gradient(145deg, #fff, #f3fcff 56%, #f2fff8);
+  box-shadow: 0 12px 30px -18px rgba(12, 125, 148, 0.42);
+}
+.lesson-word-drip-game[hidden] { display: none !important; }
+.lesson-word-drip__progress-row,
+.lesson-word-drip__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px 14px;
+}
+.lesson-word-drip__progress-row {
+  justify-content: space-between;
+  color: #367687;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.lesson-word-drip__progress {
+  width: min(210px, 42%);
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dceff2;
+}
+.lesson-word-drip__progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #39b9cc, #58c783);
+  transition: width 0.22s ease;
+}
+.lesson-word-drip__instruction {
+  margin: 15px 0 12px;
+  color: #426579;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.8;
+  text-align: center;
+}
+.lesson-word-drip__word-card {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-height: 170px;
+  align-content: center;
+  padding: 17px;
+  border: 1px solid #d5edf1;
+  border-radius: 21px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: inset 0 0 0 5px rgba(226, 247, 249, 0.65);
+  text-align: center;
+}
+.lesson-word-drip__prompt {
+  margin: 0;
+  color: #5d7c88;
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+.lesson-word-drip__word {
+  display: grid;
+  min-height: 70px;
+  place-items: center;
+  color: #126f80;
+  font-size: clamp(2.2rem, 8vw, 3.1rem);
+  font-weight: 900;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.lesson-word-drip__word[hidden] { display: none !important; }
+.lesson-word-drip__listen {
+  min-height: 40px;
+  padding: 5px 14px;
+  border: 1px solid #b8e2e8;
+  border-radius: 999px;
+  color: #08758c;
+  background: #f1fcff;
+  font-family: var(--font-site-ui);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.lesson-word-drip__listen:hover { background: #e0f7fa; }
+.lesson-word-drip__answer {
+  display: grid;
+  min-height: 74px;
+  place-items: center;
+  margin: 13px auto 7px;
+  padding: 8px 14px;
+  border: 2px dashed #b8dfe4;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.82);
+  text-align: center;
+}
+.lesson-word-drip__assembled {
+  display: block;
+  color: #087e72;
+  font-size: clamp(1.7rem, 6vw, 2.25rem);
+  font-weight: 900;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.lesson-word-drip__answer-hint { color: #718795; font-size: 0.92rem; font-weight: 700; }
+.lesson-word-drip__drops {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 13px;
+  margin: 14px 0 10px;
+  padding: 6px;
+}
+.lesson-word-drip__drop {
+  position: relative;
+  display: grid;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 2px solid #78c9d5;
+  border-radius: 54% 46% 54% 9%;
+  color: #146d82;
+  background: linear-gradient(145deg, #fff, #dff7fa 70%, #c5edf1);
+  box-shadow: 0 4px 0 #9fd7df, 0 8px 16px rgba(34, 135, 153, 0.14);
+  transform: rotate(-45deg);
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+.lesson-word-drip__drop::after {
+  position: absolute;
+  top: 10px;
+  left: 13px;
+  width: 8px;
+  height: 13px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.82);
+  content: "";
+}
+.lesson-word-drip__drop > span {
+  display: block;
+  max-width: 90%;
+  overflow-wrap: anywhere;
+  transform: rotate(45deg);
+  font-size: 1.42rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.lesson-word-drip__drop:hover:not(:disabled) {
+  transform: rotate(-45deg) translateY(-3px);
+  box-shadow: 0 7px 0 #9fd7df, 0 11px 18px rgba(34, 135, 153, 0.2);
+}
+.lesson-word-drip__drop:active:not(:disabled) { transform: rotate(-45deg) translateY(1px); }
+.lesson-word-drip__drop.is-used,
+.lesson-word-drip__drop:disabled {
+  border-style: dashed;
+  color: #4d9a87;
+  background: #e9f8f2;
+  box-shadow: none;
+  cursor: default;
+  opacity: 0.58;
+}
+.lesson-word-drip__status {
+  min-height: 1.8em;
+  margin: 11px 0;
+  color: #287749;
+  font-size: 0.96rem;
+  font-weight: 800;
+  text-align: center;
+}
+.lesson-word-drip__status.is-error { color: #b42332; }
+.lesson-word-drip__status.is-success { color: #087e72; }
+.lesson-word-drip__controls { margin-top: 10px; }
+.lesson-word-drip__controls button { min-height: 44px; }
+.lesson-word-drip__finish { padding: 18px 0 5px; text-align: center; }
+.lesson-word-drip__finish-icon { display: block; margin-bottom: 6px; font-size: 2.7rem; }
+.lesson-word-drip__kicker { margin: 0 0 5px; color: #18879b; font-size: 0.86rem; font-weight: 900; }
+.lesson-word-drip__finish h3 { margin: 0 0 10px; color: #176d7b; font-size: 1.3rem; }
+.lesson-word-drip__finish .lesson-word-drip__instruction { margin: 8px 0 18px; }
+
+/* Interface directions stay in Lalezar; every word or letter the child reads uses Mj_Faraz. */
+body[data-page="lesson"] .lesson-word-drip__instruction,
+body[data-page="lesson"] .lesson-word-drip__prompt,
+body[data-page="lesson"] .lesson-word-drip__answer-hint,
+body[data-page="lesson"] .lesson-word-drip__status,
+body[data-page="lesson"] .lesson-word-drip__progress-row,
+body[data-page="lesson"] .lesson-word-drip__kicker,
+body[data-page="lesson"] .lesson-word-drip__finish h3,
+body[data-page="lesson"] .lesson-word-drip__controls button,
+body[data-page="lesson"] .lesson-word-drip-launch,
+body[data-page="lesson"] .lesson-word-drip-launch__hint {
+  font-family: var(--font-site-ui) !important;
+}
+body[data-page="lesson"] .lesson-word-drip__word,
+body[data-page="lesson"] .lesson-word-drip__assembled,
+body[data-page="lesson"] .lesson-word-drip__drop > span {
+  font-family: var(--font-textbook) !important;
+}
+
+@media (max-width: 560px) {
+  .lesson-word-drip__word-card { min-height: 155px; padding: 13px; }
+  .lesson-word-drip__drop { width: 58px; height: 58px; }
+  .lesson-word-drip__drops { gap: 10px; }
+  .lesson-word-drip__controls button { flex: 1 1 160px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson-word-drip-launch,
+  .lesson-word-drip__progress > span,
+  .lesson-word-drip__drop { transition: none; }
+  .lesson-word-drip-launch:hover,
+  .lesson-word-drip__drop:hover:not(:disabled) { transform: none; }
+}
+
 /* ---------- آمار زندهٔ بازدید صفحهٔ کلاس اول ---------- */
 .class1-visits {
   margin-block: 34px 42px;
