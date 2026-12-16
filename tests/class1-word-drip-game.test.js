@@ -125,6 +125,8 @@ test('the word-drip activity is available on every lesson and keeps reading word
 
   assert.match(stylesheet, /body\[data-page="lesson"\] \.lesson-word-drip__instruction,[\s\S]*?\.lesson-word-drip__controls button,[\s\S]*?\{\s*font-family:\s*var\(--font-site-ui\) !important;/);
   assert.match(stylesheet, /body\[data-page="lesson"\] \.lesson-word-drip__word,[\s\S]*?\.lesson-word-drip__drop > span\s*\{\s*font-family:\s*var\(--font-textbook\) !important;/);
+  assert.match(stylesheet, /\.lesson-word-drip__drop\s*>\s*span\s*\{[^}]*font-size:\s*1\.42rem;/s);
+  assert.match(stylesheet, /@media\s*\(max-width:\s*560px\)\s*\{[\s\S]*?\.lesson-word-drip__drop\s*>\s*span\s*\{\s*font-size:\s*1\.6rem;\s*\}/);
   assert.match(stylesheet, /\.lesson-word-drip__listen\s*\{[^}]*font-family:\s*var\(--font-site-ui\);/s);
 });
 

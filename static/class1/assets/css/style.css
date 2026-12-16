@@ -3395,6 +3395,7 @@ body[data-page="lesson"] .lesson-word-drip__drop > span {
 @media (max-width: 560px) {
   .lesson-word-drip__word-card { min-height: 155px; padding: 13px; }
   .lesson-word-drip__drop { width: 58px; height: 58px; }
+  .lesson-word-drip__drop > span { font-size: 1.6rem; }
   .lesson-word-drip__drops { gap: 10px; }
   .lesson-word-drip__controls button { flex: 1 1 160px; }
 }
