@@ -3444,6 +3444,205 @@ body[data-page="lesson"] .lesson-word-drip__drop > span {
   .lesson-word-drip__drop:hover:not(:disabled) { transform: none; }
 }
 
+/* ---------- بازی تصویر و واژه ---------- */
+.lesson-heading-icon--picture-word {
+  border-color: rgba(139, 92, 246, 0.2);
+  color: #7041c7;
+  background: linear-gradient(145deg, #faf5ff, #eee5ff);
+}
+.lesson-picture-word-launch-wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.lesson-picture-word-launch {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border: 1px solid #7c4bd4;
+  border-radius: 17px;
+  color: #fff;
+  background: linear-gradient(120deg, #8b5cf6, #7447c8 57%, #3b9cba);
+  box-shadow: 0 4px 0 -1px #6034b0, 0 9px 18px rgba(112, 65, 199, 0.18);
+  font: 800 0.96rem var(--font-site-ui);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+.lesson-picture-word-launch:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 -1px #6034b0, 0 13px 22px rgba(112, 65, 199, 0.22);
+  filter: saturate(1.08);
+}
+.lesson-picture-word-launch:active { transform: translateY(2px); box-shadow: 0 1px 0 #6034b0; }
+.lesson-picture-word-launch__icon {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.19);
+  font-size: 1.2rem;
+}
+.lesson-picture-word-launch__text { flex: 1; text-align: center; line-height: 1.45; }
+.lesson-picture-word-launch__hint {
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.lesson-picture-word-game {
+  margin-top: 16px;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid #d8c7f2;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 95% 0%, rgba(167, 139, 250, 0.14), transparent 34%),
+    radial-gradient(circle at 4% 100%, rgba(45, 181, 196, 0.1), transparent 34%),
+    linear-gradient(145deg, #fff, #fbf8ff 56%, #f3fcff);
+  box-shadow: 0 12px 30px -18px rgba(112, 65, 199, 0.42);
+}
+.lesson-picture-word-game[hidden] { display: none !important; }
+.lesson-picture-word__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.lesson-picture-word__progress { color: #6c4aa1; font-size: 0.9rem; font-weight: 800; }
+.lesson-picture-word__close {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #e5c5c8;
+  border-radius: 50%;
+  color: #b42332;
+  background: #fff;
+  font-family: var(--font-site-ui);
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+.lesson-picture-word__close:hover { background: #fff0f1; }
+.lesson-picture-word__close:focus-visible { outline: 3px solid #8b5cf6; outline-offset: 3px; }
+.lesson-picture-word__instruction {
+  margin: 12px 0;
+  color: #5b4d70;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.8;
+  text-align: center;
+}
+.lesson-picture-word__picture-card {
+  display: grid;
+  min-height: 210px;
+  place-items: center;
+  padding: 14px;
+  border: 1px solid #e5daf6;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 0 0 5px rgba(243, 237, 252, 0.7);
+}
+.lesson-picture-word__illustration {
+  display: grid;
+  width: min(190px, 54vw);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #e8def6;
+  border-radius: 28px;
+  background: radial-gradient(circle at 32% 24%, #fff, #f3ecff 72%, #e5f8fa);
+  box-shadow: 0 12px 24px rgba(102, 72, 153, 0.12);
+  font-size: clamp(5rem, 18vw, 7rem);
+  line-height: 1;
+}
+.lesson-picture-word__choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 720px;
+  margin: 16px auto 10px;
+}
+.lesson-picture-word__choice {
+  min-width: 0;
+  min-height: 58px;
+  padding: 8px 10px;
+  border: 2px solid #d8c7f2;
+  border-radius: 16px;
+  color: #49366c;
+  background: #fff;
+  font-family: var(--font-textbook);
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+.lesson-picture-word__choice:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #9b78d5;
+  background: #faf7ff;
+}
+.lesson-picture-word__choice:focus-visible { outline: 3px solid #8b5cf6; outline-offset: 2px; }
+.lesson-picture-word__choice.is-incorrect { border-color: #dc737b; color: #a52331; background: #fff1f2; }
+.lesson-picture-word__choice.is-correct { border-color: #49a77c; color: #176a4a; background: #eaf8ef; }
+.lesson-picture-word__choice:disabled { cursor: default; }
+.lesson-picture-word__status {
+  min-height: 1.8em;
+  margin: 12px 0;
+  color: #526779;
+  font-size: 0.96rem;
+  font-weight: 800;
+  line-height: 1.7;
+  text-align: center;
+}
+.lesson-picture-word__status.is-error { color: #b42332; }
+.lesson-picture-word__status.is-success { color: #087e72; }
+.lesson-picture-word__controls { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+.lesson-picture-word__controls button { min-height: 44px; }
+.lesson-picture-word__finish { padding: 16px 0 5px; text-align: center; }
+.lesson-picture-word__finish-icon { display: block; margin-bottom: 6px; font-size: 2.8rem; }
+.lesson-picture-word__kicker { margin: 0 0 5px; color: #7041c7; font-size: 0.86rem; font-weight: 900; }
+.lesson-picture-word__finish h3 { margin: 0 0 10px; color: #5b3d8b; font-size: 1.3rem; }
+.lesson-picture-word__finish-note { margin: 0 0 16px; color: #5b4d70; font-weight: 800; }
+body[data-page="lesson"] .lesson-picture-word__instruction,
+body[data-page="lesson"] .lesson-picture-word__progress,
+body[data-page="lesson"] .lesson-picture-word__status,
+body[data-page="lesson"] .lesson-picture-word__kicker,
+body[data-page="lesson"] .lesson-picture-word__finish h3,
+body[data-page="lesson"] .lesson-picture-word__finish-note,
+body[data-page="lesson"] .lesson-picture-word__close,
+body[data-page="lesson"] .lesson-picture-word__controls button,
+body[data-page="lesson"] .lesson-picture-word-launch,
+body[data-page="lesson"] .lesson-picture-word-launch__hint {
+  font-family: var(--font-site-ui) !important;
+}
+body[data-page="lesson"] .lesson-picture-word__choice { font-family: var(--font-textbook) !important; }
+@media (max-width: 560px) {
+  .lesson-picture-word-game { padding: 14px; border-radius: 20px; }
+  .lesson-picture-word__picture-card { min-height: 174px; padding: 10px; }
+  .lesson-picture-word__illustration { width: min(170px, 54vw); border-radius: 22px; }
+  .lesson-picture-word__choice { min-height: 54px; padding: 7px 8px; font-size: 1.28rem; }
+  .lesson-picture-word__choices { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson-picture-word-launch,
+  .lesson-picture-word__choice { transition: none; }
+  .lesson-picture-word-launch:hover,
+  .lesson-picture-word__choice:hover:not(:disabled) { transform: none; }
+}
+
 /* ---------- آمار زندهٔ بازدید صفحهٔ کلاس اول ---------- */
 .class1-visits {
   margin-block: 34px 42px;

@@ -199,6 +199,7 @@ test('every lesson game loads the shared sound helper before game interactions i
     'lesson-text-hunt-game.js?v=lesson-game-custom-applause-sfx-3',
     'lesson-sign-writing-game.js?v=lesson-game-custom-applause-sfx-3',
     'lesson-word-drip-game.js?v=lesson-word-drip-game-2-close-x',
+    'lesson-picture-word-game.js?v=lesson-picture-word-game-1',
     'lesson-app.js?v=lesson-game-custom-applause-sfx-3'
   ];
   const positions = expectedScripts.map(script => lessonHtml.indexOf(script));
