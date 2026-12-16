@@ -15,6 +15,13 @@
   font-display: swap;
 }
 @font-face {
+  font-family: "IRANSans_Bold";
+  src: url("../fonts/IRANSans_Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
   font-family: "Vazirmatn";
   src: url("../fonts/Vazirmatn-var.woff2") format("woff2-variations");
   font-weight: 100 900;
@@ -1453,9 +1460,9 @@ body.has-locked-practice-dialog { overflow: hidden; }
   color: #276d5d;
   background: rgba(255, 255, 255, 0.97);
   box-shadow: 0 8px 24px rgba(31, 47, 74, 0.18);
-  font-family: var(--font-site-ui);
+  font-family: "IRANSans_Bold", Tahoma, sans-serif;
   font-size: 0.84rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.6;
   pointer-events: none;
 }
