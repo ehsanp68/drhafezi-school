@@ -152,7 +152,15 @@ function initLessonWordDripGame(lesson) {
       </div>`;
   };
 
+  const closeButtonMarkup = `<button class="lesson-word-drip__close" type="button" data-drip-action="close" aria-label="بستن بازی قطره‌چین واژه‌ها" title="بستن بازی"><span aria-hidden="true">×</span></button>`;
+  const gameTopBarMarkup = (showProgress = false) => `
+    <div class="lesson-word-drip__topbar" dir="rtl">
+      ${showProgress ? progressMarkup() : ""}
+      ${closeButtonMarkup}
+    </div>`;
+
   const renderFinished = () => `
+    ${gameTopBarMarkup()}
     <div class="lesson-word-drip__finish" dir="rtl">
       <span class="lesson-word-drip__finish-icon" aria-hidden="true">🌱</span>
       <p class="lesson-word-drip__kicker">پایان بازی</p>
@@ -165,6 +173,7 @@ function initLessonWordDripGame(lesson) {
     </div>`;
 
   const renderRoundComplete = () => `
+    ${gameTopBarMarkup()}
     <div class="lesson-word-drip__finish" dir="rtl">
       <span class="lesson-word-drip__finish-icon" aria-hidden="true">💧</span>
       <p class="lesson-word-drip__kicker">پایان دور ${escapeLessonWordDripHtml(lessonWordDripNumber(roundNumber))}</p>
@@ -222,7 +231,7 @@ function initLessonWordDripGame(lesson) {
 
     return `
       <h3 id="lessonWordDripTitle" class="visually-hidden">قطره‌چین واژه‌ها</h3>
-      ${progressMarkup()}
+      ${gameTopBarMarkup(true)}
       <p class="lesson-word-drip__instruction" data-drip-instruction>${escapeLessonWordDripHtml(instruction)}</p>
       <div class="lesson-word-drip__word-card" dir="rtl">
         <p class="lesson-word-drip__prompt">${escapeLessonWordDripHtml(cardPrompt)}</p>
