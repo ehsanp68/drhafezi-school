@@ -1453,7 +1453,8 @@ body.has-locked-practice-dialog { overflow: hidden; }
   display: flex;
   align-items: center;
   gap: 8px;
-  width: min(300px, calc(100vw - 24px));
+  width: max-content;
+  max-width: calc(100vw - 24px);
   padding: 8px 12px;
   border: 1px solid rgba(15, 143, 132, 0.25);
   border-radius: 15px;
@@ -1469,6 +1470,7 @@ body.has-locked-practice-dialog { overflow: hidden; }
 .lesson-zoom-tip__text {
   font-family: "IRANSans_Bold", Tahoma, sans-serif;
   font-weight: 700;
+  white-space: nowrap;
 }
 .lesson-zoom-tip__icon {
   display: grid;
@@ -1485,12 +1487,17 @@ body.has-locked-practice-dialog { overflow: hidden; }
   .lesson-zoom-tip {
     inset-inline-start: max(10px, env(safe-area-inset-right, 0px));
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    width: min(270px, calc(100vw - 20px));
-    padding: 7px 10px;
+    width: max-content;
+    max-width: calc(100vw - 20px);
+    padding: 7px 8px;
     border-radius: 13px;
-    font-size: 0.77rem;
+    font-size: clamp(0.58rem, 3.2vw, 0.77rem);
   }
   .lesson-zoom-tip__icon { width: 26px; height: 26px; flex-basis: 26px; }
+}
+@media (max-width: 320px) {
+  .lesson-zoom-tip { gap: 6px; padding: 6px; }
+  .lesson-zoom-tip__icon { width: 24px; height: 24px; flex-basis: 24px; }
 }
 
 .lesson-hero {
