@@ -1,3 +1,4 @@
+@import url('kid-theme.css?v=kid-theme-1');
 /* A direct, user-initiated install action on the class-one homepage. */
 .home-install-button {
   display: inline-flex;

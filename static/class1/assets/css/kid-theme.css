@@ -1,0 +1,329 @@
+/* =========================================================
+   پوسته‌ی کودکانه‌ی کلاس اول — «دفتر مشق رنگی»
+   این فایل بعد از style.css بارگذاری می‌شود و فقط ظاهر را
+   شادتر و بچگانه‌تر می‌کند؛ چیدمان و محتوا را تغییر نمی‌دهد.
+   ========================================================= */
+
+:root {
+  --bg: #fff7e8;
+  --bg-soft: #fffdf6;
+  --surface: #ffffff;
+  --ink: #22335c;
+  --ink-soft: #46577c;
+  --muted: #77839c;
+  --line: #ffe3b8;
+
+  --brand: #12c2b3;
+  --brand-deep: #0a8f84;
+  --sun: #ffbe1a;
+  --coral: #ff6f91;
+  --sky: #49c6f2;
+  --grape: #8a6bff;
+  --mint: #3ddc97;
+
+  --radius-s: 16px;
+  --radius: 24px;
+  --radius-l: 34px;
+  --shadow: 0 14px 30px -16px rgba(34, 51, 92, 0.28);
+  --shadow-sm: 0 6px 16px -10px rgba(34, 51, 92, 0.34);
+}
+
+/* ---------- ۱) کاغذ دفتر مشق: خال‌های رنگی ---------- */
+body {
+  background-color: #fff7e8;
+  background-image:
+    radial-gradient(circle at 8% 4%, rgba(255, 190, 26, 0.32), transparent 30%),
+    radial-gradient(circle at 94% 6%, rgba(73, 198, 242, 0.3), transparent 28%),
+    radial-gradient(circle at 50% 102%, rgba(18, 194, 179, 0.22), transparent 42%),
+    radial-gradient(circle, rgba(255, 111, 145, 0.22) 3px, transparent 3.6px),
+    radial-gradient(circle, rgba(18, 194, 179, 0.2) 3px, transparent 3.6px);
+  background-size: auto, auto, auto, 44px 44px, 44px 44px;
+  background-position: 0 0, 0 0, 0 0, 0 0, 22px 22px;
+}
+
+/* ---------- ۲) هدر با نوار مدادرنگی ---------- */
+.site-header {
+  background: rgba(255, 250, 238, 0.95);
+  border-bottom: 0;
+  box-shadow: 0 10px 24px -20px rgba(34, 51, 92, 0.55);
+}
+.site-header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -6px;
+  height: 6px;
+  background: repeating-linear-gradient(90deg,
+    #ffbe1a 0 22px,
+    #ff6f91 22px 44px,
+    #49c6f2 44px 66px,
+    #3ddc97 66px 88px,
+    #8a6bff 88px 110px);
+  pointer-events: none;
+}
+.brand-mark {
+  border-radius: 16px;
+  background: linear-gradient(145deg, #16cdbc, #ffd24d);
+  box-shadow: 0 5px 0 #0a8f84, inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  transform: rotate(-5deg);
+  transition: transform 0.25s ease;
+}
+.brand:hover .brand-mark { transform: rotate(6deg) scale(1.06); }
+.nav {
+  border: 2px solid #ffe3b8;
+  background: #fffdf7;
+  box-shadow: 0 4px 0 #ffe9c4;
+}
+
+/* ---------- ۳) تیترها با خط‌مجعد مدادرنگی ---------- */
+.section-head h2 {
+  display: inline-block;
+  padding-bottom: 12px;
+  color: #1d3a63;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12'%3E%3Cpath d='M2 8c10-8 20-8 30 0s20 8 30 0 20-8 30 0 20 8 30 0' fill='none' stroke='%23ffbe1a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left bottom / 120px 10px;
+}
+.eyebrow,
+.hero-kicker {
+  border: 2px solid #ffe08a;
+  background: #fffbe9;
+  box-shadow: 0 3px 0 #ffe3a0;
+}
+
+/* ---------- ۴) کارت‌ها و دکمه‌ها ---------- */
+.card {
+  border: 2px solid #ffe6bd;
+  box-shadow: 0 8px 0 #ffedcd, 0 20px 36px -22px rgba(34, 51, 92, 0.3);
+}
+.btn {
+  border-radius: 999px;
+  border-width: 2px;
+  box-shadow: 0 5px 0 -1px #ffd9a0;
+}
+.btn--primary { box-shadow: 0 5px 0 -1px var(--brand-deep); }
+.btn--sun { box-shadow: 0 5px 0 -1px #d99a00; }
+.chip {
+  border: 2px solid #ffe3b8;
+  background: #fffdf7;
+  box-shadow: 0 3px 0 #ffedcd;
+}
+.chip:nth-child(5n + 1) { border-color: #ffd27a; background: #fff9e6; }
+.chip:nth-child(5n + 2) { border-color: #ffc2d2; background: #fff1f5; }
+.chip:nth-child(5n + 3) { border-color: #a5e1f7; background: #eefaff; }
+.chip:nth-child(5n + 4) { border-color: #b9e8c9; background: #effcf4; }
+.chip:nth-child(5n + 5) { border-color: #cfc2ff; background: #f4f0ff; }
+.badge {
+  border: 2px solid #b9ebe3;
+  background: #e8fbf7;
+  box-shadow: 0 3px 0 #cdf3ec;
+}
+.steps li::before {
+  border: 2px solid #ffd27a;
+  background: #fff6dc;
+  color: #a86b00;
+  box-shadow: 0 3px 0 #ffe3a0;
+  animation: kid-wiggle 3.6s ease-in-out infinite;
+}
+.steps li:nth-child(2)::before { border-color: #ffc2d2; background: #fff0f5; color: #b8395d; box-shadow: 0 3px 0 #ffd6e0; animation-delay: -0.9s; }
+.steps li:nth-child(3)::before { border-color: #a5e1f7; background: #eefaff; color: #176b8c; box-shadow: 0 3px 0 #c9ecfa; animation-delay: -1.8s; }
+.steps li:nth-child(4)::before { border-color: #b9e8c9; background: #effcf4; color: #1c7c4d; box-shadow: 0 3px 0 #cdf0d9; animation-delay: -2.7s; }
+
+/* ---------- ۵) قاب کتاب‌داستانی صفحه‌ی اصلی ---------- */
+.hero--storybook {
+  border: 3px solid #ffe1a8;
+  background:
+    radial-gradient(ellipse at 4% 98%, rgba(255, 190, 26, 0.2), transparent 28%),
+    radial-gradient(ellipse at 98% 14%, rgba(73, 198, 242, 0.2), transparent 28%),
+    linear-gradient(145deg, #ffffff 0%, #f3fffc 52%, #fff9ec 100%);
+  box-shadow: 0 10px 0 #ffecc7, 0 30px 54px -34px rgba(34, 51, 92, 0.42);
+}
+.hero-banner {
+  padding: 7px;
+  border: 3px dashed #ffd166;
+  border-radius: clamp(22px, 3vw, 34px);
+  background: #fff;
+  box-shadow: none;
+}
+.hero-banner__image { border-radius: clamp(15px, 2.3vw, 25px); }
+.hero--storybook .hero-copy {
+  border: 2px solid #c9f0e8;
+  border-radius: 28px;
+  background: #fffefa;
+  box-shadow: 0 6px 0 #e6f8f4;
+}
+.hero-title {
+  color: #0a8f84;
+  text-shadow: 0 2px 0 #d9f7f2;
+}
+.hero-lead { color: #3d5670; }
+.hero-stats .stat {
+  border: 2px solid #ffe3b8;
+  border-radius: 22px;
+  box-shadow: 0 4px 0 #ffecc7;
+  transition: transform 0.2s ease;
+}
+.hero--storybook .hero-stats .stat:nth-child(odd) { transform: rotate(-1.6deg); }
+.hero--storybook .hero-stats .stat:nth-child(even) { transform: rotate(1.6deg); }
+.hero--storybook .hero-stats .stat:nth-child(1) { border-color: #a5e1f7; box-shadow: 0 4px 0 #c9ecfa; }
+.hero--storybook .hero-stats .stat:nth-child(2) { border-color: #b9e8c9; box-shadow: 0 4px 0 #cdf0d9; }
+.hero--storybook .hero-stats .stat:nth-child(3) { border-color: #ffd27a; box-shadow: 0 4px 0 #ffe3a0; }
+.hero--storybook .hero-stats .stat:nth-child(4) { border-color: #ffc2d2; box-shadow: 0 4px 0 #ffd6e0; }
+.hero-stats .stat:hover { transform: rotate(0) translateY(-3px) !important; }
+
+/* ---------- ۶) مسیرهای یادگیری: کارت‌های چسبان ---------- */
+.tiles--paths .tile {
+  position: relative;
+  border: 2px solid #c9f0e8;
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 0 7px 0 #d9f4ef, 0 18px 28px -20px rgba(34, 51, 92, 0.35);
+  transform: rotate(-1.2deg);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.tiles--paths .tile:nth-child(even) { transform: rotate(1.2deg); }
+.tiles--paths .tile:hover {
+  transform: rotate(0) translateY(-6px) scale(1.02);
+  box-shadow: 0 9px 0 #d9f4ef, 0 22px 32px -20px rgba(34, 51, 92, 0.4);
+  text-decoration: none;
+}
+.tiles--paths .tile::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 54px;
+  height: 17px;
+  border-radius: 4px;
+  background: rgba(255, 190, 26, 0.62);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  transform: translateX(-50%) rotate(-3deg);
+  pointer-events: none;
+}
+.tiles--paths .tile--sun { border-color: #ffd27a; box-shadow: 0 7px 0 #ffe3a0, 0 18px 28px -20px rgba(34, 51, 92, 0.35); }
+.tiles--paths .tile--sun::before { background: rgba(73, 198, 242, 0.55); }
+.tiles--paths .tile--sun:hover { box-shadow: 0 9px 0 #ffe3a0, 0 22px 32px -20px rgba(34, 51, 92, 0.4); }
+.tiles--paths .tile--sky { border-color: #a5e1f7; box-shadow: 0 7px 0 #c9ecfa, 0 18px 28px -20px rgba(34, 51, 92, 0.35); }
+.tiles--paths .tile--sky::before { background: rgba(61, 220, 151, 0.55); }
+.tiles--paths .tile--sky:hover { box-shadow: 0 9px 0 #c9ecfa, 0 22px 32px -20px rgba(34, 51, 92, 0.4); }
+.tiles--paths .tile--coral { border-color: #ffc2d2; box-shadow: 0 7px 0 #ffd6e0, 0 18px 28px -20px rgba(34, 51, 92, 0.35); }
+.tiles--paths .tile--coral::before { background: rgba(138, 107, 255, 0.5); }
+.tiles--paths .tile--coral:hover { box-shadow: 0 9px 0 #ffd6e0, 0 22px 32px -20px rgba(34, 51, 92, 0.4); }
+.tile-icon.path-icon {
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 0 rgba(34, 51, 92, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transform: rotate(-4deg);
+  transition: transform 0.25s ease;
+}
+.tile:hover .tile-icon.path-icon { transform: rotate(6deg) scale(1.08); }
+.tile h3 { color: #1d3a63; font-size: 1.28rem; }
+.tile .tile-go {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #e8fbf7;
+  color: #0a8f84;
+}
+.tiles--paths .tile--sun .tile-go { background: #fff4d6; color: #9a6b00; }
+.tiles--paths .tile--sky .tile-go { background: #e8f7fe; color: #176b8c; }
+.tiles--paths .tile--coral .tile-go { background: #ffeaf0; color: #b8395d; }
+
+.tiles--tips .tile {
+  border: 2px solid #ffe6bd;
+  border-radius: 24px;
+  background: #fffefa;
+  box-shadow: 0 5px 0 #ffedcd;
+}
+.tiles--tips .tile:nth-child(2n) { background: #f7fffd; border-color: #c9f0e8; box-shadow: 0 5px 0 #d9f4ef; }
+.tile.is-locked-practice-link { border-color: #ffd27a; box-shadow: 0 6px 0 #ffe3a0; }
+.tile.is-locked-practice-link::after {
+  border: 2px solid #ffe08a;
+  box-shadow: 0 3px 0 #ffe9b0;
+}
+
+/* ---------- ۷) صفحه‌ی انتخاب بخش‌ها ---------- */
+.lesson-choice {
+  border-width: 3px;
+  border-radius: 40px;
+  box-shadow: 0 9px 0 #c9f0e8, 0 24px 40px -30px rgba(34, 51, 92, 0.45);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+}
+.lesson-choice--two {
+  box-shadow: 0 9px 0 #d6cdfa, 0 24px 40px -30px rgba(74, 50, 170, 0.4);
+}
+.lesson-choice:hover {
+  box-shadow: 0 11px 0 #c9f0e8, 0 28px 44px -30px rgba(34, 51, 92, 0.5);
+}
+.lesson-choice--two:hover {
+  box-shadow: 0 11px 0 #d6cdfa, 0 28px 44px -30px rgba(74, 50, 170, 0.45);
+}
+.lesson-choice__glyph {
+  border-width: 2px;
+  box-shadow: 0 5px 0 rgba(34, 51, 92, 0.12);
+}
+
+/* ---------- ۸) کارت آمار زنده ---------- */
+.class1-visits__panel { box-shadow: 0 9px 0 #ffe9c4, 0 28px 60px -40px rgba(55, 52, 123, 0.4); }
+.class1-visits__stat-card { box-shadow: 0 5px 0 rgba(34, 51, 92, 0.08), 0 10px 20px -18px rgba(58, 57, 112, 0.45); }
+.class1-visits__online-card { box-shadow: 0 8px 0 #0a6a84, 0 20px 34px -24px rgba(34, 96, 151, 0.6); }
+
+/* ---------- ۹) فوتر با نوار رنگی ---------- */
+.site-footer {
+  position: relative;
+  border-top: 0;
+  background: #fffdf6;
+  padding-top: 34px;
+}
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 6px;
+  background: repeating-linear-gradient(90deg,
+    #8a6bff 0 22px,
+    #3ddc97 22px 44px,
+    #49c6f2 44px 66px,
+    #ff6f91 66px 88px,
+    #ffbe1a 88px 110px);
+}
+.footer-links a {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #fff6dc;
+  color: #8a5f00;
+  font-weight: 700;
+}
+.footer-links a:hover { background: #ffe9b0; text-decoration: none; }
+
+/* ---------- ۱۰) آیکون‌های تیتر کمی کج و بامزه ---------- */
+.icon-bubble { transform: rotate(-4deg); }
+
+/* ---------- ۱۱) انیمیشن‌های ملایم و احترام به کاهش حرکت ---------- */
+@keyframes kid-wiggle {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark,
+  .steps li::before,
+  .tile-icon.path-icon,
+  .tile,
+  .tiles--paths .tile,
+  .tile:hover .tile-icon.path-icon,
+  .hero-stats .stat,
+  .lesson-choice { animation: none; transition: none; }
+  .tiles--paths .tile,
+  .tiles--paths .tile:nth-child(even),
+  .tiles--paths .tile:hover { transform: none; }
+  .hero--storybook .hero-stats .stat:nth-child(odd),
+  .hero--storybook .hero-stats .stat:nth-child(even) { transform: none; }
+}
+
+/* ---------- ۱۲) موبایل: چرخش‌ها کمتر تا متن صاف بماند ---------- */
+@media (max-width: 640px) {
+  .tiles--paths .tile,
+  .tiles--paths .tile:nth-child(even) { transform: none; }
+  .hero--storybook .hero-stats .stat:nth-child(odd),
+  .hero--storybook .hero-stats .stat:nth-child(even) { transform: none; }
+  .card { box-shadow: 0 5px 0 #ffedcd, 0 16px 28px -22px rgba(34, 51, 92, 0.3); }
+}
