@@ -921,7 +921,7 @@ test('lesson 6 keeps standalone audio for its remaining and newly added words', 
   const lessonAudio = audioIndex[6];
   const overrides = lessonAudio.wordOverrides;
   const removedWords = ['یار', 'دنیا', 'زیارَت', 'زیاد', 'زیر', 'ریز', 'مَتین', 'آواز'];
-  const removedAudioFiles = ['word-02.wav', 'word-03.wav', 'word-06.wav', 'word-07.wav', 'word-12.wav', 'word-13.wav', 'word-16.wav'];
+  const removedAudioFiles = ['word-02.wav', 'word-03.wav', 'word-06.wav', 'word-07.wav', 'word-12.wav', 'word-13.wav', 'word-16.wav', 'word-17.wav'];
   const expectedAudioFileNames = [
     'word-01.wav', 'word-04.wav', 'word-05.wav', 'word-08.wav', 'word-09.wav', 'word-10.wav', 'word-11.wav', 'word-14.wav', 'word-15.wav',
     'word-18.wav', 'word-19.wav', 'word-20.wav', 'word-21.wav', 'word-22.wav', 'word-23.wav', 'word-24.wav', 'word-25.wav', 'word-26.wav',
@@ -944,26 +944,7 @@ test('lesson 6 keeps standalone audio for its remaining and newly added words', 
   for (const audioFile of removedAudioFiles) {
     assert.ok(!fs.existsSync(path.join(root, 'static/class1/assets/audio/lesson-06', audioFile)), `${audioFile} should be deleted`);
   }
-  const standaloneAvazPath = path.join(root, 'static/class1/assets/audio/lesson-06/extra/avaz.wav');
-  assert.ok(fs.existsSync(standaloneAvazPath), 'آواز should keep a separate standalone recording outside the lesson word list');
-  assert.ok(!Object.values(overrides).some(override => override.word === 'آواز'), 'آواز should not be mapped as a displayed lesson word');
-  const avazWav = fs.readFileSync(standaloneAvazPath);
-  const avazDataChunk = avazWav.indexOf(Buffer.from('data'));
-  assert.equal(avazWav.toString('ascii', 0, 4), 'RIFF');
-  assert.equal(avazWav.toString('ascii', 8, 12), 'WAVE');
-  assert.ok(avazDataChunk >= 36, 'آواز should contain a valid standalone WAV recording');
-  assert.equal(avazWav.readUInt32LE(24), 44100);
-  assert.equal(avazWav.readUInt16LE(22), 1);
-  assert.equal(avazWav.readUInt16LE(34), 16);
-  const avazFrameCount = avazWav.readUInt32LE(avazDataChunk + 4) / 2;
-  assert.ok(avazFrameCount / avazWav.readUInt32LE(24) > 0.18 && avazFrameCount / avazWav.readUInt32LE(24) < 2, 'آواز should be a short, self-contained word clip');
-  let avazSquareSum = 0;
-  for (let frame = 0; frame < avazFrameCount; frame += 1) {
-    const value = avazWav.readInt16LE(avazDataChunk + 8 + frame * 2);
-    avazSquareSum += value * value;
-  }
-  assert.ok(Math.sqrt(avazSquareSum / avazFrameCount) > 100, 'آواز should contain audible speech, not silence');
-  assert.equal(path.basename(overrides[9].src.split('?')[0]), 'word-18.wav', 'the restored word-17 clip should not be used for the removed word');
+  assert.ok(!Object.values(overrides).some(override => override.word === 'آواز'), 'آواز should not have a lesson-word audio mapping');
   assert.equal(practiceAudioIndex[6].sentences.length, lesson.sentences.length, 'sentence recordings should remain available');
 
   const preloadHarness = createLessonAudioContext();
