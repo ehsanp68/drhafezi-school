@@ -309,6 +309,40 @@ test('class-one homepage uses Lalezar for body text and headings', () => {
   assert.match(readPage('index.html'), /<body data-page="home">/);
 });
 
+test('the about page uses the locally hosted IRANSans family for every text element', () => {
+  const page = readPage('about.html');
+  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
+  const iransansStylesheet = path.join(root, 'static/fonts/iransans.css');
+  assert.ok(fs.existsSync(iransansStylesheet), 'the shared IRANSans face stylesheet should be present');
+  const iransansCss = fs.readFileSync(iransansStylesheet, 'utf8');
+  const ruleStart = stylesheet.indexOf('/* صفحه‌ی «درباره» به‌طور کامل از IRANSans محلی استفاده می‌کند');
+  const ruleEnd = stylesheet.indexOf('\n}', ruleStart);
+
+  assert.match(page, /<body data-page="about">/);
+  assert.match(page, /<link rel="stylesheet" href="\/fonts\/iransans\.css">/);
+  assert.match(page, /about-iransans-1/);
+  assert.match(iransansCss, /font-family:\s*'IRANSans'/);
+  const fontFiles = [...iransansCss.matchAll(/url\('([^']+\.ttf)'\)/g)].map(match => match[1]);
+  assert.ok(fontFiles.includes('IRANSans.ttf'), 'the regular IRANSans face should be declared');
+  assert.ok(fontFiles.includes('IRANSans_Bold.ttf'), 'the bold IRANSans face should be declared');
+  for (const file of fontFiles) {
+    assert.ok(fs.existsSync(path.join(root, 'static/fonts', file)), `${file} should be locally available`);
+  }
+  assert.ok(ruleStart >= 0 && ruleEnd > ruleStart, 'the about page should have a dedicated font rule');
+  const rule = stylesheet.slice(ruleStart, ruleEnd);
+  for (const selector of [
+    'body[data-page="about"]',
+    'body[data-page="about"] *',
+    'body[data-page="about"]::before',
+    'body[data-page="about"]::after',
+    'body[data-page="about"] *::before',
+    'body[data-page="about"] *::after'
+  ]) {
+    assert.ok(rule.includes(selector), `${selector} should use IRANSans`);
+  }
+  assert.match(rule, /font-family:\s*"IRANSans", Tahoma, sans-serif !important;/);
+});
+
 test('the first-section chooser and section lesson lists use Lalezar, including the future second section', () => {
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
   const sectionPageFontRule = stylesheet.match(/body\[data-page="lessons"\],\s*body\[data-page="section"\]\s*\{([^}]*)\}/)?.[1];
@@ -355,7 +389,8 @@ test('class-one mobile navigation is always visible in the sticky top header', (
     const wordDripCloseVersion = page === 'lesson.html' ? '-word-drip-close-x-1' : '';
     const zoomTipOneLineVersion = page === 'lesson.html' ? '-zoom-tip-one-line-1' : '';
     const pictureWordGameVersion = page === 'lesson.html' ? '-picture-word-game-1' : '';
-    const stylesheetVersion = `${stylesheetBaseVersion}-all-messages-lalezar-1${wordsPageFontVersion}${pathGridVersion}${wordDripVersion}${iranSansZoomTipVersion}${dripTileMobileSizeVersion}${wordDripCloseVersion}${zoomTipOneLineVersion}${pictureWordGameVersion}`;
+    const aboutFontVersion = page === 'about.html' ? '-about-iransans-1' : '';
+    const stylesheetVersion = `${stylesheetBaseVersion}-all-messages-lalezar-1${wordsPageFontVersion}${pathGridVersion}${wordDripVersion}${iranSansZoomTipVersion}${dripTileMobileSizeVersion}${wordDripCloseVersion}${zoomTipOneLineVersion}${pictureWordGameVersion}${aboutFontVersion}`;
     assert.ok(readPage(page).includes(`href="assets/css/style.css?v=${stylesheetVersion}"`), `${page} should load its current styles`);
   }
 });
