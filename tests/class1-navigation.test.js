@@ -2,6 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const class1 = path.join(root, 'static/class1');
@@ -288,15 +289,53 @@ test('lesson and game interfaces use Lalezar while textbook signs and reading co
   assert.match(stylesheet.slice(rootStart, rootEnd), /--font-textbook:\s*"Mj_Faraz"/);
 });
 
-test('class-one destructive confirmations use a Lalezar-styled custom dialog, not browser confirm', () => {
+test('the report-card page and all links to it are removed', () => {
   const app = fs.readFileSync(path.join(class1, 'assets/js/app.js'), 'utf8');
-  const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
+  const data = fs.readFileSync(path.join(class1, 'assets/js/data.js'), 'utf8');
+  const redirects = fs.readFileSync(path.join(root, 'static/_redirects'), 'utf8');
 
-  assert.match(app, /function showClass1Confirm\(message\)[\s\S]*?role="alertdialog" aria-modal="true"/);
-  assert.match(app, /await showClass1Confirm\("همه‌ی نتیجه‌های کارنامه پاک شود؟/);
-  assert.doesNotMatch(app, /\bconfirm\s*\(/);
-  assert.match(stylesheet, /\.app-confirm-card\s*\{[^}]*font-family:\s*var\(--font-site-ui\);/s);
-  assert.match(stylesheet, /\.app-confirm-card__actions button\s*\{[^}]*font-family:\s*var\(--font-site-ui\);/s);
+  assert.equal(fs.existsSync(path.join(class1, 'progress.html')), false, 'the report-card page should be deleted');
+  assert.match(redirects, /^\/class1\/progress\s+\/class1\/\s+301$/m);
+  assert.match(redirects, /^\/class1\/progress\/\s+\/class1\/\s+301$/m);
+  assert.match(redirects, /^\/class1\/progress\.html\s+\/class1\/\s+301$/m);
+
+  const pages = fs.readdirSync(class1).filter(name => name.endsWith('.html'));
+  assert.ok(pages.includes('index.html'));
+  for (const page of pages) {
+    const html = readPage(page);
+    assert.doesNotMatch(html, /href="[^"]*progress(?:\.html)?(?:[?#][^"]*)?"/i, `${page} should not link to the deleted page`);
+    assert.doesNotMatch(html, /کارنامه/, `${page} should not advertise the deleted report-card feature`);
+  }
+  assert.doesNotMatch(app, /initProgress|page === "progress"|progress\.html|کارنامه/);
+  assert.doesNotMatch(data, /کارنامه/);
+  const homeFooter = readPage('index.html').match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0];
+  assert.ok(homeFooter, 'the homepage footer should remain');
+  assert.doesNotMatch(homeFooter, /progress|کارنامه/);
+});
+
+test('legacy report history is reduced to the latest local practice result', () => {
+  const latest = { id: 'latest', title: 'گربه‌ی من', wpm: 42 };
+  const older = { id: 'older', title: 'روز بارانی', wpm: 35 };
+  const storage = {
+    value: JSON.stringify({ records: [latest, older], sentencesDone: { '1:0': true } }),
+    getItem() { return this.value; },
+    setItem(_key, value) { this.value = String(value); }
+  };
+  const context = vm.createContext({
+    document: { readyState: 'loading', addEventListener() {} },
+    window: {},
+    localStorage: storage
+  });
+
+  vm.runInContext(fs.readFileSync(path.join(class1, 'assets/js/app.js'), 'utf8'), context, { filename: 'app.js' });
+  const state = JSON.parse(vm.runInContext('JSON.stringify(appState)', context));
+  const saved = JSON.parse(storage.value);
+
+  assert.equal(state.lastPassageResult.id, 'latest');
+  assert.deepEqual(state.sentencesDone, { '1:0': true });
+  assert.equal(Object.hasOwn(state, 'records'), false, 'the application should no longer keep report history');
+  assert.equal(Object.hasOwn(saved, 'records'), false, 'legacy report history should be removed from local storage');
+  assert.equal(saved.lastPassageResult.id, 'latest', 'the homepage should retain only the most recent result');
 });
 
 test('class-one homepage uses Lalezar for body text and headings', () => {
@@ -411,8 +450,7 @@ test('each page keeps its matching menu option marked current in pale green', ()
     'about.html': null,
     'numbers.html': null,
     'number-lesson.html': null,
-    'letters.html': null,
-    'progress.html': null
+    'letters.html': null
   };
 
   for (const [page, expectedHref] of Object.entries(expectedCurrentByPage)) {

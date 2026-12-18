@@ -170,7 +170,7 @@ test('the class-one manifest keeps the standalone app name and valid install ico
 
 test('every class-one page loads the app metadata and standalone controls', () => {
   const pages = fs.readdirSync(class1).filter(name => name.endsWith('.html'));
-  assert.equal(pages.length, 12);
+  assert.equal(pages.length, 11, 'the removed report-card page should not be counted as a live page');
 
   for (const page of pages) {
     const html = fs.readFileSync(path.join(class1, page), 'utf8');

@@ -60,7 +60,7 @@ test('all links to sentences and passages stay on-page, advertise the lock, and 
   }
 
   assert.doesNotMatch(appSource, /href="(?:[^"#]*\/)?(?:sentences|passages)\.html(?:[?#][^"]*)?"/, 'script-generated links must not point directly to locked pages');
-  assert.match(appSource, /<a class="btn btn--primary is-locked-practice-link" href="#locked-passages" data-locked-practice="passages"/);
+  assert.doesNotMatch(appSource, /progress\.html|کارنامه/, 'the removed report-card script must not generate stale links');
 
   for (const page of ['sentences.html', 'passages.html']) {
     const html = fs.readFileSync(path.join(class1, page), 'utf8');
@@ -71,7 +71,7 @@ test('all links to sentences and passages stay on-page, advertise the lock, and 
 
 test('clicking either locked destination prevents navigation and shows the notice', () => {
   const sentences = makeLink('#locked-sentences', { lockedPractice: 'sentences' });
-  const passages = makeLink('passages.html?from=progress');
+  const passages = makeLink('passages.html?from=homepage');
   const words = makeLink('words.html');
   const { context, documentHandlers } = makeNavigationHarness([sentences, passages, words]);
   const notices = [];
