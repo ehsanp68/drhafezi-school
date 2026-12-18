@@ -190,6 +190,9 @@ function initLessonWordDripGame(lesson) {
     if (!word) return renderFinished();
 
     const sounds = currentSounds();
+    const soundLabels = typeof lessonWordTileLabels === "function"
+      ? lessonWordTileLabels(sounds)
+      : sounds.map((sound) => sound.label);
     const completedSoundSet = new Set(selectedSoundIndexes);
     const visibleAttempt = assembledWord();
     const instruction = phase === "read"
@@ -213,7 +216,8 @@ function initLessonWordDripGame(lesson) {
           ${shuffledSoundIndexes.map((soundIndex) => {
             const sound = sounds[soundIndex];
             const isSelected = completedSoundSet.has(soundIndex);
-            return `<button class="lesson-word-drip__drop ${isSelected ? "is-used" : ""}" type="button" data-drip-tile-index="${soundIndex}" aria-label="قطره‌ی ${escapeLessonWordDripHtml(sound.label)}" aria-pressed="${isSelected}" ${isSelected ? "disabled" : ""}><span>${escapeLessonWordDripHtml(sound.label)}</span></button>`;
+            const displayLabel = soundLabels[soundIndex];
+            return `<button class="lesson-word-drip__drop ${isSelected ? "is-used" : ""}" type="button" data-drip-tile-index="${soundIndex}" aria-label="قطره‌ی ${escapeLessonWordDripHtml(displayLabel)}" aria-pressed="${isSelected}" ${isSelected ? "disabled" : ""}><span>${escapeLessonWordDripHtml(displayLabel)}</span></button>`;
           }).join("")}
         </div>`
       : "";

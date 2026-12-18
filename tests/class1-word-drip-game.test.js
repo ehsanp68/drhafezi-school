@@ -8,6 +8,7 @@ const root = path.join(__dirname, '..');
 const class1 = path.join(root, 'static/class1');
 const lessonsSource = fs.readFileSync(path.join(class1, 'assets/js/lessons.js'), 'utf8');
 const gameSource = fs.readFileSync(path.join(class1, 'assets/js/lesson-word-drip-game.js'), 'utf8');
+const letterFormsSource = fs.readFileSync(path.join(class1, 'assets/js/lesson-word-letter-forms.js'), 'utf8');
 const lessonHtml = fs.readFileSync(path.join(class1, 'lesson.html'), 'utf8');
 const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
 const lessons = new Function(`${lessonsSource}\nreturn LESSONS;`)();
@@ -27,7 +28,7 @@ function normalizeWord(word) {
   return String(word).normalize('NFC').replace(/[\u064B-\u065F\u0670]/g, '').replace(/[\u200c\u200d]/g, '');
 }
 
-function makeHarness(lessonNumber) {
+function makeHarness(lessonNumber, wordOverride = null) {
   const feedbackSounds = [];
   const spokenWords = [];
   const launcher = {
@@ -66,8 +67,17 @@ function makeHarness(lessonNumber) {
   const context = vm.createContext({ document, window });
 
   vm.runInContext(lessonsSource, context, { filename: 'lessons.js' });
+  vm.runInContext(letterFormsSource, context, { filename: 'lesson-word-letter-forms.js' });
   vm.runInContext(gameSource, context, { filename: 'lesson-word-drip-game.js' });
-  vm.runInContext(`initLessonWordDripGame(LESSONS.find(item => item.n === ${lessonNumber}))`, context);
+  let activeWords;
+  if (wordOverride) {
+    context.wordDripLessonOverride = wordOverride;
+    activeWords = wordOverride;
+    vm.runInContext(`initLessonWordDripGame({ n: ${lessonNumber}, words: wordDripLessonOverride })`, context);
+  } else {
+    activeWords = lessons.find(item => item.n === lessonNumber).words;
+    vm.runInContext(`initLessonWordDripGame(LESSONS.find(item => item.n === ${lessonNumber}))`, context);
+  }
 
   function dispatch(button, selector) {
     game.handlers.click({
@@ -88,7 +98,7 @@ function makeHarness(lessonNumber) {
   function currentWord() {
     const match = game.innerHTML.match(/<strong class="lesson-word-drip__word"[^>]*data-word-index="(\d+)"[^>]*>(.*?)<\/strong>/);
     if (!match) return null;
-    return { sourceIndex: Number(match[1]), text: lessons.find(item => item.n === lessonNumber).words[Number(match[1])] };
+    return { sourceIndex: Number(match[1]), text: activeWords[Number(match[1])] };
   }
 
   return { context, launcher, game, block, feedbackSounds, spokenWords, clickAction, clickTile, currentWord };
@@ -116,13 +126,24 @@ function completeCurrentWord(harness) {
   return word;
 }
 
+test('word-drip tiles use the requested forward-joining forms when building زیبا', () => {
+  const harness = makeHarness(6, ['زیبا']);
+  harness.launcher.handlers.click();
+  harness.clickAction('hide');
+
+  const labels = [...harness.game.innerHTML.matchAll(/data-drip-tile-index="(\d+)"[^>]*><span>(.*?)<\/span>/g)]
+    .sort((left, right) => Number(left[1]) - Number(right[1]))
+    .map((match) => match[2]);
+  assert.deepEqual(labels, ['ز', 'یـ', 'بـ', 'ا']);
+});
+
 test('the word-drip activity is available on every lesson and keeps reading words in the textbook font', () => {
   assert.equal(lessons.length, 22);
   assert.match(lessonHtml, /id="lessonWordDripBlock"/);
   assert.match(lessonHtml, /بازی ۵: قطره‌چین واژه‌ها/);
   assert.match(lessonHtml, /id="startLessonWordDrip"[^>]*aria-expanded="false"[^>]*aria-controls="lessonWordDripGame"/);
   assert.match(lessonHtml, /id="lessonWordDripGame" hidden role="region" aria-labelledby="lessonWordDripTitle"/);
-  assert.ok(lessonHtml.indexOf('lesson-word-drip-game.js?v=lesson-word-drip-game-2-close-x') < lessonHtml.indexOf('lesson-app.js?v=lesson-game-custom-applause-sfx-3'));
+  assert.ok(lessonHtml.indexOf('lesson-word-drip-game.js?v=lesson-word-drip-game-3-letter-forms') < lessonHtml.indexOf('lesson-app.js?v=lesson-game-custom-applause-sfx-3-word-letter-forms-1'));
 
   assert.match(stylesheet, /body\[data-page="lesson"\] \.lesson-word-drip__instruction,[\s\S]*?\.lesson-word-drip__controls button,[\s\S]*?\{\s*font-family:\s*var\(--font-site-ui\) !important;/);
   assert.match(stylesheet, /body\[data-page="lesson"\] \.lesson-word-drip__word,[\s\S]*?\.lesson-word-drip__drop > span\s*\{\s*font-family:\s*var\(--font-textbook\) !important;/);
@@ -191,7 +212,7 @@ test('each lesson can complete all allowed words across short rounds without cha
     assert.equal(harness.game.hidden, false, `lesson ${lesson.n} should open the game`);
     assert.equal(harness.launcher.attributes['aria-expanded'], 'true');
 
-    let guard = expectedIndexes.length + 8;
+    let guard = expectedIndexes.length + Math.ceil(expectedIndexes.length / 5) + 8;
     while (guard > 0 && !/آفرین! واژه‌های این درس را کامل کردی/.test(harness.game.innerHTML)) {
       guard -= 1;
       const current = harness.currentWord();

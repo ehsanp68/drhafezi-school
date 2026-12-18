@@ -190,6 +190,9 @@ function initWordBuilder(lesson) {
 
     const word = lesson.words[wordIndex];
     const sounds = splitWordIntoSounds(word);
+    const soundLabels = typeof lessonWordTileLabels === "function"
+      ? lessonWordTileLabels(sounds)
+      : sounds.map((sound) => sound.label);
     const assembled = selectedSoundIndexes.map((index) => sounds[index].value).join("");
     const complete = selectedSoundIndexes.length === sounds.length && assembled === word;
     const remaining = Math.max(0, sounds.length - selectedSoundIndexes.length);
@@ -224,7 +227,8 @@ function initWordBuilder(lesson) {
         ${sounds.map((sound, index) => {
           const isSelected = selectedSoundIndexes.includes(index);
           const isDisabled = isSelected || complete || feedbackType === "error";
-          return `<button class="word-builder-sound ${isSelected ? "is-used" : ""}" type="button" data-sound-index="${index}" aria-label="صدای ${escapeHtml(sound.label)}" aria-pressed="${isSelected}" ${isDisabled ? "disabled" : ""}>${escapeHtml(sound.label)}</button>`;
+          const displayLabel = soundLabels[index];
+          return `<button class="word-builder-sound ${isSelected ? "is-used" : ""}" type="button" data-sound-index="${index}" aria-label="صدای ${escapeHtml(displayLabel)}" aria-pressed="${isSelected}" ${isDisabled ? "disabled" : ""}>${escapeHtml(displayLabel)}</button>`;
         }).join("")}
       </div>
       <p class="word-builder-feedback ${feedbackType ? `is-${feedbackType}` : ""}" role="status" aria-live="polite">${feedbackMessage}</p>
