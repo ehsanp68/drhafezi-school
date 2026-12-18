@@ -21,7 +21,8 @@ const excludedWords = new Set([
   '\u0632\u06cc\u0627\u062f',
   '\u0632\u06cc\u0631',
   '\u0631\u06cc\u0632',
-  '\u0645\u062a\u06cc\u0646'
+  '\u0645\u062a\u06cc\u0646',
+  '\u0622\u0648\u0627\u0632'
 ]);
 
 function normalizeWord(word) {
@@ -161,7 +162,7 @@ test('the shared lesson page loads the image-word game before the lesson app and
   assert.match(lessonHtml, /بازی ۶: تصویر و واژه/);
   assert.match(lessonHtml, /id="startLessonPictureWord"[^>]*aria-expanded="false"[^>]*aria-controls="lessonPictureWordGame"/);
   assert.match(lessonHtml, /id="lessonPictureWordGame" hidden role="region" aria-labelledby="lessonPictureWordTitle"/);
-  assert.ok(lessonHtml.indexOf('lesson-picture-word-game.js?v=lesson-picture-word-game-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-game-custom-applause-sfx-3'));
+  assert.ok(lessonHtml.indexOf('lesson-picture-word-game.js?v=lesson-picture-word-game-2-lesson-06-vocabulary') < lessonHtml.indexOf('lesson-app.js?v=lesson-game-custom-applause-sfx-3-word-letter-forms-1'));
   assert.match(stylesheet, /\.lesson-picture-word__illustration\s*\{[^}]*aspect-ratio:\s*1;[^}]*font-size:\s*clamp\(/s);
   assert.match(stylesheet, /\.lesson-picture-word__choices\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\);/s);
   assert.match(stylesheet, /body\[data-page="lesson"\] \.lesson-picture-word__choice\s*\{\s*font-family:\s*var\(--font-textbook\) !important;/);

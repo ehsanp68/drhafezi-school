@@ -37,7 +37,7 @@ const LESSON_PICTURE_WORD_CARDS = {
     { word: "زَبان", picture: "👅", alt: "زبان" },
     { word: "سیب", picture: "🍎", alt: "سیب" },
     { word: "زَرد", picture: "🟨", alt: "رنگ زرد" },
-    { word: "آواز", picture: "🎵", alt: "آواز و موسیقی" },
+    { word: "زانو", picture: "🦵", alt: "زانو" },
     { word: "دوربین", picture: "📷", alt: "دوربین" },
     { word: "بَستَنی", picture: "🍦", alt: "بستنی" }
   ],

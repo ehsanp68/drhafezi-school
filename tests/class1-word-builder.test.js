@@ -7,6 +7,7 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const lessonsSource = fs.readFileSync(path.join(root, 'static/class1/assets/js/lessons.js'), 'utf8');
 const lessonAppSource = fs.readFileSync(path.join(root, 'static/class1/assets/js/lesson-app.js'), 'utf8');
+const letterFormsSource = fs.readFileSync(path.join(root, 'static/class1/assets/js/lesson-word-letter-forms.js'), 'utf8');
 const lessons = new Function(`${lessonsSource}\nreturn LESSONS;`)();
 
 function makeGameHarness() {
@@ -54,6 +55,7 @@ function makeGameHarness() {
     faNum(value) { return String(value); }
   });
   vm.runInContext(lessonsSource, context, { filename: 'lessons.js' });
+  vm.runInContext(letterFormsSource, context, { filename: 'lesson-word-letter-forms.js' });
   vm.runInContext(lessonAppSource, context, { filename: 'lesson-app.js' });
 
   function clickSound(index) {
@@ -107,6 +109,16 @@ test('word sound splitting preserves every lesson word and its combining marks',
   assert.ok(!soundsFor(context, 'سایه‌دار').some(sound => sound.label.includes('\u200c')));
 });
 
+test('word-builder tiles use the requested forward-joining forms for ز and ب in زیبا', () => {
+  const { context, gamePanel, startButton } = makeGameHarness();
+  vm.runInContext('initWordBuilder({ n: 6, words: ["زیبا"] })', context);
+  startButton.handlers.click();
+
+  const labels = [...gamePanel.innerHTML.matchAll(/<button class="word-builder-sound [^"]*"[^>]*>(.*?)<\/button>/g)]
+    .map((match) => match[1]);
+  assert.deepEqual(labels, ['ز', 'یـ', 'بـ', 'ا']);
+});
+
 test('word-builder button and panel are available in every lesson page', () => {
   const html = fs.readFileSync(path.join(root, 'static/class1/lesson.html'), 'utf8');
   const stylesheet = fs.readFileSync(path.join(root, 'static/class1/assets/css/style.css'), 'utf8');
@@ -133,7 +145,7 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.ok(sectionOrder.at(-1) < html.indexOf('id="lessonTextBlock"'), 'the optional reading passage should follow the games');
   assert.doesNotMatch(html, /پاسخ درست تیک سبز و پاسخ اشتباه ضربدر قرمز می‌گیرد|برای هر نشانه یک دکمه‌ی جداست|نشانه را روی کارت ببین|یک نشانه را انتخاب کن و شکل کم‌رنگش/);
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
-  assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-game-custom-applause-sfx-3/);
+  assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-game-custom-applause-sfx-3-word-letter-forms-1/);
   assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-03-sentence-volume-boost-1/);
   assert.match(html, /assets\/css\/style\.css\?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-2-game-ui-lalezar-all-messages-lalezar-1-word-drip-game-1-iransans-zoom-tip-text-only-1-drip-tile-mobile-size-1-word-drip-close-x-1-zoom-tip-one-line-1-picture-word-game-1/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
