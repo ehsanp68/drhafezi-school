@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ .Title }} - دبستان دکتر حافظی</title>
   
-  <!-- لینک مستقیم و مطمئن به فایل CSS -->
-  {{ $styles := resources.Get "css/extended/custom.css" }}
-  {{ if $styles }}
-    <link rel="stylesheet" href="{{ $styles.RelPermalink }}?v=all-site-messages-lalezar-1">
+  <link rel="preload" href="/fonts/lalezar-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+  {{ $styleSource := resources.Get "css/extended/custom.css" }}
+  {{ with $styleSource }}
+    {{ $styles := . | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $styles.RelPermalink }}" integrity="{{ $styles.Data.Integrity }}" crossorigin="anonymous">
   {{ else }}
-    <!-- اگر هوگو فایل را پیدا نکرد، این پیام را در کنسول مرورگر خواهید دید -->
-    <link rel="stylesheet" href="/css/extended/custom.css?v=all-site-messages-lalezar-1">
+    {{ errorf "Missing shared stylesheet: assets/css/extended/custom.css" }}
   {{ end }}
 </head>
 <body>

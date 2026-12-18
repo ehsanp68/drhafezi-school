@@ -1,5 +1,5 @@
-/* Import فونت Lalezar */
-@import url('https://fonts.googleapis.com/css2?family=Lalezar&display=swap');
+/* فونت فارسی به‌صورت محلی بارگذاری می‌شود تا به Google Fonts وابسته نباشد. */
+@import url('/fonts/lalezar.css');
 
 :root {
   --blue-primary: #1e40af;
