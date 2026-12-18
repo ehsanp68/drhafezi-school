@@ -130,9 +130,9 @@ test('lesson pages show an accessible floating zoom reminder with the requested 
   assert.match(stylesheet, /@media print\s*\{[^}]*\.lesson-zoom-tip\s*\{\s*display:\s*none\s*!important;/s);
 });
 
-test('class-one navigation, sign lists and game-launch controls use the main-site Lalezar font', () => {
+test('class-one navigation, sign lists and game-launch controls use the self-hosted Lalezar font', () => {
   const stylesheet = fs.readFileSync(path.join(class1, 'assets/css/style.css'), 'utf8');
-  assert.ok(stylesheet.includes("@import url('https://fonts.googleapis.com/css2?family=Lalezar&display=swap');"));
+  assert.ok(stylesheet.includes("@import url('/fonts/lalezar.css');"));
   assert.ok(stylesheet.includes('--font-site-ui: "Lalezar", Tahoma, sans-serif;'));
 
   const ruleFor = selector => {

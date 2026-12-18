@@ -127,9 +127,9 @@ test('contact section uses the requested title and label', () => {
   assert.match(html, /<h3>ویرایش اطلاعات تماس مدرسه<\/h3>/);
 });
 
-test('main-site desktop and mobile menus use the existing Lalezar font', () => {
+test('main-site desktop and mobile menus use the self-hosted Lalezar font', () => {
   const css = read('assets/css/extended/custom.css');
-  assert.match(css, /@import url\('https:\/\/fonts\.googleapis\.com\/css2\?family=Lalezar&display=swap'\);/);
+  assert.match(css, /@import url\('\/fonts\/lalezar\.css'\);/);
 
   for (const selector of ['.desktop-nav a', '.mobile-nav a']) {
     const start = css.indexOf(`${selector} {`);
@@ -151,11 +151,16 @@ test('main-site homepage welcome title and subtitle use the Lalezar font', () =>
   assert.doesNotMatch(css, /DigiMadasi/);
 });
 
-test('public home, navigation, and live messages share the verified Lalezar face', () => {
+test('public home, navigation, and live messages share the verified local Lalezar face', () => {
   const css = read('assets/css/extended/custom.css');
   const baseTemplate = read('layouts/_default/baseof.html');
-  assert.ok(baseTemplate.includes('href="{{ $styles.RelPermalink }}?v=all-site-messages-lalezar-1"'));
-  assert.ok(baseTemplate.includes('href="/css/extended/custom.css?v=all-site-messages-lalezar-1"'));
+  assert.match(baseTemplate, /resources\.Get "css\/extended\/custom\.css"/);
+  assert.match(baseTemplate, /\.\s*\|\s*minify\s*\|\s*fingerprint/);
+  assert.match(baseTemplate, /href="\{\{ \$styles\.RelPermalink \}\}" integrity="\{\{ \$styles\.Data\.Integrity \}\}"/);
+  assert.match(baseTemplate, /errorf "Missing shared stylesheet: assets\/css\/extended\/custom\.css"/);
+  assert.match(baseTemplate, /rel="preload" href="\/fonts\/lalezar-arabic-400-normal\.woff2"/);
+  assert.doesNotMatch(baseTemplate, /href="\/css\/extended\/custom\.css/);
+  assert.match(css, /@import url\('\/fonts\/lalezar\.css'\);/);
   assert.match(css, /body\s*\{[^}]*font-family:\s*'Lalezar', Tahoma, sans-serif !important;/s);
   const blockStart = css.indexOf('/* Match the Lalezar face seen in PR #155');
   assert.ok(blockStart >= 0, 'the shared homepage, menu, and message font rule should exist');
@@ -190,9 +195,9 @@ test('public home, navigation, and live messages share the verified Lalezar face
   assert.match(fontBlock, /font-family:\s*'Lalezar', Tahoma, sans-serif !important;/);
 });
 
-test('admin-panel alerts, status text and notices use the Lalezar font', () => {
+test('admin-panel alerts, status text and notices use the self-hosted Lalezar font', () => {
   const html = read('static/panel/index.html');
-  assert.match(html, /href="https:\/\/fonts\.googleapis\.com\/css2\?family=Lalezar&display=swap"/);
+  assert.match(html, /href="\/fonts\/lalezar\.css"/);
 
   const start = html.indexOf('/* پیام‌های نمایشی پنل از همان فونت Lalezar استفاده می‌کنند. */');
   const end = html.indexOf("font-family: 'Lalezar', Tahoma, Arial, sans-serif !important;", start);
@@ -234,9 +239,9 @@ test('panel confirmation prompts use the styled site dialog instead of browser c
   assert.doesNotMatch(html, /\bconfirm\s*\(/);
 });
 
-test('legacy dashboard menu and messages use Lalezar with styled confirmations and no native popups', () => {
+test('legacy dashboard menu and messages use self-hosted Lalezar with styled confirmations and no native popups', () => {
   const dashboard = read('layouts/dashboard/list.html');
-  assert.match(dashboard, /fonts\.googleapis\.com\/css2\?family=Lalezar&display=swap/);
+  assert.match(dashboard, /href="\/fonts\/lalezar\.css"/);
   assert.match(dashboard, /\*\s*\{[^}]*font-family:\s*'Lalezar', Tahoma, Arial, sans-serif;/s);
   assert.match(dashboard, /id="dashboardToast" class="dashboard-toast" role="status"/);
   assert.match(dashboard, /<dialog id="dashboardConfirmDialog" class="dashboard-confirm"/);
