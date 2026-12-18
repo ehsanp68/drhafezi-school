@@ -5,7 +5,7 @@
    ۱) ابزارهای کوچک (اعداد فارسی، ذخیره‌سازی، پیام)
    ۲) خواندن صوتی (Text to Speech)
    ۳) هدر و ناوبری
-   ۴) منطق هر صفحه (letters / words / sentences / passages / progress)
+   ۴) منطق هر صفحه (letters / words / sentences / passages)
    ========================================================= */
 
 /* ---------- ۱) ابزارهای کوچک ---------- */
@@ -27,20 +27,6 @@ function faClock(totalSeconds) {
   return `${faNum(String(m).padStart(2, "0"))}:${faNum(String(rest).padStart(2, "0"))}`;
 }
 
-/** تاریخ شمسی کوتاه */
-function faDate(iso) {
-  const d = new Date(iso);
-  try {
-    return new Intl.DateTimeFormat("fa-IR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric"
-    }).format(d);
-  } catch (e) {
-    return d.toLocaleDateString();
-  }
-}
-
 /** تعداد کلمه‌های یک متن */
 function wordCount(text) {
   return text.trim().split(/\s+/).filter(Boolean).length;
@@ -57,8 +43,8 @@ const STORE_KEY = "drhafezi.class1.v1";
 
 function defaultState() {
   return {
-    records: [],          // نتیجه‌ی تمرین متن‌ها
-    sentencesDone: {},    // جمله‌های خوانده‌شده
+    lastPassageResult: null, // آخرین نتیجه‌ی تمرین متن‌ها
+    sentencesDone: {},       // جمله‌های خوانده‌شده
     lessonsDone: {},      // درس‌های خوانده‌شده‌ی کتاب
     lessonSentences: {},  // جمله‌های خوانده‌شده در صفحه‌ی هر درس
     wordSet: "easy",
@@ -69,7 +55,18 @@ function defaultState() {
 function loadState() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+    if (!raw) return defaultState();
+
+    const stored = JSON.parse(raw);
+    const state = { ...defaultState(), ...(stored && typeof stored === "object" ? stored : {}) };
+    if (Object.prototype.hasOwnProperty.call(state, "records")) {
+      if (!state.lastPassageResult && Array.isArray(state.records)) {
+        state.lastPassageResult = state.records[0] || null;
+      }
+      delete state.records;
+      saveState(state);
+    }
+    return state;
   } catch (e) {
     return defaultState();
   }
@@ -106,63 +103,6 @@ function toast(message) {
   el.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
-}
-
-/* تأییدهای مهم هم در پنجره‌ی خود سایت نمایش داده می‌شوند تا فونت و دسترس‌پذیری هماهنگ بماند. */
-function showClass1Confirm(message) {
-  return new Promise((resolve) => {
-    const previousFocus = document.activeElement;
-    const overlay = document.createElement("div");
-    overlay.className = "app-confirm-overlay";
-    overlay.innerHTML = `
-      <section class="app-confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="appConfirmTitle" aria-describedby="appConfirmMessage" tabindex="-1">
-        <span class="app-confirm-card__icon" aria-hidden="true">⚠️</span>
-        <h2 id="appConfirmTitle">تأیید پاک‌کردن کارنامه</h2>
-        <p id="appConfirmMessage"></p>
-        <div class="app-confirm-card__actions">
-          <button class="app-confirm-card__cancel" type="button" data-app-confirm-cancel>نه، انصراف</button>
-          <button class="app-confirm-card__accept" type="button" data-app-confirm-accept>بله، پاک شود</button>
-        </div>
-      </section>`;
-    overlay.querySelector("#appConfirmMessage").textContent = message;
-
-    const cancelButton = overlay.querySelector("[data-app-confirm-cancel]");
-    const acceptButton = overlay.querySelector("[data-app-confirm-accept]");
-    let settled = false;
-    const finish = (confirmed) => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener("keydown", handleKeydown);
-      overlay.remove();
-      document.body.classList.remove("has-app-confirm");
-      if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
-      resolve(confirmed);
-    };
-    const handleKeydown = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        finish(false);
-      } else if (event.key === "Tab") {
-        if (event.shiftKey && document.activeElement === cancelButton) {
-          event.preventDefault();
-          acceptButton.focus();
-        } else if (!event.shiftKey && document.activeElement === acceptButton) {
-          event.preventDefault();
-          cancelButton.focus();
-        }
-      }
-    };
-
-    cancelButton.addEventListener("click", () => finish(false));
-    acceptButton.addEventListener("click", () => finish(true));
-    overlay.addEventListener("click", (event) => {
-      if (event.target === overlay) finish(false);
-    });
-    document.addEventListener("keydown", handleKeydown);
-    document.body.classList.add("has-app-confirm");
-    document.body.appendChild(overlay);
-    cancelButton.focus();
-  });
 }
 
 /* گزینه‌های جمله‌ها، روان‌خوانی و آموزش اعداد موقتاً قفل می‌مانند. */
@@ -729,12 +669,12 @@ function initPassages() {
       wpm,
       accuracy
     };
-    updateState({ records: [record, ...appState.records].slice(0, 100) });
+    updateState({ lastPassageResult: record });
     saved = true;
 
     if (els.last) {
       els.last.hidden = false;
-      els.last.innerHTML = `آخرین نتیجه: <b>${faNum(wpm)}</b> کلمه در دقیقه با دقت <b>${faNum(accuracy)}٪</b> — <a href="progress.html">دیدن کارنامه</a>`;
+      els.last.innerHTML = `نتیجه‌ی این تمرین: <b>${faNum(wpm)}</b> کلمه در دقیقه با دقت <b>${faNum(accuracy)}٪</b>.`;
     }
     toast(accuracy >= 95 ? "عالی خواندي! ستاره گرفتي ⭐" : "خوب بود! یک بار دیگر تمرین کن 💪");
   }
@@ -781,100 +721,7 @@ function initPassages() {
   select(current);
 }
 
-/* ---------- ۸) صفحه‌ی کارنامه ---------- */
-function initProgress() {
-  const wrap = $("#recordsWrap");
-  if (!wrap) return;
-
-  const kpiCount = $("#kpiCount");
-  const kpiBest = $("#kpiBest");
-  const kpiAcc = $("#kpiAcc");
-  const kpiTime = $("#kpiTime");
-  const kpiLessons = $("#kpiLessons");
-  const reset = $("#resetProgress");
-  const better = $("#progressMessage");
-
-  function render() {
-    const records = appState.records || [];
-    kpiCount.textContent = faNum(records.length);
-    if (kpiLessons) {
-      const doneLessons = Object.keys(appState.lessonsDone || {}).length;
-      kpiLessons.innerHTML = `${faNum(doneLessons)} <small style="font-size:.7rem;color:var(--muted)">از ۲۲ درس</small>`;
-    }
-
-    if (records.length) {
-      const best = Math.max(...records.map((r) => r.wpm));
-      const avgAcc = Math.round(records.reduce((s, r) => s + r.accuracy, 0) / records.length);
-      const totalMin = Math.round(records.reduce((s, r) => s + r.seconds, 0) / 60);
-      kpiBest.innerHTML = `${faNum(best)} <small style="font-size:.7rem;color:var(--muted)">کلمه/دقیقه</small>`;
-      kpiAcc.textContent = `${faNum(avgAcc)}٪`;
-      kpiTime.textContent = `${faNum(totalMin)} دقیقه`;
-      better.textContent = best >= 60
-        ? "روان‌خوانی شما در سطح خوبی است؛ حالا روی دقت تمرکز کنید ✨"
-        : best >= 30
-          ? "در حال پیشرفت هستید؛ هر روز یک متن کوتاه بخوانید تا سریع‌تر شوید 🚀"
-          : "شروع خوبی بود! هدف بعدی: خواندن یک متن با آرامش و بدون اشتباه 🌱";
-    } else {
-      kpiBest.textContent = "—";
-      kpiAcc.textContent = "—";
-      kpiTime.textContent = "—";
-      better.textContent = "هنوز نتیجه‌ای ثبت نشده است. یک متن کوتاه بخوان و بازگرد.";
-    }
-
-    if (!records.length) {
-      wrap.innerHTML = `
-        <div class="empty-state">
-          <span class="emoji">📒</span>
-          <p>کارنامه‌ی شما هنوز خالی است.</p>
-          <a class="btn btn--primary is-locked-practice-link" href="#locked-passages" data-locked-practice="passages" aria-haspopup="dialog" aria-disabled="true">شروع اولین تمرین</a>
-        </div>`;
-      return;
-    }
-
-    wrap.innerHTML = `
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>متن</th>
-              <th>تاریخ</th>
-              <th>زمان</th>
-              <th>سرعت</th>
-              <th>دقت</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${records.map((r) => `
-              <tr>
-                <td>${r.emoji || "📖"} ${escapeHtml(r.title)}</td>
-                <td>${faDate(r.date)}</td>
-                <td>${faClock(r.seconds)}</td>
-                <td><b>${faNum(r.wpm)}</b> کلمه/دقیقه</td>
-                <td>${faNum(r.accuracy)}٪</td>
-              </tr>`).join("")}
-          </tbody>
-        </table>
-      </div>`;
-  }
-
-  if (reset) {
-    reset.addEventListener("click", async () => {
-      if (!appState.records.length) {
-        toast("کارنامه از قبل خالی است.");
-        return;
-      }
-      if (await showClass1Confirm("همه‌ی نتیجه‌های کارنامه پاک شود؟ این کار برگشت‌پذیر نیست.")) {
-        updateState({ records: [] });
-        render();
-        toast("کارنامه پاک شد.");
-      }
-    });
-  }
-
-  render();
-}
-
-/* ---------- ۹) راه‌اندازی ---------- */
+/* ---------- ۸) راه‌اندازی ---------- */
 function boot() {
   initLockedPracticeNavigation();
   initHeader();
@@ -904,7 +751,6 @@ function boot() {
   if (page === "words") initWords();
   if (page === "sentences") initSentences();
   if (page === "passages") initPassages();
-  if (page === "progress") initProgress();
 
   /* پر کردن عددهای صفحه‌ی اصلی (اگر وجود داشته باشند) */
   const cntLetters = $("#countLetters");
@@ -934,14 +780,13 @@ function boot() {
 
   /* آخرین تمرین در صفحه‌ی اصلی */
   const homeLast = $("#homeLast");
-  if (homeLast && appState.records.length) {
-    const r = appState.records[0];
+  if (homeLast && appState.lastPassageResult) {
+    const r = appState.lastPassageResult;
     homeLast.hidden = false;
     homeLast.className = "placeholder-note";
     homeLast.innerHTML = `
       آخرین تمرین شما: <b>${r.emoji || "📖"} ${escapeHtml(r.title)}</b> با سرعت
-      <b>${faNum(r.wpm)}</b> کلمه در دقیقه و دقت <b>${faNum(r.accuracy)}٪</b>
-      — <a href="progress.html">دیدن کارنامه</a>`;
+      <b>${faNum(r.wpm)}</b> کلمه در دقیقه و دقت <b>${faNum(r.accuracy)}٪</b>.`;
   }
 }
 
