@@ -4276,3 +4276,13 @@ body[data-page="lesson"] .lesson-picture-word__choice { font-family: var(--font-
   .class1-visits__value.is-fresh { animation: none; }
   .class1-visits__stat-card { transition: none; }
 }
+
+/* صفحه‌ی «درباره» به‌طور کامل از IRANSans محلی استفاده می‌کند؛ این قاعده بر استایل‌های عمومی و متن‌های پویا هم اولویت دارد. */
+body[data-page="about"],
+body[data-page="about"] *,
+body[data-page="about"]::before,
+body[data-page="about"]::after,
+body[data-page="about"] *::before,
+body[data-page="about"] *::after {
+  font-family: "IRANSans", Tahoma, sans-serif !important;
+}
