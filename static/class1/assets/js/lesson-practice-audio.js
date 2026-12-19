@@ -54,7 +54,13 @@ const LESSON_PRACTICE_AUDIO = {
       { text: "آسمان، اَبری، اَست.", src: "assets/audio/lesson-06/sentence-08.mp3?v=lesson-06-sentence-08-volume-2" },
       { text: "سیما، سیب با اَنار دَر سینی می‌بینَد.", src: "assets/audio/lesson-06/sentence-09.mp3?v=lesson-06-added-sentences-2" },
       { text: "ایرانی بیدار اَست.", src: "assets/audio/lesson-06/sentence-10.mp3?v=lesson-06-added-sentences-2" },
-      { text: "نَسرین، بیمار اَست.", src: "assets/audio/lesson-06/sentence-11.mp3?v=lesson-06-added-sentences-2" }
+      { text: "نَسرین، بیمار اَست.", src: "assets/audio/lesson-06/sentence-11.mp3?v=lesson-06-added-sentences-2" },
+      { text: "ساناز با سوزَن دامَن می‌دوزَد.", src: "assets/audio/lesson-06/sentence-12.mp3?v=lesson-06-voiceover-1" },
+      { text: "اَمیر میز می‌سازَد.", src: "assets/audio/lesson-06/sentence-13.mp3?v=lesson-06-voiceover-1" },
+      { text: "دیروز باران می‌بارید.", src: "assets/audio/lesson-06/sentence-14.mp3?v=lesson-06-voiceover-1" },
+      { text: "آن سیب زیبا اَست.", src: "assets/audio/lesson-06/sentence-15.mp3?v=lesson-06-voiceover-1" },
+      { text: "اَمیر دَر بازی سوت زَد.", src: "assets/audio/lesson-06/sentence-16.mp3?v=lesson-06-voiceover-1" },
+      { text: "زَمین سَرسَبز اَست.", src: "assets/audio/lesson-06/sentence-17.mp3?v=lesson-06-voiceover-1" }
     ]
   }
 };
