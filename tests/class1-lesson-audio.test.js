@@ -617,12 +617,12 @@ test('lesson 6 plays all seventeen dedicated sentence recordings', () => {
     'assets/audio/lesson-06/sentence-09.mp3?v=lesson-06-added-sentences-2',
     'assets/audio/lesson-06/sentence-10.mp3?v=lesson-06-added-sentences-2',
     'assets/audio/lesson-06/sentence-11.mp3?v=lesson-06-added-sentences-2',
-    'assets/audio/lesson-06/sentence-12.mp3?v=lesson-06-voiceover-1',
-    'assets/audio/lesson-06/sentence-13.mp3?v=lesson-06-voiceover-1',
-    'assets/audio/lesson-06/sentence-14.mp3?v=lesson-06-voiceover-1',
-    'assets/audio/lesson-06/sentence-15.mp3?v=lesson-06-voiceover-1',
-    'assets/audio/lesson-06/sentence-16.mp3?v=lesson-06-voiceover-1',
-    'assets/audio/lesson-06/sentence-17.mp3?v=lesson-06-voiceover-1'
+    'assets/audio/lesson-06/sentence-12.mp3?v=lesson-06-voiceover-2',
+    'assets/audio/lesson-06/sentence-13.mp3?v=lesson-06-voiceover-2',
+    'assets/audio/lesson-06/sentence-14.mp3?v=lesson-06-voiceover-2',
+    'assets/audio/lesson-06/sentence-15.mp3?v=lesson-06-voiceover-2',
+    'assets/audio/lesson-06/sentence-16.mp3?v=lesson-06-voiceover-2',
+    'assets/audio/lesson-06/sentence-17.mp3?v=lesson-06-voiceover-2'
   ];
   const newSentences = [
     'ساناز با سوزَن دامَن می‌دوزَد.',
@@ -679,7 +679,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
 
   assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-add-sentences-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-audio-fatha-readability-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-06-voiceover-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-06-voiceover-2'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-game-custom-applause-sfx-3-word-letter-forms-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-2-game-ui-lalezar-all-messages-lalezar-1-word-drip-game-1-iransans-zoom-tip-text-only-1-drip-tile-mobile-size-1-word-drip-close-x-1-zoom-tip-one-line-1-picture-word-game-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
