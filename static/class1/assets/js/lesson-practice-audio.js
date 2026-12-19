@@ -58,9 +58,7 @@ const LESSON_PRACTICE_AUDIO = {
       { text: "ساناز با سوزَن دامَن می‌دوزَد.", src: "assets/audio/lesson-06/sentence-12.mp3?v=lesson-06-voiceover-2" },
       { text: "اَمیر میز می‌سازَد.", src: "assets/audio/lesson-06/sentence-13.mp3?v=lesson-06-voiceover-2" },
       { text: "دیروز باران می‌بارید.", src: "assets/audio/lesson-06/sentence-14.mp3?v=lesson-06-voiceover-2" },
-      { text: "آن سیب زیبا اَست.", src: "assets/audio/lesson-06/sentence-15.mp3?v=lesson-06-voiceover-2" },
-      { text: "اَمیر دَر بازی سوت زَد.", src: "assets/audio/lesson-06/sentence-16.mp3?v=lesson-06-voiceover-2" },
-      { text: "زَمین سَرسَبز اَست.", src: "assets/audio/lesson-06/sentence-17.mp3?v=lesson-06-voiceover-2" }
+      { text: "آن سیب زیبا اَست.", src: "assets/audio/lesson-06/sentence-15.mp3?v=lesson-06-voiceover-2" }
     ]
   }
 };
