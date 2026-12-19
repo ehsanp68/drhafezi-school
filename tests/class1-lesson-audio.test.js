@@ -602,7 +602,7 @@ test('lesson 5 sentence buttons play all seven dedicated recordings', () => {
   });
 });
 
-test('lesson 6 plays all seventeen dedicated sentence recordings', () => {
+test('lesson 6 plays all fifteen remaining dedicated sentence recordings', () => {
   const lesson = LESSONS.find(item => item.n === 6);
   const audio = practiceAudioIndex[6];
   const expectedSources = [
@@ -620,20 +620,25 @@ test('lesson 6 plays all seventeen dedicated sentence recordings', () => {
     'assets/audio/lesson-06/sentence-12.mp3?v=lesson-06-voiceover-2',
     'assets/audio/lesson-06/sentence-13.mp3?v=lesson-06-voiceover-2',
     'assets/audio/lesson-06/sentence-14.mp3?v=lesson-06-voiceover-2',
-    'assets/audio/lesson-06/sentence-15.mp3?v=lesson-06-voiceover-2',
-    'assets/audio/lesson-06/sentence-16.mp3?v=lesson-06-voiceover-2',
-    'assets/audio/lesson-06/sentence-17.mp3?v=lesson-06-voiceover-2'
+    'assets/audio/lesson-06/sentence-15.mp3?v=lesson-06-voiceover-2'
   ];
   const newSentences = [
     'ساناز با سوزَن دامَن می‌دوزَد.',
     'اَمیر میز می‌سازَد.',
     'دیروز باران می‌بارید.',
-    'آن سیب زیبا اَست.',
+    'آن سیب زیبا اَست.'
+  ];
+  const removedSentences = [
     'اَمیر دَر بازی سوت زَد.',
     'زَمین سَرسَبز اَست.'
   ];
 
   assert.deepEqual(lesson.sentences.slice(-newSentences.length), newSentences);
+  assert.ok(removedSentences.every(sentence => !lesson.sentences.includes(sentence)), 'removed lesson-6 sentences should not be displayed');
+  assert.ok(removedSentences.every(sentence => !audio.sentences.some(clip => clip.text === sentence)), 'removed sentence voiceovers should not be mapped');
+  for (const filename of ['sentence-16.mp3', 'sentence-17.mp3']) {
+    assert.equal(fs.existsSync(path.join(root, 'static/class1/assets/audio/lesson-06', filename)), false, `${filename} voiceover should be deleted`);
+  }
   assert.ok(lesson.sentences.every(sentence => sentence.endsWith('.')), 'every lesson-6 sentence should end in a period');
   assert.equal(audio.sentences.length, expectedSources.length, 'every lesson-6 sentence should have a local recording');
   assert.deepEqual(audio.sentences.map(clip => clip.src), expectedSources);
@@ -677,9 +682,9 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-add-sentences-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-remove-sentences-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-audio-fatha-readability-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-06-voiceover-2'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-06-voiceover-3'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-game-custom-applause-sfx-3-word-letter-forms-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-2-game-ui-lalezar-all-messages-lalezar-1-word-drip-game-1-iransans-zoom-tip-text-only-1-drip-tile-mobile-size-1-word-drip-close-x-1-zoom-tip-one-line-1-picture-word-game-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
