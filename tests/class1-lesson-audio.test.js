@@ -602,7 +602,7 @@ test('lesson 5 sentence buttons play all seven dedicated recordings', () => {
   });
 });
 
-test('lesson 6 sentence buttons play all eleven dedicated recordings', () => {
+test('lesson 6 keeps eleven dedicated recordings and speaks the six new sentences', () => {
   const lesson = LESSONS.find(item => item.n === 6);
   const audio = practiceAudioIndex[6];
   const expectedSources = [
@@ -618,21 +618,18 @@ test('lesson 6 sentence buttons play all eleven dedicated recordings', () => {
     'assets/audio/lesson-06/sentence-10.mp3?v=lesson-06-added-sentences-2',
     'assets/audio/lesson-06/sentence-11.mp3?v=lesson-06-added-sentences-2'
   ];
+  const newSentences = [
+    'ساناز با سوزَن دامَن می‌دوزَد.',
+    'اَمیر میز می‌سازَد.',
+    'دیروز باران می‌بارید.',
+    'آن سیب زیبا اَست.',
+    'اَمیر دَر بازی سوت زَد.',
+    'زَمین سَرسَبز اَست.'
+  ];
 
-  assert.deepEqual(lesson.sentences, [
-    'سیب را دیدَم.',
-    'باران زیبا اَست.',
-    'ایران زیبا اَست.',
-    'ما سیب داریم.',
-    'زیبا سیب دارَد.',
-    'مَن سیب دارَم.',
-    'دَر سَبَد سیب بود.',
-    'آسمان، اَبری، اَست.',
-    'سیما، سیب با اَنار دَر سینی می‌بینَد.',
-    'ایرانی بیدار اَست.',
-    'نَسرین، بیمار اَست.'
-  ]);
-  assert.equal(audio.sentences.length, lesson.sentences.length);
+  assert.deepEqual(lesson.sentences.slice(-newSentences.length), newSentences);
+  assert.ok(lesson.sentences.every(sentence => sentence.endsWith('.')), 'every lesson-6 sentence should end in a period');
+  assert.equal(audio.sentences.length, expectedSources.length, 'all existing local sentence recordings should remain');
   assert.deepEqual(audio.sentences.map(clip => clip.src), expectedSources);
 
   audio.sentences.forEach((clip, index) => {
@@ -658,6 +655,14 @@ test('lesson 6 sentence buttons play all eleven dedicated recordings', () => {
     assert.equal(audioPlayers[0].playCount, 1);
     assert.deepEqual(speechCalls, []);
   });
+
+  for (const [offset, sentence] of newSentences.entries()) {
+    const index = lesson.sentences.length - newSentences.length + offset;
+    const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+    vm.runInContext(`playLessonSentence(6, ${index}, ${JSON.stringify(sentence)})`, context);
+    assert.equal(audioPlayers.length, 0, `${sentence} should use the browser speech fallback`);
+    assert.deepEqual(speechCalls, [{ text: sentence, rate: 0.72 }]);
+  }
 });
 
 test('lessons without local sentence clips retain the browser speech fallback', () => {
@@ -673,7 +678,7 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-fatha-readability-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-add-sentences-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-audio-fatha-readability-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-03-sentence-volume-boost-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-game-custom-applause-sfx-3-word-letter-forms-1'));
@@ -945,7 +950,8 @@ test('lesson 6 keeps standalone audio for its remaining and newly added words', 
     assert.ok(!fs.existsSync(path.join(root, 'static/class1/assets/audio/lesson-06', audioFile)), `${audioFile} should be deleted`);
   }
   assert.ok(!Object.values(overrides).some(override => override.word === 'آواز'), 'آواز should not have a lesson-word audio mapping');
-  assert.equal(practiceAudioIndex[6].sentences.length, lesson.sentences.length, 'sentence recordings should remain available');
+  assert.equal(practiceAudioIndex[6].sentences.length, 11, 'the existing sentence recordings should remain available');
+  assert.deepEqual(practiceAudioIndex[6].sentences.map(clip => clip.text), lesson.sentences.slice(0, 11));
 
   const preloadHarness = createLessonAudioContext();
   vm.runInContext('preloadLessonWordTrack(6)', preloadHarness.context);
