@@ -673,8 +673,8 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-word-list-remove-arzan-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-word-audio-remove-arzan-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-06-fatha-readability-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-audio-fatha-readability-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-03-sentence-volume-boost-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-game-custom-applause-sfx-3-word-letter-forms-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-2-game-ui-lalezar-all-messages-lalezar-1-word-drip-game-1-iransans-zoom-tip-text-only-1-drip-tile-mobile-size-1-word-drip-close-x-1-zoom-tip-one-line-1-picture-word-game-1'));
