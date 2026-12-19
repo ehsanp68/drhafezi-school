@@ -78,14 +78,14 @@ const LESSON_WORD_AUDIO = {
     }
   },
   "6": {
-    "wordLabels": ["زَبان","زور","سیب","زَرد","زود","زمان","ایران","آزاد","راز","سیمین","ساری","آستین","دینی","ایرانی","سینی","اَبری","بَستَنی","می‌بارَد","می‌دانَد","بَرمی‌دارَد","اَمین","اَمیر","دوربین","مینا","بیمار","ایستاد","تَمرین","ایمان","میناب","زیبا","زانو","بازار","سرباز","تمیز","مازندران","سبز","ساناز","نازنین","بازی","سوزن","ابزار","زیرا","ترازو","زنبور"],
+    "wordLabels": ["زَبان","زور","سیب","زَرد","زود","زَمان","ایران","آزاد","راز","سیمین","ساری","آستین","دینی","ایرانی","سینی","اَبری","بَستَنی","می‌بارَد","می‌دانَد","بَرمی‌دارَد","اَمین","اَمیر","دوربین","مینا","بیمار","ایستاد","تَمرین","ایمان","میناب","زیبا","زانو","بازار","سَرباز","تَمیز","مازَندَران","سَبز","ساناز","نازنین","بازی","سوزَن","اَبزار","زیرا","تَرازو","زَنبور"],
     "wordOverrides": {
       "0": { "word": "زَبان", "src": "assets/audio/lesson-06/word-01.wav?v=lesson-06-standalone-2" },
       "1": { "word": "زور", "src": "assets/audio/lesson-06/word-04.wav?v=lesson-06-standalone-2" },
       "2": { "word": "سیب", "src": "assets/audio/lesson-06/word-05.wav?v=lesson-06-standalone-2" },
       "3": { "word": "زَرد", "src": "assets/audio/lesson-06/word-08.wav?v=lesson-06-standalone-2" },
       "4": { "word": "زود", "src": "assets/audio/lesson-06/word-09.wav?v=lesson-06-standalone-2" },
-      "5": { "word": "زمان", "src": "assets/audio/lesson-06/word-10.wav?v=lesson-06-standalone-2" },
+      "5": { "word": "زَمان", "src": "assets/audio/lesson-06/word-10.wav?v=lesson-06-standalone-2" },
       "6": { "word": "ایران", "src": "assets/audio/lesson-06/word-11.wav?v=lesson-06-standalone-2" },
       "7": { "word": "آزاد", "src": "assets/audio/lesson-06/word-14.wav?v=lesson-06-standalone-2" },
       "8": { "word": "راز", "src": "assets/audio/lesson-06/word-15.wav?v=lesson-06-standalone-2" },
@@ -112,18 +112,18 @@ const LESSON_WORD_AUDIO = {
       "29": { "word": "زیبا", "src": "assets/audio/lesson-06/word-38.wav?v=lesson-06-standalone-2" },
       "30": { "word": "زانو", "src": "assets/audio/lesson-06/word-39.wav?v=lesson-06-added-words-1" },
       "31": { "word": "بازار", "src": "assets/audio/lesson-06/word-40.wav?v=lesson-06-added-words-1" },
-      "32": { "word": "سرباز", "src": "assets/audio/lesson-06/word-41.wav?v=lesson-06-added-words-1" },
-      "33": { "word": "تمیز", "src": "assets/audio/lesson-06/word-42.wav?v=lesson-06-added-words-1" },
-      "34": { "word": "مازندران", "src": "assets/audio/lesson-06/word-43.wav?v=lesson-06-added-words-1" },
-      "35": { "word": "سبز", "src": "assets/audio/lesson-06/word-44.wav?v=lesson-06-added-words-1" },
+      "32": { "word": "سَرباز", "src": "assets/audio/lesson-06/word-41.wav?v=lesson-06-added-words-1" },
+      "33": { "word": "تَمیز", "src": "assets/audio/lesson-06/word-42.wav?v=lesson-06-added-words-1" },
+      "34": { "word": "مازَندَران", "src": "assets/audio/lesson-06/word-43.wav?v=lesson-06-added-words-1" },
+      "35": { "word": "سَبز", "src": "assets/audio/lesson-06/word-44.wav?v=lesson-06-added-words-1" },
       "36": { "word": "ساناز", "src": "assets/audio/lesson-06/word-45.wav?v=lesson-06-added-words-1" },
       "37": { "word": "نازنین", "src": "assets/audio/lesson-06/word-47.wav?v=lesson-06-added-words-1" },
       "38": { "word": "بازی", "src": "assets/audio/lesson-06/word-48.wav?v=lesson-06-added-words-1" },
-      "39": { "word": "سوزن", "src": "assets/audio/lesson-06/word-49.wav?v=lesson-06-added-words-1" },
-      "40": { "word": "ابزار", "src": "assets/audio/lesson-06/word-50.wav?v=lesson-06-added-words-1" },
+      "39": { "word": "سوزَن", "src": "assets/audio/lesson-06/word-49.wav?v=lesson-06-added-words-1" },
+      "40": { "word": "اَبزار", "src": "assets/audio/lesson-06/word-50.wav?v=lesson-06-added-words-1" },
       "41": { "word": "زیرا", "src": "assets/audio/lesson-06/word-51.wav?v=lesson-06-added-words-1" },
-      "42": { "word": "ترازو", "src": "assets/audio/lesson-06/word-52.wav?v=lesson-06-added-words-1" },
-      "43": { "word": "زنبور", "src": "assets/audio/lesson-06/word-53.wav?v=lesson-06-added-words-1" }
+      "42": { "word": "تَرازو", "src": "assets/audio/lesson-06/word-52.wav?v=lesson-06-added-words-1" },
+      "43": { "word": "زَنبور", "src": "assets/audio/lesson-06/word-53.wav?v=lesson-06-added-words-1" }
     }
   },
   "7": {
