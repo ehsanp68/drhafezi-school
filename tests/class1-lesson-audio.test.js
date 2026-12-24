@@ -669,6 +669,53 @@ test('lesson 6 plays all fifteen remaining dedicated sentence recordings', () =>
 
 });
 
+test('lesson 7 removes the requested sentence and plays local recordings for the remaining five', () => {
+  const lesson = LESSONS.find(item => item.n === 7);
+  const audio = practiceAudioIndex[7];
+  const expectedSentences = [
+    'شَب اَست.',
+    'مادَر شام داد.',
+    'ماهی دَر آب اَست.',
+    'هَوا سَرد اَست.',
+    'ما دَر شَهر هَستیم.'
+  ];
+  const expectedSources = [
+    'assets/audio/lesson-07/sentence-01.mp3',
+    'assets/audio/lesson-07/sentence-02.mp3',
+    'assets/audio/lesson-07/sentence-03.mp3',
+    'assets/audio/lesson-07/sentence-04.mp3',
+    'assets/audio/lesson-07/sentence-05.mp3'
+  ];
+
+  assert.deepEqual(lesson.sentences, expectedSentences);
+  assert.ok(!lesson.sentences.includes('مادَر دَر شَهر اَست.'));
+  assert.deepEqual(audio.sentences.map(clip => clip.text), expectedSentences);
+  assert.deepEqual(audio.sentences.map(clip => clip.src), expectedSources);
+
+  audio.sentences.forEach((clip, index) => {
+    const audioFile = fs.readFileSync(path.join(root, 'static/class1', clip.src));
+    assert.ok(audioFile.length > 1000, `${clip.text} should have a local audio file`);
+    let frameOffset = 0;
+    if (audioFile.toString('ascii', 0, 3) === 'ID3') {
+      const tagSize = ((audioFile[6] & 0x7f) << 21)
+        | ((audioFile[7] & 0x7f) << 14)
+        | ((audioFile[8] & 0x7f) << 7)
+        | (audioFile[9] & 0x7f);
+      frameOffset = 10 + tagSize;
+    }
+    assert.equal(audioFile[frameOffset], 0xff, `${clip.text} should start with an MP3 frame`);
+    assert.equal(audioFile[frameOffset + 1] & 0xe0, 0xe0, `${clip.text} should have a valid MP3 frame`);
+
+    const { context, audioPlayers, speechCalls } = createLessonAudioContext();
+    vm.runInContext(`playLessonSentence(7, ${index}, ${JSON.stringify(clip.text)})`, context);
+    assert.equal(audioPlayers.length, 1);
+    assert.equal(audioPlayers[0].src, `https://school.example/class1/${clip.src}`);
+    assert.equal(audioPlayers[0].playCount, 1);
+    assert.equal(audioPlayers[0].playbackRate, 0.72);
+    assert.deepEqual(speechCalls, []);
+  });
+});
+
 test('lessons without local sentence clips retain the browser speech fallback', () => {
   const { context, audioPlayers, speechCalls } = createLessonAudioContext();
   vm.runInContext('playLessonSentence(8, 0, "دیوار را دیدم.")', context);
@@ -682,9 +729,9 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-07-remove-selected-words-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-07-sentence-audio-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-07-remove-selected-words-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-06-voiceover-3'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-07-sentence-voiceover-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-07-final-heh-highlight-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-2-game-ui-lalezar-all-messages-lalezar-1-word-drip-game-1-iransans-zoom-tip-text-only-1-drip-tile-mobile-size-1-word-drip-close-x-1-zoom-tip-one-line-1-picture-word-game-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
