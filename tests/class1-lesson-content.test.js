@@ -21,8 +21,7 @@ const expectedFathaEntriesByLesson = new Map([
 const expectedKasraEntriesByLesson = new Map([
   [7, [
     'شانِه', 'شِنا', 'مِهر', 'اِشارِه', 'مَدرِسه', 'شیشِه',
-    'اِمام', 'اِنسان', 'اِدارِه', 'آمادِه', 'آزادِه', 'تازِه', 'روزِه', 'ریزِه', 'نامِه', 'روزنامِه',
-    'اِشارِه'
+    'اِمام', 'آزادِه', 'تازِه', 'روزِه', 'نامِه', 'اِشارِه'
   ]]
 ]);
 
@@ -148,19 +147,19 @@ test('lesson 6 uses the supplied image for ی and keeps its example', () => {
   assert.ok(fs.statSync(imagePath).size > 1000, 'the illustration should contain the supplied image');
 });
 
-test('lesson 7 removes selected words, adds the requested vocabulary, and marks short-e sounds with kasra', () => {
+test('lesson 7 removes selected words, keeps the requested vocabulary, and marks short-e sounds with kasra', () => {
   const lesson = LESSONS.find(item => item.n === 7);
-  const removedWords = ['مهرَبان', 'هَسته', 'نوش'];
+  const removedWords = ['مهرَبان', 'هَسته', 'نوش', 'اِنسان', 'اِدارِه', 'آمادِه', 'ریزِه', 'روزنامِه'];
 
   assert.deepEqual(lesson.words, [
     'ماه', 'شَهر', 'شام', 'شَب', 'ناهار', 'شیرین', 'هَشت', 'شاه', 'شانِه', 'شِنا',
     'شیر', 'هَوا', 'شَربَت', 'شاد', 'مِهر', 'اِشارِه', 'مَدرِسه', 'شیشِه', 'هوش', 'شادی',
-    'اِمام', 'اِنسان', 'اِدارِه', 'آمادِه', 'آزادِه', 'تازِه', 'روزِه', 'ریزِه', 'نامِه', 'روزنامِه'
+    'اِمام', 'آزادِه', 'تازِه', 'روزِه', 'نامِه'
   ]);
   for (const word of removedWords) assert.ok(!lesson.words.includes(word), `${word} should be removed from lesson 7`);
   assert.deepEqual(lesson.words.filter(word => word.includes('ِ')), [
     'شانِه', 'شِنا', 'مِهر', 'اِشارِه', 'مَدرِسه', 'شیشِه',
-    'اِمام', 'اِنسان', 'اِدارِه', 'آمادِه', 'آزادِه', 'تازِه', 'روزِه', 'ریزِه', 'نامِه', 'روزنامِه'
+    'اِمام', 'آزادِه', 'تازِه', 'روزِه', 'نامِه'
   ]);
 });
 
