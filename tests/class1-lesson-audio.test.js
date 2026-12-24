@@ -682,8 +682,8 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-07-e-sign-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-06-audio-fatha-readability-1'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-07-kasra-word-list-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-07-word-audio-cleanup-1'));
   assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-06-voiceover-3'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-07-unlocked-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-2-game-ui-lalezar-all-messages-lalezar-1-word-drip-game-1-iransans-zoom-tip-text-only-1-drip-tile-mobile-size-1-word-drip-close-x-1-zoom-tip-one-line-1-picture-word-game-1'));
@@ -1027,13 +1027,33 @@ test('lesson 6 keeps the generic word-audio hint now that recordings are availab
   assert.equal(wordAudioHint.hidden, false);
 });
 
-test('lesson 7 keeps a standalone recording for every displayed word', () => {
+test('lesson 7 removes audio for deleted words and keeps standalone recordings for the rest', () => {
   const lesson = LESSONS.find(item => item.n === 7);
-  const overrides = audioIndex[7].wordOverrides;
+  const lessonAudio = audioIndex[7];
+  const overrides = lessonAudio.wordOverrides;
+  const sourceRecordingNumbers = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22];
+  const removedWords = ['مهرَبان', 'هَسته', 'نوش'];
+  const removedAudioFiles = ['word-07.wav', 'word-14.wav', 'word-23.wav'];
+
+  assert.equal(lessonAudio.src, undefined, 'lesson 7 should not retain a shared track containing removed words');
+  assert.equal(lessonAudio.segments, undefined, 'lesson 7 should not have fallback segments for removed words');
   assert.deepEqual(Object.keys(overrides), lesson.words.map((_, index) => String(index)));
+  assert.deepEqual(Object.values(overrides).map(({ word }) => word), lesson.words);
+  assert.deepEqual(
+    Object.values(overrides).map(({ src }) => path.basename(src)),
+    sourceRecordingNumbers.map(number => `word-${String(number).padStart(2, '0')}.wav`)
+  );
+
+  for (const removedWord of removedWords) {
+    assert.ok(!lesson.words.includes(removedWord), `${removedWord} should not be displayed`);
+    assert.ok(!Object.values(overrides).some(({ word }) => word === removedWord), `${removedWord} should not have an audio mapping`);
+  }
+  for (const filename of removedAudioFiles) {
+    assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-07', filename)), false, `${filename} should be deleted`);
+  }
 
   lesson.words.forEach((word, wordIndex) => {
-    const expectedSrc = `assets/audio/lesson-07/word-${String(wordIndex + 1).padStart(2, '0')}.wav`;
+    const expectedSrc = `assets/audio/lesson-07/word-${String(sourceRecordingNumbers[wordIndex]).padStart(2, '0')}.wav`;
     assert.equal(overrides[wordIndex].word, word);
     assert.equal(overrides[wordIndex].src, expectedSrc);
     const recording = fs.readFileSync(path.join(root, 'static/class1', expectedSrc));

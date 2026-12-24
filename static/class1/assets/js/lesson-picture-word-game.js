@@ -47,7 +47,7 @@ const LESSON_PICTURE_WORD_CARDS = {
     { word: "شام", picture: "🍽️", alt: "شام" },
     { word: "هَشت", picture: "8️⃣", alt: "عدد هشت" },
     { word: "شیر", picture: "🥛", alt: "یک لیوان شیر" },
-    { word: "شیشه", picture: "🪟", alt: "پنجره‌ی شیشه‌ای" }
+    { word: "شیشِه", picture: "🪟", alt: "پنجره‌ی شیشه‌ای" }
   ],
   8: [
     { word: "سیب", picture: "🍎", alt: "سیب" },

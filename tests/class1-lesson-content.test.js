@@ -16,7 +16,10 @@ const expectedFathaEntriesByLesson = new Map([
   [4, ['دَست', 'اَست', 'بَست', 'او با تو اَست.', 'او با ما اَست.']],
   [5, ['مَرد', 'مادَر', 'مَردم', 'نَرم', 'سَرد', 'اَنار', 'دَرمان', 'باران آمَد.', 'مادَر نان داد.', 'نان دَر تَنور اَست.', 'ماست سَرد اَست.', 'بابا با مادَر اَست.', 'باران، نَم‌نَم، می‌بارید.']],
   [6, ['زَبان', 'زَرد', 'زَمان', 'اَبری', 'بَستَنی', 'می‌بارَد', 'می‌دانَد', 'بَرمی‌دارَد', 'اَمین', 'اَمیر', 'تَمرین', 'سَرباز', 'تَمیز', 'مازَندَران', 'سَبز', 'سوزَن', 'اَبزار', 'تَرازو', 'زَنبور', 'سیب را دیدَم.', 'باران زیبا اَست.', 'ایران زیبا اَست.', 'زیبا سیب دارَد.', 'مَن سیب دارَم.', 'دَر سَبَد سیب بود.', 'آسمان، اَبری، اَست.', 'سیما، سیب با اَنار دَر سینی می‌بینَد.', 'ایرانی بیدار اَست.', 'نَسرین، بیمار اَست.', 'ساناز با سوزَن دامَن می‌دوزَد.', 'اَمیر میز می‌سازَد.', 'آن سیب زیبا اَست.']],
-  [7, ['شَهر', 'شَب', 'مهرَبان', 'هَشت', 'هَوا', 'هَسته', 'شَربَت', 'مَدرسه', 'شَب اَست.', 'مادَر شام داد.', 'ماهی دَر آب اَست.', 'هَوا سَرد اَست.', 'ما دَر شَهر هَستیم.', 'مادَر دَر شَهر اَست.', 'شَب']]
+  [7, ['شَهر', 'شَب', 'هَشت', 'هَوا', 'شَربَت', 'مَدرِسه', 'شَب اَست.', 'مادَر شام داد.', 'ماهی دَر آب اَست.', 'هَوا سَرد اَست.', 'ما دَر شَهر هَستیم.', 'مادَر دَر شَهر اَست.', 'شَب']]
+]);
+const expectedKasraEntriesByLesson = new Map([
+  [7, ['شانِه', 'شِنا', 'مِهر', 'اِشارِه', 'مَدرِسه', 'شیشِه', 'اِشارِه']]
 ]);
 
 function lessonTextEntries(lesson) {
@@ -141,6 +144,20 @@ test('lesson 6 uses the supplied image for ی and keeps its example', () => {
   assert.ok(fs.statSync(imagePath).size > 1000, 'the illustration should contain the supplied image');
 });
 
+test('lesson 7 removes the requested words and marks short-e sounds with kasra', () => {
+  const lesson = LESSONS.find(item => item.n === 7);
+  const removedWords = ['مهرَبان', 'هَسته', 'نوش'];
+
+  assert.deepEqual(lesson.words, [
+    'ماه', 'شَهر', 'شام', 'شَب', 'ناهار', 'شیرین', 'هَشت', 'شاه', 'شانِه', 'شِنا',
+    'شیر', 'هَوا', 'شَربَت', 'شاد', 'مِهر', 'اِشارِه', 'مَدرِسه', 'شیشِه', 'هوش', 'شادی'
+  ]);
+  for (const word of removedWords) assert.ok(!lesson.words.includes(word), `${word} should be removed from lesson 7`);
+  assert.deepEqual(lesson.words.filter(word => word.includes('ِ')), [
+    'شانِه', 'شِنا', 'مِهر', 'اِشارِه', 'مَدرِسه', 'شیشِه'
+  ]);
+});
+
 test('lesson 7 adds the illustrated اِ sign with a readable example', () => {
   const lesson = LESSONS.find(item => item.n === 7);
   const shortE = lesson.letters.find(letter => letter.g === 'اِ');
@@ -148,7 +165,7 @@ test('lesson 7 adds the illustrated اِ sign with a readable example', () => {
 
   assert.deepEqual(lesson.letters.map(({ g }) => g), ['اِ', 'ه', 'ش']);
   assert.equal(shortE.joinable, false);
-  assert.equal(shortE.ex, 'اِشاره');
+  assert.equal(shortE.ex, 'اِشارِه');
   assert.equal(shortE.image, 'assets/media/lesson-07-alef-kasra.jpg');
   assert.equal(shortE.imageAlt, 'نشانهٔ اِ، الف با صدای کوتاه اِ');
   assert.ok(fs.existsSync(imagePath), 'the supplied اِ illustration should be available');
@@ -197,15 +214,19 @@ test('lessons 1–7 use selective fatha while other lessons retain only their us
       `lesson ${lesson.n} should use fatha only on the selected short-a examples`
     );
 
+    assert.deepEqual(
+      lessonEntries.filter(value => value.includes('ِ')),
+      expectedKasraEntriesByLesson.get(lesson.n) || [],
+      `lesson ${lesson.n} should use kasra only on the selected short-e sounds`
+    );
+
     for (const value of lessonEntries) {
       assert.doesNotMatch(value, /[أإ]/, `lesson ${lesson.n} should use plain alef: ${value}`);
-      const valueWithoutLesson7KasraExample = lesson.n === 7 && value === 'اِشاره'
-        ? value.replace('ِ', '')
-        : value;
+      const valueWithoutIntendedLesson7Kasra = lesson.n === 7 ? value.replace(/ِ/g, '') : value;
       assert.doesNotMatch(
-        valueWithoutLesson7KasraExample,
+        valueWithoutIntendedLesson7Kasra,
         nonFathaMarkPattern,
-        `lesson ${lesson.n} should not add vowel marks other than its intended اِ sign: ${value}`
+        `lesson ${lesson.n} should not add unintended vowel marks: ${value}`
       );
       if (shaddaPattern.test(value)) shaddaEntries += 1;
     }

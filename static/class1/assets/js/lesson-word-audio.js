@@ -127,7 +127,6 @@ const LESSON_WORD_AUDIO = {
     }
   },
   "7": {
-    "src": "assets/audio/words-07-08.mp3",
     "wordOverrides": {
       "0": { "word": "ماه", "src": "assets/audio/lesson-07/word-01.wav" },
       "1": { "word": "شَهر", "src": "assets/audio/lesson-07/word-02.wav" },
@@ -135,118 +134,21 @@ const LESSON_WORD_AUDIO = {
       "3": { "word": "شَب", "src": "assets/audio/lesson-07/word-04.wav" },
       "4": { "word": "ناهار", "src": "assets/audio/lesson-07/word-05.wav" },
       "5": { "word": "شیرین", "src": "assets/audio/lesson-07/word-06.wav" },
-      "6": { "word": "مهرَبان", "src": "assets/audio/lesson-07/word-07.wav" },
-      "7": { "word": "هَشت", "src": "assets/audio/lesson-07/word-08.wav" },
-      "8": { "word": "شاه", "src": "assets/audio/lesson-07/word-09.wav" },
-      "9": { "word": "شانه", "src": "assets/audio/lesson-07/word-10.wav" },
-      "10": { "word": "شنا", "src": "assets/audio/lesson-07/word-11.wav" },
-      "11": { "word": "شیر", "src": "assets/audio/lesson-07/word-12.wav" },
-      "12": { "word": "هَوا", "src": "assets/audio/lesson-07/word-13.wav" },
-      "13": { "word": "هَسته", "src": "assets/audio/lesson-07/word-14.wav" },
-      "14": { "word": "شَربَت", "src": "assets/audio/lesson-07/word-15.wav" },
-      "15": { "word": "شاد", "src": "assets/audio/lesson-07/word-16.wav" },
-      "16": { "word": "مهر", "src": "assets/audio/lesson-07/word-17.wav" },
-      "17": { "word": "اشاره", "src": "assets/audio/lesson-07/word-18.wav" },
-      "18": { "word": "مَدرسه", "src": "assets/audio/lesson-07/word-19.wav" },
-      "19": { "word": "شیشه", "src": "assets/audio/lesson-07/word-20.wav" },
-      "20": { "word": "هوش", "src": "assets/audio/lesson-07/word-21.wav" },
-      "21": { "word": "شادی", "src": "assets/audio/lesson-07/word-22.wav" },
-      "22": { "word": "نوش", "src": "assets/audio/lesson-07/word-23.wav" }
-    },
-    "segments": [
-      [
-        0,
-        0.58
-      ],
-      [
-        0.92,
-        1.46
-      ],
-      [
-        1.7,
-        2.32
-      ],
-      [
-        2.48,
-        2.92
-      ],
-      [
-        3.21,
-        3.82
-      ],
-      [
-        3.99,
-        4.74
-      ],
-      [
-        4.9,
-        5.81
-      ],
-      [
-        6.03,
-        6.57
-      ],
-      [
-        6.81,
-        7.29
-      ],
-      [
-        7.52,
-        8.19
-      ],
-      [
-        8.4,
-        9.0
-      ],
-      [
-        9.21,
-        9.75
-      ],
-      [
-        10.05,
-        10.59
-      ],
-      [
-        10.92,
-        11.56
-      ],
-      [
-        11.78,
-        12.62
-      ],
-      [
-        12.85,
-        13.35
-      ],
-      [
-        13.64,
-        14.14
-      ],
-      [
-        14.46,
-        15.34
-      ],
-      [
-        15.66,
-        16.63
-      ],
-      [
-        16.93,
-        17.78
-      ],
-      [
-        18.16,
-        18.76
-      ],
-      [
-        19.04,
-        19.89
-      ],
-      [
-        20.15,
-        20.82
-      ]
-    ]
+      "6": { "word": "هَشت", "src": "assets/audio/lesson-07/word-08.wav" },
+      "7": { "word": "شاه", "src": "assets/audio/lesson-07/word-09.wav" },
+      "8": { "word": "شانِه", "src": "assets/audio/lesson-07/word-10.wav" },
+      "9": { "word": "شِنا", "src": "assets/audio/lesson-07/word-11.wav" },
+      "10": { "word": "شیر", "src": "assets/audio/lesson-07/word-12.wav" },
+      "11": { "word": "هَوا", "src": "assets/audio/lesson-07/word-13.wav" },
+      "12": { "word": "شَربَت", "src": "assets/audio/lesson-07/word-15.wav" },
+      "13": { "word": "شاد", "src": "assets/audio/lesson-07/word-16.wav" },
+      "14": { "word": "مِهر", "src": "assets/audio/lesson-07/word-17.wav" },
+      "15": { "word": "اِشارِه", "src": "assets/audio/lesson-07/word-18.wav" },
+      "16": { "word": "مَدرِسه", "src": "assets/audio/lesson-07/word-19.wav" },
+      "17": { "word": "شیشِه", "src": "assets/audio/lesson-07/word-20.wav" },
+      "18": { "word": "هوش", "src": "assets/audio/lesson-07/word-21.wav" },
+      "19": { "word": "شادی", "src": "assets/audio/lesson-07/word-22.wav" }
+    }
   },
   "8": {
     "src": "assets/audio/words-07-08.mp3",

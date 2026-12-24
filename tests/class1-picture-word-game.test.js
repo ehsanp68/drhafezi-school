@@ -162,7 +162,7 @@ test('the shared lesson page loads the image-word game before the lesson app and
   assert.match(lessonHtml, /بازی ۶: تصویر و واژه/);
   assert.match(lessonHtml, /id="startLessonPictureWord"[^>]*aria-expanded="false"[^>]*aria-controls="lessonPictureWordGame"/);
   assert.match(lessonHtml, /id="lessonPictureWordGame" hidden role="region" aria-labelledby="lessonPictureWordTitle"/);
-  assert.ok(lessonHtml.indexOf('lesson-picture-word-game.js?v=lesson-picture-word-game-2-lesson-06-vocabulary') < lessonHtml.indexOf('lesson-app.js?v=lesson-07-unlocked-1'));
+  assert.ok(lessonHtml.indexOf('lesson-picture-word-game.js?v=lesson-picture-word-game-3-lesson-07-kasra-1') < lessonHtml.indexOf('lesson-app.js?v=lesson-07-unlocked-1'));
   assert.match(stylesheet, /\.lesson-picture-word__illustration\s*\{[^}]*aspect-ratio:\s*1;[^}]*font-size:\s*clamp\(/s);
   assert.match(stylesheet, /\.lesson-picture-word__choices\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\);/s);
   assert.match(stylesheet, /body\[data-page="lesson"\] \.lesson-picture-word__choice\s*\{\s*font-family:\s*var\(--font-textbook\) !important;/);
