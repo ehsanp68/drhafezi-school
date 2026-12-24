@@ -680,7 +680,7 @@ test('lesson 7 removes two sentences, updates the mother sentence, and plays loc
   const expectedSources = [
     'assets/audio/lesson-07/sentence-01.mp3',
     'assets/audio/lesson-07/sentence-02.mp3?v=lesson-07-mother-sham-1',
-    'assets/audio/lesson-07/sentence-03.mp3'
+    'assets/audio/lesson-07/sentence-03.mp3?v=lesson-07-city-sentence-2'
   ];
   const removedSentences = ['ماهی دَر آب اَست.', 'هَوا سَرد اَست.', 'مادَر شام داد.'];
 
@@ -728,9 +728,9 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-07-sentence-audio-2'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-07-remove-selected-words-1'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-07-sentence-voiceover-2'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-07-word-list-3'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-07-remove-selected-words-2'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-07-sentence-voiceover-3'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-07-final-heh-highlight-1'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-2-game-ui-lalezar-all-messages-lalezar-1-word-drip-game-1-iransans-zoom-tip-text-only-1-drip-tile-mobile-size-1-word-drip-close-x-1-zoom-tip-one-line-1-picture-word-game-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
@@ -1077,9 +1077,15 @@ test('lesson 7 removes audio for deleted words and keeps standalone recordings f
   const lesson = LESSONS.find(item => item.n === 7);
   const lessonAudio = audioIndex[7];
   const overrides = lessonAudio.wordOverrides;
-  const sourceRecordingNumbers = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20, 21, 22, 24, 28, 29, 30, 32];
-  const removedWords = ['مهرَبان', 'هَسته', 'نوش', 'اِنسان', 'اِدارِه', 'آمادِه', 'ریزِه', 'روزنامِه'];
-  const removedAudioFiles = ['word-07.wav', 'word-14.wav', 'word-23.wav', 'word-25.wav', 'word-26.wav', 'word-27.wav', 'word-31.wav', 'word-33.wav'];
+  const sourceRecordingNumbers = [1, 2, 3, 4, 6, 9, 10, 11, 12, 15, 16, 18, 19, 20, 22, 24, 28, 29, 30, 32];
+  const removedWords = [
+    'مهرَبان', 'هَسته', 'نوش', 'اِنسان', 'اِدارِه', 'آمادِه', 'ریزِه', 'روزنامِه',
+    'ناهار', 'هَشت', 'هَوا', 'مِهر', 'هوش'
+  ];
+  const removedAudioFiles = [
+    'word-05.wav', 'word-07.wav', 'word-08.wav', 'word-13.wav', 'word-14.wav', 'word-17.wav',
+    'word-21.wav', 'word-23.wav', 'word-25.wav', 'word-26.wav', 'word-27.wav', 'word-31.wav', 'word-33.wav'
+  ];
 
   assert.equal(lessonAudio.src, undefined, 'lesson 7 should not retain a shared track containing removed words');
   assert.equal(lessonAudio.segments, undefined, 'lesson 7 should not have fallback segments for removed words');

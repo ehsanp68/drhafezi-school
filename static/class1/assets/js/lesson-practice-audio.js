@@ -65,7 +65,7 @@ const LESSON_PRACTICE_AUDIO = {
     sentences: [
       { text: "شَب اَست.", src: "assets/audio/lesson-07/sentence-01.mp3" },
       { text: "مادَرم شام داد.", src: "assets/audio/lesson-07/sentence-02.mp3?v=lesson-07-mother-sham-1" },
-      { text: "ما دَر شَهر هَستیم.", src: "assets/audio/lesson-07/sentence-03.mp3" }
+      { text: "ما دَر شَهر هَستیم.", src: "assets/audio/lesson-07/sentence-03.mp3?v=lesson-07-city-sentence-2" }
     ]
   }
 };
