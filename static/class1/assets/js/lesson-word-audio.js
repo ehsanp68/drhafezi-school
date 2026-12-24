@@ -147,7 +147,17 @@ const LESSON_WORD_AUDIO = {
       "16": { "word": "مَدرِسه", "src": "assets/audio/lesson-07/word-19.wav" },
       "17": { "word": "شیشِه", "src": "assets/audio/lesson-07/word-20.wav" },
       "18": { "word": "هوش", "src": "assets/audio/lesson-07/word-21.wav" },
-      "19": { "word": "شادی", "src": "assets/audio/lesson-07/word-22.wav" }
+      "19": { "word": "شادی", "src": "assets/audio/lesson-07/word-22.wav" },
+      "20": { "word": "اِمام", "src": "assets/audio/lesson-07/word-24.wav" },
+      "21": { "word": "اِنسان", "src": "assets/audio/lesson-07/word-25.wav" },
+      "22": { "word": "اِدارِه", "src": "assets/audio/lesson-07/word-26.wav" },
+      "23": { "word": "آمادِه", "src": "assets/audio/lesson-07/word-27.wav" },
+      "24": { "word": "آزادِه", "src": "assets/audio/lesson-07/word-28.wav" },
+      "25": { "word": "تازِه", "src": "assets/audio/lesson-07/word-29.wav" },
+      "26": { "word": "روزِه", "src": "assets/audio/lesson-07/word-30.wav" },
+      "27": { "word": "ریزِه", "src": "assets/audio/lesson-07/word-31.wav" },
+      "28": { "word": "نامِه", "src": "assets/audio/lesson-07/word-32.wav" },
+      "29": { "word": "روزنامِه", "src": "assets/audio/lesson-07/word-33.wav" }
     }
   },
   "8": {
