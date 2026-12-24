@@ -163,7 +163,8 @@ test('lesson 7 adds the illustrated اِ sign with a readable example', () => {
   const shortE = lesson.letters.find(letter => letter.g === 'اِ');
   const imagePath = path.join(root, 'static/class1', shortE.image);
 
-  assert.deepEqual(lesson.letters.map(({ g }) => g), ['اِ', 'ه', 'ش']);
+  assert.equal(lesson.title, 'اِ ـ ش', 'lesson 7 title should list only the independently taught signs');
+  assert.deepEqual(lesson.letters.map(({ g }) => g), ['اِ', 'ش']);
   assert.equal(shortE.joinable, false);
   assert.equal(shortE.ex, 'اِشارِه');
   assert.equal(shortE.image, 'assets/media/lesson-07-alef-kasra.jpg');

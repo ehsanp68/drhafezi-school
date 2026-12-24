@@ -132,8 +132,15 @@ test('lesson 7 is directly open while lessons 8 through 15 use red no-entry butt
   assert.equal((list.innerHTML.match(/<circle cx="12" cy="12" r="8\.5"\/>/g) || []).length, 8);
   assert.equal((list.innerHTML.match(/<path d="M5\.5 12h13"\/>/g) || []).length, 8);
   assert.equal((list.innerHTML.match(/> این درس قفل است/g) || []).length, 8);
-  assert.ok(list.innerHTML.includes('href="lesson.html?n=7&amp;part=p1"'), 'lesson 7 should have a direct entry link');
-  assert.ok(list.innerHTML.includes('<span class="syllabus-sign-chip">اِ</span>'), 'the section list should show اِ on lesson 7');
+  const lesson7Card = [...list.innerHTML.matchAll(/<article class="syllabus-lesson-card[^>]*>[\s\S]*?<\/article>/g)]
+    .map(([card]) => card)
+    .find(card => card.includes('href="lesson.html?n=7&amp;part=p1"'));
+  assert.ok(lesson7Card, 'lesson 7 should have a direct entry card');
+  assert.deepEqual(
+    [...lesson7Card.matchAll(/<span class="syllabus-sign-chip">([^<]+)<\/span>/g)].map(([, sign]) => sign),
+    ['اِ', 'ش'],
+    'the section list should not repeat ه because it is included in the اِ illustration'
+  );
   assert.doesNotMatch(list.innerHTML, /data-locked-lesson="7"|locked-lesson-7/);
   assert.doesNotMatch(list.innerHTML, /lesson\.html\?n=(?:8|9|10|11|12|13|14|15)(?:&|&amp;)/);
 
