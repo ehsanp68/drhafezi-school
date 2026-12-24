@@ -89,7 +89,10 @@ function lessonSignMatchesAt(clusters, start, pattern) {
   return true;
 }
 
-const LESSON_SEVEN_FINAL_HEH_WORD_PATTERNS = ["آزادِه", "تازِه", "روزِه", "نامِه"]
+const LESSON_SEVEN_FINAL_HEH_WORD_PATTERNS = [
+  "ماه", "شاه", "شانِه", "مَدرِسه",
+  "آزادِه", "تازِه", "روزِه", "نامِه"
+]
   .map((word) => splitLessonClusters(word));
 
 function lessonSevenFinalHehMatchesAt(clusters, index) {

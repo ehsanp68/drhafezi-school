@@ -669,25 +669,29 @@ test('lesson 6 plays all fifteen remaining dedicated sentence recordings', () =>
 
 });
 
-test('lesson 7 removes two sentences, updates the mother sentence, and plays local recordings for the remaining three', () => {
+test('lesson 7 removes the city sentence and its recording, keeping local audio for the remaining two', () => {
   const lesson = LESSONS.find(item => item.n === 7);
   const audio = practiceAudioIndex[7];
   const expectedSentences = [
     'شَب اَست.',
-    'مادَرم شام داد.',
-    'ما دَر شَهر هَستیم.'
+    'مادَرم شام داد.'
   ];
   const expectedSources = [
     'assets/audio/lesson-07/sentence-01.mp3',
-    'assets/audio/lesson-07/sentence-02.mp3?v=lesson-07-mother-sham-1',
-    'assets/audio/lesson-07/sentence-03.mp3?v=lesson-07-city-sentence-2'
+    'assets/audio/lesson-07/sentence-02.mp3?v=lesson-07-mother-sham-1'
   ];
-  const removedSentences = ['ماهی دَر آب اَست.', 'هَوا سَرد اَست.', 'مادَر شام داد.'];
+  const removedSentences = [
+    'ما دَر شَهر هَستیم.',
+    'ماهی دَر آب اَست.',
+    'هَوا سَرد اَست.',
+    'مادَر شام داد.'
+  ];
 
   assert.deepEqual(lesson.sentences, expectedSentences);
   assert.ok(removedSentences.every(sentence => !lesson.sentences.includes(sentence)));
   assert.deepEqual(audio.sentences.map(clip => clip.text), expectedSentences);
   assert.deepEqual(audio.sentences.map(clip => clip.src), expectedSources);
+  assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-07/sentence-03.mp3')), false);
   assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-07/sentence-04.mp3')), false);
   assert.equal(fs.existsSync(path.join(assets, 'audio/lesson-07/sentence-05.mp3')), false);
 
@@ -728,10 +732,10 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-07-word-list-3'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-07-content-4-remove-city-sentence'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-07-remove-selected-words-2'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-07-sentence-voiceover-3'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-07-final-heh-highlight-1'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-07-sentence-voiceover-4-remove-city'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-07-target-heh-highlight-2'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-2-game-ui-lalezar-all-messages-lalezar-1-word-drip-game-1-iransans-zoom-tip-text-only-1-drip-tile-mobile-size-1-word-drip-close-x-1-zoom-tip-one-line-1-picture-word-game-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
   assert.ok(lessonHtml.indexOf('id="wordsTitle"') < lessonHtml.indexOf('با کلیک روی هر کلمه صدای آن را بشنوید'));

@@ -95,18 +95,23 @@ test('every lesson sign is highlighted across all displayed lesson content', () 
   }
 });
 
-test('lesson 7 signs and final heh sounds are red in the requested words', () => {
+test('lesson 7 colors only requested final heh sounds, including joined forms', () => {
   const lesson = vm.runInContext('lessonByN(7)', context);
   const html = highlight(7, 'اِمام شَهر');
-  const finalHehWords = highlight(7, 'آزادِه تازِه روزِه نامِه');
-  const otherHehWords = highlight(7, 'شانِه مَدرِسه');
+  const priorFinalHehWords = highlight(7, 'آزادِه تازِه روزِه نامِه');
+  const requestedHehWords = highlight(7, 'ماه شاه شانِه مَدرِسه');
+  const otherHehWords = highlight(7, 'شَهر شیشِه اِشارِه');
 
   assert.deepEqual(Array.from(lesson.letters, ({ g }) => g), ['اِ', 'ش']);
   assert.match(html, /<span class="lesson-sign-highlight">اِ<\/span>مام/);
   assert.match(html, /<span class="lesson-sign-highlight">شَ<\/span>هر/);
   assert.equal(
-    finalHehWords,
+    priorFinalHehWords,
     'آزادِ<span class="lesson-sign-highlight">ه</span> تازِ<span class="lesson-sign-highlight">ه</span> روزِ<span class="lesson-sign-highlight">ه</span> نامِ<span class="lesson-sign-highlight">ه</span>'
+  );
+  assert.equal(
+    requestedHehWords,
+    'ما<span class="lesson-sign-highlight">ه</span> <span class="lesson-sign-highlight">ش</span>ا<span class="lesson-sign-highlight">ه</span> <span class="lesson-sign-highlight">ش</span>انِ<span class="lesson-sign-highlight">ه</span> مَدرِس<span class="lesson-sign-highlight">ه</span>'
   );
   assert.doesNotMatch(otherHehWords, /<span class="lesson-sign-highlight">ه<\/span>/);
 });
