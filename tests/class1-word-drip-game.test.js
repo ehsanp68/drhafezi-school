@@ -143,7 +143,7 @@ test('the word-drip activity is available on every lesson and keeps reading word
   assert.match(lessonHtml, /بازی ۵: قطره‌چین واژه‌ها/);
   assert.match(lessonHtml, /id="startLessonWordDrip"[^>]*aria-expanded="false"[^>]*aria-controls="lessonWordDripGame"/);
   assert.match(lessonHtml, /id="lessonWordDripGame" hidden role="region" aria-labelledby="lessonWordDripTitle"/);
-  assert.ok(lessonHtml.indexOf('lesson-word-drip-game.js?v=lesson-word-drip-game-3-letter-forms') < lessonHtml.indexOf('lesson-app.js?v=lesson-game-custom-applause-sfx-3-word-letter-forms-1'));
+  assert.ok(lessonHtml.indexOf('lesson-word-drip-game.js?v=lesson-word-drip-game-3-letter-forms') < lessonHtml.indexOf('lesson-app.js?v=lesson-07-unlocked-1'));
 
   assert.match(stylesheet, /body\[data-page="lesson"\] \.lesson-word-drip__instruction,[\s\S]*?\.lesson-word-drip__controls button,[\s\S]*?\{\s*font-family:\s*var\(--font-site-ui\) !important;/);
   assert.match(stylesheet, /body\[data-page="lesson"\] \.lesson-word-drip__word,[\s\S]*?\.lesson-word-drip__drop > span\s*\{\s*font-family:\s*var\(--font-textbook\) !important;/);
