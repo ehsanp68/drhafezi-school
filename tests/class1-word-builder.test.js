@@ -145,7 +145,7 @@ test('word-builder button and panel are available in every lesson page', () => {
   assert.ok(sectionOrder.at(-1) < html.indexOf('id="lessonTextBlock"'), 'the optional reading passage should follow the games');
   assert.doesNotMatch(html, /پاسخ درست تیک سبز و پاسخ اشتباه ضربدر قرمز می‌گیرد|برای هر نشانه یک دکمه‌ی جداست|نشانه را روی کارت ببین|یک نشانه را انتخاب کن و شکل کم‌رنگش/);
   assert.doesNotMatch(html, /id="speakAllWords"|همه را بخوان/);
-  assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-game-custom-applause-sfx-3-word-letter-forms-1/);
+  assert.match(html, /assets\/js\/lesson-app\.js\?v=lesson-07-unlocked-1/);
   assert.match(html, /assets\/js\/lesson-practice-audio\.js\?v=lesson-06-voiceover-3/);
   assert.match(html, /assets\/css\/style\.css\?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-2-game-ui-lalezar-all-messages-lalezar-1-word-drip-game-1-iransans-zoom-tip-text-only-1-drip-tile-mobile-size-1-word-drip-close-x-1-zoom-tip-one-line-1-picture-word-game-1/);
   assert.match(lessonAppSource, /function initLessonPage\(\)[\s\S]*?initWordBuilder\(lesson\);/);
