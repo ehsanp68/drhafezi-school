@@ -141,6 +141,20 @@ test('lesson 6 uses the supplied image for ی and keeps its example', () => {
   assert.ok(fs.statSync(imagePath).size > 1000, 'the illustration should contain the supplied image');
 });
 
+test('lesson 7 adds the illustrated اِ sign with a readable example', () => {
+  const lesson = LESSONS.find(item => item.n === 7);
+  const shortE = lesson.letters.find(letter => letter.g === 'اِ');
+  const imagePath = path.join(root, 'static/class1', shortE.image);
+
+  assert.deepEqual(lesson.letters.map(({ g }) => g), ['اِ', 'ه', 'ش']);
+  assert.equal(shortE.joinable, false);
+  assert.equal(shortE.ex, 'اِشاره');
+  assert.equal(shortE.image, 'assets/media/lesson-07-alef-kasra.jpg');
+  assert.equal(shortE.imageAlt, 'نشانهٔ اِ، الف با صدای کوتاه اِ');
+  assert.ok(fs.existsSync(imagePath), 'the supplied اِ illustration should be available');
+  assert.ok(fs.statSync(imagePath).size > 1000, 'the supplied illustration should contain the uploaded image');
+});
+
 test('lesson sentence practice has at least six sentences wherever the taught signs allow it', () => {
   assert.equal(LESSONS.length, 22);
   for (const lesson of LESSONS) {
@@ -185,10 +199,13 @@ test('lessons 1–7 use selective fatha while other lessons retain only their us
 
     for (const value of lessonEntries) {
       assert.doesNotMatch(value, /[أإ]/, `lesson ${lesson.n} should use plain alef: ${value}`);
+      const valueWithoutLesson7KasraExample = lesson.n === 7 && value === 'اِشاره'
+        ? value.replace('ِ', '')
+        : value;
       assert.doesNotMatch(
-        value,
+        valueWithoutLesson7KasraExample,
         nonFathaMarkPattern,
-        `lesson ${lesson.n} should not add vowel marks other than fatha: ${value}`
+        `lesson ${lesson.n} should not add vowel marks other than its intended اِ sign: ${value}`
       );
       if (shaddaPattern.test(value)) shaddaEntries += 1;
     }
