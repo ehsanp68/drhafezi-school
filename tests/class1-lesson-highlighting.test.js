@@ -95,13 +95,18 @@ test('every lesson sign is highlighted across all displayed lesson content', () 
   }
 });
 
-test('lesson 7 signs are red inside the retained vocabulary', () => {
+test('lesson 7 signs and kasra sounds are red inside the retained vocabulary', () => {
   const lesson = vm.runInContext('lessonByN(7)', context);
   const html = highlight(7, 'اِمام شَهر');
+  const kasraWords = highlight(7, 'آزادِه تازِه روزِه نامِه');
 
   assert.deepEqual(Array.from(lesson.letters, ({ g }) => g), ['اِ', 'ش']);
   assert.match(html, /<span class="lesson-sign-highlight">اِ<\/span>مام/);
   assert.match(html, /<span class="lesson-sign-highlight">شَ<\/span>هر/);
+  assert.equal(
+    kasraWords,
+    'آزا<span class="lesson-sign-highlight">دِ</span>ه تا<span class="lesson-sign-highlight">زِ</span>ه رو<span class="lesson-sign-highlight">زِ</span>ه نا<span class="lesson-sign-highlight">مِ</span>ه'
+  );
 });
 
 test('highlighted signs keep the surrounding font and weight so Arabic letters still join', () => {

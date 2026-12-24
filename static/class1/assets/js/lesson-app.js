@@ -99,10 +99,12 @@ function highlightLessonSigns(text, lesson) {
 
   for (let index = 0; index < clusters.length;) {
     const match = signPatterns.find((pattern) => lessonSignMatchesAt(clusters, index, pattern));
-    if (match) {
-      const matchedText = clusters.slice(index, index + match.length).join("");
+    const isLessonSevenKasra = lesson.n === 7 && clusters[index].includes("ِ");
+    if (match || isLessonSevenKasra) {
+      const matchedLength = match ? match.length : 1;
+      const matchedText = clusters.slice(index, index + matchedLength).join("");
       html.push(`<span class="lesson-sign-highlight">${escapeHtml(matchedText)}</span>`);
-      index += match.length;
+      index += matchedLength;
     } else {
       html.push(escapeHtml(clusters[index]));
       index += 1;
