@@ -60,5 +60,14 @@ const LESSON_PRACTICE_AUDIO = {
       { text: "دیروز باران می‌بارید.", src: "assets/audio/lesson-06/sentence-14.mp3?v=lesson-06-voiceover-2" },
       { text: "آن سیب زیبا اَست.", src: "assets/audio/lesson-06/sentence-15.mp3?v=lesson-06-voiceover-2" }
     ]
+  },
+  "7": {
+    sentences: [
+      { text: "شَب اَست.", src: "assets/audio/lesson-07/sentence-01.mp3" },
+      { text: "مادَر شام داد.", src: "assets/audio/lesson-07/sentence-02.mp3" },
+      { text: "ماهی دَر آب اَست.", src: "assets/audio/lesson-07/sentence-03.mp3" },
+      { text: "هَوا سَرد اَست.", src: "assets/audio/lesson-07/sentence-04.mp3" },
+      { text: "ما دَر شَهر هَستیم.", src: "assets/audio/lesson-07/sentence-05.mp3" }
+    ]
   }
 };
