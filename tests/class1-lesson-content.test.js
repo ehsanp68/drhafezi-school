@@ -16,7 +16,7 @@ const expectedFathaEntriesByLesson = new Map([
   [4, ['دَست', 'اَست', 'بَست', 'او با تو اَست.', 'او با ما اَست.']],
   [5, ['مَرد', 'مادَر', 'مَردم', 'نَرم', 'سَرد', 'اَنار', 'دَرمان', 'باران آمَد.', 'مادَر نان داد.', 'نان دَر تَنور اَست.', 'ماست سَرد اَست.', 'بابا با مادَر اَست.', 'باران، نَم‌نَم، می‌بارید.']],
   [6, ['زَبان', 'زَرد', 'زَمان', 'اَبری', 'بَستَنی', 'می‌بارَد', 'می‌دانَد', 'بَرمی‌دارَد', 'اَمین', 'اَمیر', 'تَمرین', 'سَرباز', 'تَمیز', 'مازَندَران', 'سَبز', 'سوزَن', 'اَبزار', 'تَرازو', 'زَنبور', 'سیب را دیدَم.', 'باران زیبا اَست.', 'ایران زیبا اَست.', 'زیبا سیب دارَد.', 'مَن سیب دارَم.', 'دَر سَبَد سیب بود.', 'آسمان، اَبری، اَست.', 'سیما، سیب با اَنار دَر سینی می‌بینَد.', 'ایرانی بیدار اَست.', 'نَسرین، بیمار اَست.', 'ساناز با سوزَن دامَن می‌دوزَد.', 'اَمیر میز می‌سازَد.', 'آن سیب زیبا اَست.']],
-  [7, ['شَهر', 'شَب', 'هَشت', 'هَوا', 'شَربَت', 'مَدرِسه', 'شَب اَست.', 'مادَر شام داد.', 'ماهی دَر آب اَست.', 'هَوا سَرد اَست.', 'ما دَر شَهر هَستیم.', 'شَب']]
+  [7, ['شَهر', 'شَب', 'هَشت', 'هَوا', 'شَربَت', 'مَدرِسه', 'شَب اَست.', 'مادَرم شام داد.', 'ما دَر شَهر هَستیم.', 'شَب']]
 ]);
 const expectedKasraEntriesByLesson = new Map([
   [7, [
@@ -163,17 +163,17 @@ test('lesson 7 removes selected words, keeps the requested vocabulary, and marks
   ]);
 });
 
-test('lesson 7 omits the specified sentence and keeps the other five', () => {
+test('lesson 7 removes the two requested sentences and updates the mother sentence', () => {
   const lesson = LESSONS.find(item => item.n === 7);
 
   assert.deepEqual(lesson.sentences, [
     'شَب اَست.',
-    'مادَر شام داد.',
-    'ماهی دَر آب اَست.',
-    'هَوا سَرد اَست.',
+    'مادَرم شام داد.',
     'ما دَر شَهر هَستیم.'
   ]);
-  assert.ok(!lesson.sentences.includes('مادَر دَر شَهر اَست.'));
+  assert.ok(!lesson.sentences.includes('ماهی دَر آب اَست.'));
+  assert.ok(!lesson.sentences.includes('هَوا سَرد اَست.'));
+  assert.ok(!lesson.sentences.includes('مادَر شام داد.'));
 });
 
 test('lesson 7 adds the illustrated اِ sign with a readable example', () => {
@@ -194,7 +194,7 @@ test('lesson 7 adds the illustrated اِ sign with a readable example', () => {
 test('lesson sentence practice has at least six sentences wherever the taught signs allow it', () => {
   assert.equal(LESSONS.length, 22);
   for (const lesson of LESSONS) {
-    const minimum = lesson.n === 1 || lesson.n === 2 ? 2 : lesson.n === 3 || lesson.n === 7 ? 5 : 6;
+    const minimum = lesson.n === 1 || lesson.n === 2 ? 2 : lesson.n === 3 ? 5 : lesson.n === 7 ? 3 : 6;
     assert.ok(
       lesson.sentences.length >= minimum,
       `lesson ${lesson.n} needs at least ${minimum} sentences; found ${lesson.sentences.length}`
