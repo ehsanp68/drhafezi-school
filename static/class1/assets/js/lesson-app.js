@@ -89,6 +89,22 @@ function lessonSignMatchesAt(clusters, start, pattern) {
   return true;
 }
 
+const LESSON_SEVEN_FINAL_HEH_WORD_PATTERNS = ["آزادِه", "تازِه", "روزِه", "نامِه"]
+  .map((word) => splitLessonClusters(word));
+
+function lessonSevenFinalHehMatchesAt(clusters, index) {
+  if (clusters[index] !== "ه") return false;
+  const isBoundary = (cluster) => !cluster || !LESSON_ARABIC_BASE_PATTERN.test(Array.from(cluster)[0]);
+
+  return LESSON_SEVEN_FINAL_HEH_WORD_PATTERNS.some((pattern) => {
+    const start = index - pattern.length + 1;
+    return start >= 0 &&
+      lessonSignMatchesAt(clusters, start, pattern) &&
+      isBoundary(clusters[start - 1]) &&
+      isBoundary(clusters[index + 1]);
+  });
+}
+
 function highlightLessonSigns(text, lesson) {
   const clusters = splitLessonClusters(text);
   const signPatterns = (lesson.letters || [])
@@ -99,8 +115,8 @@ function highlightLessonSigns(text, lesson) {
 
   for (let index = 0; index < clusters.length;) {
     const match = signPatterns.find((pattern) => lessonSignMatchesAt(clusters, index, pattern));
-    const isLessonSevenKasra = lesson.n === 7 && clusters[index].includes("ِ");
-    if (match || isLessonSevenKasra) {
+    const isLessonSevenTargetHeh = lesson.n === 7 && lessonSevenFinalHehMatchesAt(clusters, index);
+    if (match || isLessonSevenTargetHeh) {
       const matchedLength = match ? match.length : 1;
       const matchedText = clusters.slice(index, index + matchedLength).join("");
       html.push(`<span class="lesson-sign-highlight">${escapeHtml(matchedText)}</span>`);
