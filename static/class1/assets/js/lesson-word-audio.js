@@ -143,23 +143,23 @@ const LESSON_WORD_AUDIO = {
       "12": { "word": "مَدرِسه", "src": "assets/audio/lesson-07/word-19.wav" },
       "13": { "word": "شیشِه", "src": "assets/audio/lesson-07/word-20.wav" },
       "14": { "word": "شادی", "src": "assets/audio/lesson-07/word-22.wav" },
-      "15": { "word": "اِمام", "src": "assets/audio/lesson-07/word-24.wav" },
+      "15": { "word": "اِمام", "src": "assets/audio/lesson-07/word-50.wav" },
       "16": { "word": "آزادِه", "src": "assets/audio/lesson-07/word-28.wav" },
       "17": { "word": "تازِه", "src": "assets/audio/lesson-07/word-29.wav" },
       "18": { "word": "روزِه", "src": "assets/audio/lesson-07/word-30.wav" },
       "19": { "word": "نامِه", "src": "assets/audio/lesson-07/word-32.wav" },
       "20": { "word": "مِداد", "src": "assets/audio/lesson-07/word-34.wav" },
-      "21": { "word": "سِمنان", "src": "assets/audio/lesson-07/word-35.wav" },
+      "21": { "word": "سِمنان", "src": "assets/audio/lesson-07/word-49.wav" },
       "22": { "word": "سودابِه", "src": "assets/audio/lesson-07/word-36.wav" },
       "23": { "word": "دِراز", "src": "assets/audio/lesson-07/word-37.wav" },
       "24": { "word": "رانَندِه", "src": "assets/audio/lesson-07/word-38.wav" },
       "25": { "word": "آرِزو", "src": "assets/audio/lesson-07/word-39.wav" },
       "26": { "word": "اِسم", "src": "assets/audio/lesson-07/word-40.wav" },
       "27": { "word": "ماسِه", "src": "assets/audio/lesson-07/word-41.wav" },
-      "28": { "word": "دَبِستان", "src": "assets/audio/lesson-07/word-42.wav" },
+      "28": { "word": "دَبِستان", "src": "assets/audio/lesson-07/word-48.wav" },
       "29": { "word": "آسودِه", "src": "assets/audio/lesson-07/word-43.wav" },
-      "30": { "word": "دانِه", "src": "assets/audio/lesson-07/word-44.wav" },
-      "31": { "word": "مَراسِم", "src": "assets/audio/lesson-07/word-45.wav" }
+      "30": { "word": "دانِه", "src": "assets/audio/lesson-07/word-46.wav" },
+      "31": { "word": "مَراسِم", "src": "assets/audio/lesson-07/word-47.wav" }
     }
   },
   "8": {
