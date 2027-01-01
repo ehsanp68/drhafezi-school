@@ -669,16 +669,30 @@ test('lesson 6 plays all fifteen remaining dedicated sentence recordings', () =>
 
 });
 
-test('lesson 7 removes the city sentence and its recording, keeping local audio for the remaining two', () => {
+test('lesson 7 plays all nine sentences from their matching local recordings', () => {
   const lesson = LESSONS.find(item => item.n === 7);
   const audio = practiceAudioIndex[7];
   const expectedSentences = [
     'شَب اَست.',
-    'مادَرم شام داد.'
+    'مادَرم شام داد.',
+    'اِمروز دیر بِه دَبِستان رِسیدَم.',
+    'سِتارِه دَر آسِمان می‌تابَد.',
+    'اِسمِ بَرادَرِ آزادِه، اَمین اَست.',
+    'او اَز مَدرِسه زود آمَد.',
+    'مَن نامِه‌ای بِه سِتارِه دادَم.',
+    'ایرانِ ما با سَربازِ ایرانی، آباد اَست.',
+    'بِه روزِ مادَر، سِه روز ماندِه اَست.'
   ];
   const expectedSources = [
     'assets/audio/lesson-07/sentence-01.mp3',
-    'assets/audio/lesson-07/sentence-02.mp3?v=lesson-07-mother-sham-1'
+    'assets/audio/lesson-07/sentence-02.mp3?v=lesson-07-mother-sham-1',
+    'assets/audio/lesson-07/sentence-06.mp3',
+    'assets/audio/lesson-07/sentence-07.mp3',
+    'assets/audio/lesson-07/sentence-08.mp3',
+    'assets/audio/lesson-07/sentence-09.mp3',
+    'assets/audio/lesson-07/sentence-10.mp3',
+    'assets/audio/lesson-07/sentence-11.mp3',
+    'assets/audio/lesson-07/sentence-12.mp3'
   ];
   const removedSentences = [
     'ما دَر شَهر هَستیم.',
@@ -732,9 +746,9 @@ test('lesson pages keep sign cards silent while sentence practice uses local aud
   const lettersHtml = fs.readFileSync(path.join(root, 'static/class1/letters.html'), 'utf8');
   const appSource = fs.readFileSync(path.join(assets, 'js/app.js'), 'utf8');
 
-  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-07-content-5-added-vowel-marks'));
+  assert.ok(lessonHtml.includes('assets/js/lessons.js?v=lesson-07-content-6-added-reading-sentences'));
   assert.ok(lessonHtml.includes('assets/js/lesson-word-audio.js?v=lesson-07-word-audio-5-selected-sample-voice'));
-  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-07-sentence-voiceover-4-remove-city'));
+  assert.ok(lessonHtml.includes('assets/js/lesson-practice-audio.js?v=lesson-07-sentence-voiceover-5-new-sentences'));
   assert.ok(lessonHtml.includes('assets/js/lesson-app.js?v=lesson-07-target-heh-highlight-2'));
   assert.ok(lessonHtml.includes('assets/css/style.css?v=class1-lesson-word-hint-spacing-1-mj-faraz-1-readability-2-lalezar-ui-1-persian-joining-1-homepage-lalezar-1-messages-lalezar-3-section-pages-1-lesson-zoom-tip-1-lesson-fonts-2-game-ui-lalezar-all-messages-lalezar-1-word-drip-game-1-iransans-zoom-tip-text-only-1-drip-tile-mobile-size-1-word-drip-close-x-1-zoom-tip-one-line-1-picture-word-game-1'));
   assert.ok(lessonHtml.includes('با کلیک روی هر کلمه صدای آن را بشنوید'));
